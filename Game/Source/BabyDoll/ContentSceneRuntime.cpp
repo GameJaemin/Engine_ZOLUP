@@ -1355,7 +1355,10 @@ void BabyDollApplication::UpdateContentAudio()
 	{
 		return;
 	}
-	if (paused || inspect || !captured || progress.stage == EscapeStage::Cleared)
+	// 발전기·컨베이어 제어판 같은 시나리오 창은 마우스를 풀지만 게임은 계속 돈다.
+	// 그동안에도 배치한 환경음은 들려야 한다(지도처럼 게임을 멈추는 창은 제외).
+	const bool scenarioWindow = levelScenario && !levelScenario->readID.empty() && !ScenarioMapPaused();
+	if (paused || inspect || (!captured && !scenarioWindow) || progress.stage == EscapeStage::Cleared)
 	{
 		StopContentAudio();
 		return;

@@ -1693,13 +1693,13 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
 		}, {
 			"id": "2c3b79cb-ead1-4a29-a107-76087c324817",
 			"name": "Lighting | RM_웜풀_하층_발전기",
-			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1729,13 +1729,13 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
 		}, {
 			"id": "a1933812-dbe5-4fb3-a828-d85aa7d081ef",
 			"name": "Lighting | RM_웜풀_하층_발전기",
-			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1765,6 +1765,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -1800,6 +1801,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -1835,6 +1837,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -1870,6 +1873,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -3829,6 +3833,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -3863,6 +3868,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -3897,6 +3903,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -3931,6 +3938,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -3965,6 +3973,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4000,6 +4009,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4035,6 +4045,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4070,6 +4081,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4106,13 +4118,13 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
 		}, {
 			"id": "23041e85-7b2e-5f04-8aa1-edd971f8ab6c",
 			"name": "Lighting | RM_웜풀_상층_커넥터",
-			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4142,6 +4154,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4177,6 +4190,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4212,6 +4226,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4247,6 +4262,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4282,6 +4298,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4317,6 +4334,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4352,6 +4370,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4387,6 +4406,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4422,6 +4442,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4457,6 +4478,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4492,6 +4514,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4527,13 +4550,13 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
 		}, {
 			"id": "5a9df721-e1f4-58e8-a486-fdbce4d07f23",
 			"name": "Lighting | RM_쿨필_09",
-			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4563,13 +4586,13 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
 		}, {
 			"id": "736bcaf9-8804-5173-8ffa-bb6c1d4292a4",
 			"name": "Lighting | RM_쿨필_10",
-			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4599,6 +4622,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4634,6 +4658,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4669,6 +4694,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4704,6 +4730,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4739,6 +4766,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4774,6 +4802,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4809,6 +4838,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4844,6 +4874,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4879,6 +4910,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4914,6 +4946,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -4949,6 +4982,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8006,7 +8040,7 @@
 			"name": "배터리 (하층 연결부용)",
 			"prefab": "Game/Content/Prefabs/Kit/Pickup.prefab.json",
 			"transform": {
-				"position": [1440.0, 120.0, -2985.0],
+				"position": [1440.0, 16.705818, -2686.4912],
 				"rotation": [0.0, -0.5735766, 0.0, 0.819152],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -14097,6 +14131,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "restart"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
 					"field": "triggerCondition",
 					"value": "broken:doll.shutter,!power"
 				}, {
@@ -14111,12 +14151,6 @@
 					"component": "TriggerContentComponent",
 					"field": "useStructuredSteps",
 					"value": false
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerEvent",
-					"value": "restart"
 				}],
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
@@ -19309,7 +19343,6 @@
 		}, {
 			"id": "6256e3f6-8d2f-5cf6-9de3-20c9fbd7549d",
 			"name": "경로 점 01",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19321,7 +19354,6 @@
 		}, {
 			"id": "bcf6241a-e310-5aa7-a53b-6a7642dc966c",
 			"name": "경로 점 02",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19333,7 +19365,6 @@
 		}, {
 			"id": "511def04-49cc-5938-9610-33367fd1ffde",
 			"name": "경로 점 03",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19345,7 +19376,6 @@
 		}, {
 			"id": "6cabd23f-e676-545d-9b22-5e82184829b2",
 			"name": "경로 점 04",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19357,7 +19387,6 @@
 		}, {
 			"id": "150b635d-da10-50c5-aa47-30b8d03d6891",
 			"name": "경로 점 05",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19369,7 +19398,6 @@
 		}, {
 			"id": "1a1d290e-b525-57e6-a973-4e4404cc43dd",
 			"name": "경로 점 06",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19381,7 +19409,6 @@
 		}, {
 			"id": "086be8bb-d779-5ed6-9c48-3adfc0311b96",
 			"name": "경로 점 07",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19393,7 +19420,6 @@
 		}, {
 			"id": "b79a92d9-4f28-5bd1-a48d-e4ab89a980c7",
 			"name": "경로 점 08",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19405,7 +19431,6 @@
 		}, {
 			"id": "84b0d65c-80c8-59fc-8739-06c3e0de3fd2",
 			"name": "경로 점 09",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19417,7 +19442,6 @@
 		}, {
 			"id": "a47b3a35-ec95-5aab-93c3-10a1cee59d39",
 			"name": "경로 점 10",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19429,7 +19453,6 @@
 		}, {
 			"id": "c202f41e-7d92-52ef-8ab1-90c6deaa2eee",
 			"name": "경로 점 11",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19441,7 +19464,6 @@
 		}, {
 			"id": "06f20376-bc54-51d8-ae8a-bc8bab88feee",
 			"name": "경로 점 12",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19453,7 +19475,6 @@
 		}, {
 			"id": "a2472e78-66e1-57ac-9787-ea2fdafbb2d3",
 			"name": "경로 점 13",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19465,7 +19486,6 @@
 		}, {
 			"id": "bacf566d-593b-5efb-9ac8-2e2ef4c4c058",
 			"name": "경로 점 14",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19477,7 +19497,6 @@
 		}, {
 			"id": "3974f67c-87b0-574b-afef-cf31a784f6f7",
 			"name": "경로 점 15",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19489,7 +19508,6 @@
 		}, {
 			"id": "56ec3e06-5869-5485-b0cd-dd0f6a4a8583",
 			"name": "경로 점 16",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19501,7 +19519,6 @@
 		}, {
 			"id": "bfc85da3-1a42-57d6-aab6-b910ee870b93",
 			"name": "경로 점 17",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19513,7 +19530,6 @@
 		}, {
 			"id": "908b8c63-f056-5d62-9843-a9c4ffc6896a",
 			"name": "경로 점 18",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19525,7 +19541,6 @@
 		}, {
 			"id": "305ab0e5-24a9-58d2-85a3-91cdc3140811",
 			"name": "경로 점 19",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19550,6 +19565,7 @@
 					"fields": {
 						"spline": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 700.0,
 						"easing": 0,
 						"loop": 1,
@@ -19566,15 +19582,16 @@
 							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
 						},
 						"volume": 0.16,
+						"pitch": 1.0,
 						"looping": true,
 						"autoPlay": true,
-						"attenuationDistances": [80.0, 700.0]
+						"attenuationDistances": [80.0, 700.0],
+						"volumeAtMaxDistance": 0.0
 					}
 				}]
 		}, {
 			"id": "a8a65fd5-1749-5403-a838-9a93c2f59687",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19588,13 +19605,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "8cc2d9c7-a24b-5efa-8ccd-a5292c14b74e",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19608,13 +19627,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "e5969388-0aff-573b-afe7-2d3d217fb95a",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19628,7 +19649,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -19647,6 +19671,7 @@
 					"fields": {
 						"spline": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 700.0,
 						"easing": 0,
 						"loop": 1,
@@ -19660,7 +19685,6 @@
 		}, {
 			"id": "5cb903ca-d989-5f1c-a4aa-58f9c4427a65",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19674,13 +19698,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "4b1bcea4-413a-5e56-88f8-2a1614ad93d2",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19694,13 +19720,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "c8565f5a-40c1-536f-a2b2-872a37cb578a",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19714,7 +19742,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -19762,7 +19793,6 @@
 		}, {
 			"id": "a603b31e-d27e-5502-ba95-981db6eebb12",
 			"name": "경로 점 01",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19774,7 +19804,6 @@
 		}, {
 			"id": "98011d2f-03ac-539a-b12c-f9b874d0e6c3",
 			"name": "경로 점 02",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19786,7 +19815,6 @@
 		}, {
 			"id": "5c00340c-a043-5b31-b83f-c043ac5ad323",
 			"name": "경로 점 03",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19798,7 +19826,6 @@
 		}, {
 			"id": "ab8913d6-0e92-5ce8-bae2-867bae104880",
 			"name": "경로 점 04",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19810,7 +19837,6 @@
 		}, {
 			"id": "0d838f44-9043-5d6b-b330-3080eb74ee5f",
 			"name": "경로 점 05",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19822,7 +19848,6 @@
 		}, {
 			"id": "85b674d2-f031-58cd-8af4-98dcb2e46db0",
 			"name": "경로 점 06",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19834,7 +19859,6 @@
 		}, {
 			"id": "399dd44b-24fe-5a32-aa24-eb53c9ec24bb",
 			"name": "경로 점 07",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19846,7 +19870,6 @@
 		}, {
 			"id": "8558e6fa-dc55-54a9-9c08-11f277f6a403",
 			"name": "경로 점 08",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19858,7 +19881,6 @@
 		}, {
 			"id": "7020032c-f633-5c18-8eb9-bdd74cc5c2aa",
 			"name": "경로 점 09",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19870,7 +19892,6 @@
 		}, {
 			"id": "25b180bb-852f-572a-8184-40718f31e680",
 			"name": "경로 점 10",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19882,7 +19903,6 @@
 		}, {
 			"id": "66917962-0cf0-5684-b107-2d6a7a8dceb6",
 			"name": "경로 점 11",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19894,7 +19914,6 @@
 		}, {
 			"id": "7a7f1df0-d787-5623-97e1-4a2a1a06ac33",
 			"name": "경로 점 12",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19906,7 +19925,6 @@
 		}, {
 			"id": "0a3a15be-9ca8-5603-819e-b6ed432b7ed5",
 			"name": "경로 점 13",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19918,7 +19936,6 @@
 		}, {
 			"id": "cb21852e-0bad-5cc2-b120-5c16d99c5782",
 			"name": "경로 점 14",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19930,7 +19947,6 @@
 		}, {
 			"id": "0e1555b8-34f6-5d83-b57b-dfc06e6a2fcd",
 			"name": "경로 점 15",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19942,7 +19958,6 @@
 		}, {
 			"id": "b2da8697-69e7-5bda-bcb7-6dcf6dfd4327",
 			"name": "경로 점 16",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19954,7 +19969,6 @@
 		}, {
 			"id": "9899d6bf-1f3a-5de3-8855-2d9a508ee697",
 			"name": "경로 점 17",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19966,7 +19980,6 @@
 		}, {
 			"id": "55af9cf2-0466-5c39-96c2-1c9f2c5040ce",
 			"name": "경로 점 18",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19978,7 +19991,6 @@
 		}, {
 			"id": "4739e9d7-39b1-598c-8ddc-c8c39c717c0e",
 			"name": "경로 점 19",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19990,7 +20002,6 @@
 		}, {
 			"id": "27604fb1-9a20-5c26-8763-5ec33496fa20",
 			"name": "경로 점 20",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20002,7 +20013,6 @@
 		}, {
 			"id": "7334d83c-a17c-5697-9d5e-1f9801f3a349",
 			"name": "경로 점 21",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20014,7 +20024,6 @@
 		}, {
 			"id": "14085478-3ba6-5835-98c6-58473d6c6784",
 			"name": "경로 점 22",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20026,7 +20035,6 @@
 		}, {
 			"id": "14a1b624-0dd5-5e24-9d78-1f0cc7a56d5e",
 			"name": "경로 점 23",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20038,7 +20046,6 @@
 		}, {
 			"id": "f17b31d2-948e-5ce1-a44c-f7e78e2b1789",
 			"name": "경로 점 24",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20050,7 +20057,6 @@
 		}, {
 			"id": "bd2f4085-1440-5503-9a2d-053ad5612336",
 			"name": "경로 점 25",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20062,7 +20068,6 @@
 		}, {
 			"id": "03f12150-64f8-5cdd-9f01-fc620a7363e8",
 			"name": "경로 점 26",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20074,7 +20079,6 @@
 		}, {
 			"id": "608d02b3-b787-5d8e-9d56-21acd96b4114",
 			"name": "경로 점 27",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20086,7 +20090,6 @@
 		}, {
 			"id": "02a3629c-9384-59b3-9fbe-f630e21303d8",
 			"name": "경로 점 28",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20098,7 +20101,6 @@
 		}, {
 			"id": "63d34d4b-096f-5ff6-a644-25ed7d6d11b9",
 			"name": "경로 점 29",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20110,7 +20112,6 @@
 		}, {
 			"id": "d13a05b5-bc04-5710-9ccc-c7391e295282",
 			"name": "경로 점 30",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20122,7 +20123,6 @@
 		}, {
 			"id": "d2f90832-04ef-5952-a8b3-e466df287ec0",
 			"name": "경로 점 31",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20134,7 +20134,6 @@
 		}, {
 			"id": "88f61c40-9bf5-55be-8991-8e3ab0e82565",
 			"name": "경로 점 32",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20146,7 +20145,6 @@
 		}, {
 			"id": "ceb74cc6-a0c1-517d-9e21-84637ddbe18c",
 			"name": "경로 점 33",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20158,7 +20156,6 @@
 		}, {
 			"id": "1b4d5419-f98f-514c-9887-510b2fc97a1d",
 			"name": "경로 점 34",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20170,7 +20167,6 @@
 		}, {
 			"id": "fcdfe013-caca-5e41-aa08-b2dc8aa81c33",
 			"name": "경로 점 35",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20182,7 +20178,6 @@
 		}, {
 			"id": "29992269-3cd3-519b-b7a0-bcd11b62bfd8",
 			"name": "경로 점 36",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20194,7 +20189,6 @@
 		}, {
 			"id": "a94db7a0-4289-5a8f-b66e-3e56cd4c5356",
 			"name": "경로 점 37",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20206,7 +20200,6 @@
 		}, {
 			"id": "6935ccdc-f185-5832-ba00-86a72bec65e7",
 			"name": "경로 점 38",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20218,7 +20211,6 @@
 		}, {
 			"id": "6df840b5-3145-5f02-abe2-494eb46b335a",
 			"name": "경로 점 39",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20230,7 +20222,6 @@
 		}, {
 			"id": "41018178-0836-5088-a70c-9305acbc265d",
 			"name": "경로 점 40",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20242,7 +20233,6 @@
 		}, {
 			"id": "1fd993e3-7b32-567b-9b12-ff9b824af9bb",
 			"name": "경로 점 41",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20254,7 +20244,6 @@
 		}, {
 			"id": "5a481651-5437-5b68-859d-ff93a5bb09a4",
 			"name": "경로 점 42",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20266,7 +20255,6 @@
 		}, {
 			"id": "84092247-27b5-59c4-968a-b0a8e7642f57",
 			"name": "경로 점 43",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20278,7 +20266,6 @@
 		}, {
 			"id": "f1fa53df-865d-56b6-bfcc-c67e2fcdb0df",
 			"name": "경로 점 44",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20290,7 +20277,6 @@
 		}, {
 			"id": "26d50b5e-e577-575b-bb26-04aac05ff454",
 			"name": "경로 점 45",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20302,7 +20288,6 @@
 		}, {
 			"id": "e08a9900-7dda-5d66-baea-8ea20474f744",
 			"name": "경로 점 46",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20314,7 +20299,6 @@
 		}, {
 			"id": "84a0dbd1-7625-52fc-9ec8-43a682b0f55f",
 			"name": "경로 점 47",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20326,7 +20310,6 @@
 		}, {
 			"id": "b458560a-0201-5cc7-af9d-54ffd0a2f76c",
 			"name": "경로 점 48",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20338,7 +20321,6 @@
 		}, {
 			"id": "dc874b38-874c-5a13-8fb1-03e48224e274",
 			"name": "경로 점 49",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20350,7 +20332,6 @@
 		}, {
 			"id": "54776caa-a8f2-5d84-86a0-6a7af1620be4",
 			"name": "경로 점 50",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20362,7 +20343,6 @@
 		}, {
 			"id": "e4d9f3c5-8530-5c79-a279-013eda67a9a0",
 			"name": "경로 점 51",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20374,7 +20354,6 @@
 		}, {
 			"id": "7f5639af-1353-5d15-b1f2-119e03a9b9bb",
 			"name": "경로 점 52",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20386,7 +20365,6 @@
 		}, {
 			"id": "cd7da580-2a61-5da7-bc52-f3567afed674",
 			"name": "경로 점 53",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20398,7 +20376,6 @@
 		}, {
 			"id": "2c3a6690-749b-5502-a3b8-1a7f2b5de8ef",
 			"name": "경로 점 54",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20410,7 +20387,6 @@
 		}, {
 			"id": "1140abdc-6e52-5114-b116-c40edf943fc0",
 			"name": "경로 점 55",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20422,7 +20398,6 @@
 		}, {
 			"id": "8dd6d9c5-248f-5c2c-8c08-9e766676daf3",
 			"name": "경로 점 56",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20434,7 +20409,6 @@
 		}, {
 			"id": "c934b393-7f92-5925-9385-5e7e3cfecff8",
 			"name": "경로 점 57",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20446,7 +20420,6 @@
 		}, {
 			"id": "59eddf98-71bc-531c-87f3-c3ab40fbd6ee",
 			"name": "경로 점 58",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20458,7 +20431,6 @@
 		}, {
 			"id": "af84aaec-2ab0-535d-a1e0-a21fe2acc8c1",
 			"name": "경로 점 59",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20470,7 +20442,6 @@
 		}, {
 			"id": "236cc7ea-18a6-549e-9ac1-cd17ab86c1cb",
 			"name": "경로 점 60",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20482,7 +20453,6 @@
 		}, {
 			"id": "ee41eae0-6366-5b6e-9afa-6305dc0c793f",
 			"name": "경로 점 61",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20494,7 +20464,6 @@
 		}, {
 			"id": "7035d98c-8824-53ca-ac3f-e1eed8d0b46a",
 			"name": "경로 점 62",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20506,7 +20475,6 @@
 		}, {
 			"id": "77c238ca-8ffa-56d9-be10-fe256e63690d",
 			"name": "경로 점 63",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20518,7 +20486,6 @@
 		}, {
 			"id": "ed1f0590-cb69-50aa-becc-5e1e98078780",
 			"name": "경로 점 64",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20530,7 +20497,6 @@
 		}, {
 			"id": "ffd0dc1d-44c9-540a-a9bc-7889ca6b1699",
 			"name": "경로 점 65",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20542,7 +20508,6 @@
 		}, {
 			"id": "3ce1ce66-f170-5dbd-9819-5348c34d905b",
 			"name": "경로 점 66",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20554,7 +20519,6 @@
 		}, {
 			"id": "e55b6f18-375d-558d-a5f1-641ad3b75615",
 			"name": "경로 점 67",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20566,7 +20530,6 @@
 		}, {
 			"id": "7bd900d9-0746-56df-ba86-00912cceb8ad",
 			"name": "경로 점 68",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20578,7 +20541,6 @@
 		}, {
 			"id": "62443ae8-f4a6-51d1-a0e5-9e5ab5fa7973",
 			"name": "경로 점 69",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20590,7 +20552,6 @@
 		}, {
 			"id": "4a887677-e1a0-5824-9334-1f3f81391704",
 			"name": "경로 점 70",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20602,7 +20563,6 @@
 		}, {
 			"id": "337448f3-5a09-591c-ab20-a54a98fe18fd",
 			"name": "경로 점 71",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20614,7 +20574,6 @@
 		}, {
 			"id": "1d49d067-8880-510e-ae6e-5219b3b9af0c",
 			"name": "경로 점 72",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20626,7 +20585,6 @@
 		}, {
 			"id": "b2629dd3-a0c7-5102-9fe2-00331f9562bc",
 			"name": "경로 점 73",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20638,7 +20596,6 @@
 		}, {
 			"id": "2d65cea3-09b7-5138-8feb-46b7d0596df0",
 			"name": "경로 점 74",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20650,7 +20607,6 @@
 		}, {
 			"id": "f669add4-9b12-5bd7-b9f9-f06c207df289",
 			"name": "경로 점 75",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20662,7 +20618,6 @@
 		}, {
 			"id": "4e9fd3de-cf8e-5ebe-8338-dd362cc8efb0",
 			"name": "경로 점 76",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20674,7 +20629,6 @@
 		}, {
 			"id": "a6b49fd9-017a-5b95-9fdc-41b87c3dec0a",
 			"name": "경로 점 77",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20686,7 +20640,6 @@
 		}, {
 			"id": "1d3be8aa-7639-5f87-8d0d-0df15db1cf02",
 			"name": "경로 점 78",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20698,7 +20651,6 @@
 		}, {
 			"id": "950755c3-2e72-5056-9f9a-4c36b11199b1",
 			"name": "경로 점 79",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20710,7 +20662,6 @@
 		}, {
 			"id": "2b889407-5f5a-5b52-bc22-e17a18979f33",
 			"name": "경로 점 80",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20722,7 +20673,6 @@
 		}, {
 			"id": "29416e49-b6ba-580a-afb8-0c589a8a3df1",
 			"name": "경로 점 81",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20734,7 +20684,6 @@
 		}, {
 			"id": "9ab265a4-2f29-5bfb-9fd4-ec06c60039fb",
 			"name": "경로 점 82",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20746,7 +20695,6 @@
 		}, {
 			"id": "7f059398-4327-5c3b-9d73-136e0f456a12",
 			"name": "경로 점 83",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20758,7 +20706,6 @@
 		}, {
 			"id": "cc552f93-514e-540b-a3df-569d531db0a4",
 			"name": "경로 점 84",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20770,7 +20717,6 @@
 		}, {
 			"id": "5612a9f2-6608-5124-8e20-114a3e6af61e",
 			"name": "경로 점 85",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20782,7 +20728,6 @@
 		}, {
 			"id": "214f67d3-70f7-5674-8fa9-90b068a0e40b",
 			"name": "경로 점 86",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20794,7 +20739,6 @@
 		}, {
 			"id": "5c5f3566-15ae-5d48-97c9-16d78f9578ba",
 			"name": "경로 점 87",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20806,7 +20750,6 @@
 		}, {
 			"id": "8bbe7d51-f17f-5296-81fd-1a7d6981126f",
 			"name": "경로 점 88",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20818,7 +20761,6 @@
 		}, {
 			"id": "3ab21faa-869f-59bc-b758-022186ecf734",
 			"name": "경로 점 89",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20830,7 +20772,6 @@
 		}, {
 			"id": "61f26ab6-baf2-5c55-b4f8-74379747073e",
 			"name": "경로 점 90",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20842,7 +20783,6 @@
 		}, {
 			"id": "f58082a1-578b-5d2e-bb08-4a241c895263",
 			"name": "경로 점 91",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20854,7 +20794,6 @@
 		}, {
 			"id": "28b187fc-edbe-5655-a96e-de7c6665f3b0",
 			"name": "경로 점 92",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20866,7 +20805,6 @@
 		}, {
 			"id": "9e73e506-4efa-54c5-974a-0f6cde334cbc",
 			"name": "경로 점 93",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20878,7 +20816,6 @@
 		}, {
 			"id": "aee386c7-4de2-5ef8-b8bb-0a186af48b3a",
 			"name": "경로 점 94",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20890,7 +20827,6 @@
 		}, {
 			"id": "42b79e88-5673-52a9-b2a0-4ca434d09795",
 			"name": "경로 점 95",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20902,7 +20838,6 @@
 		}, {
 			"id": "8b73df4e-5625-58ae-a109-09627afffa8c",
 			"name": "경로 점 96",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20914,7 +20849,6 @@
 		}, {
 			"id": "eacd3479-3ecd-5715-a136-4155bbbd50ca",
 			"name": "경로 점 97",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20926,7 +20860,6 @@
 		}, {
 			"id": "a75fc134-1b90-5bbc-bc0b-4430c765204d",
 			"name": "경로 점 98",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20938,7 +20871,6 @@
 		}, {
 			"id": "40e9a4d7-854a-5b5d-af5e-f48546ca59b1",
 			"name": "경로 점 99",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20950,7 +20882,6 @@
 		}, {
 			"id": "1acb791a-1bf4-54c6-ac25-5e951ff01c12",
 			"name": "경로 점 100",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20962,7 +20893,6 @@
 		}, {
 			"id": "625b35d2-c29c-5579-81d8-ff5a45ae4172",
 			"name": "경로 점 101",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20974,7 +20904,6 @@
 		}, {
 			"id": "f230fd00-2f75-573b-bf25-592b5f5fbc99",
 			"name": "경로 점 102",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20986,7 +20915,6 @@
 		}, {
 			"id": "a1a9e6e0-7b5f-584e-ae3b-1fd3392faab2",
 			"name": "경로 점 103",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20998,7 +20926,6 @@
 		}, {
 			"id": "598f91ca-6389-5f51-9f8a-323d7971a9c6",
 			"name": "경로 점 104",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21010,7 +20937,6 @@
 		}, {
 			"id": "a1e1fbd9-5cfa-594b-b994-0748fad2db13",
 			"name": "경로 점 105",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21022,7 +20948,6 @@
 		}, {
 			"id": "dea06ea2-2314-5736-9816-dc97e2ea786d",
 			"name": "경로 점 106",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21034,7 +20959,6 @@
 		}, {
 			"id": "ab3f219d-0e2b-551b-b656-263b8f1ac460",
 			"name": "경로 점 107",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21046,7 +20970,6 @@
 		}, {
 			"id": "e120cfd8-2d5e-50c2-b18d-69c39cac0873",
 			"name": "경로 점 108",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21058,7 +20981,6 @@
 		}, {
 			"id": "e5ccb6ba-0704-5bac-bc62-01084416a844",
 			"name": "경로 점 109",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21070,7 +20992,6 @@
 		}, {
 			"id": "b29b4fb2-2924-5dff-9580-1716aa2941b0",
 			"name": "경로 점 110",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21082,7 +21003,6 @@
 		}, {
 			"id": "866ac6c9-054e-5d57-bb39-2e32839c407d",
 			"name": "경로 점 111",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21094,7 +21014,6 @@
 		}, {
 			"id": "8195242a-44f2-54a7-bbb2-077d7d145d50",
 			"name": "경로 점 112",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21106,7 +21025,6 @@
 		}, {
 			"id": "4705f929-8699-5e95-bf33-3f46bd2a2898",
 			"name": "경로 점 113",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21118,7 +21036,6 @@
 		}, {
 			"id": "cbec1e6b-7c38-5e8a-b4ca-2a27ba86b7f9",
 			"name": "경로 점 114",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21130,7 +21047,6 @@
 		}, {
 			"id": "31dc620f-f564-5ef7-be25-d21eb193bb67",
 			"name": "경로 점 115",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21142,7 +21058,6 @@
 		}, {
 			"id": "5684a3a3-ad6e-58fb-9e1a-51269a39668a",
 			"name": "경로 점 116",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21154,7 +21069,6 @@
 		}, {
 			"id": "1215418e-c6c1-5290-b491-fb72efae3c97",
 			"name": "경로 점 117",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21166,7 +21080,6 @@
 		}, {
 			"id": "87cf2cdd-d108-569c-9beb-5b1eecd1aea2",
 			"name": "경로 점 118",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21178,7 +21091,6 @@
 		}, {
 			"id": "674ef365-0096-5003-95c2-9ac2bf508835",
 			"name": "경로 점 119",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21190,7 +21102,6 @@
 		}, {
 			"id": "2fc7462f-39b9-5eab-9c48-ef8a6310c03d",
 			"name": "경로 점 120",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21202,7 +21113,6 @@
 		}, {
 			"id": "c241c953-cb2b-58e8-836c-872f7a044c8f",
 			"name": "경로 점 121",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21214,7 +21124,6 @@
 		}, {
 			"id": "eef18ef0-392e-5f43-bb97-d37997d81414",
 			"name": "경로 점 122",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21226,7 +21135,6 @@
 		}, {
 			"id": "d17b0393-abb2-5a50-b6ce-b973ff0a6407",
 			"name": "경로 점 123",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21238,7 +21146,6 @@
 		}, {
 			"id": "b3ee1e54-f9e4-5cc6-987d-48d2b162fc47",
 			"name": "경로 점 124",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21250,7 +21157,6 @@
 		}, {
 			"id": "141933e8-cc34-5d4e-a456-dc7eca793459",
 			"name": "경로 점 125",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21262,7 +21168,6 @@
 		}, {
 			"id": "655589ad-548a-5661-87fc-04d64a46bd30",
 			"name": "경로 점 126",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21274,7 +21179,6 @@
 		}, {
 			"id": "7b448abf-3cb1-54dc-8a4e-0de028dfab06",
 			"name": "경로 점 127",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21286,7 +21190,6 @@
 		}, {
 			"id": "1f0e20e6-1b97-5f9c-9fc6-87d0bd04d0f2",
 			"name": "경로 점 128",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21298,7 +21201,6 @@
 		}, {
 			"id": "3fe8f555-dd73-5ae7-ad3a-25dca6a8fb12",
 			"name": "경로 점 129",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21310,7 +21212,6 @@
 		}, {
 			"id": "dea62758-9103-54f1-8b77-7970066bb7e1",
 			"name": "경로 점 130",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21335,6 +21236,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21351,15 +21253,16 @@
 							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
 						},
 						"volume": 0.16,
+						"pitch": 1.0,
 						"looping": true,
 						"autoPlay": true,
-						"attenuationDistances": [80.0, 700.0]
+						"attenuationDistances": [80.0, 700.0],
+						"volumeAtMaxDistance": 0.0
 					}
 				}]
 		}, {
 			"id": "dd8b27e9-86e1-51f2-85f9-a80adad1f8ab",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21373,13 +21276,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "c84a61a3-3aec-5c5a-a096-72ec9fde38bb",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21393,13 +21298,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "ef38d128-a2fc-533e-a6a6-55cba1c08e23",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21413,7 +21320,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21432,6 +21342,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21445,7 +21356,6 @@
 		}, {
 			"id": "2ba668bd-a165-52f4-9b7b-639f41c26ebd",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21459,13 +21369,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "c5c4e083-53fe-5091-b52e-d2942346cf7a",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21479,13 +21391,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "d6c211cd-04dc-55d2-8237-ad619e43d774",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21499,7 +21413,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21518,6 +21435,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21531,7 +21449,6 @@
 		}, {
 			"id": "8ff7c296-e418-5057-8041-e4f4d40bc8d3",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21545,13 +21462,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "ed46a243-9755-5f33-97e3-b839a20a7822",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21565,13 +21484,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "b5322dad-b6ae-5be0-b291-c2f1f888dd28",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21585,7 +21506,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21604,6 +21528,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21617,7 +21542,6 @@
 		}, {
 			"id": "d7e17b10-6f32-5457-97bb-93a413017edf",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21631,13 +21555,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "3357fcfc-4aea-5b01-b233-2856eadf3f22",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21651,13 +21577,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "658dad2f-33ea-5a5d-80c0-502760944f5d",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21671,7 +21599,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21690,6 +21621,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21703,7 +21635,6 @@
 		}, {
 			"id": "afb05271-20f3-5510-9611-884cbc3ce764",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21717,13 +21648,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "9725d986-2f44-5ccb-9247-7ac203860467",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21737,13 +21670,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "1d3b7715-4d89-526c-a3fe-aeae26b8c7b8",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21757,7 +21692,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21776,6 +21714,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21789,7 +21728,6 @@
 		}, {
 			"id": "5baea360-aabb-57e2-97c9-856662c42bb2",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21803,13 +21741,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "f8fb5de8-176b-508a-afc0-8ce8ab1ea4ff",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21823,13 +21763,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "8f5dbeba-4ea6-5501-8879-1a7eebd1ec49",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21843,7 +21785,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21862,6 +21807,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21875,7 +21821,6 @@
 		}, {
 			"id": "d604359f-010f-5adb-87d0-9551e6ae4b43",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21889,13 +21834,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "aa056153-2f95-5388-9e79-7752ac0fb05d",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21909,13 +21856,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "927d4856-9427-5dcd-ad8c-c80e45326fa0",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21929,7 +21878,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -21948,6 +21900,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -21961,7 +21914,6 @@
 		}, {
 			"id": "e27c303d-42cb-52ab-b478-941416bd3438",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21975,13 +21927,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "4329576a-4f34-5b0b-b63e-eb9f03f9779e",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -21995,13 +21949,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "17526178-bf51-5703-8453-ee806a07342f",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22015,7 +21971,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -22034,6 +21993,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -22047,7 +22007,6 @@
 		}, {
 			"id": "2a3e4749-036a-5599-b822-2624dcede0ad",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22061,13 +22020,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "16127cac-4bf8-5e5d-b2b0-00bf4bce7f63",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22081,13 +22042,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "3f3d7b1f-0f20-5eca-8a5a-aa81a1e5088f",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22101,7 +22064,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -22120,6 +22086,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -22133,7 +22100,6 @@
 		}, {
 			"id": "7d0cb671-1ead-540c-a8d4-baa444c5157a",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22147,13 +22113,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "9de813d4-e91c-5afb-99c4-30a2dcf2006b",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22167,13 +22135,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "e26da2d0-27ec-51a0-abc9-ab2f90c8b45f",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22187,7 +22157,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -22206,6 +22179,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -22219,7 +22193,6 @@
 		}, {
 			"id": "a69d0302-0100-52ef-9315-749de9528e1c",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22233,13 +22206,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "30dd1103-5b7e-5c29-8088-cfaf6039b4e0",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22253,13 +22228,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "6f1880e2-82ba-54bf-b852-523d996d95ca",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22273,7 +22250,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -22292,6 +22272,7 @@
 					"fields": {
 						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -22305,7 +22286,6 @@
 		}, {
 			"id": "42395690-2be5-5f3b-aa1c-08ba179f5b13",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22319,13 +22299,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "ba587d75-6613-5e47-874e-f411fb77a50d",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22339,13 +22321,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "a7823bde-d908-52fb-9f74-df96238361fd",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22359,7 +22343,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -22407,7 +22394,6 @@
 		}, {
 			"id": "66c676c1-65ca-5098-b510-76213e7fb4f2",
 			"name": "경로 점 01",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22419,7 +22405,6 @@
 		}, {
 			"id": "063d76de-0f5b-5229-a251-ef96ec401f74",
 			"name": "경로 점 02",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22431,7 +22416,6 @@
 		}, {
 			"id": "13e2a805-65c0-5827-9a0d-bf188de2732d",
 			"name": "경로 점 03",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22443,7 +22427,6 @@
 		}, {
 			"id": "3dd88207-67df-51dc-a3c4-b82820d57040",
 			"name": "경로 점 04",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22455,7 +22438,6 @@
 		}, {
 			"id": "9e4844e2-3105-5ab7-b76b-0df96649b4f5",
 			"name": "경로 점 05",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22467,7 +22449,6 @@
 		}, {
 			"id": "e654ee51-3484-579d-998b-c49c209fecd3",
 			"name": "경로 점 06",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22479,7 +22460,6 @@
 		}, {
 			"id": "4d1a1361-3ee6-5d77-8d6a-5cb8d6a95f16",
 			"name": "경로 점 07",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22491,7 +22471,6 @@
 		}, {
 			"id": "d6eb55a5-4f92-5c68-b47d-925fa1083204",
 			"name": "경로 점 08",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22503,7 +22482,6 @@
 		}, {
 			"id": "110b470d-ed92-5ee8-b4c6-23818274b09d",
 			"name": "경로 점 09",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22515,7 +22493,6 @@
 		}, {
 			"id": "e614305f-c4c1-5d79-8542-3b5a03d39b98",
 			"name": "경로 점 10",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22527,7 +22504,6 @@
 		}, {
 			"id": "4281ed99-183e-5d66-958a-49c41658133d",
 			"name": "경로 점 11",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22539,7 +22515,6 @@
 		}, {
 			"id": "ec970c2c-9590-5caa-929a-b3f24f9513d4",
 			"name": "경로 점 12",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22551,7 +22526,6 @@
 		}, {
 			"id": "74c8f760-85c8-54fb-9ce0-4cc624adf191",
 			"name": "경로 점 13",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22563,7 +22537,6 @@
 		}, {
 			"id": "bb1bd587-f71d-56bd-8a8f-cfb5d4681ebb",
 			"name": "경로 점 14",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22575,7 +22548,6 @@
 		}, {
 			"id": "0d957cb7-769f-5acd-84b4-ce8639346a15",
 			"name": "경로 점 15",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22587,7 +22559,6 @@
 		}, {
 			"id": "e668d0ac-986e-5eb9-9bf2-7365932d0f09",
 			"name": "경로 점 16",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22599,7 +22570,6 @@
 		}, {
 			"id": "20cd5d05-e555-5197-9fdc-a23fa3718420",
 			"name": "경로 점 17",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22611,7 +22581,6 @@
 		}, {
 			"id": "e5adb7ac-a3b7-51da-aaae-55a551e0aa57",
 			"name": "경로 점 18",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22623,7 +22592,6 @@
 		}, {
 			"id": "3807c17e-cb98-5b37-9778-87158323ae4d",
 			"name": "경로 점 19",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22635,7 +22603,6 @@
 		}, {
 			"id": "4ae51f90-ad49-553e-bcc6-e0d731ab0090",
 			"name": "경로 점 20",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22647,7 +22614,6 @@
 		}, {
 			"id": "397de648-0474-5872-804b-c9ad12598db4",
 			"name": "경로 점 21",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22659,7 +22625,6 @@
 		}, {
 			"id": "1c5663bb-62f4-5249-b75d-5ad58accb281",
 			"name": "경로 점 22",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22671,7 +22636,6 @@
 		}, {
 			"id": "5c66665b-9f04-58f3-adce-75e08dd07312",
 			"name": "경로 점 23",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22683,7 +22647,6 @@
 		}, {
 			"id": "6c9e2eb2-e46a-599c-8f55-79c6eff18a87",
 			"name": "경로 점 24",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22695,7 +22658,6 @@
 		}, {
 			"id": "d3c87101-ef76-5615-a089-0da9307bc701",
 			"name": "경로 점 25",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22707,7 +22669,6 @@
 		}, {
 			"id": "b75b2a22-6647-5704-8177-0ef042c52e9a",
 			"name": "경로 점 26",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22719,7 +22680,6 @@
 		}, {
 			"id": "2af9d333-915f-5546-8849-7a3950ba41dd",
 			"name": "경로 점 27",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22731,7 +22691,6 @@
 		}, {
 			"id": "53e452ee-b40d-5394-8293-283ae5ff52e3",
 			"name": "경로 점 28",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22743,7 +22702,6 @@
 		}, {
 			"id": "c793e825-783d-504f-8040-d5473aec9a55",
 			"name": "경로 점 29",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22755,7 +22713,6 @@
 		}, {
 			"id": "25200a4c-7bc9-5b54-b4c0-7da33c419836",
 			"name": "경로 점 30",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22767,7 +22724,6 @@
 		}, {
 			"id": "559840f4-a81d-5be3-9e7b-e5b6d8d73742",
 			"name": "경로 점 31",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22779,7 +22735,6 @@
 		}, {
 			"id": "656a3838-e617-5bd5-b15e-9d4497b1f399",
 			"name": "경로 점 32",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22791,7 +22746,6 @@
 		}, {
 			"id": "326cc0b6-b486-5369-85c3-716a92f20a05",
 			"name": "경로 점 33",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22803,7 +22757,6 @@
 		}, {
 			"id": "b19d44fb-31f8-56eb-a544-6de557ae900d",
 			"name": "경로 점 34",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22815,7 +22768,6 @@
 		}, {
 			"id": "2e63c9bb-4271-5059-b0e0-fa1e91bf9811",
 			"name": "경로 점 35",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22827,7 +22779,6 @@
 		}, {
 			"id": "4660889e-4a21-5b0e-8d20-6873a7c043f2",
 			"name": "경로 점 36",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22839,7 +22790,6 @@
 		}, {
 			"id": "2f248699-eab4-5476-936f-6368702843d1",
 			"name": "경로 점 37",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22851,7 +22801,6 @@
 		}, {
 			"id": "debe76c7-3963-5f3e-81b3-1c8ebe4a4abf",
 			"name": "경로 점 38",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22863,7 +22812,6 @@
 		}, {
 			"id": "4c9319fc-f9f3-51ec-adaa-a4053b504e24",
 			"name": "경로 점 39",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22888,6 +22836,7 @@
 					"fields": {
 						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -22904,15 +22853,16 @@
 							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
 						},
 						"volume": 0.16,
+						"pitch": 1.0,
 						"looping": true,
 						"autoPlay": true,
-						"attenuationDistances": [80.0, 700.0]
+						"attenuationDistances": [80.0, 700.0],
+						"volumeAtMaxDistance": 0.0
 					}
 				}]
 		}, {
 			"id": "1ee8655b-0c5d-5d18-a664-be2a70dddedc",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22926,13 +22876,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "c84b8d64-a8fc-59ed-91af-0a7ee3dc2b7f",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22946,13 +22898,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "57026f74-f493-5c8c-9430-77a7a9747811",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22966,7 +22920,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -22985,6 +22942,7 @@
 					"fields": {
 						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -22998,7 +22956,6 @@
 		}, {
 			"id": "f2a65b6d-a33e-5927-9daf-b8297fa6ea16",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23012,13 +22969,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "69b46a0b-44a9-5996-9017-04bf12a17f9a",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23032,13 +22991,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "19e0df3e-c49b-5610-801b-d51831ff7579",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23052,7 +23013,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -23071,6 +23035,7 @@
 					"fields": {
 						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -23084,7 +23049,6 @@
 		}, {
 			"id": "bf2ef40b-b5a3-5148-b7a7-592daa71443d",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23098,13 +23062,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "a772e7ee-6bec-539c-9d6d-382a60ef607b",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23118,13 +23084,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "53cad65a-f90d-5e2f-9ddf-8bfc3af6f435",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23138,7 +23106,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -23157,6 +23128,7 @@
 					"fields": {
 						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -23170,7 +23142,6 @@
 		}, {
 			"id": "990a6772-9701-5275-adfb-500e18958b20",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23184,13 +23155,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "4005f5a1-e295-5d58-b0e2-bf316fce16c0",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23204,13 +23177,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "2bdefb4a-add8-5dc0-a12e-7ea909d4b081",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23224,7 +23199,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -23243,6 +23221,7 @@
 					"fields": {
 						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -23256,7 +23235,6 @@
 		}, {
 			"id": "62a086a4-f0f7-5bb1-8dbb-c8850aa81f1d",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23270,13 +23248,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "38433457-ecf8-5bea-b6d9-48c8fe3b7c64",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23290,13 +23270,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "929de37b-08a6-5864-ad01-9ce197bd418c",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23310,7 +23292,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -23329,6 +23314,7 @@
 					"fields": {
 						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -23342,7 +23328,6 @@
 		}, {
 			"id": "ed74282b-8660-5686-a42b-4b37f29ad868",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23356,13 +23341,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "a2e62c67-ae50-5f35-9205-9db8a06363c9",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23376,13 +23363,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "3368cbf3-097a-5349-89c4-92cf319418a0",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23396,7 +23385,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -23444,7 +23436,6 @@
 		}, {
 			"id": "fb6cf0cf-feba-5225-aff9-8c2b5aade22b",
 			"name": "경로 점 01",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23456,7 +23447,6 @@
 		}, {
 			"id": "9cc380d4-f262-5bc7-9417-8a5c61259021",
 			"name": "경로 점 02",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23468,7 +23458,6 @@
 		}, {
 			"id": "eb17b183-ea95-5b9d-a431-442d6d50ada3",
 			"name": "경로 점 03",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23480,7 +23469,6 @@
 		}, {
 			"id": "92bbad4d-2d66-5f43-a009-35a6faaa8b1e",
 			"name": "경로 점 04",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23492,7 +23480,6 @@
 		}, {
 			"id": "d23cac74-ebe5-585d-9aaa-fde95ef2a782",
 			"name": "경로 점 05",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23504,7 +23491,6 @@
 		}, {
 			"id": "be6993cd-ff71-5ac6-bd13-80afb15db8f3",
 			"name": "경로 점 06",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23516,7 +23502,6 @@
 		}, {
 			"id": "2e400fe2-9cc1-5659-bc6b-a04cfa4efd54",
 			"name": "경로 점 07",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23528,7 +23513,6 @@
 		}, {
 			"id": "b8f27ac0-3247-5622-9649-8c1a0685b7d5",
 			"name": "경로 점 08",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23540,7 +23524,6 @@
 		}, {
 			"id": "748516b1-a5fe-5ba2-8eda-da7c5471e822",
 			"name": "경로 점 09",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23552,7 +23535,6 @@
 		}, {
 			"id": "ec4cdead-ef20-5c65-abb5-14cea6e3489f",
 			"name": "경로 점 10",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23564,7 +23546,6 @@
 		}, {
 			"id": "7bc18903-0d94-57fb-907d-f29883f5dc29",
 			"name": "경로 점 11",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23576,7 +23557,6 @@
 		}, {
 			"id": "decd9701-9b9d-51cc-a3e9-0c6af79ff9fe",
 			"name": "경로 점 12",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23588,7 +23568,6 @@
 		}, {
 			"id": "ae48eaf4-a9d5-5b5f-9d5f-74ecf3b74245",
 			"name": "경로 점 13",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23600,7 +23579,6 @@
 		}, {
 			"id": "c619c441-a6d3-51ee-9657-fe038fb9f875",
 			"name": "경로 점 14",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23612,7 +23590,6 @@
 		}, {
 			"id": "00c2bcc9-7f56-5784-b837-ab3cb192485b",
 			"name": "경로 점 15",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23624,7 +23601,6 @@
 		}, {
 			"id": "968fb05f-11a5-5ad8-9481-ddc79d897801",
 			"name": "경로 점 16",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23636,7 +23612,6 @@
 		}, {
 			"id": "b77a9c16-de4e-5729-a4c7-1df404671cd6",
 			"name": "경로 점 17",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23648,7 +23623,6 @@
 		}, {
 			"id": "7261c8a6-95e4-5a93-af41-19408a208a40",
 			"name": "경로 점 18",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23660,7 +23634,6 @@
 		}, {
 			"id": "1c594ab9-ca90-56a2-a38f-9c9deee9392e",
 			"name": "경로 점 19",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23672,7 +23645,6 @@
 		}, {
 			"id": "15709f66-fd42-5c6e-aaab-56d6e99be7ea",
 			"name": "경로 점 20",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23684,7 +23656,6 @@
 		}, {
 			"id": "57a916f2-a55e-5a47-a047-97b440ede0da",
 			"name": "경로 점 21",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23696,7 +23667,6 @@
 		}, {
 			"id": "04194ef2-873b-5b31-a463-2aac6dc1c387",
 			"name": "경로 점 22",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23708,7 +23678,6 @@
 		}, {
 			"id": "4f664757-9b78-5125-b8af-b56d1201f206",
 			"name": "경로 점 23",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23720,7 +23689,6 @@
 		}, {
 			"id": "cb8ea11c-b74f-53e4-b0e0-ca1b891aef17",
 			"name": "경로 점 24",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23732,7 +23700,6 @@
 		}, {
 			"id": "d7923662-a0bd-5f02-8efd-25a54ffe4b48",
 			"name": "경로 점 25",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23744,7 +23711,6 @@
 		}, {
 			"id": "b5670849-c8f2-56ea-b709-7d91d6d9a887",
 			"name": "경로 점 26",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23756,7 +23722,6 @@
 		}, {
 			"id": "dcc39839-086e-56d2-a002-2d0607429ba0",
 			"name": "경로 점 27",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23768,7 +23733,6 @@
 		}, {
 			"id": "3c9e93a5-c0b7-5295-883c-0836111310c9",
 			"name": "경로 점 28",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23780,7 +23744,6 @@
 		}, {
 			"id": "aefba393-f53e-56da-8f32-34ecbbfa1c54",
 			"name": "경로 점 29",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23792,7 +23755,6 @@
 		}, {
 			"id": "8530039c-fa75-5740-bee2-50817593a59a",
 			"name": "경로 점 30",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23804,7 +23766,6 @@
 		}, {
 			"id": "c74b20a0-ef19-5989-9c21-5e5a323e8615",
 			"name": "경로 점 31",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23816,7 +23777,6 @@
 		}, {
 			"id": "4fec3b1d-09c6-542b-b37d-9436a0140c7b",
 			"name": "경로 점 32",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23828,7 +23788,6 @@
 		}, {
 			"id": "ed4832f7-3e36-5edd-97c2-0678e672fd8f",
 			"name": "경로 점 33",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23840,7 +23799,6 @@
 		}, {
 			"id": "6735db35-2245-561d-a771-ef549665615b",
 			"name": "경로 점 34",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23852,7 +23810,6 @@
 		}, {
 			"id": "f4cc5934-0608-5e43-aa61-7df932cd74f2",
 			"name": "경로 점 35",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23864,7 +23821,6 @@
 		}, {
 			"id": "8959cb54-a7eb-563e-bd01-d0edad13ff48",
 			"name": "경로 점 36",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23876,7 +23832,6 @@
 		}, {
 			"id": "8fb61640-0e22-589b-9597-a1d4369a0682",
 			"name": "경로 점 37",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23888,7 +23843,6 @@
 		}, {
 			"id": "e80316a7-5491-58f6-8799-798df3a80440",
 			"name": "경로 점 38",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23900,7 +23854,6 @@
 		}, {
 			"id": "cb19ced7-169c-5158-89f0-906d0bcf322f",
 			"name": "경로 점 39",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23912,7 +23865,6 @@
 		}, {
 			"id": "6a18eaa9-da7a-5e8f-8621-a1f3d76d83aa",
 			"name": "경로 점 40",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23937,6 +23889,7 @@
 					"fields": {
 						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -23953,15 +23906,16 @@
 							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
 						},
 						"volume": 0.16,
+						"pitch": 1.0,
 						"looping": true,
 						"autoPlay": true,
-						"attenuationDistances": [80.0, 700.0]
+						"attenuationDistances": [80.0, 700.0],
+						"volumeAtMaxDistance": 0.0
 					}
 				}]
 		}, {
 			"id": "a3cd516a-1865-5756-823b-cbfc2b892dc3",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23975,13 +23929,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "174423e9-0178-5d3f-91e5-e73c6671b7d1",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23995,13 +23951,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "fbb07346-b943-53d8-b8f9-c6dbd50a17f4",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24015,7 +23973,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -24034,6 +23995,7 @@
 					"fields": {
 						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -24047,7 +24009,6 @@
 		}, {
 			"id": "c574b16e-13f5-5b55-9e45-a4c4f9799972",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24061,13 +24022,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "aab5d3b0-2278-5f6b-b072-ec6af7adf94a",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24081,13 +24044,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "15fe0e86-03ef-5a16-8c6e-7e1dbf175c2f",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24101,7 +24066,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -24120,6 +24088,7 @@
 					"fields": {
 						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -24133,7 +24102,6 @@
 		}, {
 			"id": "e341c841-13a7-54b1-b7e7-f894145b67a1",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24147,13 +24115,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "0d2a89b5-c009-5633-8f91-77e9258721b9",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24167,13 +24137,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "86d50452-da20-58bc-9a5f-5ba8b13e82e3",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24187,7 +24159,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -24206,6 +24181,7 @@
 					"fields": {
 						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -24219,7 +24195,6 @@
 		}, {
 			"id": "3737a459-1290-5a27-bc9f-f7c205d764f2",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24233,13 +24208,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "dd033e92-4967-5e74-9d41-cf914a81d763",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24253,13 +24230,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "c900cd9a-0f1b-57ed-9266-90893c05277c",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24273,7 +24252,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -24292,6 +24274,7 @@
 					"fields": {
 						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -24305,7 +24288,6 @@
 		}, {
 			"id": "3e03fdc2-2bda-5be3-91f3-325201d3430f",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24319,13 +24301,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "f0b0688f-6a9d-5395-b907-3cb9d304274c",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24339,13 +24323,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "356b2182-3d36-59c1-a0d8-c0a605ca0ab6",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24359,7 +24345,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -24378,6 +24367,7 @@
 					"fields": {
 						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
 						"animationMethod": 1,
+						"duration": 1.0,
 						"maxSpeed": 900.0,
 						"easing": 0,
 						"loop": 1,
@@ -24391,7 +24381,6 @@
 		}, {
 			"id": "c43f6279-67a2-5f3d-bfb6-89e92c329473",
 			"name": "Head",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24405,13 +24394,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "cc82f9b0-770c-5ac1-ba41-f90320f69517",
 			"name": "Trail",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24425,13 +24416,15 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "7161ee2d-d3a3-56d8-aec3-d895c6a318ed",
 			"name": "Arc",
-			"children": [],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24445,7 +24438,10 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -24459,12 +24455,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
-					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
-					"targetName": "Ambient Sound",
-					"component": "SoundEmitterContentComponent",
-					"field": "identityOwner",
-					"value": "f6cfe7f9-36e1-4509-bdac-3f89f72a7ee1"
-				}, {
 					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
 					"targetName": "Ambient Sound",
 					"component": "SoundEmitterContentComponent",
@@ -24488,6 +24478,12 @@
 					"component": "SoundEmitterContentComponent",
 					"field": "maxDistance",
 					"value": 1000.0
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "identityOwner",
+					"value": "f6cfe7f9-36e1-4509-bdac-3f89f72a7ee1"
 				}, {
 					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
 					"targetName": "Ambient Sound",
@@ -24509,12 +24505,6 @@
 					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
 					"targetName": "Ambient Sound",
 					"component": "SoundEmitterContentComponent",
-					"field": "identityOwner",
-					"value": "f997abce-eae0-4d0b-a79c-5679e9293151"
-				}, {
-					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
-					"targetName": "Ambient Sound",
-					"component": "SoundEmitterContentComponent",
 					"field": "asset",
 					"value": "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_Loop_01.wav"
 				}, {
@@ -24535,6 +24525,12 @@
 					"component": "SoundEmitterContentComponent",
 					"field": "maxDistance",
 					"value": 1000.0
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "identityOwner",
+					"value": "f997abce-eae0-4d0b-a79c-5679e9293151"
 				}, {
 					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
 					"targetName": "Ambient Sound",

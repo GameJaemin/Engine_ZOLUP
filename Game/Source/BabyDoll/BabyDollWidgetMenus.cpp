@@ -86,7 +86,9 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     playerUi->Load();
     SettingsMenu::ApplyDisplay(*playerUi, true);
     // Editor/test sessions keep their explicit input profile on initialization.
-    if (contentScene && contentScene->testing) {
+    // A floor change (arrivalPending) continues the run, so it keeps the
+    // player's saved settings (Settings.json) instead of the map's profile.
+    if (contentScene && contentScene->testing && !arrivalPending) {
       playerUi->soloControls = soloControls;
       playerUi->soloWasd = freeMove;
       playerUi->bindings = inputAdapter.keys;
