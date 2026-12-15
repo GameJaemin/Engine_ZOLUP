@@ -1,0 +1,502 @@
+{
+	"rootObject": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
+	"objects": [
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
+			"name": "Cable Spark",
+			"children": [
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c120",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c121",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c122",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c123",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c124",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c125",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c126",
+				"f39818a1-b6d8-4b7c-9d10-aa0741c9c127",
+				"fbc355e0-599b-504e-aa24-d5d9fa9b911f",
+				"de1e4b13-049e-58ea-9603-be4c740b105b",
+				"edef7dab-7d05-5165-8594-788c53f94826",
+				"e15c3b58-0a04-572d-95e3-fbeea25304c2",
+				"001ac458-45cf-5cc3-b0bc-18beb06abab3",
+				"7b7685d1-cb75-5353-8213-3d85273177c7",
+				"abb18f9c-3349-5550-90e4-260361f7c0a8",
+				"257c593d-42cd-514f-9209-fed0c0b8a76b"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"playAudioOnBurst": true,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/CableSpark.particle.json"
+						}
+					}
+				},
+				{
+					"type": "AudioComponent",
+					"fields": {
+						"clip": {
+							"path": "Game/Content/VFX/CableElectric/CableDischarge.wav"
+						},
+						"volume": 0.85,
+						"attenuationDistances": [175, 950]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c120",
+			"name": "Surface Point 1",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-10,
+							1.9,
+							1.432824
+						],
+						"rotationQuaternion": [
+							-0.7191071,
+							0.1242843,
+							0.1332786,
+							0.6705782
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c121",
+			"name": "Surface Point 2",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-8,
+							-10.5618981,
+							0.3425492
+						],
+						"rotationQuaternion": [
+							-0.9393474,
+							0.0483409,
+							0.148778,
+							0.3052125
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c122",
+			"name": "Surface Point 3",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-3,
+							4.5935757,
+							3.4259652
+						],
+						"rotationQuaternion": [
+							-0.7207116,
+							0.077924,
+							0.0821147,
+							0.6839297
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c123",
+			"name": "Surface Point 4",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1,
+							-4.4676042,
+							-0.5139479
+						],
+						"rotationQuaternion": [
+							-0.8658935,
+							0.0087262,
+							0.0151142,
+							0.4999238
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c124",
+			"name": "Surface Point 5",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1,
+							-13.9889313,
+							2.1265497
+						],
+						"rotationQuaternion": [
+							-0.9657893,
+							-0.0174656,
+							-0.0675346,
+							0.2497701
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c125",
+			"name": "Surface Point 6",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							6,
+							1.2190594,
+							1.0631034
+						],
+						"rotationQuaternion": [
+							-0.7397348,
+							-0.1036566,
+							-0.1171625,
+							0.6544621
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c126",
+			"name": "Surface Point 7",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							8,
+							-9.5794329,
+							0.0233269
+						],
+						"rotationQuaternion": [
+							-0.9239574,
+							-0.0623282,
+							-0.1712454,
+							0.336293
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c127",
+			"name": "Surface Point 8",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							12,
+							-3.4402381,
+							-0.4059674
+						],
+						"rotationQuaternion": [
+							-0.8295162,
+							-0.1101764,
+							-0.1763191,
+							0.5183393
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "fbc355e0-599b-504e-aa24-d5d9fa9b911f",
+			"name": "Surface Point 9",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-5.75,
+							1.9,
+							1.432824
+						],
+						"rotationQuaternion": [
+							-0.7191071,
+							0.1242843,
+							0.1332786,
+							0.6705782
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "de1e4b13-049e-58ea-9603-be4c740b105b",
+			"name": "Surface Point 10",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-3.75,
+							-10.5618981,
+							0.3425492
+						],
+						"rotationQuaternion": [
+							-0.9393474,
+							0.0483409,
+							0.148778,
+							0.3052125
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "edef7dab-7d05-5165-8594-788c53f94826",
+			"name": "Surface Point 11",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1.25,
+							4.5935757,
+							3.4259652
+						],
+						"rotationQuaternion": [
+							-0.7207116,
+							0.077924,
+							0.0821147,
+							0.6839297
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "e15c3b58-0a04-572d-95e3-fbeea25304c2",
+			"name": "Surface Point 12",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							3.25,
+							-4.4676042,
+							-0.5139479
+						],
+						"rotationQuaternion": [
+							-0.8658935,
+							0.0087262,
+							0.0151142,
+							0.4999238
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "001ac458-45cf-5cc3-b0bc-18beb06abab3",
+			"name": "Surface Point 13",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							5.25,
+							-13.9889313,
+							2.1265497
+						],
+						"rotationQuaternion": [
+							-0.9657893,
+							-0.0174656,
+							-0.0675346,
+							0.2497701
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "7b7685d1-cb75-5353-8213-3d85273177c7",
+			"name": "Surface Point 14",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							10.25,
+							1.2190594,
+							1.0631034
+						],
+						"rotationQuaternion": [
+							-0.7397348,
+							-0.1036566,
+							-0.1171625,
+							0.6544621
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "abb18f9c-3349-5550-90e4-260361f7c0a8",
+			"name": "Surface Point 15",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							12.25,
+							-9.5794329,
+							0.0233269
+						],
+						"rotationQuaternion": [
+							-0.9239574,
+							-0.0623282,
+							-0.1712454,
+							0.336293
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "257c593d-42cd-514f-9209-fed0c0b8a76b",
+			"name": "Surface Point 16",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							16.25,
+							-3.4402381,
+							-0.4059674
+						],
+						"rotationQuaternion": [
+							-0.8295162,
+							-0.1101764,
+							-0.1763191,
+							0.5183393
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		}
+	]
+}

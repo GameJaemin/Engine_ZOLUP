@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_LargeCargo",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_LargeCargo",
+    "source": "../../../Intermediate/AssetPipeline/B1F_LargeCargo/B1F_LargeCargo_Source.blend",
+    "originalSource": "Collection \"대형 화물\" of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_LargeCargo",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LargeCargo\\B1F_LargeCargo_Source.blend",
+      "sha256": "94aa432d4b38a3ed7467dde88302b4fbbd53b5e20e5d6b27ce75934933d4d545"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_LargeCargo\\conversion-ufi45ehe",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_LargeCargo",
+  "warnings": [],
+  "sourceMeshes": [
+    {
+      "name": "Cargo_SE_03",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Cargo_SE_02",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Cargo_SE_01",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Cargo_N_03",
+      "kind": "static",
+      "vertices": 320
+    },
+    {
+      "name": "Cargo_N_02.001",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Cargo_N_02",
+      "kind": "static",
+      "vertices": 312
+    },
+    {
+      "name": "Cargo_N_01",
+      "kind": "static",
+      "vertices": 320
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Storage crate | braced shared mesh.052_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "Storage crate | braced shared mesh.052_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "Storage crate | plain shared mesh.067_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "Storage crate | plain shared mesh.067_Part1",
+        "kind": "static"
+      }
+    ],
+    "vertices": 2472,
+    "triangles": 1140,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": []
+  },
+  "files": {
+    "AssetDefinition.json": "0e24ef482957247677fddadec26c200bceb577f595a47117b7459baa173198c7",
+    "B1F_LargeCargo.bin": "e6a10d53962353f76b786421f80a4cfd8c03d01f2633f0c54a33bc14b22e7d69",
+    "B1F_LargeCargo.gltf": "3659a163526aaed05697fae554f3e9344cb223eb5f81dd33646ae5933384389d",
+    "Textures/Texture0.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
+    "Textures/Texture1.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
+    "Textures/Texture2.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531"
+  }
+}

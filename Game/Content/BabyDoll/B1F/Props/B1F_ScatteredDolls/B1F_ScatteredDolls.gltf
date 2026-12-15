@@ -1,0 +1,832 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_B1F_ToyArm | scattered",
+      "scale": [
+        0.5,
+        0.4999999701976776,
+        0.4999999701976776
+      ],
+      "translation": [
+        0.002472400199621916,
+        0.05791555717587471,
+        -0.025183066725730896
+      ]
+    },
+    {
+      "children": [
+        0
+      ],
+      "name": "흩어진 인형 | arm | move group",
+      "rotation": [
+        -0.678851306438446,
+        0.1618160456418991,
+        0.15720608830451965,
+        0.698758065700531
+      ],
+      "scale": [
+        3.8318397998809814,
+        3.8318395614624023,
+        3.8318395614624023
+      ],
+      "translation": [
+        -13.384773254394531,
+        0.17928558588027954,
+        -4.279221534729004
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_B1F_ToyArm | scattered.002",
+      "scale": [
+        0.5,
+        0.4999999701976776,
+        0.4999999701976776
+      ],
+      "translation": [
+        0.002962351543828845,
+        0.05887396261096001,
+        0.024429837241768837
+      ]
+    },
+    {
+      "children": [
+        2
+      ],
+      "name": "흩어진 인형 | arm | move group.002",
+      "rotation": [
+        0.7068151831626892,
+        -0.11463355273008347,
+        0.11776111274957657,
+        0.6880434155464172
+      ],
+      "scale": [
+        3.8318397998809814,
+        3.8318397998809814,
+        3.8318397998809814
+      ],
+      "translation": [
+        -22.826122283935547,
+        0.20610064268112183,
+        -15.308123588562012
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_B1F_ToyArm | scattered.004",
+      "scale": [
+        0.5,
+        0.4999999701976776,
+        0.4999999701976776
+      ],
+      "translation": [
+        0.002783603733405471,
+        0.05695619434118271,
+        -0.026265837252140045
+      ]
+    },
+    {
+      "children": [
+        4
+      ],
+      "name": "흩어진 인형 | arm | move group.004",
+      "rotation": [
+        -0.13747650384902954,
+        -0.7141615152359009,
+        -0.6705484986305237,
+        0.14641809463500977
+      ],
+      "scale": [
+        3.8318397998809814,
+        3.8318400382995605,
+        3.8318397998809814
+      ],
+      "translation": [
+        -0.6240044832229614,
+        0.1726224273443222,
+        0.2742118835449219
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_B1F_ToyArm | scattered.005",
+      "scale": [
+        0.5000000596046448,
+        0.5,
+        0.5
+      ],
+      "translation": [
+        0.00262957694940269,
+        0.05673520267009735,
+        -0.02680785395205021
+      ]
+    },
+    {
+      "children": [
+        6
+      ],
+      "name": "흩어진 인형 | arm | move group.005",
+      "rotation": [
+        -0.15713554620742798,
+        -0.7148544192314148,
+        -0.6597768068313599,
+        0.17025314271450043
+      ],
+      "scale": [
+        3.8318397998809814,
+        3.8318400382995605,
+        3.8318397998809814
+      ],
+      "translation": [
+        -18.311580657958984,
+        0.16920001804828644,
+        -29.627134323120117
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_B1F_ToyArm | scattered.006",
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "translation": [
+        -0.027993692085146904,
+        0.05828295275568962,
+        -0.0006108289235271513
+      ]
+    },
+    {
+      "children": [
+        8
+      ],
+      "name": "흩어진 인형 | arm | move group.006",
+      "rotation": [
+        -0.3287980556488037,
+        -0.35222795605659485,
+        0.5979371070861816,
+        0.6405456066131592
+      ],
+      "scale": [
+        3.8318397998809814,
+        3.8318395614624023,
+        3.8318400382995605
+      ],
+      "translation": [
+        -7.324433326721191,
+        0.18632352352142334,
+        -31.06964874267578
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_B1F_ToyArm | scattered.009",
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "translation": [
+        0.00021961331367492676,
+        -1.7928134184330702e-05,
+        -0.0004531443119049072
+      ]
+    },
+    {
+      "children": [
+        10
+      ],
+      "name": "흩어진 인형 | arm | move group.009",
+      "rotation": [
+        0,
+        -0.6887884140014648,
+        0,
+        0.7249624729156494
+      ],
+      "scale": [
+        3.8318397998809814,
+        3.8318397998809814,
+        3.8318397998809814
+      ],
+      "translation": [
+        12.056848526000977,
+        0.0029996694065630436,
+        -12.778624534606934
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "SM_B1F_ToyHead | scattered",
+      "scale": [
+        0.5000000596046448,
+        0.5,
+        0.5000000596046448
+      ],
+      "translation": [
+        0.006540386471897364,
+        0.06356368213891983,
+        0.04768206179141998
+      ]
+    },
+    {
+      "children": [
+        12
+      ],
+      "name": "흩어진 인형 | head | move group",
+      "rotation": [
+        0.13494127988815308,
+        -0.6845139861106873,
+        0.7042945623397827,
+        0.13115133345127106
+      ],
+      "scale": [
+        4.194808483123779,
+        4.194808483123779,
+        4.1948089599609375
+      ],
+      "translation": [
+        -9.524868965148926,
+        0.46028533577919006,
+        -19.989641189575195
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "SM_B1F_ToyHead | scattered.002",
+      "scale": [
+        0.5000000596046448,
+        0.5000000596046448,
+        0.5000001192092896
+      ],
+      "translation": [
+        0.06817208230495453,
+        0.05401873588562012,
+        -0.011318178847432137
+      ]
+    },
+    {
+      "children": [
+        14
+      ],
+      "name": "흩어진 인형 | head | move group.002",
+      "rotation": [
+        -0.7167465686798096,
+        0.6534317135810852,
+        -0.17995862662792206,
+        0.16406169533729553
+      ],
+      "scale": [
+        4.194808483123779,
+        4.1948089599609375,
+        4.194808483123779
+      ],
+      "translation": [
+        4.164207458496094,
+        0.6139302849769592,
+        -4.324976921081543
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "SM_B1F_ToyHead | scattered.004",
+      "scale": [
+        0.5,
+        0.4999999701976776,
+        0.5
+      ],
+      "translation": [
+        -0.06773655116558075,
+        0.05097951740026474,
+        -0.009391781874001026
+      ]
+    },
+    {
+      "children": [
+        16
+      ],
+      "name": "흩어진 인형 | head | move group.004",
+      "rotation": [
+        0.2412460446357727,
+        0.22375601530075073,
+        0.6923583745956421,
+        0.642163097858429
+      ],
+      "scale": [
+        4.194808483123779,
+        4.194808483123779,
+        4.194808483123779
+      ],
+      "translation": [
+        -25.18490982055664,
+        0.6023223996162415,
+        -38.09511184692383
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "SM_B1F_ToyHead | scattered.006",
+      "scale": [
+        0.5000000596046448,
+        0.4999999701976776,
+        0.5000000596046448
+      ],
+      "translation": [
+        5.823373794555664e-05,
+        -0.00010794901754707098,
+        -0.004973376169800758
+      ]
+    },
+    {
+      "children": [
+        18
+      ],
+      "name": "흩어진 인형 | head | move group.006",
+      "rotation": [
+        0,
+        0.012860061600804329,
+        0,
+        0.9999173283576965
+      ],
+      "scale": [
+        4.194808483123779,
+        4.194808483123779,
+        4.194808483123779
+      ],
+      "translation": [
+        -2.6040282249450684,
+        0.0029999525286257267,
+        -21.735614776611328
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "SM_B1F_ToyLeg | scattered.003",
+      "scale": [
+        0.5,
+        0.5000000596046448,
+        0.5000000596046448
+      ],
+      "translation": [
+        0.0006873756647109985,
+        -6.244261749088764e-05,
+        0.0008640885353088379
+      ]
+    },
+    {
+      "children": [
+        20
+      ],
+      "name": "흩어진 인형 | leg | move group.003",
+      "rotation": [
+        0,
+        0.21000365912914276,
+        0,
+        0.9777005910873413
+      ],
+      "scale": [
+        4.202710151672363,
+        4.202710151672363,
+        4.202710151672363
+      ],
+      "translation": [
+        -6.998325824737549,
+        0.002995709888637066,
+        -14.337838172912598
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "SM_B1F_ToyLeg | scattered.005",
+      "scale": [
+        0.5000000596046448,
+        0.5000000596046448,
+        0.5000001192092896
+      ],
+      "translation": [
+        0.0027305514086037874,
+        0.05469033867120743,
+        0.04344302788376808
+      ]
+    },
+    {
+      "children": [
+        22
+      ],
+      "name": "흩어진 인형 | leg | move group.005",
+      "rotation": [
+        0.6189141273498535,
+        0.3785032629966736,
+        -0.4494238793849945,
+        0.5212472677230835
+      ],
+      "scale": [
+        4.202710151672363,
+        4.202710151672363,
+        4.202710151672363
+      ],
+      "translation": [
+        6.642484188079834,
+        0.44236117601394653,
+        -28.016881942749023
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "M_B1F_ToyArm",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    },
+    {
+      "name": "M_B1F_ToyHead",
+      "normalTexture": {
+        "index": 3
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 5
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        }
+      }
+    },
+    {
+      "name": "M_B1F_ToyLeg",
+      "normalTexture": {
+        "index": 6
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 8
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_B1F_ToyArm_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_B1F_ToyHead_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "SM_B1F_ToyLeg_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    },
+    {
+      "sampler": 0,
+      "source": 6
+    },
+    {
+      "sampler": 0,
+      "source": 7
+    },
+    {
+      "sampler": 0,
+      "source": 8
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyArm_Normal",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyArm_ORM",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyArm_BaseColor",
+      "uri": "Textures/Texture2.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyHead_Normal",
+      "uri": "Textures/Texture3.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyHead_ORM",
+      "uri": "Textures/Texture4.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyHead_BaseColor",
+      "uri": "Textures/Texture5.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyLeg_Normal",
+      "uri": "Textures/Texture6.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyLeg_ORM",
+      "uri": "Textures/Texture7.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyLeg_BaseColor",
+      "uri": "Textures/Texture8.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 636,
+      "max": [
+        0.05253118276596069,
+        0.22969067096710205,
+        0.048430901020765305
+      ],
+      "min": [
+        -0.05253251641988754,
+        3.598218972911127e-05,
+        -0.046446237713098526
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 636,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 636,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 2550,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 1156,
+      "max": [
+        0.13085095584392548,
+        0.2099989950656891,
+        0.11692889779806137
+      ],
+      "min": [
+        -0.13106490671634674,
+        0.00021587804076261818,
+        -0.09680340439081192
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 1156,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 1156,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 4350,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 820,
+      "max": [
+        0.06172327324748039,
+        0.1999979019165039,
+        0.08539485931396484
+      ],
+      "min": [
+        -0.06123722344636917,
+        0.00012688424612861127,
+        -0.0847896859049797
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 820,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 820,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 2700,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 7632,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7632,
+      "byteOffset": 7632,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5088,
+      "byteOffset": 15264,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5100,
+      "byteOffset": 20352,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13872,
+      "byteOffset": 25452,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13872,
+      "byteOffset": 39324,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9248,
+      "byteOffset": 53196,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 8700,
+      "byteOffset": 62444,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9840,
+      "byteOffset": 71144,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9840,
+      "byteOffset": 80984,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 6560,
+      "byteOffset": 90824,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5400,
+      "byteOffset": 97384,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 102784,
+      "uri": "B1F_ScatteredDolls.bin"
+    }
+  ]
+}

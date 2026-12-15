@@ -1,0 +1,657 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "Barricade_Crate_01",
+      "rotation": [
+        0,
+        0.7246243953704834,
+        0,
+        0.6891440153121948
+      ],
+      "scale": [
+        1.100000023841858,
+        1,
+        1
+      ],
+      "translation": [
+        -11.781474113464355,
+        0,
+        -8.818977355957031
+      ],
+      "children": [
+        8,
+        9
+      ]
+    },
+    {
+      "name": "Barricade_Crate_02",
+      "rotation": [
+        0,
+        0.7844189405441284,
+        0,
+        0.6202313303947449
+      ],
+      "scale": [
+        0.8000000715255737,
+        0.6000000238418579,
+        0.75
+      ],
+      "translation": [
+        -11.815837860107422,
+        1,
+        -8.76857852935791
+      ],
+      "children": [
+        10,
+        11
+      ]
+    },
+    {
+      "name": "Barricade_Crate_03",
+      "rotation": [
+        0,
+        0.7345017790794373,
+        0,
+        0.6786068081855774
+      ],
+      "scale": [
+        1.149999976158142,
+        0.8999999761581421,
+        1.100000023841858
+      ],
+      "translation": [
+        -11.806968688964844,
+        0,
+        -10.018763542175293
+      ],
+      "children": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "Barricade_Crate_04",
+      "rotation": [
+        0,
+        0.6050652861595154,
+        0,
+        0.7961758971214294
+      ],
+      "scale": [
+        0.6000000238418579,
+        0.5,
+        0.6000000238418579
+      ],
+      "translation": [
+        -11.884697914123535,
+        0.8999999761581421,
+        -10.167880058288574
+      ],
+      "children": [
+        14,
+        15
+      ]
+    },
+    {
+      "name": "Barricade_Crate_05",
+      "rotation": [
+        0,
+        0.8748907446861267,
+        0,
+        0.48432040214538574
+      ],
+      "scale": [
+        1.0499999523162842,
+        1.25,
+        1
+      ],
+      "translation": [
+        -11.79333782196045,
+        0,
+        -11.39168643951416
+      ],
+      "children": [
+        16,
+        17
+      ]
+    },
+    {
+      "name": "Barricade_Crate_06",
+      "rotation": [
+        0,
+        0.7333376407623291,
+        0,
+        0.6798646450042725
+      ],
+      "scale": [
+        1,
+        1,
+        1.0999999046325684
+      ],
+      "translation": [
+        -11.82431697845459,
+        0,
+        -12.662567138671875
+      ],
+      "children": [
+        18,
+        19
+      ]
+    },
+    {
+      "name": "Barricade_Crate_07",
+      "rotation": [
+        0,
+        0.7078900933265686,
+        0,
+        0.7063226103782654
+      ],
+      "scale": [
+        0.8999999761581421,
+        0.8999999761581421,
+        0.8999999761581421
+      ],
+      "translation": [
+        -11.770743370056152,
+        1,
+        -12.663183212280273
+      ],
+      "children": [
+        20,
+        21
+      ]
+    },
+    {
+      "name": "Barricade_Crate_08",
+      "rotation": [
+        0,
+        0.6746281385421753,
+        0,
+        0.7381577491760254
+      ],
+      "scale": [
+        0.550000011920929,
+        0.699999988079071,
+        0.699999988079071
+      ],
+      "translation": [
+        -11.918611526489258,
+        0,
+        -13.56525707244873
+      ],
+      "children": [
+        22,
+        23
+      ]
+    },
+    {
+      "name": "Barricade_Crate_01_Part0",
+      "mesh": 0
+    },
+    {
+      "name": "Barricade_Crate_01_Part1",
+      "mesh": 1
+    },
+    {
+      "name": "Barricade_Crate_02_Part0",
+      "mesh": 2
+    },
+    {
+      "name": "Barricade_Crate_02_Part1",
+      "mesh": 3
+    },
+    {
+      "name": "Barricade_Crate_03_Part0",
+      "mesh": 2
+    },
+    {
+      "name": "Barricade_Crate_03_Part1",
+      "mesh": 3
+    },
+    {
+      "name": "Barricade_Crate_04_Part0",
+      "mesh": 0
+    },
+    {
+      "name": "Barricade_Crate_04_Part1",
+      "mesh": 1
+    },
+    {
+      "name": "Barricade_Crate_05_Part0",
+      "mesh": 0
+    },
+    {
+      "name": "Barricade_Crate_05_Part1",
+      "mesh": 1
+    },
+    {
+      "name": "Barricade_Crate_06_Part0",
+      "mesh": 2
+    },
+    {
+      "name": "Barricade_Crate_06_Part1",
+      "mesh": 3
+    },
+    {
+      "name": "Barricade_Crate_07_Part0",
+      "mesh": 0
+    },
+    {
+      "name": "Barricade_Crate_07_Part1",
+      "mesh": 1
+    },
+    {
+      "name": "Barricade_Crate_08_Part0",
+      "mesh": 2
+    },
+    {
+      "name": "Barricade_Crate_08_Part1",
+      "mesh": 3
+    }
+  ],
+  "materials": [
+    {
+      "name": "Storage | Shipping crate boards",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    },
+    {
+      "name": "Storage | Dark stained Fab timber",
+      "normalTexture": {
+        "index": 3
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 5
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Storage crate | braced shared mesh.052_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Storage crate | braced shared mesh.052_Part1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "Storage crate | plain shared mesh.067_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "Storage crate | plain shared mesh.067_Part1",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 12,
+            "NORMAL": 13,
+            "TEXCOORD_0": 14
+          },
+          "indices": 15,
+          "material": 1
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "Wall_Normal",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Wall_ORM",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "Wall_BaseColor",
+      "uri": "Textures/Texture2.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 48,
+      "max": [
+        0.4537259340286255,
+        0.9534332752227783,
+        0.4968354105949402
+      ],
+      "min": [
+        -0.4537259340286255,
+        0.04104183241724968,
+        -0.4390822649002075
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 72,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 1200,
+      "max": [
+        0.4999999701976776,
+        1,
+        0.5
+      ],
+      "min": [
+        -0.4999999701976776,
+        0,
+        -0.5
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 1200,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 1200,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 1656,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 24,
+      "max": [
+        0.41087961196899414,
+        0.9414101243019104,
+        0.41289594769477844
+      ],
+      "min": [
+        -0.41087961196899414,
+        0.05163853242993355,
+        -0.41289594769477844
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 24,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 36,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 12,
+      "componentType": 5126,
+      "count": 1200,
+      "max": [
+        0.5,
+        1,
+        0.5
+      ],
+      "min": [
+        -0.5,
+        0,
+        -0.5
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 13,
+      "componentType": 5126,
+      "count": 1200,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 14,
+      "componentType": 5126,
+      "count": 1200,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 15,
+      "componentType": 5123,
+      "count": 1656,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 576,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 576,
+      "byteOffset": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 384,
+      "byteOffset": 1152,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 144,
+      "byteOffset": 1536,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14400,
+      "byteOffset": 1680,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14400,
+      "byteOffset": 16080,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9600,
+      "byteOffset": 30480,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3312,
+      "byteOffset": 40080,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 43392,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 288,
+      "byteOffset": 43680,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 192,
+      "byteOffset": 43968,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 72,
+      "byteOffset": 44160,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14400,
+      "byteOffset": 44232,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14400,
+      "byteOffset": 58632,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9600,
+      "byteOffset": 73032,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3312,
+      "byteOffset": 82632,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 85944,
+      "uri": "B1F_BarricadeCrates.bin"
+    }
+  ]
+}

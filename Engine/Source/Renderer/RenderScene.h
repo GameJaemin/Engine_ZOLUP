@@ -124,8 +124,8 @@ public:
 	void RemoveSkyboxComponent(SkyboxComponent* component);
 
 private:
-	/** Sketch 전에 큐브맵 준비에 처음 성공한 활성 후보를 등록 순서대로 찾아 지정한 레이어에 적용한다. 후보가 없으면 단색 배경을 사용한다. */
-	void PrepareBackground(std::uint8_t layer) const;
+	/** Sketch 전에 큐브맵 준비에 처음 성공한 활성 후보를 등록 순서대로 찾아 지정한 레이어에 적용한다. 후보가 없으면 backgroundColor(RGB, 0~1)로 채운다. */
+	void PrepareBackground(const Vector3& backgroundColor, std::uint8_t layer) const;
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<SkyboxComponent*> skyboxComponents;
@@ -205,8 +205,10 @@ private:
 		float secondsUntilNextBurst = 0.0f;
 		// 마지막 Burst 뒤 흐른 시간(초)이다. 아직 터진 적이 없으면 비어 있다.
 		std::optional<float> secondsSinceLastBurst;
-		// 이번 프레임에 Burst를 내보내면 true다. 시뮬레이션하는 레이어에서만 의미가 있다.
-		bool burstsThisFrame = false;
+		// 시뮬레이션하는 레이어에서 이번 Burst에 내보낼 개수다. 0이면 방출하지 않는다.
+		int burstCountThisFrame = 0;
+		// 마지막 Burst가 강한 Burst였으면 true다. 섬광 세기와 연결 방출 개수를 고를 때 쓴다.
+		bool lastBurstStrong = false;
 		// ResetParticleSimulation을 불렀으면 true다. 다음 PrepareParticleBuffers가 이 버퍼를 해제하고 새로 만든다.
 		bool needsRebuild = false;
 	};
@@ -228,6 +230,10 @@ private:
 	 * 양수가 아니면(같은 프레임의 다음 레이어, 일시정지) 상태를 그대로 둔다. Burst가 아니거나 Emitting이 꺼진 방출기는 타이머를 멈춘다.
 	 */
 	void UpdateParticleBursts(float deltaSeconds);
+	/** component의 burstSource 항목을 찾는다. 같은 World의 독립 Burst 방출기가 아니면(연결 방출기 포함) nullptr이다. */
+	const ParticleBufferEntry* FindParticleBurstSource(const ParticleSystemComponent& component) const;
+	/** countOverride가 양수면 그 개수를, 아니면 settings의 개수 범위에서 고른 개수를 반환한다. */
+	int PickBurstCount(const ParticleSettings& settings, int countOverride);
 
 	/** settings의 두 간격 사이에서 다음 Burst까지의 시간(초)을 고른다. */
 	float PickBurstInterval(const ParticleSettings& settings);
@@ -235,7 +241,7 @@ private:
 	/**
 	 * 버퍼를 만든 방출기를 등록 순서대로 computeSlots에서 칸을 받아 지정한 레이어에 그린다. 칸을 받지 못한 방출기는 경고 후 그리지 않는다.
 	 * deltaSeconds(초)가 양수면 이번 레이어에서 시뮬레이션 칸을 켜고, 아니면 칸을 끄고 그리기만 한다.
-	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 burstsThisFrame인 프레임에 burstCount개를 한꺼번에 내보낸다.
+	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 UpdateParticleBursts가 확정한 개수를 한꺼번에 내보낸다.
 	 * view.hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
 	 * 쓰지 않은 칸은 부르는 쪽이 computeSlots.DisableUnused로 끈다.
 	 */

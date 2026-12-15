@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_Lamps",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_Lamps",
+    "source": "../../../Intermediate/AssetPipeline/B1F_Lamps/B1F_Lamps_Source.blend",
+    "originalSource": "Collection \"조명\" meshes (6 green enamel pendant lamps, filament curves as meshes, cables); lights go to the map as PointLight of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_Lamps",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Lamps\\B1F_Lamps_Source.blend",
+      "sha256": "cb16161cac743ecf276ce280ef6466afcb090de62734679889dfcb5e7fb4f475"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Lamps\\conversion-tcpj8nal",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Lamps",
+  "warnings": [
+    "Filament support: doubleSided is not represented by the engine material",
+    "Green_Enamel: doubleSided is not represented by the engine material",
+    "Green_Enamel: optional material extensions are not represented by the engine material",
+    "Green_Enamel_Bulb_Glass: doubleSided is not represented by the engine material",
+    "Green_Enamel_Bulb_Glass_Off: doubleSided is not represented by the engine material",
+    "Green_Enamel_Off: doubleSided is not represented by the engine material",
+    "Green_Enamel_Off: optional material extensions are not represented by the engine material",
+    "M_Lamp_Cable: doubleSided is not represented by the engine material",
+    "Warm tungsten filament: doubleSided is not represented by the engine material",
+    "Warm tungsten filament: optional material extensions are not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Tungsten coil.018_Mesh",
+      "kind": "static",
+      "vertices": 1250
+    },
+    {
+      "name": "Tungsten coil.015_Mesh",
+      "kind": "static",
+      "vertices": 1250
+    },
+    {
+      "name": "Tungsten coil.012_Mesh",
+      "kind": "static",
+      "vertices": 1250
+    },
+    {
+      "name": "Tungsten coil.009_Mesh",
+      "kind": "static",
+      "vertices": 1250
+    },
+    {
+      "name": "Tungsten coil.006_Mesh",
+      "kind": "static",
+      "vertices": 1250
+    },
+    {
+      "name": "Tungsten coil.002_Mesh",
+      "kind": "static",
+      "vertices": 1250
+    },
+    {
+      "name": "Lamp_Cable_B1F_06",
+      "kind": "static",
+      "vertices": 16
+    },
+    {
+      "name": "Lamp_Cable_B1F_05",
+      "kind": "static",
+      "vertices": 16
+    },
+    {
+      "name": "Lamp_Cable_B1F_04",
+      "kind": "static",
+      "vertices": 16
+    },
+    {
+      "name": "Lamp_Cable_B1F_03",
+      "kind": "static",
+      "vertices": 16
+    },
+    {
+      "name": "Lamp_Cable_B1F_02",
+      "kind": "static",
+      "vertices": 16
+    },
+    {
+      "name": "Lamp_Cable_B1F_01",
+      "kind": "static",
+      "vertices": 16
+    },
+    {
+      "name": "Lamp_B1F_06",
+      "kind": "static",
+      "vertices": 1203
+    },
+    {
+      "name": "Lamp_B1F_05",
+      "kind": "static",
+      "vertices": 1203
+    },
+    {
+      "name": "Lamp_B1F_04",
+      "kind": "static",
+      "vertices": 1203
+    },
+    {
+      "name": "Lamp_B1F_03",
+      "kind": "static",
+      "vertices": 1203
+    },
+    {
+      "name": "Lamp_B1F_02",
+      "kind": "static",
+      "vertices": 1203
+    },
+    {
+      "name": "Lamp_B1F_01",
+      "kind": "static",
+      "vertices": 1203
+    },
+    {
+      "name": "Filament lead.037_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.036_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.031_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.030_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.025_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.024_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.019_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.018_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.013_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.012_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.005_Mesh",
+      "kind": "static",
+      "vertices": 30
+    },
+    {
+      "name": "Filament lead.004_Mesh",
+      "kind": "static",
+      "vertices": 30
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Filament lead_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "Filament lead.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "Tungsten coil_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "tripo_mesh_d9b332f8_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "tripo_mesh_d9b332f8_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "Filament lead.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "Filament lead.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "Tungsten coil.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 8,
+        "name": "Filament lead.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 9,
+        "name": "Filament lead.005_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 10,
+        "name": "Tungsten coil.002_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 11,
+        "name": "tripo_mesh_d9b332f8_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 12,
+        "name": "tripo_mesh_d9b332f8_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 13,
+        "name": "Filament lead.006_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 14,
+        "name": "Filament lead.007_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 15,
+        "name": "Tungsten coil.003_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 16,
+        "name": "Filament lead.008_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 17,
+        "name": "Filament lead.009_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 18,
+        "name": "Tungsten coil.004_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 19,
+        "name": "Filament lead.010_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 20,
+        "name": "Filament lead.011_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 21,
+        "name": "Tungsten coil.005_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 22,
+        "name": "SM_Lamp_Cable_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 11562,
+    "triangles": 20120,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "Filament support: doubleSided is not represented by the engine material",
+      "Green_Enamel: doubleSided is not represented by the engine material",
+      "Green_Enamel: optional material extensions are not represented by the engine material",
+      "Green_Enamel_Bulb_Glass: doubleSided is not represented by the engine material",
+      "Green_Enamel_Bulb_Glass_Off: doubleSided is not represented by the engine material",
+      "Green_Enamel_Off: doubleSided is not represented by the engine material",
+      "Green_Enamel_Off: optional material extensions are not represented by the engine material",
+      "M_Lamp_Cable: doubleSided is not represented by the engine material",
+      "Warm tungsten filament: doubleSided is not represented by the engine material",
+      "Warm tungsten filament: optional material extensions are not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "7a42a5a36252ebafee6cd731561c24f21406c77b53e839c955589a10fef36549",
+    "B1F_Lamps.bin": "b2e92b7fccf08026ed26ab9d000f127349746b439ece5b42a7fd38ac579e6b1b",
+    "B1F_Lamps.gltf": "6abd6667116d9ccd3693984b5be130cdde03c1cb6c0d898796767959b66f10b9",
+    "Textures/Texture0.png": "c60747cfe8158fab9b0b790229f5ed664cf4398879beee4f8d2a6f53673a5e09",
+    "Textures/Texture1.png": "ac158abfba90c609c17d2687988f5f9eb80a32577ccb95d6170572929a3f23a9",
+    "Textures/Texture2.png": "8ac497664daf91172e75074c6d68a5d59057fdfe39cc835d2deb3811c6769e7a",
+    "Textures/Texture3.png": "eba201fbb909b1ef9753c571ee12ef874923d06c59e0f8842ccbe42698808882"
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "Concrete_Pillar",
+      "translation": [
+        4.271050453186035,
+        0,
+        -9.478558540344238
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Concrete_Pillar.001",
+      "translation": [
+        4.271050453186035,
+        0,
+        -33.66027069091797
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "Concrete_Pillar.002",
+      "translation": [
+        -19.150272369384766,
+        0,
+        -9.478558540344238
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "M_Concrete_Pillar",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_Concrete_Pillar_Engine_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_Concrete_Pillar.002_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "B1F_Pillar_Image_2",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "B1F_Pillar_Image_1",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "B1F_Pillar_Image_0",
+      "uri": "Textures/Texture2.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1820,
+      "max": [
+        0.9296412467956543,
+        10.964482307434082,
+        0.9673401713371277
+      ],
+      "min": [
+        -0.9296412467956543,
+        -1.931180122483056e-07,
+        -0.9674148559570312
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1820,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1820,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 9756,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 2386,
+      "max": [
+        0.9296412467956543,
+        10.964482307434082,
+        0.9674148559570312
+      ],
+      "min": [
+        -0.9296412467956543,
+        0,
+        -0.9674148559570312
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 2386,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 2386,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 13554,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 21840,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 21840,
+      "byteOffset": 21840,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14560,
+      "byteOffset": 43680,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 19512,
+      "byteOffset": 58240,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 28632,
+      "byteOffset": 77752,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 28632,
+      "byteOffset": 106384,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 19088,
+      "byteOffset": 135016,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 27108,
+      "byteOffset": 154104,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 181212,
+      "uri": "B1F_ConcretePillars.bin"
+    }
+  ]
+}

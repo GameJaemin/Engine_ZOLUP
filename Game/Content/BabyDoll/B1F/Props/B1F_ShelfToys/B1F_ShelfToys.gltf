@@ -1,0 +1,745 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "ShelfDoll_01",
+      "rotation": [
+        -0.7318381667137146,
+        -0.6787805557250977,
+        0.04441564157605171,
+        0.0411955900490284
+      ],
+      "scale": [
+        2.0974044799804688,
+        2.097404718399048,
+        2.097404718399048
+      ],
+      "translation": [
+        -21.65484619140625,
+        1.8929197788238525,
+        -37.419654846191406
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "ShelfDoll_02",
+      "rotation": [
+        0.6832432746887207,
+        -0.21164217591285706,
+        0.21775799989700317,
+        0.6640539765357971
+      ],
+      "scale": [
+        2.0974044799804688,
+        2.097404718399048,
+        2.0974044799804688
+      ],
+      "translation": [
+        -26.049861907958984,
+        2.852755546569824,
+        -2.923920154571533
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "ShelfDoll_03",
+      "rotation": [
+        0.643823504447937,
+        0.3069330155849457,
+        -0.31580260396003723,
+        0.6257413029670715
+      ],
+      "scale": [
+        2.0974044799804688,
+        2.0974044799804688,
+        2.0974044799804688
+      ],
+      "translation": [
+        -1.229405403137207,
+        2.542755603790283,
+        -38.57123565673828
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_04",
+      "rotation": [
+        0,
+        -0.33020099997520447,
+        0,
+        0.9439106583595276
+      ],
+      "scale": [
+        1.9159198999404907,
+        1.9159198999404907,
+        1.9159198999404907
+      ],
+      "translation": [
+        -5.663972854614258,
+        1.2829310894012451,
+        -15.896374702453613
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_05",
+      "rotation": [
+        0.38868245482444763,
+        -0.5859937071800232,
+        0.6019811630249023,
+        0.3783596456050873
+      ],
+      "scale": [
+        1.9159200191497803,
+        1.9159200191497803,
+        1.9159200191497803
+      ],
+      "translation": [
+        -21.434595108032227,
+        2.7064523696899414,
+        -30.90555191040039
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_06",
+      "rotation": [
+        -0.26736605167388916,
+        0.6753408908843994,
+        0.6233075857162476,
+        0.28968551754951477
+      ],
+      "scale": [
+        1.9159196615219116,
+        1.9159197807312012,
+        1.9159198999404907
+      ],
+      "translation": [
+        -11.248351097106934,
+        2.391181230545044,
+        1.4459400177001953
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "ShelfDoll_07",
+      "rotation": [
+        -0.7340362668037415,
+        0.6691941618919373,
+        -0.08544883131980896,
+        0.07790058851242065
+      ],
+      "scale": [
+        2.097404718399048,
+        2.0974044799804688,
+        2.097404956817627
+      ],
+      "translation": [
+        -17.23467254638672,
+        2.598282814025879,
+        -11.670978546142578
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_08",
+      "rotation": [
+        -0.10789657384157181,
+        -0.7254904508590698,
+        -0.6695935130119324,
+        0.11690371483564377
+      ],
+      "scale": [
+        1.9159198999404907,
+        1.9159198999404907,
+        1.9159198999404907
+      ],
+      "translation": [
+        0.8814927339553833,
+        0.4441995918750763,
+        -2.3911192417144775
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_09",
+      "rotation": [
+        0.6653828620910645,
+        0.25887158513069153,
+        -0.2659342586994171,
+        0.647711455821991
+      ],
+      "scale": [
+        1.9159200191497803,
+        1.9159200191497803,
+        1.9159198999404907
+      ],
+      "translation": [
+        -26.69087791442871,
+        2.3964524269104004,
+        -27.634401321411133
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "ShelfDoll_10",
+      "rotation": [
+        0.6737765073776245,
+        0.30489596724510193,
+        -0.3620246648788452,
+        0.5674521327018738
+      ],
+      "scale": [
+        2.1013550758361816,
+        2.1013553142547607,
+        2.1013553142547607
+      ],
+      "translation": [
+        -18.505786895751953,
+        1.8133517503738403,
+        -38.54719161987305
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "ShelfDoll_11",
+      "rotation": [
+        0,
+        -0.2892981469631195,
+        0,
+        0.957239031791687
+      ],
+      "scale": [
+        2.1013550758361816,
+        2.1013550758361816,
+        2.1013550758361816
+      ],
+      "translation": [
+        -5.294559478759766,
+        1.592733383178711,
+        -11.295082092285156
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "ShelfDoll_12",
+      "rotation": [
+        0.3868517577648163,
+        -0.3526785671710968,
+        -0.6296479105949402,
+        0.5740270614624023
+      ],
+      "scale": [
+        2.0974044799804688,
+        2.0974044799804688,
+        2.0974044799804688
+      ],
+      "translation": [
+        -19.38845443725586,
+        2.598282814025879,
+        -32.387908935546875
+      ]
+    },
+    {
+      "mesh": 2,
+      "name": "ShelfDoll_13",
+      "rotation": [
+        0.4139813780784607,
+        0.5416679978370667,
+        -0.6431608200073242,
+        0.348653644323349
+      ],
+      "scale": [
+        2.10135555267334,
+        2.1013553142547607,
+        2.1013553142547607
+      ],
+      "translation": [
+        -19.818819046020508,
+        2.5133516788482666,
+        -28.961837768554688
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_14",
+      "rotation": [
+        -0.15325291454792023,
+        -0.6996878981590271,
+        -0.6797546744346619,
+        0.15774691104888916
+      ],
+      "scale": [
+        1.9159198999404907,
+        1.9159198999404907,
+        1.9159197807312012
+      ],
+      "translation": [
+        -2.426856756210327,
+        1.3692405223846436,
+        -23.017484664916992
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_15",
+      "rotation": [
+        0,
+        -0.7298212647438049,
+        0,
+        0.6836380958557129
+      ],
+      "scale": [
+        1.9159200191497803,
+        1.9159198999404907,
+        1.9159200191497803
+      ],
+      "translation": [
+        -3.6018521785736084,
+        2.292931079864502,
+        -22.991111755371094
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "ShelfDoll_16",
+      "rotation": [
+        0.7260642647743225,
+        -0.66192626953125,
+        -0.1376280039548874,
+        0.12547042965888977
+      ],
+      "scale": [
+        2.0974044799804688,
+        2.0974044799804688,
+        2.0974044799804688
+      ],
+      "translation": [
+        0.7165382504463196,
+        2.90828275680542,
+        0.1323084533214569
+      ]
+    },
+    {
+      "mesh": 1,
+      "name": "ShelfDoll_17",
+      "rotation": [
+        -0.35998860001564026,
+        0.6141202449798584,
+        0.5966246724128723,
+        0.3705449402332306
+      ],
+      "scale": [
+        1.9159202575683594,
+        1.9159201383590698,
+        1.9159198999404907
+      ],
+      "translation": [
+        0.6801996231079102,
+        1.6792405843734741,
+        -1.1164456605911255
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "M_B1F_ToyHead",
+      "normalTexture": {
+        "index": 0
+      },
+      "occlusionTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    },
+    {
+      "name": "M_B1F_ToyArm",
+      "normalTexture": {
+        "index": 3
+      },
+      "occlusionTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 5
+        },
+        "metallicRoughnessTexture": {
+          "index": 4
+        }
+      }
+    },
+    {
+      "name": "M_B1F_ToyLeg",
+      "normalTexture": {
+        "index": 6
+      },
+      "occlusionTexture": {
+        "index": 7
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 8
+        },
+        "metallicRoughnessTexture": {
+          "index": 7
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_B1F_ToyHead_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    },
+    {
+      "name": "SM_B1F_ToyArm_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1
+        }
+      ]
+    },
+    {
+      "name": "SM_B1F_ToyLeg_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 8,
+            "NORMAL": 9,
+            "TEXCOORD_0": 10
+          },
+          "indices": 11,
+          "material": 2
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    },
+    {
+      "sampler": 0,
+      "source": 6
+    },
+    {
+      "sampler": 0,
+      "source": 7
+    },
+    {
+      "sampler": 0,
+      "source": 8
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyHead_Normal",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyHead_ORM",
+      "uri": "Textures/Texture1.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyHead_BaseColor",
+      "uri": "Textures/Texture2.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyArm_Normal",
+      "uri": "Textures/Texture3.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyArm_ORM",
+      "uri": "Textures/Texture4.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyArm_BaseColor",
+      "uri": "Textures/Texture5.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyLeg_Normal",
+      "uri": "Textures/Texture6.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyLeg_ORM",
+      "uri": "Textures/Texture7.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_B1F_ToyLeg_BaseColor",
+      "uri": "Textures/Texture8.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1156,
+      "max": [
+        0.13085095584392548,
+        0.2099989950656891,
+        0.11692889779806137
+      ],
+      "min": [
+        -0.13106490671634674,
+        0.00021587804076261818,
+        -0.09680340439081192
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1156,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1156,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 4350,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 636,
+      "max": [
+        0.05253118276596069,
+        0.22969067096710205,
+        0.048430901020765305
+      ],
+      "min": [
+        -0.05253251641988754,
+        3.598218972911127e-05,
+        -0.046446237713098526
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 636,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 636,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 2550,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 8,
+      "componentType": 5126,
+      "count": 820,
+      "max": [
+        0.06172327324748039,
+        0.1999979019165039,
+        0.08539485931396484
+      ],
+      "min": [
+        -0.06123722344636917,
+        0.00012688424612861127,
+        -0.0847896859049797
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 9,
+      "componentType": 5126,
+      "count": 820,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 10,
+      "componentType": 5126,
+      "count": 820,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 11,
+      "componentType": 5123,
+      "count": 2700,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 13872,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13872,
+      "byteOffset": 13872,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9248,
+      "byteOffset": 27744,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 8700,
+      "byteOffset": 36992,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7632,
+      "byteOffset": 45692,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 7632,
+      "byteOffset": 53324,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5088,
+      "byteOffset": 60956,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5100,
+      "byteOffset": 66044,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9840,
+      "byteOffset": 71144,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9840,
+      "byteOffset": 80984,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 6560,
+      "byteOffset": 90824,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5400,
+      "byteOffset": 97384,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 102784,
+      "uri": "B1F_ShelfToys.bin"
+    }
+  ]
+}

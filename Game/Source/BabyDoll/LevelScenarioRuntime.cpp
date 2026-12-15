@@ -192,8 +192,13 @@ bool BabyDollApplication::InitializeScenario() {
   for (auto &p : space.groundPatches)
     config.floorHeights.push_back(p.startHeight);
   std::sort(config.floorHeights.begin(), config.floorHeights.end());
+  // A storey, not every walkable top: a raised stage or platform (the 1F photo
+  // zone stage, 22 cm) stays on the floor below it. Counted as its own floor
+  // it put everything above 22 cm on "another floor" (the glass elevator door
+  // Stitch must open, sounds, lamps).
   config.floorHeights.erase(
-      std::unique(config.floorHeights.begin(), config.floorHeights.end()),
+      std::unique(config.floorHeights.begin(), config.floorHeights.end(),
+                  [](float lower, float upper) { return upper - lower < 150.0f; }),
       config.floorHeights.end());
   // Prototype.json values the map's GameRulesComponent edits under the same key
   // (heart, sound, step rhythm, AI timing, hiding, camera, rear CCTV, caught).
@@ -1278,9 +1283,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       return true;
   }
   // Cutscene skip (Space / Enter while the view is locked). Every run that holds
-  // a shot is fast-forwarded to its end in this tick: shots and waits end, moves
-  // place Stitch on their goal. Flags, breaks, patrols and checkpoints still run
-  // in order, so the story state is the same as watching the cutscene.
+  // a shot is fast-forwarded in this tick: shots and waits end, moves with a
+  // shot place Stitch on their goal. Flags, breaks, patrols and checkpoints still
+  // run in order, so the story state is the same as watching the cutscene. The
+  // fast-forward stops at a plain move| (no shot): that walk is played.
   // Walk the scripted move to its end at once, with the same pathing and
   // collision as the watched move (never teleport into furniture).
   auto placeMonster = [&](Vector3 goal) {
@@ -1298,14 +1304,16 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       // No route (turning on the spot is not stuck): the watched move opens
       // the doors he is allowed through (the 1F entrance starts him behind
       // the glass elevator's locked door). Skipping swings them fully open at
-      // once; none left to open ends it.
+      // once; none left to open ends it. Door reach is measured on the floor
+      // plan: a door's position is its leaf centre, half a door height up
+      // (the taller 1F elevator door was out of reach in 3D, Stitch shut in).
       if (snap.movement.HasArrived() || !snap.movement.GetPath().empty() || !contentScene)
         continue;
       bool opened = false;
       for (auto &b : contentScene->gameplay) {
         if (!b.door || b.door->IsPassable() || StitchDoorBlocked(b) ||
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
-            PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
+            std::hypot(b.item.transform.position.x - from.x, b.item.transform.position.z - from.z) > 185.0f)
           continue;
         if (!b.door->state.targetOpen) {
           b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
@@ -1370,7 +1378,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // starts him behind the glass elevator's locked door. When he cannot
     // move, he opens the nearby doors he is allowed through, locked or not.
     // Content stepping waits out a locked cinematic (see the return below),
-    // so those doors are swung here until they let him through.
+    // so those doors are swung here until they let him through. Reach is on
+    // the floor plan (see placeMonster above).
     const bool stuck = !snap.movement.HasArrived() &&
                        PrototypeMath::Distance(from, brain->GetPosition()) < .01f;
     const bool contentWaits = s.cut > 0 || s.moveID == "radio.target";
@@ -1379,7 +1388,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       for (auto &b : contentScene->gameplay) {
         if (!b.door || b.door->IsPassable() || StitchDoorBlocked(b) ||
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
-            PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
+            std::hypot(b.item.transform.position.x - from.x, b.item.transform.position.z - from.z) > 185.0f)
           continue;
         if (stuck && !b.door->state.targetOpen) {
           b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
@@ -1511,6 +1520,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = true;
       } else if (op == "move") {
         s.moveID = where(a(1));
+        // A plain move (no shot of its own) is gameplay, not cutscene: the
+        // player walks while Stitch does. A skip ends before it, so Stitch
+        // walks there as when the cutscene is watched instead of appearing
+        // at its goal at once (TRG01_08: the table next to the stepped glass).
+        if (run.skipping && args.size() <= 2)
+          run.skipping = false;
         if (run.skipping) {
           placeMonster(point(s.moveID));
           s.scriptMonster = true;

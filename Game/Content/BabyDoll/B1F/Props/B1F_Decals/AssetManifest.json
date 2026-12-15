@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_Decals",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_Decals",
+    "source": "../../../Intermediate/AssetPipeline/B1F_Decals/B1F_Decals_Source.blend",
+    "originalSource": "Collection \"Quixel 데칼\" (alpha decals with opacity baked into base color alpha, basement stair) without the windup duck of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_Decals",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\B1F_Decals_Source.blend",
+      "sha256": "bbe32b49754c3c77a26987bad9d4c36f3f9ff638aaf6cacfd1af4cd81b18c5d0"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Decals\\conversion-ku5j_fov",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Decals",
+  "warnings": [
+    "B1F_StairLanding_LV01Tile: doubleSided is not represented by the engine material",
+    "BDV_Walnut_Shadow: doubleSided is not represented by the engine material",
+    "M_Decal_ConcreteDamage_Baked: doubleSided is not represented by the engine material",
+    "M_Decal_RoadDebris_Baked: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Decal_WallDamage_14",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_13",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_12",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_11",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_10",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_09",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_08",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_07",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_06",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_05",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_04",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_03",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_02.002",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_02.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_02",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_WallDamage_01",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_16.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_16",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_15.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_15",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_14",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_13",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_12",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_11",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_09",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_08.002",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_08.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_08",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_07",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_06",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.008",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.007",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.006",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.005",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.004",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.003",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.002",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_05",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_04",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_03",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_02.003",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_02.002",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_02.001",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_02",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Decal_RD_01",
+      "kind": "static",
+      "vertices": 4
+    },
+    {
+      "name": "Basement stair | tread 12",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 11",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 10",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 09",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 08",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 07",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 06",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 05",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 04",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 03",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 02",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | tread 01",
+      "kind": "static",
+      "vertices": 8
+    },
+    {
+      "name": "Basement stair | lower preview landing",
+      "kind": "static",
+      "vertices": 8
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "Basement stair | lower preview landing.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "Basement stair | tread 01_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "Basement stair | tread 02_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "Basement stair | tread 03_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "Basement stair | tread 04_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "Basement stair | tread 05_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "Basement stair | tread 06_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "Basement stair | tread 07_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 8,
+        "name": "Basement stair | tread 08_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 9,
+        "name": "Basement stair | tread 09_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 10,
+        "name": "Basement stair | tread 10_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 11,
+        "name": "Basement stair | tread 11_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 12,
+        "name": "Basement stair | tread 12_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 13,
+        "name": "SM_Decal_RoadDebris_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 14,
+        "name": "SM_Decal_RoadDebris.013_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 15,
+        "name": "SM_Decal_ConcreteDamage_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 324,
+    "triangles": 162,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "B1F_StairLanding_LV01Tile: doubleSided is not represented by the engine material",
+      "BDV_Walnut_Shadow: doubleSided is not represented by the engine material",
+      "M_Decal_ConcreteDamage_Baked: doubleSided is not represented by the engine material",
+      "M_Decal_RoadDebris_Baked: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "0bc030ab19546f285103839fe86da770a1f727d1c3be7b2d553498d1475b5d05",
+    "B1F_Decals.bin": "615ffff69a10b7400af9969011416f44b37ebc957fca542a76506922fc9fbe35",
+    "B1F_Decals.gltf": "17c0552d6edf25c76bfe436c4a1fbc7c04b335e5c5fab35d2ce731ce27bb828d",
+    "Textures/Texture0.png": "d5605cefea689be8308ebd7c7c1c57bf0f479e309b884a46887153cc985f3276",
+    "Textures/Texture1.png": "010eae95705aac2935bbbe4de17c001685597f703126928183be169f87a3576c",
+    "Textures/Texture2.png": "538797456f01d03d54be63ea3c235591e830c3abcdeacdbce7d655b6f8545586",
+    "Textures/Texture3.png": "069e364c2d7412e9e71fa04a8ed076c04562417f9efcdd14cfd009afb394590a",
+    "Textures/Texture4.png": "98937a65d03815b4e7ad031f168351e08ac8e2538ce6dbe88c6e8149cd6c056a",
+    "Textures/Texture5.png": "317484477e36e02a85beb914e6f0d9fc9038f7f8d7b2e40421a651f7bec915c2",
+    "Textures/Texture6.png": "9c171d824eb7b2c2f1d33264fa5c43333331e11239861e8af6a560232aa7e200"
+  }
+}

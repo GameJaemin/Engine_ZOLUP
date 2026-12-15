@@ -1,6 +1,8 @@
 #include "SubViewportImage.h"
 
 #include "AssetPreviewViewport.h"
+#include "Core/Math/Vector3.h"
+#include "PreviewScene.h"
 #include "SubViewport.h"
 
 #include <imgui.h>
@@ -11,6 +13,22 @@ namespace
 {
 	// 창 너비 중 미리보기 칸이 차지하는 비율이다.
 	constexpr float PreviewWidthRatio = 0.5f;
+
+	// 하늘을 끄면 배경 색 칸을 보인다. 하늘이 없을 때도 실제 배경이 색이므로 색 칸을 보인다.
+	void DrawPreviewBackgroundOptions(PreviewScene& scene, AssetPreviewViewport& viewport)
+	{
+		bool skyVisible = scene.IsSkyVisible();
+		if (ImGui::Checkbox("Sky", &skyVisible)) { scene.SetSkyVisible(skyVisible); }
+		if (skyVisible) { return; }
+
+		ImGui::SameLine();
+		const Vector3& color = viewport.GetBackgroundColor();
+		float values[3]{ color.x, color.y, color.z };
+		if (ImGui::ColorEdit3("Background", values, ImGuiColorEditFlags_NoInputs))
+		{
+			viewport.SetBackgroundColor(Vector3{ values[0], values[1], values[2] });
+		}
+	}
 }
 
 bool DrawSubViewportImage(SubViewport& viewport, std::uint32_t width, std::uint32_t height, const char* id)
@@ -43,11 +61,12 @@ void DrawAssetPreviewImage(AssetPreviewViewport& viewport, float width, float he
 	if (ImGui::IsItemHovered() && io.MouseWheel != 0.0f) { viewport.Zoom(io.MouseWheel); }
 }
 
-void DrawAssetPreviewPane(AssetPreviewViewport& viewport)
+void DrawAssetPreviewPane(PreviewScene& scene, AssetPreviewViewport& viewport)
 {
 	const float previewWidth = std::floor(ImGui::GetContentRegionAvail().x * PreviewWidthRatio);
 	if (ImGui::BeginChild("Preview", ImVec2{ previewWidth, 0.0f }))
 	{
+		DrawPreviewBackgroundOptions(scene, viewport);
 		const ImVec2 previewSize = ImGui::GetContentRegionAvail();
 		DrawAssetPreviewImage(viewport, previewSize.x, previewSize.y);
 	}

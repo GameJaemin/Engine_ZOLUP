@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "model": "Game/Content/BabyDoll/B1F/Props/B1F_CargoElevatorSideDoors/B1F_CargoElevatorSideDoors.gltf",
+  "classification": "static",
+  "clips": {
+    "B1F_Cargo_Doors_Open": {
+      "animationName": "B1F_Cargo_Doors_Open",
+      "durationSeconds": 1.8333333730697632
+    },
+    "B1F_Cargo_Doors_Ending_Close": {
+      "animationName": "B1F_Cargo_Doors_Ending_Close",
+      "durationSeconds": 2.5416667461395264
+    }
+  }
+}

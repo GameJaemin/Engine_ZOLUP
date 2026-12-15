@@ -208,7 +208,7 @@
 		{
 			"id": "36f50691-b763-48e1-80bf-d76209d8dc86",
 			"name": "Moving Light",
-			"children": ["feb84390-8c89-4bc5-aa7d-0629989fd5c5", "07b72996-3685-48a6-9869-1ce742a2bcde", "f0ef35d9-aba4-404d-8bf2-5c925a955485"],
+			"children": ["feb84390-8c89-4bc5-aa7d-0629989fd5c5", "07b72996-3685-48a6-9869-1ce742a2bcde", "f0ef35d9-aba4-404d-8bf2-5c925a955485", "bad5144b-87fe-4c0d-9f00-337041af79d6"],
 			"components": [
 				{
 					"type": "TransformComponent",
@@ -237,8 +237,20 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1, 1, 1],
-						"intensity": 0.6,
+						"intensity": 0.0,
 						"rangeCm": 70
+					}
+				},
+				{
+					"type": "AudioComponent",
+					"fields": {
+						"clip": {
+							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
+						},
+						"volume": 0.16,
+						"looping": true,
+						"autoPlay": true,
+						"attenuationDistances": [80, 700]
 					}
 				}
 			]
@@ -261,7 +273,8 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableHead.particle.json"
-						}
+						},
+						"burstSource": "bad5144b-87fe-4c0d-9f00-337041af79d6"
 					}
 				}
 			]
@@ -284,7 +297,8 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableGlow.particle.json"
-						}
+						},
+						"burstSource": "bad5144b-87fe-4c0d-9f00-337041af79d6"
 					}
 				}
 			]
@@ -292,6 +306,16 @@
 		{
 			"id": "f0ef35d9-aba4-404d-8bf2-5c925a955485",
 			"name": "Arc",
+			"children": [
+				"14c4fcfd-a66d-5bab-976d-b7e99140f821",
+				"04b36759-da8c-5249-9cb9-368899a70017",
+				"196c73c8-190e-5e4c-85c8-6d435db3ac20",
+				"a516cf51-2a4c-58c3-9da0-286a3f9b8faf",
+				"f38d584d-84a3-5553-8f8f-2549a25658fe",
+				"a156639e-b3ee-5724-aafa-bba4dea3acc3",
+				"4b73c460-f307-5b19-836d-37e09d4240a7",
+				"3554ca44-6c63-5903-b86e-ecab38809264"
+			],
 			"components": [
 				{
 					"type": "TransformComponent",
@@ -307,7 +331,234 @@
 						"emitting": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						}
+						},
+						"burstSource": "bad5144b-87fe-4c0d-9f00-337041af79d6"
+					}
+				}
+			]
+		},
+		{
+			"id": "bad5144b-87fe-4c0d-9f00-337041af79d6",
+			"name": "CableSpark",
+			"prefab": "Game/Content/VFX/Sparks/CableSpark.prefab.json",
+			"transform": {
+				"position": [-5.5, -1.75, 0],
+				"rotation": [0.5, -0.5, 0.5, 0.5],
+				"scale": [1, 1, 1]
+			}
+		},
+		{
+			"id": "14c4fcfd-a66d-5bab-976d-b7e99140f821",
+			"name": "Arc Surface Point 1",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-7.4,
+							-3.182824,
+							-10.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "04b36759-da8c-5249-9cb9-368899a70017",
+			"name": "Arc Surface Point 2",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							5.0618981,
+							-2.0925492,
+							-8.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "196c73c8-190e-5e4c-85c8-6d435db3ac20",
+			"name": "Arc Surface Point 3",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-10.0935757,
+							-5.1759652,
+							-3.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "a516cf51-2a4c-58c3-9da0-286a3f9b8faf",
+			"name": "Arc Surface Point 4",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1.0323958,
+							-1.2360521,
+							-1.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "f38d584d-84a3-5553-8f8f-2549a25658fe",
+			"name": "Arc Surface Point 5",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							8.4889313,
+							-3.8765497,
+							1.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "a156639e-b3ee-5724-aafa-bba4dea3acc3",
+			"name": "Arc Surface Point 6",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-6.7190594,
+							-2.8131034,
+							6.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "4b73c460-f307-5b19-836d-37e09d4240a7",
+			"name": "Arc Surface Point 7",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							4.0794329,
+							-1.7733269,
+							8.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "3554ca44-6c63-5903-b86e-ecab38809264",
+			"name": "Arc Surface Point 8",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-2.0597619,
+							-1.3440326,
+							12.0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
 					}
 				}
 			]

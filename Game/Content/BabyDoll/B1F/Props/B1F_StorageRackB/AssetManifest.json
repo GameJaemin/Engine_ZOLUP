@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_StorageRackB",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_StorageRackB",
+    "source": "../../../Intermediate/AssetPipeline/B1F_StorageRackB/B1F_StorageRackB_Source.blend",
+    "originalSource": "Collection \"06 Storage rack B | display\" of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_StorageRackB",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackB\\B1F_StorageRackB_Source.blend",
+      "sha256": "31a3a121eed419955cc86c0a4a8af5da63db760aba47251701d5ca980f7811a5"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackB\\conversion-hfuq0yl9",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_StorageRackB",
+  "warnings": [
+    "M_B1F_Shelf_Rust_B_V1_Clean_Baked: doubleSided is not represented by the engine material",
+    "M_B1F_Shelf_Rust_B_V2_Light_Baked: doubleSided is not represented by the engine material",
+    "M_B1F_Shelf_Rust_B_V3_Heavy_Baked: doubleSided is not represented by the engine material",
+    "M_B1F_Shelf_Rust_B_V4_Bottom_Baked: doubleSided is not represented by the engine material",
+    "Storage | Carton: doubleSided is not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "SM_B1F_StorageRack_B | review.010",
+      "kind": "static",
+      "vertices": 5585
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.009",
+      "kind": "static",
+      "vertices": 5585
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.008",
+      "kind": "static",
+      "vertices": 5376
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.007",
+      "kind": "static",
+      "vertices": 5519
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.006",
+      "kind": "static",
+      "vertices": 5589
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.005",
+      "kind": "static",
+      "vertices": 5585
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.003",
+      "kind": "static",
+      "vertices": 6296
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.002",
+      "kind": "static",
+      "vertices": 5433
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review.001",
+      "kind": "static",
+      "vertices": 5888
+    },
+    {
+      "name": "SM_B1F_StorageRack_B | review",
+      "kind": "static",
+      "vertices": 5708
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "SM_B1F_StorageRack_B_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "SM_B1F_StorageRack_B_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "SM_B1F_StorageRack_B_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 3,
+        "name": "SM_B1F_StorageRack_B_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 4,
+        "name": "SM_B1F_StorageRack_B_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 5,
+        "name": "SM_B1F_StorageRack_B_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 6,
+        "name": "SM_B1F_StorageRack_B.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 7,
+        "name": "SM_B1F_StorageRack_B.001_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 8,
+        "name": "SM_B1F_StorageRack_B.001_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 9,
+        "name": "SM_B1F_StorageRack_B.001_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 10,
+        "name": "SM_B1F_StorageRack_B.001_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 11,
+        "name": "SM_B1F_StorageRack_B.001_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 12,
+        "name": "SM_B1F_StorageRack_B.012_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 13,
+        "name": "SM_B1F_StorageRack_B.012_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 14,
+        "name": "SM_B1F_StorageRack_B.012_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 15,
+        "name": "SM_B1F_StorageRack_B.012_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 16,
+        "name": "SM_B1F_StorageRack_B.012_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 17,
+        "name": "SM_B1F_StorageRack_B.012_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 18,
+        "name": "SM_B1F_StorageRack_B.013_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 19,
+        "name": "SM_B1F_StorageRack_B.013_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 20,
+        "name": "SM_B1F_StorageRack_B.013_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 21,
+        "name": "SM_B1F_StorageRack_B.013_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 22,
+        "name": "SM_B1F_StorageRack_B.013_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 23,
+        "name": "SM_B1F_StorageRack_B.013_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 24,
+        "name": "SM_B1F_StorageRack_B.017_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 25,
+        "name": "SM_B1F_StorageRack_B.017_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 26,
+        "name": "SM_B1F_StorageRack_B.017_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 27,
+        "name": "SM_B1F_StorageRack_B.017_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 28,
+        "name": "SM_B1F_StorageRack_B.017_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 29,
+        "name": "SM_B1F_StorageRack_B.017_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 30,
+        "name": "SM_B1F_StorageRack_B.018_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 31,
+        "name": "SM_B1F_StorageRack_B.018_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 32,
+        "name": "SM_B1F_StorageRack_B.018_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 33,
+        "name": "SM_B1F_StorageRack_B.018_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 34,
+        "name": "SM_B1F_StorageRack_B.018_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 35,
+        "name": "SM_B1F_StorageRack_B.018_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 36,
+        "name": "SM_B1F_StorageRack_B.019_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 37,
+        "name": "SM_B1F_StorageRack_B.019_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 38,
+        "name": "SM_B1F_StorageRack_B.019_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 39,
+        "name": "SM_B1F_StorageRack_B.019_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 40,
+        "name": "SM_B1F_StorageRack_B.019_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 41,
+        "name": "SM_B1F_StorageRack_B.019_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 42,
+        "name": "SM_B1F_StorageRack_B.020_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 43,
+        "name": "SM_B1F_StorageRack_B.020_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 44,
+        "name": "SM_B1F_StorageRack_B.020_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 45,
+        "name": "SM_B1F_StorageRack_B.020_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 46,
+        "name": "SM_B1F_StorageRack_B.020_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 47,
+        "name": "SM_B1F_StorageRack_B.020_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 48,
+        "name": "SM_B1F_StorageRack_B.021_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 49,
+        "name": "SM_B1F_StorageRack_B.021_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 50,
+        "name": "SM_B1F_StorageRack_B.021_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 51,
+        "name": "SM_B1F_StorageRack_B.021_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 52,
+        "name": "SM_B1F_StorageRack_B.021_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 53,
+        "name": "SM_B1F_StorageRack_B.021_Part5",
+        "kind": "static"
+      },
+      {
+        "index": 54,
+        "name": "SM_B1F_StorageRack_B.022_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 55,
+        "name": "SM_B1F_StorageRack_B.022_Part1",
+        "kind": "static"
+      },
+      {
+        "index": 56,
+        "name": "SM_B1F_StorageRack_B.022_Part2",
+        "kind": "static"
+      },
+      {
+        "index": 57,
+        "name": "SM_B1F_StorageRack_B.022_Part3",
+        "kind": "static"
+      },
+      {
+        "index": 58,
+        "name": "SM_B1F_StorageRack_B.022_Part4",
+        "kind": "static"
+      },
+      {
+        "index": 59,
+        "name": "SM_B1F_StorageRack_B.022_Part5",
+        "kind": "static"
+      }
+    ],
+    "vertices": 129040,
+    "triangles": 72040,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "M_B1F_Shelf_Rust_B_V1_Clean_Baked: doubleSided is not represented by the engine material",
+      "M_B1F_Shelf_Rust_B_V2_Light_Baked: doubleSided is not represented by the engine material",
+      "M_B1F_Shelf_Rust_B_V3_Heavy_Baked: doubleSided is not represented by the engine material",
+      "M_B1F_Shelf_Rust_B_V4_Bottom_Baked: doubleSided is not represented by the engine material",
+      "Storage | Carton: doubleSided is not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "ec162163ce044d5b692979286145b399c031834b2270c2693270fda3a05cdc86",
+    "B1F_StorageRackB.bin": "0d2fe835df57a9b747c458c28dc05d6518c1d026829b45bfe35385236d6c8344",
+    "B1F_StorageRackB.gltf": "3264cd7db437b8e66aaa78f05a1c2d5008a9b20f302117d54d5e8e5d5213247a",
+    "Textures/Texture0.png": "75125ee2acd30c9f63676671d67f9478370cc7edba80db855136559d2189463a",
+    "Textures/Texture1.png": "6eea92d0269ea0c9cd31ef49e88d6c9341f0b4483b0dee12012eb28998fc73b4",
+    "Textures/Texture10.png": "2dd2beb13177ea570a7b1fb1c95b72d9fd9c2edf4f739d58f93db9730672ba91",
+    "Textures/Texture11.png": "2b3398c191ba0371a659a28a9c5a41a7a7d9afc12bff0fa46f67c286f4707559",
+    "Textures/Texture12.png": "a5bd96f7b1013fe24bd45ea9605618e7ad3ef361ff1ae0393de3b1ff78fd7d7f",
+    "Textures/Texture13.png": "6d390ef4962ac30b5b5572151360f35e8919044f564ad52ba99add11eb726fa0",
+    "Textures/Texture14.png": "ef47fb40207cce5f484e281cee27ce9de3211faa3cddda7f8a55a216d5877e34",
+    "Textures/Texture15.png": "dafaacb73e5867cae146f13c99d8607af36050f83300c3d191d31d644ca3c315",
+    "Textures/Texture16.png": "4adaea31ef8c714a591867c7f6f8af12f955d0c61b32cd3cddd3cb861e31db5b",
+    "Textures/Texture17.png": "9ae475354fb3799bfb220135417c786b535a79c465c59db4cb3ae7c8cfe1e046",
+    "Textures/Texture2.png": "37f5008169446b88cd35783ef075878be4aa0b22a79ee3446c76ad2ce2bd5812",
+    "Textures/Texture3.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
+    "Textures/Texture4.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
+    "Textures/Texture5.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531",
+    "Textures/Texture6.png": "1dc141547d3ec6d69feb53c2781b3307c2d436b376eacd5916a8d0d065cd3f5b",
+    "Textures/Texture7.png": "7485a623ef1a413d0b307b658d1f52d8049e89f1470a50e14974084f2b26c543",
+    "Textures/Texture8.png": "13fe2f00bffceb2b167e4a50afd6f0ded1c9ffda6edea20ef932aff82add9358",
+    "Textures/Texture9.png": "e16bab7aa63a29cfabda51981547c6714811372de610e461eae6357d317115d7"
+  }
+}
