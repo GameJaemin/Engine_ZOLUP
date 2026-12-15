@@ -41,10 +41,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\B1F_Conveyor_Source.blend",
-      "sha256": "9eb6041efbf1409ed66848725ca0806e1dfbff2acbb7208089835285eeaa8418"
+      "sha256": "adf499eadc53a40653cb448d1aaadc41be889e07bffc534ac5484b6586c6a581"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\conversion-mm4nmd9d",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_Conveyor\\conversion-rz_kpihg",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_Conveyor",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
@@ -217,12 +217,22 @@
       "vertices": 12
     },
     {
+      "name": "Fab SM_LockerDoor | South vented door.003",
+      "kind": "static",
+      "vertices": 118
+    },
+    {
       "name": "Fab SM_LockerDoor | South vented door.002",
       "kind": "static",
       "vertices": 118
     },
     {
       "name": "Fab SM_LockerDoor | South vented door.001",
+      "kind": "static",
+      "vertices": 118
+    },
+    {
+      "name": "Fab SM_LockerDoor | North vented door.003",
       "kind": "static",
       "vertices": 118
     },
@@ -235,6 +245,11 @@
       "name": "Fab SM_LockerDoor | North vented door.001",
       "kind": "static",
       "vertices": 118
+    },
+    {
+      "name": "Fab SM_Locker | cabinet body.003",
+      "kind": "static",
+      "vertices": 616
     },
     {
       "name": "Fab SM_Locker | cabinet body.002",
@@ -1200,7 +1215,7 @@
   "files": {
     "AssetDefinition.json": "fb951d6af8426a72553784423d639394e4871631c29219de3e376fdd52082320",
     "B1F_Conveyor.bin": "573b4a3a7c1d9d77da6dace1623b0290156b595e959647899b87df3824352c44",
-    "B1F_Conveyor.gltf": "eb04ef297595508ade900badf307d87a3ca6fd2815a921ac5cab19da6ecbccb5",
+    "B1F_Conveyor.gltf": "e9612e27c2dce369c303709d6ad31d7f0eddd2b23aa5b87eb28651b436078993",
     "Textures/Texture0.png": "8a44e76462c13bd3bc54eb76d8c25a5e6c1ba5c6aa5074b3415b20b63fce616d",
     "Textures/Texture1.png": "6e454119ff8105561711a2130966af74911abf9d2e0845c8ac620ecc4ab271b9",
     "Textures/Texture10.png": "adbee837c86232b4fe8a0e66134f24091a83516bf4182728e8cc93806338e27e",

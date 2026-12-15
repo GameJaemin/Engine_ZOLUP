@@ -31,16 +31,20 @@
       {
         "name": "Door_Break",
         "action": "Door_Break"
+      },
+      {
+        "name": "Door_Open",
+        "action": "Door_Open"
       }
     ]
   },
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\B1F_DoorBreak_Source.blend",
-      "sha256": "f95fb38966e06652ecf98b32ce0bd610bb2433b0a6fc6396d437c5b7a6313f38"
+      "sha256": "f46d7e297c6ce3d239be53e0c11e50fc3c35cc484da6fbac6f1376963950de39"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\conversion-3th_temg",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_DoorBreak\\conversion-hej7s3vn",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_DoorBreak",
   "warnings": [
     "Source FBX animations were explicitly excluded by includeSourceAnimations=false",
@@ -115,6 +119,11 @@
         "name": "Door_Break",
         "durationSeconds": 1.25,
         "channels": 36
+      },
+      {
+        "name": "Door_Open",
+        "durationSeconds": 1.0,
+        "channels": 36
       }
     ],
     "warnings": [
@@ -123,9 +132,9 @@
     ]
   },
   "files": {
-    "AssetDefinition.json": "7cdbc943b87b21a51c5edfe3f59bc35804bf3a6e215eebaabd0919a8c24be48c",
-    "B1F_DoorBreak.bin": "b3d81327b0abf98b424bb18b9f194c15ceb6527ce062bd373e82ca7a12396151",
-    "B1F_DoorBreak.gltf": "33c7ed870c09390708b2092d9f0d50fdf45983b25cd1ac3fcbf76195a812cb9e",
+    "AssetDefinition.json": "c7159556b17bfa36000eb3befd243eafa421a97c3a74bed629edf548d6717ba3",
+    "B1F_DoorBreak.bin": "5e4346a6a5c27448997bdac669bf6f9e6f4a65e929e1a02dfc23d6118e8db832",
+    "B1F_DoorBreak.gltf": "00f3f4c5955b6807ef30c413b2a73a3699ea38b4407b793d93845cba927e435b",
     "Textures/Texture0.png": "464fa1ec3a0026b5bd1e986695521fb6429d453b301bec4a49f4247534acf859",
     "Textures/Texture1.png": "89381f06874f4e5046e60fe373022bee053c0e13dae710a9f0df13cae289d6f3",
     "Textures/Texture2.png": "1f587958ea6a6177238ffc94612fdf789e932f22e4683823af2c69a8b3bca3db",

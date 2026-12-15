@@ -30,19 +30,35 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackA\\B1F_StorageRackA_Source.blend",
-      "sha256": "34e7f2f13d503c164d7759a23fbca5c90a51f4776106070944a9b4c4976cb0e0"
+      "sha256": "eac6bbab2daf2e564755c57b8eb70054fb0f1a7a5faeeda93f5871353ce3b1fe"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackA\\conversion-a4wgjryi",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_StorageRackA\\conversion-ammd6gy_",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_StorageRackA",
   "warnings": [
     "M_B1F_Shelf_Rust_A_V1_Clean_Baked: doubleSided is not represented by the engine material",
     "M_B1F_Shelf_Rust_A_V2_Light_Baked: doubleSided is not represented by the engine material",
     "M_B1F_Shelf_Rust_A_V3_Heavy_Baked: doubleSided is not represented by the engine material",
+    "M_B1F_Shelf_Rust_A_V3_Heavy_S1_Baked: doubleSided is not represented by the engine material",
     "M_B1F_Shelf_Rust_A_V4_Bottom_Baked: doubleSided is not represented by the engine material",
     "Storage | Carton: doubleSided is not represented by the engine material"
   ],
   "sourceMeshes": [
+    {
+      "name": "SM_B1F_StorageRack_A | review.013",
+      "kind": "static",
+      "vertices": 1429
+    },
+    {
+      "name": "SM_B1F_StorageRack_A | review.012",
+      "kind": "static",
+      "vertices": 1429
+    },
+    {
+      "name": "SM_B1F_StorageRack_A | review.011",
+      "kind": "static",
+      "vertices": 1429
+    },
     {
       "name": "SM_B1F_StorageRack_A | review.010",
       "kind": "static",
@@ -61,7 +77,7 @@
     {
       "name": "SM_B1F_StorageRack_A | review.007",
       "kind": "static",
-      "vertices": 1734
+      "vertices": 1429
     },
     {
       "name": "SM_B1F_StorageRack_A | review.006",
@@ -344,8 +360,8 @@
         "kind": "static"
       }
     ],
-    "vertices": 55229,
-    "triangles": 33750,
+    "vertices": 54815,
+    "triangles": 33530,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -353,14 +369,15 @@
       "M_B1F_Shelf_Rust_A_V1_Clean_Baked: doubleSided is not represented by the engine material",
       "M_B1F_Shelf_Rust_A_V2_Light_Baked: doubleSided is not represented by the engine material",
       "M_B1F_Shelf_Rust_A_V3_Heavy_Baked: doubleSided is not represented by the engine material",
+      "M_B1F_Shelf_Rust_A_V3_Heavy_S1_Baked: doubleSided is not represented by the engine material",
       "M_B1F_Shelf_Rust_A_V4_Bottom_Baked: doubleSided is not represented by the engine material",
       "Storage | Carton: doubleSided is not represented by the engine material"
     ]
   },
   "files": {
     "AssetDefinition.json": "3968d42d249c001c8c43772ea88e875eeacf217bd78ebac75755f2b49b11a6da",
-    "B1F_StorageRackA.bin": "0508f041406203d1cdf8bb0495fbe8a211b1b010a1ff94c2377abdf5acbba143",
-    "B1F_StorageRackA.gltf": "88e2b278c0a06ea05148ba81eca95af83b23388801734a75433b24957a8fd0d7",
+    "B1F_StorageRackA.bin": "c8d5a1e2af9918dd030df4185c470e6a9cfd6a2040e99a14d96425466dec9203",
+    "B1F_StorageRackA.gltf": "2c7f9973f3d1ff3ccba8f04de79310236298a128f17044d4a9d38367a1cffe6e",
     "Textures/Texture0.png": "5bec9de9747494e4d7871964203e57240f041284489d1fec092846a20083142b",
     "Textures/Texture1.png": "ee4801885c029d32b1ef12240067add8eb72d7b9527c1257f811a83638790ffa",
     "Textures/Texture10.png": "e54f7fdaf266b762fdee59bd2b1c4a15fc527d07c4d5fce0a8d4d5c2b278b749",
@@ -371,7 +388,10 @@
     "Textures/Texture15.png": "b0d771f1fcd7981c5afa24cbb492b067fbed3ac1fc1a924cd8b2206f448ff7ed",
     "Textures/Texture16.png": "175e0380d4edfd088f37d594d1367ea540b34ffb73096773748222fcc614ed12",
     "Textures/Texture17.png": "910afa4ef8e905336183741dafdf1d04ed5daa871247240bbd922e9a5284c982",
+    "Textures/Texture18.png": "ad52cd5976c4941e1d9cfc1733b92dd64d7f3a1d196e972c7684f28b19b7ff3f",
+    "Textures/Texture19.png": "6c7b3b227d5809f6d780ebcf361242efe4a879c5679d75d128b993271b50600b",
     "Textures/Texture2.png": "dbb501af4b57e4418aa6158acc4f593227e1f3b8ba91fb97d6063e273a6f478e",
+    "Textures/Texture20.png": "3637732638f419dd0a319f1fa94c109fe8afe9dce0a85013c43f32e041ec8610",
     "Textures/Texture3.png": "415d1f6552755f9ac35ebcda86f77a3cba35b11a8cb8fa3ad89b03109ea8352e",
     "Textures/Texture4.png": "2f40f4b6556f136149d4751169c9e0b1fbb0563df133a7ad6c95032d7da2a7e5",
     "Textures/Texture5.png": "606a54f7ef89048f4cbe72dc6038d40eda2529f77fe716908ef9f4f2c3ded531",
