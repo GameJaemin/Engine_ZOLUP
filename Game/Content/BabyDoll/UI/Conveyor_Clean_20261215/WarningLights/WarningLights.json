@@ -1,0 +1,61 @@
+{
+  "design": [
+    1920,
+    1080
+  ],
+  "frameCount": 16,
+  "columns": 4,
+  "rows": 4,
+  "fps": 14,
+  "cell": [
+    384,
+    240
+  ],
+  "order": "row-major",
+  "lights": [
+    {
+      "index": 1,
+      "rect": [
+        364,
+        0,
+        384,
+        240
+      ],
+      "light": "Textures/T_CV_Alarm_01_Left.png",
+      "atlas": "Flipbooks/T_CV_Alarm_01_Left_4x4.png"
+    },
+    {
+      "index": 2,
+      "rect": [
+        766,
+        0,
+        384,
+        240
+      ],
+      "light": "Textures/T_CV_Alarm_02_Center.png",
+      "atlas": "Flipbooks/T_CV_Alarm_02_Center_4x4.png"
+    },
+    {
+      "index": 3,
+      "rect": [
+        1169,
+        0,
+        384,
+        240
+      ],
+      "light": "Textures/T_CV_Alarm_03_Right.png",
+      "atlas": "Flipbooks/T_CV_Alarm_03_Right_4x4.png"
+    }
+  ],
+  "states": [
+    "States/T_CV_Alarm_Count01.png",
+    "States/T_CV_Alarm_Count02.png",
+    "States/T_CV_Alarm_Count03.png"
+  ],
+  "stripRect": [
+    0,
+    0,
+    1920,
+    240
+  ]
+}
