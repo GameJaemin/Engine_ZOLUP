@@ -72,6 +72,8 @@
     <ClCompile Include="Engine\Source\Font.cpp" />
     <ClCompile Include="Engine\Source\Animation\AnimationClip.cpp" />
     <ClCompile Include="Engine\Source\Mesh\StaticMesh.cpp" />
+    <ClCompile Include="Engine\Source\Texture\Sprite.cpp" />
+    <ClCompile Include="Engine\Source\Texture\SpriteAtlas.cpp" />
     <ClCompile Include="Engine\Source\Texture\Texture2D.cpp" />
     <ClCompile Include="Engine\Source\Texture\TexturePixelData.cpp" />
     <ClCompile Include="Engine\Source\Texture\TextureCube.cpp" />
@@ -394,6 +396,8 @@
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h" />
     <ClInclude Include="Engine\Source\Mesh\Skin.h" />
     <ClInclude Include="Engine\Source\Mesh\StaticMesh.h" />
+    <ClInclude Include="Engine\Source\Texture\Sprite.h" />
+    <ClInclude Include="Engine\Source\Texture\SpriteAtlas.h" />
     <ClInclude Include="Engine\Source\Texture\Texture2D.h" />
     <ClInclude Include="Engine\Source\Texture\TexturePixelData.h" />
     <ClInclude Include="Engine\Source\Texture\TextureCube.h" />

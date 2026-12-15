@@ -25,6 +25,8 @@ class Material;
 class ParticleEffect;
 struct Prefab;
 struct Skin;
+class Sprite;
+class SpriteAtlas;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
@@ -237,6 +239,27 @@ private:
 	// 파티클 파일의 캐시 키에서 그 파일로 만든 효과로 가는 캐시다. ReloadParticleEffectFile이 값을 바꾸므로 const가 아니다.
 	std::unordered_map<std::string, std::shared_ptr<ParticleEffect>> particleEffects;
 
+	// 스프라이트
+public:
+	/**
+	 * 아틀라스 파일(.spriteatlas.json)을 읽어 칸마다 스프라이트를 만든다. 같은 파일은 처음 만든 객체를 돌려준다.
+	 * 이름이 .spriteatlas.json으로 끝나지 않거나, 경로를 해석하지 못하거나, 파일이 틀렸거나, 적힌 텍스처를 불러오지 못하거나,
+	 * 텍스처 너비와 높이가 열과 행 수로 나누어떨어지지 않으면 로그를 남기고 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const SpriteAtlas> LoadSpriteAtlas(std::string_view relativePath);
+
+	/**
+	 * 스프라이트를 돌려준다. "아틀라스경로|하위이름"이면 아틀라스의 칸이고, 하위 이름 없는 .png 경로면 그림 전체(UV 0~1)를 덮는 스프라이트다.
+	 * 같은 경로는 같은 객체다. 아틀라스나 그림을 불러오지 못하거나, 경로 형식이 틀리거나, 그 하위 이름이 없으면 로그를 남기고 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const Sprite> LoadSprite(std::string_view path);
+
+private:
+	// 아틀라스 파일의 캐시 키에서 그 파일로 만든 아틀라스로 가는 캐시다. 텍스처를 담으므로 UnloadAssetFile이 모두 버린다.
+	std::unordered_map<std::string, std::shared_ptr<const SpriteAtlas>> spriteAtlases;
+	// .png 파일의 캐시 키에서 그 그림 전체를 덮는 스프라이트로 가는 캐시다.
+	std::unordered_map<std::string, std::shared_ptr<const Sprite>> textureSprites;
+
 	// UI 위젯 트리
 public:
 	/**
@@ -288,7 +311,7 @@ public:
 	/**
 	 * 저장 파일이 가리킨 에셋을 읽지 못했을 때 그 자리를 지킬 Missing 객체를 돌려준다. 내용은 비어 있고 경로만 보관한다.
 	 * 같은 타입과 경로(Texture2D는 형식까지)면 같은 객체이며, 이 매니저의 수명 동안 보관한다. 처음 만들 때 경고를 한 번 남긴다.
-	 * AssetType은 저장할 수 있는 9개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect, Font, WidgetTree) 중 하나다.
+	 * AssetType은 저장할 수 있는 10개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect, Font, WidgetTree, Sprite) 중 하나다.
 	 * textureFormat은 Texture2D만 쓰고 다른 타입은 무시한다. 경로를 정리하지 못하거나 Texture2D의 형식이 Unknown이면 nullptr를 반환한다.
 	 */
 	template <typename AssetType>
