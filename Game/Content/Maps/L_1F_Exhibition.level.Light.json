@@ -18480,6 +18480,24 @@
 					"component": "PlayerStartContentComponent",
 					"field": "role",
 					"value": "marker"
+				}, {
+					"target": "961d056f-2736-44f4-8c3c-a0a118c7d960",
+					"targetName": "Player local fill",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [36.595154, 30.102636, -65.84256]
+				}, {
+					"target": "961d056f-2736-44f4-8c3c-a0a118c7d960",
+					"targetName": "Player local fill",
+					"component": "PointLightComponent",
+					"field": "intensity",
+					"value": 0.1
+				}, {
+					"target": "961d056f-2736-44f4-8c3c-a0a118c7d960",
+					"targetName": "Player local fill",
+					"component": "PointLightComponent",
+					"field": "castShadow",
+					"value": false
 				}]
 		}, {
 			"id": "b0f29ef8-7e21-4ba2-bdb7-8b6e6844b3fd",
@@ -22424,9 +22442,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0, 1.15, 0],
-						"rotationQuaternion": [0, -0.16504748, 0, 0.9862856],
-						"scale": [0.8474574576271187, 1, 0.8474574576271187]
+						"position": [0.0, 1.15, 0.0],
+						"rotationQuaternion": [0.0, -0.16504748, 0.0, 0.9862856],
+						"scale": [0.84745747, 1.0, 0.84745747]
 					}
 				}]
 		}, {
@@ -22436,9 +22454,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0, -1.75, 0],
-						"rotationQuaternion": [0, -0.9862856, 0, 0.1650477],
-						"scale": [1.18, 1, 1.18]
+						"position": [0.0, -1.75, 0.0],
+						"rotationQuaternion": [0.0, -0.9862856, 0.0, 0.1650477],
+						"scale": [1.18, 1.0, 1.18]
 					}
 				}, {
 					"type": "StaticMeshComponent",
