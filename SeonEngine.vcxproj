@@ -191,6 +191,7 @@
     <ClCompile Include="Engine\Source\Renderer\MaterialFile.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffect.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\ParticleRendering.cpp" />
     <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -375,6 +376,7 @@
     <ClInclude Include="Engine\Source\Renderer\MaterialFile.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleEffect.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h" />
+    <ClInclude Include="Engine\Source\Renderer\ParticleRendering.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />

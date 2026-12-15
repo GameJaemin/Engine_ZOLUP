@@ -253,45 +253,6 @@ namespace
 		return Hakko::DataHub::DataBoxCustomizer::UpdateDataBox<CustomDataBox>(id, value);
 	}
 
-	// 파티클 버퍼 해제를 요청한다. 실제 해제는 같은 프레임의 렌더러 처리에서 일어난다.
-	void ReleaseParticleBuffer(const std::wstring& name)
-	{
-		if (!Hakko::DataHub::ReleaseComputeBuffer(name))
-		{
-			Log::Write(LogLevel::Warning, "RenderScene", "Failed to release particle buffer");
-			return;
-		}
-
-		Hakko::DataHub::RTB_UpdateResources release{};
-		release.command = Hakko::DataHub::RTBCMD_Release_Resource;
-		Hakko::DataHub::SendRTB(release);
-	}
-
-	// RTB_SetParticle과 RTB_SetParticleBurst가 같은 이름으로 가진 칸(방출 모양, 움직임, 수명, 크기, 색)을 채운다.
-	template <typename SimulationRTB>
-	void FillParticleSimulation(SimulationRTB& simulation, const ParticleSettings& settings, const Vector3& emitPosition, const Vector3& emitDirection)
-	{
-		const Vector3 startColor = settings.startColor * settings.brightness;
-		const Vector3 endColor = settings.endColor * settings.brightness;
-
-		simulation.shape = static_cast<Hakko::DataHub::Particle_Shape>(settings.shape);
-		simulation.emitPos = { emitPosition.x, emitPosition.y, emitPosition.z };
-		simulation.emitDir = { emitDirection.x, emitDirection.y, emitDirection.z };
-		simulation.coneAngle = Math::DegreesToRadians(settings.coneAngleDegrees);
-		simulation.shapeSize = { settings.shapeSize.x, settings.shapeSize.y, settings.shapeSize.z };
-		simulation.accel = { settings.acceleration.x, settings.acceleration.y, settings.acceleration.z };
-		simulation.drag = settings.drag;
-		simulation.speedMin = settings.speedMin;
-		simulation.speedMax = settings.speedMax;
-		simulation.lifeMin = settings.lifeMin;
-		simulation.lifeMax = settings.lifeMax;
-		simulation.sizeMin = settings.sizeMin;
-		simulation.sizeMax = settings.sizeMax;
-		simulation.sizeEnd = settings.sizeEnd;
-		simulation.colorStart = { startColor.x, startColor.y, startColor.z };
-		simulation.colorEnd = { endColor.x, endColor.y, endColor.z };
-	}
-
 	void ClearDrawRequests(std::uint8_t layer)
 	{
 		Hakko::DataHub::ClearOpaqueDrawRequests(layer);
@@ -681,38 +642,31 @@ void RenderScene::PrepareParticleBuffers()
 		}
 
 		const ParticleSettings& settings = component->GetEffect()->settings;
-		const int requestedCount = settings.maxParticles;
+		const bool isPulse = settings.emitMode == ParticleEmitMode::Pulse;
+		// Pulse는 입자 하나라 maxParticles를 보지 않는다.
+		const int requestedCount = isPulse ? 1 : settings.maxParticles;
 		if (found != particleBuffers.end() && !found->second.needsRebuild && found->second.requestedCount == requestedCount && found->second.emitMode == settings.emitMode) { continue; }
 
 		// 크기, 방출 방식이 바뀌었거나 다시 시작을 요청했으면 이전 버퍼를 먼저 해제한다.
 		if (found != particleBuffers.end()) { ReleaseParticleEntry(found->second); }
 
 		ParticleBufferEntry entry;
-		entry.name = L"ParticleSystem_" + std::to_wstring(nextParticleBufferNumber++);
 		entry.requestedCount = requestedCount;
 		entry.emitMode = settings.emitMode;
 		entry.secondsUntilNextBurst = PickBurstInterval(settings);
 
-		const Hakko::DataHub::ParticleBuffer buffer = Hakko::DataHub::CreateParticleBuffer(entry.name.c_str(), static_cast<std::uint32_t>(requestedCount));
-		if (buffer.count == 0) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to create particle buffer"); }
-		entry.bufferCount = buffer.count;
-
-		if (settings.emitMode == ParticleEmitMode::Burst)
+		const std::wstring bufferName = L"ParticleSystem_" + std::to_wstring(nextParticleBufferNumber++);
+		if (isPulse)
 		{
-			entry.counterName = L"ParticleCounter_" + std::to_wstring(nextParticleBufferNumber++);
-			// 방출기마다 따로 두므로 칸은 하나다.
-			const Hakko::DataHub::ParticleCounter counter = Hakko::DataHub::CreateParticleCounter(entry.counterName.c_str(), 1);
-			if (counter.count == 0) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to create particle counter"); }
-			entry.counterCount = counter.count;
+			entry.buffers = ParticleRendering::CreatePulseBuffer(bufferName);
+			particleBuffers.insert_or_assign(component, std::move(entry));
+			continue;
 		}
-
-		// 만든 프레임에 업로드 명령을 보내야 이후 해제로 ID가 어긋나지 않는다. 한 번 보내면 이 프레임에 만든 버퍼가 모두 올라간다.
-		if (entry.bufferCount != 0 || entry.counterCount != 0)
-		{
-			Hakko::DataHub::RTB_UpdateResources upload{};
-			upload.command = Hakko::DataHub::RTBCMD_Upload_Resource;
-			Hakko::DataHub::SendRTB(upload);
-		}
+		// Burst만 번호표와 출생 표 버퍼가 있다. 이름이 비어 있으면 만들지 않는다.
+		const bool isBurst = settings.emitMode == ParticleEmitMode::Burst;
+		const std::wstring counterName = isBurst ? L"ParticleCounter_" + std::to_wstring(nextParticleBufferNumber++) : std::wstring();
+		const std::wstring birthName = isBurst ? L"ParticleBirth_" + std::to_wstring(nextParticleBufferNumber++) : std::wstring();
+		entry.buffers = ParticleRendering::CreateBuffers(bufferName, counterName, birthName, requestedCount);
 
 		particleBuffers.insert_or_assign(component, std::move(entry));
 	}
@@ -720,10 +674,8 @@ void RenderScene::PrepareParticleBuffers()
 
 void RenderScene::ReleaseParticleEntry(const ParticleBufferEntry& entry)
 {
-	// 생성에 실패한 버퍼는 DataHub에 없으므로 해제하지 않는다.
-	if (entry.bufferCount != 0) { ReleaseParticleBuffer(entry.name); }
-	// 번호표 버퍼도 컴퓨트 버퍼라 같은 해제 경로를 쓴다.
-	if (entry.counterCount != 0) { ReleaseParticleBuffer(entry.counterName); }
+	ParticleRendering::ReleaseBuffers(entry.buffers);
+	if (entry.simId != 0) { Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_ParticleSim>(entry.simId); }
 }
 
 void RenderScene::AdvanceParticleTime(float deltaSeconds)
@@ -744,16 +696,17 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 	for (ParticleSystemComponent* component : particleSystemComponents)
 	{
 		const auto found = particleBuffers.find(component);
-		if (found == particleBuffers.end() || found->second.bufferCount == 0) { continue; }
+		if (found == particleBuffers.end() || found->second.buffers.bufferCount == 0) { continue; }
 
 		ParticleBufferEntry& entry = found->second;
 		const ParticleSettings& settings = component->GetEffect()->settings;
 		entry.burstCountThisFrame = 0;
+		entry.burstBrightnessThisFrame = 1.0f;
 		if (entry.secondsSinceLastBurst.has_value()) { *entry.secondsSinceLastBurst += deltaSeconds; }
 
 		// 연결 방출기는 소스의 결과가 정해진 뒤 아래에서 따로 진행한다.
 		if (settings.emitMode != ParticleEmitMode::Burst || !component->IsEmitting()) { continue; }
-		if (entry.counterCount == 0 || settings.linkedBurstCount > 0) { continue; }
+		if (!ParticleRendering::HasBurstBuffers(entry.buffers) || settings.linkedBurstCount > 0) { continue; }
 
 		entry.secondsUntilNextBurst -= deltaSeconds;
 		if (entry.secondsUntilNextBurst > 0.0f) { continue; }
@@ -770,7 +723,7 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 	for (ParticleSystemComponent* component : particleSystemComponents)
 	{
 		const auto found = particleBuffers.find(component);
-		if (found == particleBuffers.end() || found->second.counterCount == 0 || !component->IsEmitting()) { continue; }
+		if (found == particleBuffers.end() || !ParticleRendering::HasBurstBuffers(found->second.buffers) || !component->IsEmitting()) { continue; }
 		const ParticleSettings& settings = component->GetEffect()->settings;
 		if (settings.emitMode != ParticleEmitMode::Burst || settings.linkedBurstCount == 0) { continue; }
 
@@ -790,6 +743,8 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 		entry.burstCountThisFrame = PickBurstCount(settings, countOverride);
 		entry.secondsSinceLastBurst = 0.0f;
 		entry.lastBurstStrong = sourceFired && source->lastBurstStrong;
+		// 자체 간격으로 터진 Burst는 평소 밝기다.
+		entry.burstBrightnessThisFrame = sourceFired ? settings.linkedBurstBrightness : 1.0f;
 		component->PlayBurstAudio();
 		entry.secondsUntilNextBurst = PickBurstInterval(settings);
 	}
@@ -803,7 +758,7 @@ const RenderScene::ParticleBufferEntry* RenderScene::FindParticleBurstSource(con
 	if (owner == nullptr || owner->IsPendingDestroy() || &owner->GetWorld() != &component.GetGameObject()->GetWorld()) { return nullptr; }
 	// 버퍼가 있으면 에셋이 쓸 수 있는 상태다(PrepareParticleBuffers가 보장한다).
 	const auto found = particleBuffers.find(source);
-	if (found == particleBuffers.end() || found->second.counterCount == 0) { return nullptr; }
+	if (found == particleBuffers.end() || !ParticleRendering::HasBurstBuffers(found->second.buffers)) { return nullptr; }
 	const ParticleSettings& settings = source->GetEffect()->settings;
 	if (settings.emitMode != ParticleEmitMode::Burst || settings.linkedBurstCount > 0) { return nullptr; }
 	return &found->second;
@@ -823,97 +778,217 @@ float RenderScene::PickBurstInterval(const ParticleSettings& settings)
 	return std::lerp(settings.burstIntervalMin, settings.burstIntervalMax, unit(burstRandom));
 }
 
+float RenderScene::PickPulsePeakSize(const ParticleSettings& settings, bool strong)
+{
+	if (strong && settings.pulseStrongSize > 0.0f) { return settings.pulseStrongSize; }
+	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+	return std::lerp(settings.sizeMin, settings.sizeMax, unit(burstRandom));
+}
+
+void RenderScene::BuildBurstBirths(const ParticleSystemComponent& component, const ParticleSettings& settings, const Vector3& emitPosition, const Vector3& emitDirection, int count, int& lastFirstAtlasCell)
+{
+	burstBirths.clear();
+	if (count <= 0) { return; }
+
+	// 삭제된 점 객체는 건너뛰고, 섞어서 Burst마다 다른 점이 먼저 뽑히게 한다.
+	burstPointCandidates.clear();
+	for (const WeakObjectPtr<TransformComponent>& point : component.GetBurstPointReferences())
+	{
+		if (const TransformComponent* transform = point.Get()) { burstPointCandidates.push_back(transform); }
+	}
+	std::shuffle(burstPointCandidates.begin(), burstPointCandidates.end(), burstRandom);
+
+	// 섞인 순서대로 앞서 고른 점들과 모두 떨어진 점만 남긴다. 앞부분 selectedCount개가 고른 점이다.
+	const float minDistanceSquared = settings.burstPointSeparation * settings.burstPointSeparation;
+	std::size_t selectedCount = 0;
+	for (std::size_t candidate = 0; candidate < burstPointCandidates.size() && selectedCount < static_cast<std::size_t>(count); ++candidate)
+	{
+		const Vector3 position = burstPointCandidates[candidate]->GetWorldPosition();
+		bool isFarEnough = true;
+		for (std::size_t selected = 0; selected < selectedCount && isFarEnough; ++selected)
+		{
+			const Vector3 offset = burstPointCandidates[selected]->GetWorldPosition() - position;
+			isFarEnough = offset.Dot(offset) >= minDistanceSquared;
+		}
+		if (isFarEnough) { burstPointCandidates[selectedCount++] = burstPointCandidates[candidate]; }
+	}
+
+	std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+
+	// 물결 지연: 물결 0은 0초, 물결 k는 물결 k-1에 간격 하나를 더한 시각이다. 간격은 물결마다 따로 골라 일정하게 보이지 않게 한다.
+	const int waveCount = std::clamp(settings.burstWaveCount, 1, count);
+	burstWaveDelays.clear();
+	burstWaveOrder.assign(static_cast<std::size_t>(count), 0);
+	if (waveCount > 1)
+	{
+		float waveDelay = 0.0f;
+		for (int wave = 0; wave < waveCount; ++wave)
+		{
+			burstWaveDelays.push_back(waveDelay);
+			waveDelay += std::lerp(settings.burstWaveIntervalMin, settings.burstWaveIntervalMax, unit(burstRandom));
+		}
+
+		// 줄을 물결에 고르게 나눈 뒤 섞어, 출발점 순서(i % K)와 물결이 묶이지 않게 한다.
+		// 두 수가 모두 칸 수(최대 65535)까지라 곱이 int를 넘을 수 있어 64비트로 계산한다.
+		for (int index = 0; index < count; ++index) { burstWaveOrder[static_cast<std::size_t>(index)] = static_cast<int>(static_cast<std::int64_t>(index) * waveCount / count); }
+		std::shuffle(burstWaveOrder.begin(), burstWaveOrder.end(), burstRandom);
+	}
+	else
+	{
+		burstWaveDelays.push_back(0.0f);
+	}
+
+	// 속력과 수명 구간: 구간 번호를 섞어, 빈 칸이 모자라 앞 번호표만 태어나도 한쪽 구간으로 치우치지 않게 한다.
+	if (settings.burstStratifySpeedLife)
+	{
+		burstSpeedLifeOrder.resize(static_cast<std::size_t>(count));
+		std::iota(burstSpeedLifeOrder.begin(), burstSpeedLifeOrder.end(), 0);
+		std::shuffle(burstSpeedLifeOrder.begin(), burstSpeedLifeOrder.end(), burstRandom);
+	}
+
+	// 아틀라스 칸: 섞은 묶음을 이어 붙여, 한 Burst 안에서 모든 칸을 한 번씩 쓰기 전에는 같은 칸이 나오지 않게 한다.
+	// 앞 번호표만 태어나도 줄 0부터 쓰므로 태어난 입자끼리는 겹치지 않는다.
+	const int cellCount = settings.atlasColumns * settings.atlasRows;
+	const bool shufflesAtlas = settings.burstShuffleAtlas && cellCount > 1;
+	if (shufflesAtlas)
+	{
+		burstAtlasOrder.resize(static_cast<std::size_t>(count));
+		burstAtlasCells.resize(static_cast<std::size_t>(cellCount));
+		for (int start = 0; start < count; start += cellCount)
+		{
+			std::iota(burstAtlasCells.begin(), burstAtlasCells.end(), 0);
+			std::shuffle(burstAtlasCells.begin(), burstAtlasCells.end(), burstRandom);
+			// 직전 Burst와 같은 칸으로 시작하지 않게 한다. 칸이 2개 이상이라 둘째 칸이 있다.
+			if (start == 0 && burstAtlasCells[0] == lastFirstAtlasCell) { std::swap(burstAtlasCells[0], burstAtlasCells[1]); }
+			const int copied = (std::min)(cellCount, count - start);
+			std::copy_n(burstAtlasCells.begin(), copied, burstAtlasOrder.begin() + start);
+		}
+		lastFirstAtlasCell = burstAtlasOrder[0];
+	}
+	else
+	{
+		lastFirstAtlasCell = -1;
+	}
+
+	// 점이 개수보다 적으면 고른 점을 돌아가며 쓴다. 고른 점이 없으면 방출기 위치에서 나온다.
+	burstBirths.resize(static_cast<std::size_t>(count));
+	for (std::size_t index = 0; index < burstBirths.size(); ++index)
+	{
+		ParticleRendering::ParticleBirth& birth = burstBirths[index];
+		Vector3 position = emitPosition;
+		Vector3 direction = emitDirection;
+		if (selectedCount > 0)
+		{
+			const TransformComponent* point = burstPointCandidates[index % selectedCount];
+			position = point->GetWorldPosition();
+			direction = point->GetUpVector();
+		}
+		birth.position = { position.x, position.y, position.z };
+		birth.delay = burstWaveDelays[static_cast<std::size_t>(burstWaveOrder[index])];
+		birth.direction = { direction.x, direction.y, direction.z };
+		// 0~1 사이 값이다(개수가 크면 float 반올림으로 1이 될 수 있으나 범위 끝값이라 문제없다). 꺼져 있으면 음수로 두어 셰이더가 따로 고른다.
+		birth.speedLifeT = settings.burstStratifySpeedLife
+			? (static_cast<float>(burstSpeedLifeOrder[index]) + unit(burstRandom)) / static_cast<float>(count)
+			: -1.0f;
+		birth.atlasCell = shufflesAtlas ? burstAtlasOrder[index] : -1;
+	}
+}
+
 void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewMatrix, float deltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer)
 {
-	// 같은 프레임의 다음 레이어와 시간이 흐르지 않은 프레임(일시정지)은 그리기만 한다.
+	// 같은 프레임의 다음 레이어와 시간이 흐르지 않은 프레임(일시정지)은 계산 칸을 받지 않고 그리기만 한다.
 	const bool simulates = deltaSeconds > 0.0f;
 
-	// 칸이 모자라 그리지 못한 방출기 수다.
+	// 칸이 모자라 계산하지도 그리지도 못한 방출기 수다.
 	std::size_t skippedCount = 0;
 	for (const ParticleSystemComponent* component : particleSystemComponents)
 	{
 		// 꺼진 객체와 에셋이 없는 방출기는 PrepareParticleBuffers가 항목을 지웠으므로 여기서 빠진다.
 		const auto found = particleBuffers.find(component);
-		if (found == particleBuffers.end() || found->second.bufferCount == 0) { continue; }
+		if (found == particleBuffers.end() || found->second.buffers.bufferCount == 0) { continue; }
 
 		const ParticleSettings& settings = component->GetEffect()->settings;
-		const ParticleBufferEntry& entry = found->second;
-		// 번호표 버퍼가 없는 Burst 방출기는 Burst 셰이더를 쓸 수 없다. 생성 실패는 이미 경고했다.
-		if (settings.emitMode == ParticleEmitMode::Burst && entry.counterCount == 0) { continue; }
+		ParticleBufferEntry& entry = found->second;
+		// 번호표나 출생 표가 없는 Burst 방출기는 Burst 셰이더를 쓸 수 없다. 생성 실패는 이미 경고했다.
+		if (settings.emitMode == ParticleEmitMode::Burst && !ParticleRendering::HasBurstBuffers(entry.buffers)) { continue; }
 
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
 
-		const std::optional<std::uint8_t> slot = computeSlots.Allocate();
-		if (!slot.has_value())
+		if (simulates && settings.emitMode == ParticleEmitMode::Pulse)
 		{
-			++skippedCount;
-			continue;
+			// 계산 칸 없이 CPU가 입자 하나를 쓴다. 소스의 이번 프레임 Burst 여부와 흐른 시간은 UpdateParticleBursts가 먼저 정했다.
+			const ParticleBufferEntry* source = FindParticleBurstSource(*component);
+			if (source != nullptr && source->burstCountThisFrame > 0) { entry.pulsePeakSize = PickPulsePeakSize(settings, source->lastBurstStrong); }
+			// 소스가 없거나 아직 터진 적이 없으면 평소 모습이다.
+			const float elapsed = source != nullptr ? source->secondsSinceLastBurst.value_or(settings.pulseDuration) : settings.pulseDuration;
+			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldPosition(), elapsed, entry.pulsePeakSize, component->IsEmitting());
+			if (!ParticleRendering::WritePulse(entry.buffers, pulse)) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle pulse buffer"); }
 		}
-
-		const Hakko::DataHub::ParticleBuffer buffer{ entry.name, entry.bufferCount };
-		const Vector3 emitPosition = transform->GetWorldPosition();
-		const Vector3 emitDirection = transform->GetUpVector();
-		// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
-		const float randomTime = static_cast<float>(totalParticleSeconds);
-
-		if (settings.emitMode == ParticleEmitMode::Burst)
+		else if (simulates)
 		{
-			Hakko::DataHub::RTB_SetParticleBurst simulation{};
-			simulation.enable = simulates;
-			simulation.computeSlot = *slot;
-			simulation.buffer = buffer;
-			simulation.counter = { entry.counterName, entry.counterCount };
-			simulation.counterIndex = 0;
-			simulation.dt = deltaSeconds;
-			simulation.time = randomTime;
-			// 쏘지 않는 프레임에도 보낸다. spawnCount가 0이면 살아 있는 파티클만 움직인다.
-			const bool firesNow = simulates && component->IsEmitting() && entry.burstCountThisFrame > 0;
-			simulation.spawnCount = firesNow ? static_cast<std::uint32_t>(entry.burstCountThisFrame) : 0;
-			FillParticleSimulation(simulation, settings, emitPosition, emitDirection);
+			const std::optional<std::uint8_t> slot = computeSlots.Allocate();
+			if (!slot.has_value())
+			{
+				++skippedCount;
+				continue;
+			}
 
+			// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
+			const float randomTime = static_cast<float>(totalParticleSeconds);
+			const Vector3 emitPosition = transform->GetWorldPosition();
+			const Vector3 emitDirection = transform->GetUpVector();
+			DtB_ParticleSim simulation = ParticleRendering::MakeSimulation(settings, emitPosition, emitDirection, deltaSeconds, randomTime);
+
+			bool firesNow = false;
+			if (settings.emitMode == ParticleEmitMode::Burst)
+			{
+				// 쏘지 않는 프레임에도 계산한다. spawnCount가 0이면 살아 있는 파티클만 움직인다.
+				firesNow = component->IsEmitting() && entry.burstCountThisFrame > 0;
+				simulation.spawnCount = firesNow ? static_cast<std::uint32_t>(entry.burstCountThisFrame) : 0;
+				simulation.burstBrightness = firesNow ? entry.burstBrightnessThisFrame : 1.0f;
+			}
+			else
+			{
+				// 0이면 새로 내보내지 않고, 살아 있는 파티클은 수명대로 사라진다.
+				simulation.emitRatio = component->IsEmitting() ? 1.0f : 0.0f;
+			}
+
+			if (!StoreCustomDataBox(entry.simId, simulation))
+			{
+				Log::Write(LogLevel::Warning, "RenderScene", "Failed to store particle simulation data");
+				Hakko::DataHub::LayerList[layer].actionPreComputes[*slot].csId = 0;
+				continue;
+			}
+			// 실패하면 셰이더나 버퍼가 없는 것이며 이유는 등록과 생성 때 남겼다. 계산하지 못한 방출기는 그리지 않는다.
+			if (!ParticleRendering::SetCompute(entry.buffers, layer, *slot, entry.simId)) { continue; }
 			if (firesNow)
 			{
-				// 번호표를 0으로 되돌린다. 되돌리지 않으면 지난 Burst 번호부터 이어 세서 새로 태어나지 않는다.
-				if (Hakko::DataHub::ResetParticleCounter(simulation.counter))
+				// 번호표를 0으로 되돌리고 이번 Burst의 출생 표를 올려야 i번째로 태어나는 입자가 i번째 줄을 읽는다.
+				// 실패하면 지난 표와 번호표가 남아 이번 Burst가 나오지 않거나 지난 위치에서 나올 수 있다.
+				// 태어나는 수는 버퍼 칸 수를 넘지 않으므로 그 뒤 줄은 필요 없다.
+				const int birthCount = (std::min)(entry.burstCountThisFrame, static_cast<int>(entry.buffers.birthCount));
+				BuildBurstBirths(*component, settings, emitPosition, emitDirection, birthCount, entry.lastBurstFirstAtlasCell);
+				if (!ParticleRendering::BeginBurst(entry.buffers, std::span<const ParticleRendering::ParticleBirth>(burstBirths.data(), static_cast<std::size_t>(birthCount))))
 				{
-					Hakko::DataHub::RTB_UpdateResources update{};
-					update.command = Hakko::DataHub::RTBCMD_Update_Dynamic;
-					Hakko::DataHub::SendRTB(update);
+					Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle burst buffers");
 				}
 			}
-			Hakko::DataHub::SendRTB(simulation, layer);
-		}
-		else
-		{
-			Hakko::DataHub::RTB_SetParticle simulation{};
-			simulation.enable = simulates;
-			simulation.computeSlot = *slot;
-			simulation.buffer = buffer;
-			simulation.dt = deltaSeconds;
-			simulation.time = randomTime;
-			// 0이면 새로 내보내지 않고, 살아 있는 파티클은 수명대로 사라진다.
-			simulation.emitRatio = component->IsEmitting() ? 1.0f : 0.0f;
-			FillParticleSimulation(simulation, settings, emitPosition, emitDirection);
-			Hakko::DataHub::SendRTB(simulation, layer);
 		}
 
-		// 숨긴 객체는 이 레이어에서 그리지만 않는다. 칸은 그대로 써서 다른 뷰포트와 시간이 어긋나지 않는다.
-		if (!view.hiddenGameObjects.contains(component->GetGameObject()))
-		{
-			// 0은 렌더러 기본값인 발광(가산 블렌드)이다.
-			const Hakko::DataHub::DrawPropID drawProp = settings.blendMode == ParticleBlendMode::Lit ? RESERVED_DRAWPROP_PARTICLE_DUST_ID : 0;
-			// 실패 이유는 PrepareParticleTextureProp이 남기며, 그때는 둥근 점으로 그린다.
-			Hakko::DataHub::TexPropID texturePropID = 0;
-			if (!HakkoResources::PrepareParticleTextureProp(component->GetEffect()->texture.get(), texturePropID)) { texturePropID = 0; }
-			Hakko::DataHub::RTB_DrawTP request = Hakko::DataHub::MakeParticleRequest(buffer, drawProp, texturePropID);
-			// 방출기 하나를 요청 하나로 그리므로 다른 반투명 요청과의 앞뒤는 방출 위치 한 점으로 정한다.
-			request.depth = CalculateTranslucentDepth(Vector3{ 0.0f, 0.0f, 0.0f }, transform->GetWorldMatrix(), viewMatrix, view.camera.nearClipDistance, view.camera.farClipDistance);
-			Hakko::DataHub::SendRTB(request, layer);
-		}
+		// 숨긴 객체는 이 레이어에서 그리지만 않는다. 계산은 그대로 해서 다른 뷰포트와 시간이 어긋나지 않는다.
+		if (view.hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+
+		// 실패 이유는 PrepareParticleTextureProp이 남기며, 그때는 둥근 점으로 그린다.
+		Hakko::DataHub::TexPropID texturePropID = 0;
+		if (!HakkoResources::PrepareParticleTextureProp(component->GetEffect()->texture.get(), texturePropID)) { texturePropID = 0; }
+		// 방출기 하나를 요청 하나로 그리므로 다른 반투명 요청과의 앞뒤는 방출 위치 한 점으로 정한다.
+		const std::uint16_t depth = CalculateTranslucentDepth(Vector3{ 0.0f, 0.0f, 0.0f }, transform->GetWorldMatrix(), viewMatrix, view.camera.nearClipDistance, view.camera.farClipDistance);
+		ParticleRendering::SendDraw(entry.buffers, settings.blendMode, texturePropID, depth, layer);
 	}
 
-	// 매 프레임, 레이어마다 불리므로 칸 수를 넘는 순간에만 한 번 경고한다.
+	// 칸은 계산하는 레이어에서만 받으므로 경고 상태도 그 레이어에서만 바꾼다. 칸 수를 넘는 순간에만 한 번 경고한다.
+	if (!simulates) { return; }
 	if (skippedCount > 0)
 	{
 		if (!hasWarnedParticleSlotLimit)

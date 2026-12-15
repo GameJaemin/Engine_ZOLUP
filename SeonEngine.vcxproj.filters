@@ -397,6 +397,9 @@
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ParticleRendering.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
@@ -907,6 +910,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ParticleRendering.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h">

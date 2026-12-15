@@ -7,6 +7,7 @@
 #include "Component/EngineComponentTypes.h"
 #include "IApplication.h"
 #include "Renderer/FurRendering.h"
+#include "Renderer/ParticleRendering.h"
 #include "Renderer/PostProcessPasses.h"
 #include "Renderer/PreComputeSlotAllocator.h"
 #include "Renderer/RenderScene.h"
@@ -374,6 +375,9 @@ bool Engine::Initialize(bool enableGui)
 	FurRendering::RegisterDataBoxTypes();
 	// 털 셰이더 등록에 실패해도 털만 쓸 수 없고 나머지는 동작하므로 엔진 초기화는 계속한다. 실패 이유는 함수가 남긴다.
 	if (!FurRendering::RegisterShaders()) { Log::Write(LogLevel::Warning, "Engine", "Shell fur is disabled"); }
+	// 파티클도 같은 순서로 등록한다. 셰이더 등록에 실패하면 파티클만 그리지 않는다.
+	ParticleRendering::RegisterDataBoxTypes();
+	if (!ParticleRendering::RegisterShaders()) { Log::Write(LogLevel::Warning, "Engine", "Particles are disabled"); }
 
 	if (!newRenderer->Init(windowsApplication.GetWindowHandle(), clientWidth, clientHeight))
 	{

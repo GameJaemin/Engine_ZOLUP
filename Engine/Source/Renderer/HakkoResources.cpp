@@ -649,6 +649,32 @@ bool HakkoResources::PrepareSkyboxTexture(const std::array<const Texture2D*, 6>&
 	return true;
 }
 
+Hakko::DataHub::ShaderID HakkoResources::FindOrRegisterShader(const std::string& shaderPath, Hakko::DataHub::ShaderType shaderType)
+{
+	// 렌더러는 셰이더를 절대 경로 이름으로 등록하고 조회한다.
+	std::filesystem::path absolutePath;
+	if (!Paths::GetAbsolutePath(shaderPath, absolutePath))
+	{
+		Log::Write(LogLevel::Error, "HakkoResources", "Failed to resolve shader path: " + shaderPath);
+		return 0;
+	}
+
+	// 셰이더 등록 후 그리기 설정 등록만 실패했던 경로는 셰이더를 다시 등록하지 않고 재사용한다.
+	const std::wstring shaderName = absolutePath.wstring();
+	Hakko::DataHub::ShaderID shaderID = Hakko::DataHub::GetShaderId(shaderName);
+	if (shaderID == 0) { shaderID = Hakko::DataHub::RegisterShader(shaderName.c_str(), shaderType); }
+	if (shaderID == 0) { Log::Write(LogLevel::Error, "HakkoResources", "Failed to register shader: " + shaderPath); }
+	return shaderID;
+}
+
+Hakko::DataHub::ShaderID HakkoResources::FindShader(const std::string& shaderPath)
+{
+	// 매 프레임 조회에도 쓰므로 실패를 기록하지 않는다. 등록 실패는 FindOrRegisterShader가 이미 남겼다.
+	std::filesystem::path absolutePath;
+	if (!Paths::GetAbsolutePath(shaderPath, absolutePath)) { return 0; }
+	return Hakko::DataHub::GetShaderId(absolutePath.wstring());
+}
+
 namespace
 {
 	/** 저장소 루트 기준 경로의 픽셀 셰이더 ID를 반환한다. 미등록이면 등록한다. 실패하면 오류를 기록하고 0을 반환한다. */

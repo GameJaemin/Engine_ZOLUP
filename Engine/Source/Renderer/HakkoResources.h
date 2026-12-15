@@ -52,6 +52,12 @@ namespace HakkoResources
 	 */
 	bool PrepareParticleTextureProp(const Texture2D* texture, Hakko::DataHub::TexPropID& outTexturePropID);
 
+	/** DataHub 초기화 후 메인 스레드에서 호출한다. 저장소 루트 기준 shaderPath의 셰이더 ID를 반환하고, 미등록이면 shaderType으로 등록한다. 실패하면 오류를 기록하고 0을 반환한다. */
+	Hakko::DataHub::ShaderID FindOrRegisterShader(const std::string& shaderPath, Hakko::DataHub::ShaderType shaderType);
+
+	/** 이미 등록한 shaderPath의 셰이더 ID를 반환한다. 미등록이거나 경로를 풀 수 없으면 0이며 기록하지 않는다. */
+	Hakko::DataHub::ShaderID FindShader(const std::string& shaderPath);
+
 	/**
 	 * DataHub 초기화 후 메인 스레드에서 호출한다. 재질과 정점 종류에 맞는 그리기 설정 ID를 출력한다.
 	 * 재질이 nullptr이거나 pixelShaderPath가 비어 있으면 렌더러 기본 설정을 출력한다. 같은 조합은 등록된 ID를 재사용한다.
