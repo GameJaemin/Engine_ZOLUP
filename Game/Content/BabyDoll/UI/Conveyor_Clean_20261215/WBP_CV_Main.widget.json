@@ -47,9 +47,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Background/T_CV_Cabinet.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Background/T_CV_Cabinet.png"
               }
             },
             "slot": {
@@ -91,9 +90,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Wires/T_CV_Wiring05.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Wires/T_CV_Wiring05.png"
               }
             },
             "slot": {
@@ -207,9 +205,8 @@
             "type": "Button",
             "name": "Input_01",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png"
               },
               "normalColor": [
                 1,
@@ -336,9 +333,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
               }
             },
             "slot": {
@@ -370,9 +366,8 @@
             "type": "Button",
             "name": "Output_01",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png"
               },
               "normalColor": [
                 1,
@@ -489,9 +484,8 @@
             "type": "Button",
             "name": "Input_02",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png"
               },
               "normalColor": [
                 1,
@@ -618,9 +612,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
               }
             },
             "slot": {
@@ -652,9 +645,8 @@
             "type": "Button",
             "name": "Output_02",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png"
               },
               "normalColor": [
                 1,
@@ -771,9 +763,8 @@
             "type": "Button",
             "name": "Input_03",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png"
               },
               "normalColor": [
                 1,
@@ -900,9 +891,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png"
               }
             },
             "slot": {
@@ -934,9 +924,8 @@
             "type": "Button",
             "name": "Output_03",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_Blank.png"
               },
               "normalColor": [
                 1,
@@ -1053,9 +1042,8 @@
             "type": "Button",
             "name": "Input_04",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png"
               },
               "normalColor": [
                 1,
@@ -1182,9 +1170,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
               }
             },
             "slot": {
@@ -1216,9 +1203,8 @@
             "type": "Button",
             "name": "Output_04",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_Blank.png"
               },
               "normalColor": [
                 1,
@@ -1335,9 +1321,8 @@
             "type": "Button",
             "name": "Input_05",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_Blank_Idle.png"
               },
               "normalColor": [
                 1,
@@ -1464,9 +1449,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png"
               }
             },
             "slot": {
@@ -1498,9 +1482,8 @@
             "type": "Button",
             "name": "Output_05",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_Blank.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_Blank.png"
               },
               "normalColor": [
                 1,

@@ -70,6 +70,7 @@ bool EditorViewport::BuildVisibleSceneView(SceneView& view)
 	}
 
 	view.camera = camera.GetCameraViewInfo();
+	view.viewMode = viewMode;
 	view.showFurMask = showFlags.furMask;
 	if (showFlags.selectionOutline) { AppendSelectionHighlight(selection, view.debugDraws); }
 

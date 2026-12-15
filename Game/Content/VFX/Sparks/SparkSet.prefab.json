@@ -1,0 +1,74 @@
+{
+	"rootObject": "b863e659-1a2f-4d6d-9bb1-95103171fb26",
+	"objects": [
+		{
+			"id": "b863e659-1a2f-4d6d-9bb1-95103171fb26",
+			"name": "Spark Set",
+			"children": [
+				"a028cd6a-e3d6-417c-9cfe-b9de50cbb8fd",
+				"3b56f5ec-a474-48ff-9bca-6de704b79f00",
+				"c1cb8bf9-e9af-441c-b269-7ecf764e4394",
+				"7c3a5b1e-d15e-453d-a767-62c5ae798d4b"
+			],
+			"components": [
+				{ "type": "TransformComponent", "fields": { "position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
+			]
+		},
+		{
+			"id": "a028cd6a-e3d6-417c-9cfe-b9de50cbb8fd",
+			"name": "BulbSpark",
+			"components": [
+				{ "type": "TransformComponent", "fields": { "position": [-225, 0, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } },
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": { "path": "Game/Content/VFX/Sparks/BulbSpark.particle.json" }
+					}
+				}
+			]
+		},
+		{
+			"id": "3b56f5ec-a474-48ff-9bca-6de704b79f00",
+			"name": "BulbSpark45",
+			"components": [
+				{ "type": "TransformComponent", "fields": { "position": [-75, 0, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } },
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": { "path": "Game/Content/VFX/Sparks/BulbSpark45.particle.json" }
+					}
+				}
+			]
+		},
+		{
+			"id": "c1cb8bf9-e9af-441c-b269-7ecf764e4394",
+			"name": "BulbSpark55",
+			"components": [
+				{ "type": "TransformComponent", "fields": { "position": [75, 0, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } },
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": { "path": "Game/Content/VFX/Sparks/BulbSpark55.particle.json" }
+					}
+				}
+			]
+		},
+		{
+			"id": "7c3a5b1e-d15e-453d-a767-62c5ae798d4b",
+			"name": "Spark",
+			"components": [
+				{ "type": "TransformComponent", "fields": { "position": [225, 0, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } },
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": { "path": "Game/Content/VFX/Sparks/Spark.particle.json" }
+					}
+				}
+			]
+		}
+	]
+}

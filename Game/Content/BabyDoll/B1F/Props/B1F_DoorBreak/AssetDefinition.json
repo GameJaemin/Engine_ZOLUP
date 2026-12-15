@@ -6,6 +6,10 @@
     "Door_Break": {
       "animationName": "Door_Break",
       "durationSeconds": 1.25
+    },
+    "Door_Open": {
+      "animationName": "Door_Open",
+      "durationSeconds": 1.0
     }
   }
 }

@@ -1,0 +1,1166 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_Generator_B_Tracking",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "MainConsole",
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "FactoryBackground",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Background.png"
+              },
+              "imageSize": [
+                1920.0,
+                1080.0
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0.0,
+                  0.0,
+                  1920.0,
+                  1080.0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "ControlPlate",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Plate.png"
+              },
+              "imageSize": [
+                1356.0,
+                885.6
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  282.0,
+                  99.6,
+                  1356.0,
+                  885.6
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Tracking",
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "TrackingBezel",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Screen.png"
+                  },
+                  "imageSize": [
+                    530.4,
+                    530.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0.0,
+                      0.0,
+                      530.4,
+                      530.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TrackingGrid",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingGrid.png"
+                  },
+                  "imageSize": [
+                    482.4,
+                    482.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      24.0,
+                      24.0,
+                      482.4,
+                      482.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Target",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingTarget_Pink.png"
+                  },
+                  "imageSize": [
+                    122.39999999999999,
+                    122.39999999999999
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      256.8,
+                      175.2,
+                      122.4,
+                      122.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "LockRing",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingLock_Ring.png"
+                  },
+                  "imageSize": [
+                    79.2,
+                    79.2
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      278.4,
+                      196.8,
+                      79.2,
+                      79.2
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "MouseCursor",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Cursor_White.png"
+                  },
+                  "imageSize": [
+                    34.8,
+                    39.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      325.2,
+                      238.8,
+                      34.8,
+                      39.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              }
+            ],
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  481.2,
+                  244.8,
+                  530.4,
+                  530.4
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Power",
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "BatteryBezel",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Progress.png"
+                  },
+                  "imageSize": [
+                    358.8,
+                    117.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0.0,
+                      73.2,
+                      358.8,
+                      117.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell01",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Cell_On.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      34.8,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell02",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Cell_On.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      94.8,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell03",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Cell_On.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      153.6,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell04",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Cell_Off.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      213.6,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell05",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Split_Cell_Off.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      272.4,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "ProgressCount",
+                "fields": {
+                  "text": "3 / 5",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Fonts/BarlowCondensed-SemiBold.ttf"
+                  },
+                  "fontSize": 61.2,
+                  "color": [
+                    0.846873,
+                    0.887923,
+                    0.973445
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      288.0,
+                      -7.1,
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                }
+              }
+            ],
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1160.4,
+                  250.8,
+                  358.8,
+                  190.8
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Timing",
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "TimingBezel",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Gauge.png"
+                  },
+                  "imageSize": [
+                    999.5999999999999,
+                    98.39999999999999
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0.0,
+                      0.0,
+                      999.6,
+                      98.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingTrack",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingTrack.png"
+                  },
+                  "imageSize": [
+                    951.5999999999999,
+                    50.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      24.0,
+                      24.0,
+                      951.6,
+                      50.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingWindow_Wide",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingWindow_Wide.png"
+                  },
+                  "imageSize": [
+                    181.2,
+                    32.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      508.8,
+                      33.6,
+                      181.2,
+                      32.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingTicks",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingTicks.png"
+                  },
+                  "imageSize": [
+                    951.5999999999999,
+                    50.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      24.0,
+                      24.0,
+                      951.6,
+                      50.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingNeedle",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingNeedle.png"
+                  },
+                  "imageSize": [
+                    27.599999999999998,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      590.4,
+                      16.8,
+                      27.6,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "Button",
+                "name": "TimingKey",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/BlueKey.png"
+                  },
+                  "enabled": true,
+                  "alpha": 1,
+                  "normalColor": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hoveredColor": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "pressedColor": [
+                    0.85,
+                    0.85,
+                    0.85
+                  ],
+                  "disabledColor": [
+                    0.6,
+                    0.6,
+                    0.6
+                  ]
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      997.2,
+                      0.0,
+                      93.6,
+                      93.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "CanvasPanel",
+                    "name": "TimingKeyContent",
+                    "fields": {},
+                    "children": [
+                      {
+                        "type": "ImageWidget",
+                        "name": "KeyLegend",
+                        "fields": {
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/KeyLabel_S.png"
+                          },
+                          "imageSize": [
+                            57.599999999999994,
+                            62.4
+                          ],
+                          "color": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "alpha": 1
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              18.0,
+                              14.4,
+                              57.6,
+                              62.4
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ],
+                    "slot": {
+                      "type": "ButtonSlot",
+                      "fields": {
+                        "padding": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "horizontalAlignment": 0,
+                        "verticalAlignment": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  452.4,
+                  830.4,
+                  1090.8,
+                  98.4
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WarningLamp",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Warning_On.png"
+              },
+              "imageSize": [
+                76.8,
+                76.8
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1467.6,
+                  135.6,
+                  76.8,
+                  76.8
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          }
+        ],
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        }
+      },
+      {
+        "type": "Button",
+        "name": "Close",
+        "fields": {
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Close_Esc.png"
+          },
+          "enabled": true,
+          "alpha": 1,
+          "normalColor": [
+            1,
+            1,
+            1
+          ],
+          "hoveredColor": [
+            1,
+            1,
+            1
+          ],
+          "pressedColor": [
+            0.85,
+            0.85,
+            0.85
+          ],
+          "disabledColor": [
+            0.6,
+            0.6,
+            0.6
+          ]
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              1,
+              1
+            ],
+            "anchorMaximum": [
+              1,
+              1
+            ],
+            "offsets": [
+              -229.2,
+              -68.4,
+              166.8,
+              55.2
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        }
+      }
+    ]
+  }
+}
