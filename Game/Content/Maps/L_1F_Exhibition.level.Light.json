@@ -1575,6 +1575,14 @@
 					"field": "rotationQuaternion",
 					"value": [0.0, -0.79814243, 0.0, 0.6024688]
 				}, {
+					"target": "cd0dad74-172b-8e4f-b527-f1e87bec7055",
+					"targetName": "Atrium | Museum SM_Column01.004",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/1F/Materials/MI_Atrium_Column.material.json"
+						}]
+				}, {
 					"target": "016a1cb8-599f-2d69-ef81-8aa73476a126",
 					"targetName": "Atrium | Museum SM_Column01.005",
 					"component": "TransformComponent",
@@ -1586,6 +1594,14 @@
 					"component": "TransformComponent",
 					"field": "rotationQuaternion",
 					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "016a1cb8-599f-2d69-ef81-8aa73476a126",
+					"targetName": "Atrium | Museum SM_Column01.005",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/1F/Materials/MI_Atrium_Column.material.json"
+						}]
 				}, {
 					"target": "2771694f-79ef-50bc-910a-0edee7e1ca87",
 					"targetName": "Atrium | Museum SM_Column01.006",
@@ -1599,6 +1615,14 @@
 					"field": "rotationQuaternion",
 					"value": [0.0, -0.79814243, 0.0, 0.6024688]
 				}, {
+					"target": "2771694f-79ef-50bc-910a-0edee7e1ca87",
+					"targetName": "Atrium | Museum SM_Column01.006",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/1F/Materials/MI_Atrium_Column.material.json"
+						}]
+				}, {
 					"target": "5a04afcf-2303-161b-bf46-7771ed094bd6",
 					"targetName": "Atrium | Museum SM_Column01.007",
 					"component": "TransformComponent",
@@ -1610,6 +1634,14 @@
 					"component": "TransformComponent",
 					"field": "rotationQuaternion",
 					"value": [0.0, -0.79814243, 0.0, 0.6024688]
+				}, {
+					"target": "5a04afcf-2303-161b-bf46-7771ed094bd6",
+					"targetName": "Atrium | Museum SM_Column01.007",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/1F/Materials/MI_Atrium_Column.material.json"
+						}]
 				}, {
 					"target": "0152a444-3e43-767d-1455-3fa854110d95",
 					"targetName": "Atrium | Museum vaulted skylight SM_window_05.001",
@@ -34970,6 +35002,94 @@
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 90.0
+					}
+				}]
+		}, {
+			"id": "78409742-10db-4017-8a72-078571ad8141",
+			"name": "LV01 Lounge | Staff | SM_ExhibitionShelf_Duct",
+			"folder": "Art (LV01 Lounge)",
+			"children": [
+				"db1d0cab-f766-4429-950f-0517712e1e6f",
+				"0c00ec9e-31f4-4f94-b310-d2623d371e77",
+				"86c5fec4-2edd-46d5-99c7-92fd50c0e90e"
+			],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1281.6, 0, 5535.5],
+						"rotationQuaternion": [0, 0.70710677, 0, 0.70710677],
+						"scale": [1, 0.99, 1]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|SM_ExhibitionShelf_Duct_Part0 Engine_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}, {
+					"type": "CameraCeilingComponent",
+					"fields": {
+						"blockCamera": true
+					}
+				}]
+		}, {
+			"id": "db1d0cab-f766-4429-950f-0517712e1e6f",
+			"name": "Collider | 78409742-10db-4017-8a72-078571ad8141#top",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 90, -0.12],
+						"rotationQuaternion": [0, -2e-7, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0, 111, 0],
+						"localHalfExtents": [100.5, 111, 33.38]
+					}
+				}]
+		}, {
+			"id": "0c00ec9e-31f4-4f94-b310-d2623d371e77",
+			"name": "Collider | 78409742-10db-4017-8a72-078571ad8141#w",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-66.84, 0, -0.12],
+						"rotationQuaternion": [0, -2e-7, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0, 45, 0],
+						"localHalfExtents": [33.66, 45, 33.38]
+					}
+				}]
+		}, {
+			"id": "86c5fec4-2edd-46d5-99c7-92fd50c0e90e",
+			"name": "Collider | 78409742-10db-4017-8a72-078571ad8141#e",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [66.66, 0, -0.12],
+						"rotationQuaternion": [0, -2e-7, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0, 45, 0],
+						"localHalfExtents": [33.84, 45, 33.38]
 					}
 				}]
 		}]
