@@ -61,9 +61,8 @@
             "type": "ImageWidget",
             "name": "FactoryBackground",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Background.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Background.png"
               },
               "imageSize": [
                 1920.0,
@@ -105,9 +104,8 @@
             "type": "ImageWidget",
             "name": "ControlPlate",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Plate.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Plate.png"
               },
               "imageSize": [
                 1356.0,
@@ -178,9 +176,8 @@
                 "type": "ImageWidget",
                 "name": "TrackingBezel",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Screen.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Screen.png"
                   },
                   "imageSize": [
                     530.4,
@@ -222,9 +219,8 @@
                 "type": "ImageWidget",
                 "name": "TrackingGrid",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingGrid.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingGrid.png"
                   },
                   "imageSize": [
                     482.4,
@@ -266,9 +262,8 @@
                 "type": "ImageWidget",
                 "name": "Target",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingTarget_Pink.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingTarget_Pink.png"
                   },
                   "imageSize": [
                     122.4,
@@ -310,9 +305,8 @@
                 "type": "ImageWidget",
                 "name": "LockRing",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingLock_Ring.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TrackingLock_Ring.png"
                   },
                   "imageSize": [
                     79.2,
@@ -385,9 +379,8 @@
                 "type": "ImageWidget",
                 "name": "BatteryBezel",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Progress.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Progress.png"
                   },
                   "imageSize": [
                     582.0,
@@ -429,9 +422,8 @@
                 "type": "ImageWidget",
                 "name": "Cell01",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_On.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_On.png"
                   },
                   "imageSize": [
                     97.2,
@@ -473,9 +465,8 @@
                 "type": "ImageWidget",
                 "name": "Cell02",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_On.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_On.png"
                   },
                   "imageSize": [
                     97.2,
@@ -517,9 +508,8 @@
                 "type": "ImageWidget",
                 "name": "Cell03",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_On.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_On.png"
                   },
                   "imageSize": [
                     97.2,
@@ -561,9 +551,8 @@
                 "type": "ImageWidget",
                 "name": "Cell04",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_Off.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_Off.png"
                   },
                   "imageSize": [
                     97.2,
@@ -605,9 +594,8 @@
                 "type": "ImageWidget",
                 "name": "Cell05",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_Off.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Integrated_Cell_Off.png"
                   },
                   "imageSize": [
                     97.2,
@@ -721,9 +709,8 @@
                 "type": "ImageWidget",
                 "name": "TimingBezel",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Gauge.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Gauge.png"
                   },
                   "imageSize": [
                     999.6,
@@ -765,9 +752,8 @@
                 "type": "ImageWidget",
                 "name": "TimingTrack",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingTrack.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingTrack.png"
                   },
                   "imageSize": [
                     951.6,
@@ -809,9 +795,8 @@
                 "type": "ImageWidget",
                 "name": "TimingWindow_Wide",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingWindow_Wide.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingWindow_Wide.png"
                   },
                   "imageSize": [
                     181.2,
@@ -853,9 +838,8 @@
                 "type": "ImageWidget",
                 "name": "TimingTicks",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingTicks.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingTicks.png"
                   },
                   "imageSize": [
                     951.6,
@@ -897,9 +881,8 @@
                 "type": "ImageWidget",
                 "name": "TimingNeedle",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingNeedle.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/TimingNeedle.png"
                   },
                   "imageSize": [
                     27.6,
@@ -941,9 +924,8 @@
                 "type": "Button",
                 "name": "TimingKey",
                 "fields": {
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/BlueKey.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/BlueKey.png"
                   },
                   "enabled": true,
                   "alpha": 1.0,
@@ -1015,9 +997,8 @@
                         "type": "ImageWidget",
                         "name": "KeyLegend",
                         "fields": {
-                          "texture": {
-                            "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/KeyLabel_S.png",
-                            "format": "RGBA8SRGB"
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/KeyLabel_S.png"
                           },
                           "imageSize": [
                             57.6,
@@ -1065,9 +1046,8 @@
             "type": "ImageWidget",
             "name": "WarningLamp",
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Warning_On.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Warning_On.png"
               },
               "imageSize": [
                 76.8,
@@ -1111,9 +1091,8 @@
         "type": "Button",
         "name": "Close",
         "fields": {
-          "texture": {
-            "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Close_Esc.png",
-            "format": "RGBA8SRGB"
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/GeneratorStudy/Textures/Close_Esc.png"
           },
           "enabled": true,
           "alpha": 1.0,
