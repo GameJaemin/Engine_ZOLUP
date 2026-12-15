@@ -22,6 +22,11 @@ struct ScenarioStitchActors {
     std::vector<Vector3> authoredRoute, appliedRoute;
     std::uint64_t topology = 0;
     bool filtered = false;
+    // No placed point was reachable at the last check: the placed route is
+    // kept and checked again from fallbackFrom / after fallbackTime.
+    bool fallback = false;
+    Vector3 fallbackFrom;
+    float fallbackTime = 0.0f;
   };
   std::array<Actor, 2> actors;
   int active = 0;

@@ -171,12 +171,17 @@ HideTableComponent::AvailableExits(const GameplaySpace &space, float radius,
   return exits;
 }
 
-bool HideTableComponent::FindExit(float viewYaw, const Vector3 &,
+bool HideTableComponent::FindExit(float viewYaw, const Vector3 &monster,
                                   const GameplaySpace &space, Vector3 &exit,
                                   bool forced, float radius,
                                   float height) const {
   const auto exits = AvailableExits(space, radius, height);
-  const Vector3 facing = PrototypeMath::Direction(viewYaw);
+  // A normal exit goes where the camera looks. A smashed table pushes the doll
+  // out (Hide_PushOut) on the side away from Stitch, not toward him.
+  Vector3 facing = PrototypeMath::Direction(viewYaw);
+  Vector3 away{center.x - monster.x, 0.0f, center.z - monster.z};
+  if (forced && away.Length() > 1.0f)
+    facing = away / away.Length();
   const auto score = [&](const Vector3 &candidate) {
     return (candidate - center).Dot(facing) /
            (std::max)(1.0f, PrototypeMath::Distance(candidate, center));

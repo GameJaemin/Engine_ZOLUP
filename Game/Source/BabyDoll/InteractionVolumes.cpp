@@ -10,6 +10,7 @@ bool Valid(const Vector3& half)
 		half.x > 0 && half.y > 0 && half.z > 0;
 }
 bool IsExplicit(const ContentItem& item) { return Valid(item.interactionBoxHalf); }
+bool IsPickupCard(const ContentItem& item) { return item.role == "card1" || item.role == "card2"; }
 Box PassageDefault(const ContentItem& i)
 {
 	// One box around the whole passage: both mouths, the passage body and a
@@ -49,7 +50,10 @@ std::vector<Box> Boxes(const ContentItem& i, float reach)
 		// Use the authored entry side, rather than requiring the camera to hit the tabletop.
 		return {{i.entryPoint, {half.x + padding.x, padding.y, half.z + padding.z}}};
 	}
-	if (i.behavior == ContentBehavior::Door || i.behavior == ContentBehavior::Key || i.behavior == ContentBehavior::Lure)
+	// A key card lying on furniture is picked up from any side, like a key:
+	// its reach surrounds the card, whatever way it is turned or scaled.
+	if (i.behavior == ContentBehavior::Door || i.behavior == ContentBehavior::Key || i.behavior == ContentBehavior::Lure ||
+		IsPickupCard(i))
 		return {{i.collisionOffset, half + padding}};
 	// Devices/readable signs have an authored front interaction point.
 	return {{i.entryPoint, {half.x + padding.x, half.y + padding.y, padding.z}}};

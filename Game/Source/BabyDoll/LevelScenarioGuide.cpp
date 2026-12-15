@@ -276,7 +276,7 @@ auto ScenarioGuide::Milestones(const LevelScenario &s) -> std::array<bool, 6> {
     return {s.fired.contains("TRG01_02"),
             s.fired.contains("TRG01_04"),
             s.Flag("toilet.visited"),
-            s.Flag("broken:break.table"),
+            s.ExhibitTableBroken(),
             s.Flag("staff.opened") &&
                 (s.Flag("card1") || s.Flag("stairs.unlocked")),
             s.Flag("staff.trapped")};

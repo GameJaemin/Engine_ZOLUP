@@ -40,6 +40,50 @@ InteractionVolumes::Box AutomaticInteractionBox(const PrototypePlacementComponen
 	}
 	return {(low + high) * .5f, (high - low) * .5f};
 }
+
+// The scripted table smash (TRG01_08 in the special exhibition: break|<table>).
+// The trigger Inspector shows the hiding table it names as an object field, so
+// a designer picks the table instead of typing its ID.
+const PrototypePlacementComponent* FindPlacedContent(const World& world, const std::string& id)
+{
+	for (const auto& object : world.GetGameObjects())
+		if (auto* p = object->GetComponent<PrototypePlacementComponent>(); p && !object->IsPendingDestroy() && p->DesignID() == id)
+			return p;
+	return nullptr;
+}
+bool IsHidingTable(const PrototypePlacementComponent* p) { return p && p->item.behavior == ContentBehavior::Hiding; }
+const PrototypePlacementComponent* SmashedTable(const PrototypePlacementComponent& c)
+{
+	if (!c.GetGameObject()) return nullptr;
+	for (const auto& line : LevelDesign::Split(ContentAuthoring::Compile(c), '\n'))
+	{
+		const auto parts = LevelDesign::Split(line);
+		if (parts.size() > 1 && parts[0] == "break")
+			if (const auto* table = FindPlacedContent(c.GetGameObject()->GetWorld(), parts[1]); IsHidingTable(table)) return table;
+	}
+	return nullptr;
+}
+// Points the scene at another table: the break| line and the shot|/attack|/move|
+// lines aimed at the old table follow it. A trigger without one gets break|<table>.
+bool SetSmashedTable(PrototypePlacementComponent& c, const PrototypePlacementComponent* table)
+{
+	if (!IsHidingTable(table) || c.useStructuredSteps) return false;
+	const auto* old = SmashedTable(c);
+	const std::string from = old ? old->DesignID() : std::string{}, to = table->DesignID();
+	auto lines = TriggerAuthoring::Lines(c.item.triggerActions, '\n');
+	if (from.empty()) lines.push_back("break|" + to);
+	else
+		for (auto& line : lines)
+		{
+			auto parts = LevelDesign::Split(line);
+			if (parts.size() > 1 && parts[1] == from && (parts[0] == "break" || parts[0] == "shot" || parts[0] == "attack" || parts[0] == "move"))
+			{
+				parts[1] = to;
+				line = TriggerAuthoring::Join(parts, '|');
+			}
+		}
+	return c.SetActions(TriggerAuthoring::Join(lines, '\n'));
+}
 }
 
 bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
@@ -177,6 +221,7 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	FIELD(triggerCondition); FIELD(triggerOnce);
 	ok=ContentFieldViews::Expose(registry, "triggerActions",[](const C& c){return ContentAuthoring::Compile(c);},[](C& c,std::string s){return c.SetActions(std::move(s));},{.displayName="직접 실행 코드 (구조화 단계 사용 시 읽기 전용)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "useStructuredSteps",[](const C& c){return c.useStructuredSteps;},[](C& c,bool v){c.useStructuredSteps=v;},{.displayName="자식 컴포넌트의 순차 실행 단계 사용"})&&ok;
+	ok=ContentFieldViews::Expose(registry, "smashTableObject",[](const C& c){return SmashedTable(c);},[](C& c,const C* table){return SetSmashedTable(c,table);},{.displayName="연출 / 스티치가 부술 숨기 책상 (break| 대상, 숨기 책상만 선택)"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "addActionStep",[](const C&){return false;},ContentAuthoring::AddStep,{.displayName="실행 단계 하나 추가"},true)&&ok;
 	ok=ContentFieldViews::Expose(registry, "resolvedID",[](const C& c){return c.Export().designID;},[](C&,std::string){},{.displayName="실제 참조 ID (비우면 자동 생성)",.visibility=FieldVisibility::ReadOnly},true)&&ok;
 	FIELD(reusableDevice);FIELD(activationCondition);FIELD(completionFlag);FIELD(successSignal);FIELD(failureSignal);

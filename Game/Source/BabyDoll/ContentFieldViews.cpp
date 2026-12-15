@@ -24,7 +24,7 @@ inline const Names &SoundEvent() {
 }
 inline const Names &Steps() {
   static const Names n = {"eventType", "triggerTarget", "triggerCondition", "triggerOnce", "triggerActions",
-                          "useStructuredSteps", "addActionStep"};
+                          "useStructuredSteps", "smashTableObject", "addActionStep"};
   return n;
 }
 inline const Names &Device() {

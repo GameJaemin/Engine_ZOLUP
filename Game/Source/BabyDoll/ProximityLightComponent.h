@@ -6,6 +6,7 @@
 #include "Core/Math/Matrix4x4.h"
 #include "ObjectID.h"
 #include <array>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
@@ -13,7 +14,14 @@
 
 class Material;
 class GameObject;
+class ParticleSystemComponent;
 class World;
+
+/**
+ * 깜빡임 패턴. t초(0부터)의 세기 배율을 돌려준다(꺼짐 0 ~ 순간 과전압 1.3). 2~3초 패턴을 끝없이 되풀이한다.
+ * 꺼짐과 켜짐이 불규칙한 길이로 번갈아 오는 시간의 순수 함수라, 같은 seed면 어디서 불러도 같은 모습이다.
+ */
+float ProximityLightFlickerScale(float t, std::uint32_t seed);
 
 struct ProximityLightNetState
 {
@@ -37,7 +45,7 @@ struct ProximityLightRoom
 int FindProximityLightRoom(const std::vector<ProximityLightRoom>& rooms, const Vector3& p);
 
 /**
- * 스티치가 가까이 오면 깜빡이다 꺼지는 조명. 같은 오브젝트의 Point/Spot Light 세기를 바꾼다.
+ * 스티치가 가까이 있는 동안 계속 깜빡이고, 멀어지면 원래 세기로 돌아오는 조명. 같은 오브젝트의 Point/Spot Light 세기를 바꾼다.
  * 이 컴포넌트가 붙은 조명만 반응한다. 아트가 넣은 조명에 붙이거나 Kit/Lamp 프리팹을 놓는다.
  */
 class ProximityLightComponent final : public Component
@@ -45,7 +53,11 @@ class ProximityLightComponent final : public Component
 public:
 	void SetProximityEnabled(bool value) { proximityEnabled=value; }
 	/** monsterRoom: 스티치가 있는 방 번호. Room 모드이고 이 조명의 방이 정해졌을 때만 쓴다. */
-	void Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config = {}, int monsterRoom = -1);
+	/**
+	 * monsterRoom: 스티치가 있는 방 번호(-1이면 방 밖). Room 모드는 같은 방이면 반응하고, Radius 모드도 서로 다른 방이면 반응하지 않는다.
+	 * darkWhenIdle: 시나리오로 꺼진 조명. 스티치가 범위 밖이면 원래 세기 대신 꺼진 채로 둔다.
+	 */
+	void Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config = {}, int monsterRoom = -1, bool darkWhenIdle = false);
 	void Reset();
 	ProximityLightNetState CaptureNetwork() const { return {elapsed, outputIntensity, dark}; }
 	void ApplyNetwork(const ProximityLightNetState& state);
@@ -58,6 +70,7 @@ public:
 	int BindArtVisual();
 	bool HasVisual() const { return !visualMeshes.empty(); }
 	float GetDarkRadius() const { return darkRadius; }
+	/** 시나리오 파손(lightsout/darken)이 깜빡이다 꺼지기까지의 시간. 스티치 근접은 쓰지 않는다(계속 깜빡임). */
 	float GetFlickerTime() const { return flickerTime; }
 	/**
 	 * 평소 세기. 조명(Point/Spot Light)의 Intensity가 기준이다. 깜빡이거나 꺼져 있는 동안에는
@@ -90,8 +103,22 @@ public:
 	int GetRoom() const { return room; }
 	bool IsDark() const { return dark; }
 	float GetOutputIntensity() const { return outputIntensity; }
+	/** 깜빡이기 시작한 지 t초일 때의 조명 세기. 스티치 근접과 시나리오 파손(lightsout/darken)이 같이 쓴다. */
+	float FlickerIntensityAt(float t) const;
+	/** 임시 스파크: 깜빡임이 다시 켜지는 순간마다 한 번씩 튄다. */
+	bool GetSparks() const { return sparks; }
+	void SetSparks(bool value) { sparks = value; }
+	/**
+	 * 스파크 방출기를 연결한다. 이 오브젝트·자식에 에디터로 놓은 ParticleSystemComponent가 있으면 그것을 쓰고,
+	 * 없으면 임시 스파크 에셋으로 이 오브젝트에 하나 붙인다(Play 월드 전용). 연결했으면 true.
+	 */
+	bool BindSpark();
 
 private:
+	std::uint32_t FlickerSeed() const;
+	ObjectID spark;
+	bool sparks = true;
+	bool sparkLit = true;
 	bool proximityEnabled=true;
 	void ApplyOutput();
 	/** 깜빡임·소등을 시작하기 전에 조명의 현재 세기를 평소 세기로 잡아 두고, 이후 조명 세기를 이 컴포넌트가 쓴다. */
@@ -115,7 +142,7 @@ private:
 	std::shared_ptr<const Material> offMaterial;
 	int room = -1;
 	float darkRadius = 1500.0f;
-	float flickerTime = 0.6f;
+	float flickerTime = 1.2f;
 	float baseIntensity = 2.8f;
 	float elapsed = 0.0f;
 	float outputIntensity = 2.8f;
