@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow"],
+	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow", "Audio"],
 	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
@@ -24447,6 +24447,100 @@
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						}
 					}
+				}]
+		}, {
+			"id": "f6cfe7f9-36e1-4509-bdac-3f89f72a7ee1",
+			"name": "공간음 · 끊어진 전선 스파크 (하층)",
+			"folder": "Audio",
+			"prefab": "Game/Content/Prefabs/Kit/Ambient Sound.prefab.json",
+			"transform": {
+				"position": [-759.0, 85.0, -3865.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "identityOwner",
+					"value": "f6cfe7f9-36e1-4509-bdac-3f89f72a7ee1"
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "asset",
+					"value": "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_Loop_01.wav"
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "volume",
+					"value": 0.8
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "minDistance",
+					"value": 150.0
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "maxDistance",
+					"value": 1000.0
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "activationCondition",
+					"value": "!power"
+				}]
+		}, {
+			"id": "f997abce-eae0-4d0b-a79c-5679e9293151",
+			"name": "공간음 · 끊어진 전선 스파크 (상층)",
+			"folder": "Audio",
+			"prefab": "Game/Content/Prefabs/Kit/Ambient Sound.prefab.json",
+			"transform": {
+				"position": [-471.0, 785.0, 863.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "identityOwner",
+					"value": "f997abce-eae0-4d0b-a79c-5679e9293151"
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "asset",
+					"value": "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_Loop_01.wav"
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "volume",
+					"value": 0.8
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "minDistance",
+					"value": 150.0
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "maxDistance",
+					"value": 1000.0
+				}, {
+					"target": "8289ef47-0f06-4bb8-83d8-232d70875512",
+					"targetName": "Ambient Sound",
+					"component": "SoundEmitterContentComponent",
+					"field": "activationCondition",
+					"value": "!upper.power"
 				}]
 		}]
 }
