@@ -22424,9 +22424,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.9, 0.0],
-						"rotationQuaternion": [0.0, -0.16504748, 0.0, 0.9862856],
-						"scale": [0.9999998, 1.0, 0.9999998]
+						"position": [0, 1.15, 0],
+						"rotationQuaternion": [0, -0.16504748, 0, 0.9862856],
+						"scale": [0.8474574576271187, 1, 0.8474574576271187]
 					}
 				}]
 		}, {
@@ -22436,21 +22436,17 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, -1.5, 0.0],
-						"rotationQuaternion": [0.0, -0.9862856, 0.0, 0.1650477],
-						"scale": [1.0, 1.0, 1.0]
+						"position": [0, -1.75, 0],
+						"rotationQuaternion": [0, -0.9862856, 0, 0.1650477],
+						"scale": [1.18, 1, 1.18]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_Lounge_ArtPass_20261213/LV01_Lounges.gltf|SM_Staff_KeyCard"
+							"path": "Game/Content/BabyDoll/B1F/CardKeys/SM_CardKey_LV01_Staff.gltf|SM_CardKey_LV01_Staff"
 						},
-						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LV01_LightMap_StaffCard_Blue.material.json"
-							}, {
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LV01_LightMap_StaffCard_Navy.material.json"
-							}],
+						"materials": [],
 						"castShadow": true
 					}
 				}]
