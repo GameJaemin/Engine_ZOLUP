@@ -24,7 +24,7 @@ float3 PlainShadeToon(float3 P, float3 N, float3 V, float3 albedo, float rough, 
     const float threshold = fur_ShadeThreshold;
     const float softness = max(fur_ShadeSoftness, 1.0f / 32.0f);
     const float ramp = smoothstep(threshold - softness, threshold + softness, dot(N, L));
-    const float shadow = GlobalShadowPreset(P, preset);
+    const float shadow = GlobalShadowPresetSoft(P, N, preset);
     const float lit = ramp * shadow * occlusion;
 
     const float3 shadeColor = lerp(1.0f.xxx, fur_ShadeColor, fur_ShadeStrength);
