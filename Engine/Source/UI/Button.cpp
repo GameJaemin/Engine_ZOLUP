@@ -1,5 +1,6 @@
 #include "UI/Button.h"
 
+#include "Texture/Sprite.h"
 #include "UI/ButtonSlot.h"
 
 #include <algorithm>
@@ -55,9 +56,9 @@ void Button::SetEnabled(bool newEnabled)
 	isEnabled = newEnabled;
 }
 
-void Button::SetTexture(std::shared_ptr<const Texture2D> newTexture)
+void Button::SetSprite(std::shared_ptr<const Sprite> newSprite)
 {
-	texture = std::move(newTexture);
+	sprite = std::move(newSprite);
 }
 
 void Button::SetNormalColor(const Vector3& newColor)
@@ -163,7 +164,14 @@ void Button::PaintSelf(WidgetDrawList& drawList) const
 	WidgetDrawElement element;
 	element.position = geometry.GetAbsolutePosition();
 	element.size = geometry.GetAbsoluteSize();
-	element.texture = texture;
+	if (sprite != nullptr)
+	{
+		// 파일을 찾지 못한 스프라이트는 텍스처가 없어 흰 사각형이 되므로, Missing 텍스처처럼 그리지 않는다.
+		if (sprite->IsMissing()) { return; }
+		element.texture = sprite->GetTexture();
+		element.uvPosition = sprite->GetUvPosition();
+		element.uvSize = sprite->GetUvSize();
+	}
 	element.color = GetCurrentColor();
 	element.alpha = alpha;
 	drawList.push_back(std::move(element));

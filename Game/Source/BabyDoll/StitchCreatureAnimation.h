@@ -26,11 +26,15 @@ public:
 		float roarTime = 2.0f;
 		float deltaTime = 0.0f;
 		bool scripted = false; // 대본·문 두드리기가 행동을 정하는 중
+		bool climbing = false; // 상행 벨트에서 통로 벽을 짚으며 올라오는 중(대본)
+		float climbSpeed = 0.0f; // 그때 실제 이동 속도(cm/s)
 	};
 	enum class Tentacles { Closed, Opening, Open, Closing };
 
 	/** 역할 tentacleOut/Loop/In이 모두 연결된 캐릭터만 이 전환을 쓴다. */
 	static bool Supports(const BabyDollCharacter& character);
+	/** Climb 클립 1회 재생(0.833초)에 오르는 거리(손 두 번 x 120cm) 기준 속도 cm/s. Tools/AssetPipeline/BuildStitchClimb.py와 같다. */
+	static constexpr float ClimbReferenceSpeed = 288.0f;
 
 	void Reset();
 	/** 이번 프레임에 재생할 클립을 고르고 기본 클립 재생 속도를 돌려준다. animator->Step 전에 호출한다. */

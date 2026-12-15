@@ -1,0 +1,249 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_P2_Pink_C_CardUse_Press",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Prompt",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              392,
+              104
+            ],
+            "anchorMinimum": [
+              0,
+              0
+            ],
+            "anchorMaximum": [
+              0,
+              0
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Prompt_KeycapArt",
+            "fields": {
+              "imageSize": [
+                64,
+                64
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_C_Default.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  20,
+                  20,
+                  64,
+                  64
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Prompt_KeyGlyph",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  45.0,
+                  33.0,
+                  17,
+                  42.0
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "T",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
+              },
+              "fontSize": 28,
+              "color": [
+                0.005182,
+                0.008023,
+                0.014444
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Prompt_ActionLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  103,
+                  31.0,
+                  128,
+                  39.0
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "카드키 사용",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.871367,
+                0.904661,
+                0.879622
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Prompt_PlayerBadge",
+            "fields": {
+              "imageSize": [
+                40,
+                26
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Badge_P2.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  246,
+                  39.0,
+                  40,
+                  26
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Prompt_PlayerLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  256.5,
+                  40.0,
+                  21,
+                  25.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "P2",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
+              },
+              "fontSize": 17,
+              "color": [
+                1.0,
+                0.630757,
+                0.791298
+              ],
+              "alpha": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

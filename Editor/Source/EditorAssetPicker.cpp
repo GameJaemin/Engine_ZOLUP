@@ -9,6 +9,8 @@
 #include "Paths.h"
 #include "Renderer/Material.h"
 #include "Renderer/ParticleEffect.h"
+#include "Texture/Sprite.h"
+#include "Texture/SpriteAtlas.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 #include "Texture/TexturePixelData.h"
@@ -56,6 +58,20 @@ namespace
 	std::vector<std::string> materialFiles;
 	// 텍스처 팝업에 보여 줄 .png 파일 경로다. 팝업을 열 때 다시 채운다.
 	std::vector<std::string> textureFiles;
+
+	struct SpriteAtlasFileEntry
+	{
+		// 저장소 루트 기준 UTF-8 경로이며 구분자는 /다. LoadSpriteAtlas와 스프라이트 경로의 앞부분에 그대로 쓴다.
+		std::string path;
+		// 펼쳤을 때 불러온 아틀라스다. 소유하지 않는다(AssetManager가 소유). 비어 있으면 아직 불러오지 않았다.
+		std::weak_ptr<const SpriteAtlas> atlas;
+		// LoadSpriteAtlas는 실패를 캐시하지 않으므로, 실패한 파일을 매 프레임 다시 읽지 않으려고 기록한다.
+		bool loadFailed = false;
+	};
+
+	// Sprite 팝업에 보여 줄 아틀라스 파일과 .png 파일이다. 팝업을 열 때 다시 채운다.
+	std::vector<SpriteAtlasFileEntry> spriteAtlasFiles;
+	std::vector<std::string> spriteImageFiles;
 
 	// 에셋을 찾는 기본 폴더다.
 	constexpr std::array<const char*, 2> ContentFolders = { "Game/Content", "Engine/Content" };
@@ -345,6 +361,91 @@ namespace
 		ImGui::EndPopup();
 		return changed;
 	}
+
+	/** Sprite 칸을 버튼으로 그리고, 팝업에서 아틀라스 칸이나 .png를 고르면 edited를 바꾸고 true를 반환한다. */
+	bool PickSprite(AssetReference& edited)
+	{
+		const std::shared_ptr<const Asset>& current = edited.GetAsset();
+		if (DrawAssetButton(current.get()))
+		{
+			spriteAtlasFiles.clear();
+			for (std::string& path : FindContentFiles(".spriteatlas.json")) { spriteAtlasFiles.push_back(SpriteAtlasFileEntry{ std::move(path) }); }
+			spriteImageFiles = FindContentFiles(".png");
+			ImGui::OpenPopup(PopupID);
+		}
+
+		// 목록이 길면 스크롤하도록 높이를 제한한다.
+		LimitNextListHeight();
+		if (!ImGui::BeginPopup(PopupID)) { return false; }
+
+		bool changed = false;
+		if (ImGui::Selectable("없음", current == nullptr))
+		{
+			edited = AssetReference(std::shared_ptr<const Sprite>());
+			changed = true;
+		}
+
+		// 그림 파일이 많아 아틀라스가 묻히지 않도록 아틀라스를 먼저 둔다.
+		ImGui::SeparatorText("아틀라스");
+		// 현재 칸이 든 아틀라스는 팝업을 처음 열 때 펼쳐 둔다. Missing이어도 경로로 찾는다.
+		std::string_view currentFile;
+		if (current != nullptr)
+		{
+			const std::optional<std::pair<std::string_view, std::string_view>> split = Paths::SplitSubAssetPath(current->GetPath());
+			if (split.has_value()) { currentFile = split->first; }
+		}
+		const bool appearing = ImGui::IsWindowAppearing();
+
+		for (SpriteAtlasFileEntry& file : spriteAtlasFiles)
+		{
+			if (appearing && file.path == currentFile) { ImGui::SetNextItemOpen(true); }
+			if (!ImGui::TreeNode(file.path.c_str())) { continue; }
+
+			std::shared_ptr<const SpriteAtlas> atlas = file.atlas.lock();
+			if (atlas == nullptr && !file.loadFailed)
+			{
+				// 펼쳐서 보일 때만 불러온다. 실패 이유는 LoadSpriteAtlas가 로그로 남긴다.
+				atlas = AssetManager::Get().LoadSpriteAtlas(file.path);
+				file.atlas = atlas;
+				file.loadFailed = atlas == nullptr;
+			}
+
+			if (atlas == nullptr)
+			{
+				ImGui::TextDisabled("불러오지 못했습니다.");
+			}
+			else
+			{
+				for (const std::shared_ptr<const Sprite>& sprite : atlas->sprites)
+				{
+					if (ImGui::Selectable(sprite->GetName().c_str(), sprite == current))
+					{
+						edited = AssetReference(sprite);
+						changed = true;
+					}
+				}
+			}
+
+			ImGui::TreePop();
+		}
+
+		ImGui::SeparatorText("그림");
+		for (const std::string& path : spriteImageFiles)
+		{
+			// 이미 지정된 파일을 다시 누르면 바꾸지 않는다.
+			const bool isCurrent = current != nullptr && current->GetPath() == path;
+			if (!ImGui::Selectable(path.c_str(), isCurrent) || isCurrent) { continue; }
+
+			// 고른 파일만 불러온다. 실패 이유는 LoadSprite가 로그로 남긴다.
+			std::shared_ptr<const Sprite> sprite = AssetManager::Get().LoadSprite(path);
+			if (sprite == nullptr) { continue; }
+			edited = AssetReference(std::move(sprite));
+			changed = true;
+		}
+
+		ImGui::EndPopup();
+		return changed;
+	}
 }
 
 bool PickAsset(AssetReference& edited)
@@ -359,6 +460,7 @@ bool PickAsset(AssetReference& edited)
 	if (edited.GetType() == typeid(Font)) { return PickAssetFile(edited, { ".ttf", ".otf" }, FontFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadFont(path)); }); }
 	if (edited.GetType() == typeid(WidgetTree)) { return PickAssetFile(edited, { ".widget.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadWidgetTree(path)); }); }
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
+	if (edited.GetType() == typeid(Sprite)) { return PickSprite(edited); }
 
 	// 아직 고르는 창이 없는 타입은 지정 여부만 읽기 전용으로 보여 준다.
 	const Asset* asset = edited.GetAsset().get();

@@ -75,6 +75,9 @@ float4 PSMain(FurPSInput input) : SV_TARGET
     float3 albedo; float ao;
     FurSurface(input, hit, albedo, ao);
 
+    if ((fur_Flags & FUR_FLAG_UNLIT) != 0)
+        return float4(FurUnlitColor(input, hit, albedo), 1.0f);
+
     const FurSkinMaterial skin = FurSkin(input, hit);
 
     const float screenAO = ScreenAO(input.position.xy);

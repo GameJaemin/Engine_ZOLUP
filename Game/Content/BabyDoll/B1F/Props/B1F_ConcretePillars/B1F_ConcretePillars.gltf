@@ -34,7 +34,7 @@
       ]
     },
     {
-      "mesh": 2,
+      "mesh": 1,
       "name": "Concrete_Pillar.002",
       "translation": [
         -19.150272369384766,
@@ -66,7 +66,7 @@
   ],
   "meshes": [
     {
-      "name": "SM_Concrete_Pillar_Part0",
+      "name": "SM_Concrete_Pillar_Engine_Part0",
       "primitives": [
         {
           "attributes": {
@@ -80,7 +80,7 @@
       ]
     },
     {
-      "name": "SM_Concrete_Pillar.001_Part0",
+      "name": "SM_Concrete_Pillar.002_Part0",
       "primitives": [
         {
           "attributes": {
@@ -88,21 +88,7 @@
             "NORMAL": 5,
             "TEXCOORD_0": 6
           },
-          "indices": 3,
-          "material": 0
-        }
-      ]
-    },
-    {
-      "name": "SM_Concrete_Pillar.002_Part0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 7,
-            "NORMAL": 8,
-            "TEXCOORD_0": 9
-          },
-          "indices": 3,
+          "indices": 7,
           "material": 0
         }
       ]
@@ -143,15 +129,15 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 2386,
+      "count": 1820,
       "max": [
         0.9296412467956543,
         10.964482307434082,
-        0.9674148559570312
+        0.9673401713371277
       ],
       "min": [
         -0.9296412467956543,
-        0,
+        -1.931180122483056e-07,
         -0.9674148559570312
       ],
       "type": "VEC3"
@@ -159,19 +145,19 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 2386,
+      "count": 1820,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 2386,
+      "count": 1820,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 13554,
+      "count": 9756,
       "type": "SCALAR"
     },
     {
@@ -204,93 +190,59 @@
     },
     {
       "bufferView": 7,
-      "componentType": 5126,
-      "count": 2386,
-      "max": [
-        0.9296412467956543,
-        10.964482307434082,
-        0.9674148559570312
-      ],
-      "min": [
-        -0.9296412467956543,
-        0,
-        -0.9674148559570312
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 8,
-      "componentType": 5126,
-      "count": 2386,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 9,
-      "componentType": 5126,
-      "count": 2386,
-      "type": "VEC2"
+      "componentType": 5123,
+      "count": 13554,
+      "type": "SCALAR"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 28632,
+      "byteLength": 21840,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 28632,
-      "byteOffset": 28632,
+      "byteLength": 21840,
+      "byteOffset": 21840,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 19088,
-      "byteOffset": 57264,
+      "byteLength": 14560,
+      "byteOffset": 43680,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 27108,
-      "byteOffset": 76352,
+      "byteLength": 19512,
+      "byteOffset": 58240,
       "target": 34963
     },
     {
       "buffer": 0,
       "byteLength": 28632,
-      "byteOffset": 103460,
+      "byteOffset": 77752,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 28632,
-      "byteOffset": 132092,
+      "byteOffset": 106384,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 19088,
-      "byteOffset": 160724,
+      "byteOffset": 135016,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 28632,
-      "byteOffset": 179812,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 28632,
-      "byteOffset": 208444,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 19088,
-      "byteOffset": 237076,
-      "target": 34962
+      "byteLength": 27108,
+      "byteOffset": 154104,
+      "target": 34963
     }
   ],
   "samplers": [
@@ -301,7 +253,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 256164,
+      "byteLength": 181212,
       "uri": "B1F_ConcretePillars.bin"
     }
   ]

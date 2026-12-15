@@ -1,0 +1,1102 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_CV_Alarm_03_Wrong",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Panel_1920x1080",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Background",
+            "fields": {
+              "imageSize": [
+                1920,
+                1080
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Background/T_CV_Cabinet.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Wires",
+            "fields": {
+              "imageSize": [
+                1920,
+                1080
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Wires/T_CV_Wiring05.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Timer_Unlit",
+            "fields": {
+              "text": "88.8",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Fonts/BDConveyorDigits-Regular.ttf"
+              },
+              "fontSize": 100,
+              "color": [
+                0.029557,
+                0.048172,
+                0.084376
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  849,
+                  324,
+                  207,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Timer",
+            "fields": {
+              "text": "08.6",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Fonts/BDConveyorDigits-Regular.ttf"
+              },
+              "fontSize": 100,
+              "color": [
+                0.879622,
+                0.930111,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  849,
+                  324,
+                  207,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_01",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_01_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468,
+                  440,
+                  176,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "LED_01",
+            "fields": {
+              "imageSize": [
+                28,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1261,
+                  476,
+                  28,
+                  28
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output_01",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_KeyS.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1320,
+                  450,
+                  80,
+                  80
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_02",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_02_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468,
+                  541,
+                  176,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "LED_02",
+            "fields": {
+              "imageSize": [
+                28,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1261,
+                  577,
+                  28,
+                  28
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output_02",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_KeyS.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1320,
+                  551,
+                  80,
+                  80
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_03",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_03_Wrong.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468,
+                  643,
+                  176,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "LED_03",
+            "fields": {
+              "imageSize": [
+                28,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1261,
+                  679,
+                  28,
+                  28
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output_03",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_KeyPeriod.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1320,
+                  653,
+                  80,
+                  80
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_04",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_04_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468,
+                  745,
+                  176,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "LED_04",
+            "fields": {
+              "imageSize": [
+                28,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Blue.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1261,
+                  781,
+                  28,
+                  28
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output_04",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Blue_KeyS.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1320,
+                  755,
+                  80,
+                  80
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_05",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Left/T_CV_L_05_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  468,
+                  847,
+                  176,
+                  100
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "LED_05",
+            "fields": {
+              "imageSize": [
+                28,
+                28
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_LED_Pink.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1261,
+                  883,
+                  28,
+                  28
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Output_05",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/Textures/Right/T_CV_R_Pink_KeyPeriod.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1320,
+                  857,
+                  80,
+                  80
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WarningLight_01",
+            "fields": {
+              "imageSize": [
+                384,
+                240
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/WarningLights/Textures/T_CV_Alarm_01_Left.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  364,
+                  0,
+                  384,
+                  240
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WarningLight_02",
+            "fields": {
+              "imageSize": [
+                384,
+                240
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/WarningLights/Textures/T_CV_Alarm_02_Center.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  766,
+                  0,
+                  384,
+                  240
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WarningLight_03",
+            "fields": {
+              "imageSize": [
+                384,
+                240
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Conveyor_Clean_20261215/WarningLights/Textures/T_CV_Alarm_03_Right.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1169,
+                  0,
+                  384,
+                  240
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

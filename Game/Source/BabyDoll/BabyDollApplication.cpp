@@ -1016,6 +1016,10 @@ void BabyDollApplication::RestoreCheckpoint()
 		// him right beside the respawn, still chasing: every restart was another
 		// death. Restart him in patrol, away from the respawn when too close.
 		if(monsterPlaced)brain->Reset(SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition));
+		// "restart" triggers replay what the save was taken after (e.g. repair + knock the B1 doll-room door).
+		const std::size_t restartRuns = levelScenario->runs.size();
+		ScenarioEvent("restart");
+		ApplyRestartPrelude(restartRuns);
 		RefreshScenarioVisuals();}
 	previousMonsterPosition = brain->GetPosition();
 	previousMonsterYaw = brain->GetYaw();
@@ -1368,6 +1372,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		if (caughtTime >= config.caughtDuration)
 		{
 			RestoreCheckpoint();
+			// 엑셀 U3: 체크포인트 재시작 임팩트(2D). 리스폰 대기 화면에서도 들리게 메뉴 소리로 낸다.
+			audio.PlayInterface("checkpoint_restart");
 			ApplyFirstFootRule();
 			// v5 4.14·8.7: after a death the doll sits at the checkpoint
 			// (Wake_Sit) until any key; then Wake_Up plays with input locked.
@@ -1504,6 +1510,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	soundFrame.monsterState = brain->GetState();
 	soundFrame.bpm = heart->GetBPM();
 	soundFrame.heartbeat = !playerUi || playerUi->heartSound;
+	soundFrame.basement = levelScenario && levelScenario->chapter >= 2;
 	soundFrame.strideCm = config.dollStrideLength;
 	soundFrame.ladderStepCm = config.ladderStep;
 	soundFrame.maxSpeed = config.maxSpeed;
@@ -1659,6 +1666,7 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
+	ApplyScenarioEnvironment();
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
 		ProximityLightComponent* lamp = lamps[index];
@@ -1672,7 +1680,13 @@ void BabyDollApplication::Present(float deltaTime)
 			// flicker as if shattered, then stay off for good.
 			const Vector3 lampAt = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
 			if (lampBrokenTime.size() < lamps.size()) { lampBrokenTime.resize(lamps.size(), -1.0f); }
-			if (levelScenario && ScenarioLightBroken(lampAt))
+			if (ScenarioLightSwitchedOff(*lamp->GetGameObject()))
+			{
+				// lightoff: switched off at once, no flicker.
+				lampBrokenTime[index] = -1.0f;
+				lamp->ApplyNetwork({ 1.0f, 0.0f, true });
+			}
+			else if (levelScenario && ScenarioLightBroken(lampAt))
 			{
 				// Same flicker as the proximity rule, then dark for good. Works
 				// on every light, proximity reaction on or off.
@@ -1763,6 +1777,15 @@ void BabyDollApplication::Present(float deltaTime)
 			input.deltaTime = paused ? 0.0f : deltaTime;
 			// 대본·문 두드리기가 정한 포효는 연출이므로 촉수가 닫혀 있어도 Scream을 낸다(AI의 정찰 포효는 Listen).
 			input.scripted = levelScenario && CurrentStitchControl() != StitchControl::Brain;
+			input.climbing = levelScenario && levelScenario->monsterBelt >= 0.0f;
+			if (input.climbing && !paused && deltaTime > 0.0f)
+			{
+				const float speed = PrototypeMath::Distance(monsterPosition, climbLastPosition) / deltaTime;
+				climbSpeed = climbWasClimbing ? climbSpeed + (speed - climbSpeed) * PrototypeMath::Response(8.0f, deltaTime) : 0.0f;
+			}
+			climbWasClimbing = input.climbing;
+			climbLastPosition = monsterPosition;
+			input.climbSpeed = climbSpeed;
 			playbackRate = creatureAnimation.Update(*animator, stitchCharacter, input);
 			stitchAnimationRole = creatureAnimation.GetRole();
 		}

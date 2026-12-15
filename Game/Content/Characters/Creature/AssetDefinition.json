@@ -38,6 +38,10 @@
     "Scream": {
       "animationName": "Scream",
       "durationSeconds": 2.0
+    },
+    "Climb": {
+      "animationName": "Climb",
+      "durationSeconds": 0.8333333134651184
     }
   }
 }

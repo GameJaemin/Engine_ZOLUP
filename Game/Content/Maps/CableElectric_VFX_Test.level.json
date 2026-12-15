@@ -1,0 +1,239 @@
+{
+  "activeCamera": "24874a41-e508-5759-b0a8-8c21fa6de7eb",
+  "objects": [
+    {
+      "id": "24874a41-e508-5759-b0a8-8c21fa6de7eb",
+      "name": "Preview Camera",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              211,
+              -233
+            ],
+            "rotationQuaternion": [
+              0.322986307927518,
+              0,
+              0,
+              0.9464036374039094
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "CameraComponent",
+          "fields": {
+            "projectionMode": 1,
+            "orthographicHeight": 430,
+            "clipDistances": [
+              1.0,
+              1500.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Backdrop",
+      "id": "d10a6cd1-8348-5cbf-90fe-99eadd2854b9",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              0,
+              240
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/VFX/CableElectric/Test/Comparison.gltf|Backdrop"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "0ca40e1d-a5ef-5ebb-82ee-b4b27083d5de",
+      "name": "Preview Lighting",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              0,
+              100,
+              0
+            ],
+            "rotationQuaternion": [
+              0.5396320487339692,
+              0,
+              0,
+              0.8419009751622687
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "SkyLightComponent",
+          "fields": {
+            "sourceType": 1,
+            "color": [
+              0.6,
+              0.69,
+              0.86
+            ],
+            "intensity": 0.38
+          }
+        },
+        {
+          "type": "DirectionalLightComponent",
+          "fields": {
+            "color": [
+              0.79,
+              0.86,
+              1.0
+            ],
+            "intensity": 2.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "749cb727-55a8-5489-86b1-09dcdcbc59f4",
+      "name": "Preview Pipe",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [
+              -155,
+              0,
+              35
+            ],
+            "rotationQuaternion": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/VFX/CableElectric/Test/CablePreviewPipe.gltf|Preview Pipe"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "1635d2db-f552-59d0-976a-c59468df73b6",
+      "name": "Product CableElectric",
+      "prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+      "transform": {
+        "position": [
+          -155,
+          0,
+          35
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10401",
+      "name": "Traveling Sparks Preview Pipe",
+      "components": [
+        {
+          "type": "TransformComponent",
+          "fields": {
+            "position": [155, 0, 35],
+            "rotationQuaternion": [0, 0, 0, 1],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "StaticMeshComponent",
+          "fields": {
+            "mesh": {
+              "path": "Game/Content/VFX/CableElectric/Test/CablePreviewPipe.gltf|Preview Pipe"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10402",
+      "name": "Traveling Cable Sparks",
+      "prefab": "Game/Content/VFX/TravelingCableSparks/TravelingCableSparks.prefab.json",
+      "transform": {
+        "position": [155, 0, 35],
+        "rotation": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10407",
+      "name": "Cable Spark",
+      "prefab": "Game/Content/VFX/Sparks/CableSpark.prefab.json",
+      "transform": {
+        "position": [0, 25, -135],
+        "rotation": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    },
+    {
+      "id": "938f9ea1-1348-4ae2-8146-b10a02dbd28a",
+      "name": "Spark Set",
+      "active": false,
+      "prefab": "Game/Content/VFX/Sparks/SparkSet.prefab.json",
+      "transform": {
+        "position": [0, 25, -135],
+        "rotation": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ]
+}

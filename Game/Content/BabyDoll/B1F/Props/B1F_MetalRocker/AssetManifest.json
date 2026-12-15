@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_MetalRocker",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_MetalRocker",
+    "source": "../../../Intermediate/AssetPipeline/B1F_MetalRocker/B1F_MetalRocker_Source.blend",
+    "originalSource": "Metal_Rocker (collection \"라이팅 (LN 무드)\") of B1F_SeonEngine000_R2_Sharing.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_MetalRocker"
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\B1F_MetalRocker_Source.blend",
+      "sha256": "e9040c1f77e07398ef02965c508fb4e56db1f81427911d19565bfa53ee61548c"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_MetalRocker\\conversion-fkh0t4mx",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_MetalRocker",
+  "warnings": [
+    "c7f65326_7906_4d75_9f8a_9c8a6b439945.001: doubleSided is not represented by the engine material",
+    "c7f65326_7906_4d75_9f8a_9c8a6b439945.001: optional material extensions are not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "Metal_Rocker",
+      "kind": "static",
+      "vertices": 1226
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "c7f65326_7906_4d75_9f8a_9c8a6b439945.001_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 2914,
+    "triangles": 1924,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "c7f65326_7906_4d75_9f8a_9c8a6b439945.001: doubleSided is not represented by the engine material",
+      "c7f65326_7906_4d75_9f8a_9c8a6b439945.001: optional material extensions are not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "6c2380a5b7d325d410efaf9daa6c7f811f4ac1d361f751443b1a2c23a3de2dba",
+    "B1F_MetalRocker.bin": "bc52150e3a837483d6c68a23ffa49f31494f2d3f57f22f08375aded102c7e4ac",
+    "B1F_MetalRocker.gltf": "05e8efc36958fe70c89d8e255ac6d40159ca65280e7bc90838500dff22a34f8c",
+    "Textures/Texture0.png": "a3cbde8c78caec5f454e8295ca463251afe790bf5a9b40842ee063fccec1d89a"
+  }
+}

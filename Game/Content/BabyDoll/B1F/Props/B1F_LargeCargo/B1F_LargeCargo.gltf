@@ -198,11 +198,11 @@
     },
     {
       "name": "Cargo_N_02.001_Part0",
-      "mesh": 4
+      "mesh": 2
     },
     {
       "name": "Cargo_N_02.001_Part1",
-      "mesh": 5
+      "mesh": 3
     },
     {
       "name": "Cargo_N_03_Part0",
@@ -324,34 +324,6 @@
             "POSITION": 12,
             "NORMAL": 13,
             "TEXCOORD_0": 14
-          },
-          "indices": 15,
-          "material": 1
-        }
-      ]
-    },
-    {
-      "name": "Storage crate | plain shared mesh.001_Part0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 16,
-            "NORMAL": 17,
-            "TEXCOORD_0": 18
-          },
-          "indices": 11,
-          "material": 0
-        }
-      ]
-    },
-    {
-      "name": "Storage crate | plain shared mesh.001_Part1",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 19,
-            "NORMAL": 20,
-            "TEXCOORD_0": 21
           },
           "indices": 15,
           "material": 1
@@ -538,62 +510,6 @@
       "componentType": 5123,
       "count": 1656,
       "type": "SCALAR"
-    },
-    {
-      "bufferView": 16,
-      "componentType": 5126,
-      "count": 24,
-      "max": [
-        0.41087961196899414,
-        0.9414101243019104,
-        0.41289594769477844
-      ],
-      "min": [
-        -0.41087961196899414,
-        0.05163853242993355,
-        -0.41289594769477844
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 17,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 18,
-      "componentType": 5126,
-      "count": 24,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 19,
-      "componentType": 5126,
-      "count": 1200,
-      "max": [
-        0.5,
-        1,
-        0.5
-      ],
-      "min": [
-        -0.5,
-        0,
-        -0.5
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 20,
-      "componentType": 5126,
-      "count": 1200,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 21,
-      "componentType": 5126,
-      "count": 1200,
-      "type": "VEC2"
     }
   ],
   "bufferViews": [
@@ -692,42 +608,6 @@
       "byteLength": 3312,
       "byteOffset": 82632,
       "target": 34963
-    },
-    {
-      "buffer": 0,
-      "byteLength": 288,
-      "byteOffset": 85944,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 288,
-      "byteOffset": 86232,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 192,
-      "byteOffset": 86520,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 14400,
-      "byteOffset": 86712,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 14400,
-      "byteOffset": 101112,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 9600,
-      "byteOffset": 115512,
-      "target": 34962
     }
   ],
   "samplers": [
@@ -738,7 +618,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 125112,
+      "byteLength": 85944,
       "uri": "B1F_LargeCargo.bin"
     }
   ]

@@ -1,8 +1,11 @@
 #pragma once
 
+#include "WeakObjectPtr.h"
+
 #include <memory>
 
 class Engine;
+class SkyboxComponent;
 class SubViewport;
 class World;
 class WorldContext;
@@ -26,9 +29,17 @@ public:
 	/** 방향광과 엔진 HDR 하늘(Skybox, SkyLight)을 놓는다. 두 번째 호출부터는 아무것도 하지 않는다. */
 	void AddDefaultEnvironment();
 
+	/** 기본 환경의 Skybox를 켜거나 끈다. SkyLight(조명)는 그대로다. 하늘이 없으면 아무것도 하지 않는다. */
+	void SetSkyVisible(bool visible);
+
+	/** 기본 환경의 Skybox가 있고 켜져 있으면 true다. */
+	bool IsSkyVisible() const;
+
 private:
 	// 둘 다 Engine이 소유한다. Initialize 전에는 nullptr이다.
 	WorldContext* context = nullptr;
 	SubViewport* viewport = nullptr;
 	bool hasDefaultEnvironment = false;
+	// AddDefaultEnvironment가 하늘을 읽었을 때만 채운다. World가 내려가면 Get이 nullptr다.
+	WeakObjectPtr<SkyboxComponent> defaultSkybox;
 };

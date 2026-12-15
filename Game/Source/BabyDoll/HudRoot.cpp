@@ -1,7 +1,7 @@
 #include "HudRoot.h"
 #include "AssetManager.h"
 #include "HudStyle.h"
-#include "Texture/Texture2D.h"
+#include "Texture/Sprite.h"
 #include "UI/UIScale.h"
 #include "UI/CanvasPanel.h"
 #include "UI/CanvasPanelSlot.h"
@@ -92,9 +92,8 @@ void HudRoot::Set(Image &t, const std::string &path, Vector2 pos, Vector2 size,
                   Vector2 anchor, float a, Vector3 c) {
   if (t.path != path) {
     t.path = path;
-    t.view->SetTexture(path.empty() ? nullptr
-                                    : AssetManager::Get().LoadTexture2D(
-                                          path, TextureFormat::RGBA8SRGB));
+    t.view->SetSprite(path.empty() ? nullptr
+                                   : AssetManager::Get().LoadSprite(path));
   }
   t.view->SetColor(c);
   t.view->SetAlpha(a);

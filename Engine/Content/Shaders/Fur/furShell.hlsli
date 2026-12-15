@@ -208,6 +208,13 @@ FurSkinMaterial FurSkin(FurPSInput input, FurHit hit)
     return skin;
 }
 
+// 언릿 뷰 모드 색: 털 색 (FurSurface 의 albedo) 과 민둥 자리 기본 색 (FurSkin 의 albedo) 을 마스크 비는 만큼 섞음. 뿌리 그늘 (ao) 은 안 곱함
+float3 FurUnlitColor(FurPSInput input, FurHit hit, float3 albedo)
+{
+    const FurSkinMaterial skin = FurSkin(input, hit);
+    return lerp(albedo, skin.albedo, skin.weight);
+}
+
 
 #if defined(OUTPUT_DEPTHONLY)
 

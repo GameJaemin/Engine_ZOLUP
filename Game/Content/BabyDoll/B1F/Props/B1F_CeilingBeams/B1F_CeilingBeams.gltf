@@ -51,7 +51,7 @@
       ]
     },
     {
-      "mesh": 3,
+      "mesh": 2,
       "name": "Concrete_Ceiling_Beam.003",
       "translation": [
         12.698969841003418,
@@ -60,7 +60,7 @@
       ]
     },
     {
-      "mesh": 4,
+      "mesh": 0,
       "name": "Concrete_Ceiling_Beam.004",
       "translation": [
         11.742159843444824,
@@ -92,7 +92,7 @@
   ],
   "meshes": [
     {
-      "name": "SM_Concrete_Ceiling_Beam.001_Part0",
+      "name": "SM_Concrete_Ceiling_Beam.001_Engine.004_Part0",
       "primitives": [
         {
           "attributes": {
@@ -106,7 +106,7 @@
       ]
     },
     {
-      "name": "SM_Concrete_Ceiling_Beam.007_Part0",
+      "name": "SM_Concrete_Ceiling_Beam.001_Engine.001_Part0",
       "primitives": [
         {
           "attributes": {
@@ -120,7 +120,7 @@
       ]
     },
     {
-      "name": "SM_Concrete_Ceiling_Beam.009_Part0",
+      "name": "SM_Concrete_Ceiling_Beam.001_Engine.003_Part0",
       "primitives": [
         {
           "attributes": {
@@ -129,34 +129,6 @@
             "TEXCOORD_0": 10
           },
           "indices": 11,
-          "material": 0
-        }
-      ]
-    },
-    {
-      "name": "SM_Concrete_Ceiling_Beam.006_Part0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 12,
-            "NORMAL": 13,
-            "TEXCOORD_0": 14
-          },
-          "indices": 11,
-          "material": 0
-        }
-      ]
-    },
-    {
-      "name": "SM_Concrete_Ceiling_Beam.008_Part0",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 15,
-            "NORMAL": 16,
-            "TEXCOORD_0": 17
-          },
-          "indices": 3,
           "material": 0
         }
       ]
@@ -197,11 +169,11 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 21070,
+      "count": 15762,
       "max": [
         2.891031503677368,
-        0.738318145275116,
-        0.2540673613548279
+        0.7384430170059204,
+        0.25413408875465393
       ],
       "min": [
         -34.630611419677734,
@@ -213,29 +185,29 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 21070,
+      "count": 15762,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 21070,
+      "count": 15762,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5123,
-      "count": 120708,
+      "count": 89322,
       "type": "SCALAR"
     },
     {
       "bufferView": 4,
       "componentType": 5126,
-      "count": 15050,
+      "count": 11258,
       "max": [
         2.891031503677368,
-        0.738318145275116,
-        0.2540673613548279
+        0.7384430766105652,
+        0.25413408875465393
       ],
       "min": [
         -21.740556716918945,
@@ -247,29 +219,29 @@
     {
       "bufferView": 5,
       "componentType": 5126,
-      "count": 15050,
+      "count": 11258,
       "type": "VEC3"
     },
     {
       "bufferView": 6,
       "componentType": 5126,
-      "count": 15050,
+      "count": 11258,
       "type": "VEC2"
     },
     {
       "bufferView": 7,
       "componentType": 5123,
-      "count": 86220,
+      "count": 63798,
       "type": "SCALAR"
     },
     {
       "bufferView": 8,
       "componentType": 5126,
-      "count": 24080,
+      "count": 14787,
       "max": [
         2.891031503677368,
-        0.738318145275116,
-        0.2540673613548279
+        0.7384434938430786,
+        0.25413408875465393
       ],
       "min": [
         -42.151241302490234,
@@ -281,186 +253,94 @@
     {
       "bufferView": 9,
       "componentType": 5126,
-      "count": 24080,
+      "count": 14787,
       "type": "VEC3"
     },
     {
       "bufferView": 10,
       "componentType": 5126,
-      "count": 24080,
+      "count": 14787,
       "type": "VEC2"
     },
     {
       "bufferView": 11,
       "componentType": 5123,
-      "count": 137952,
+      "count": 82767,
       "type": "SCALAR"
-    },
-    {
-      "bufferView": 12,
-      "componentType": 5126,
-      "count": 24080,
-      "max": [
-        2.891031503677368,
-        0.738318145275116,
-        0.2540673613548279
-      ],
-      "min": [
-        -42.151241302490234,
-        0,
-        -0.2540673613548279
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 13,
-      "componentType": 5126,
-      "count": 24080,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 14,
-      "componentType": 5126,
-      "count": 24080,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 15,
-      "componentType": 5126,
-      "count": 21070,
-      "max": [
-        2.891031503677368,
-        0.738318145275116,
-        0.2540673613548279
-      ],
-      "min": [
-        -34.630611419677734,
-        0,
-        -0.2540673613548279
-      ],
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 16,
-      "componentType": 5126,
-      "count": 21070,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 17,
-      "componentType": 5126,
-      "count": 21070,
-      "type": "VEC2"
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
-      "byteLength": 252840,
+      "byteLength": 189144,
       "byteOffset": 0,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 252840,
-      "byteOffset": 252840,
+      "byteLength": 189144,
+      "byteOffset": 189144,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 168560,
-      "byteOffset": 505680,
+      "byteLength": 126096,
+      "byteOffset": 378288,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 241416,
-      "byteOffset": 674240,
+      "byteLength": 178644,
+      "byteOffset": 504384,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteLength": 180600,
-      "byteOffset": 915656,
+      "byteLength": 135096,
+      "byteOffset": 683028,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 180600,
-      "byteOffset": 1096256,
+      "byteLength": 135096,
+      "byteOffset": 818124,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 120400,
-      "byteOffset": 1276856,
+      "byteLength": 90064,
+      "byteOffset": 953220,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 172440,
-      "byteOffset": 1397256,
+      "byteLength": 127596,
+      "byteOffset": 1043284,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteLength": 288960,
-      "byteOffset": 1569696,
+      "byteLength": 177444,
+      "byteOffset": 1170880,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 288960,
-      "byteOffset": 1858656,
+      "byteLength": 177444,
+      "byteOffset": 1348324,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 192640,
-      "byteOffset": 2147616,
+      "byteLength": 118296,
+      "byteOffset": 1525768,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 275904,
-      "byteOffset": 2340256,
+      "byteLength": 165534,
+      "byteOffset": 1644064,
       "target": 34963
-    },
-    {
-      "buffer": 0,
-      "byteLength": 288960,
-      "byteOffset": 2616160,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 288960,
-      "byteOffset": 2905120,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 192640,
-      "byteOffset": 3194080,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 252840,
-      "byteOffset": 3386720,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 252840,
-      "byteOffset": 3639560,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 168560,
-      "byteOffset": 3892400,
-      "target": 34962
     }
   ],
   "samplers": [
@@ -471,7 +351,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 4060960,
+      "byteLength": 1809600,
       "uri": "B1F_CeilingBeams.bin"
     }
   ]

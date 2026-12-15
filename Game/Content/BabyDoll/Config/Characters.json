@@ -58,7 +58,8 @@
       "catch": "Scream",
       "tentacleOut": "Tentacle_Out",
       "tentacleLoop": "Tentacle_Loop",
-      "tentacleIn": "Tentacle_In"
+      "tentacleIn": "Tentacle_In",
+      "climb": "Climb"
     },
     "materials": {
       "Creature.001": "Game/Content/Characters/Creature/Stitch_Body_Fur.material.json",

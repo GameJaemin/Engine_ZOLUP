@@ -182,7 +182,11 @@ void BabyDollApplication::UseHand(int hand)
 				// 빈 사유 = 안내를 띄우지 않는 대상(바리케이드, 끝난 장치). 눌러도 조용히 아무 일도 없다.
 				if(reason.empty())return;
 				CardReaderComponent::Notify(contentScene->gameplay[pressed.index].item.designID,false);
-				if(lockedFeedback){lockedFeedbackStart=gameTime;toast=reason;toastTime=2;audio.Play("ui_tick",player->GetPosition(),.25f);}
+				if(lockedFeedback){lockedFeedbackStart=gameTime;toast=reason;toastTime=2;
+					// 잠긴 문(카드 리더기 거부 포함)은 문 위치에서 덜컹덜컹, 그 밖의 잠김은 작은 틱.
+					const auto& lockedItem=contentScene->gameplay[pressed.index];
+					if(lockedItem.door||lockedItem.item.role=="doorReader"||lockedItem.item.role=="staffLever")PlayReplicatedCue("door_locked",lockedItem.item.transform.position);
+					else audio.Play("ui_tick",player->GetPosition(),.25f);}
 				return;
 			}
 		}

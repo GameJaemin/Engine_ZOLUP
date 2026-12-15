@@ -9,11 +9,11 @@
 #include <vector>
 
 class ButtonSlot;
-class Texture2D;
+class Sprite;
 
 /**
  * 왼쪽 버튼을 안에서 누르고 안에서 떼면 OnClicked를 부르는 패널이다. 자식은 하나까지 담는다.
- * 텍스처 하나에 상태별 색을 곱해 그린다. 우선순위는 Disabled, Pressed, Hovered, Normal 순이다.
+ * 스프라이트 하나에 상태별 색을 곱해 그린다. 우선순위는 Disabled, Pressed, Hovered, Normal 순이다.
  */
 class Button final : public PanelWidget
 {
@@ -41,11 +41,11 @@ public:
 
 	// 모양
 public:
-	/** nullptr이면 상태 색만으로 채운다. */
-	void SetTexture(std::shared_ptr<const Texture2D> newTexture);
-	const std::shared_ptr<const Texture2D>& GetTexture() const { return texture; }
+	/** nullptr이면 상태 색만으로 채운다. 파일을 찾지 못한(Missing) 스프라이트면 버튼 바탕을 그리지 않는다. */
+	void SetSprite(std::shared_ptr<const Sprite> newSprite);
+	const std::shared_ptr<const Sprite>& GetSprite() const { return sprite; }
 
-	/** 상태별로 텍스처에 곱하는 색이다. 선형 색 공간의 값이다. */
+	/** 상태별로 스프라이트에 곱하는 색이다. 선형 색 공간의 값이다. */
 	void SetNormalColor(const Vector3& newColor);
 	void SetHoveredColor(const Vector3& newColor);
 	void SetPressedColor(const Vector3& newColor);
@@ -81,8 +81,8 @@ private:
 	const ButtonSlot* GetButtonSlot() const;
 
 private:
-	std::shared_ptr<const Texture2D> texture;
-	// 텍스처 없이도 상태가 구분되도록 점점 어둡게 둔다.
+	std::shared_ptr<const Sprite> sprite;
+	// 스프라이트 없이도 상태가 구분되도록 점점 어둡게 둔다.
 	Vector3 normalColor = { 1.0f, 1.0f, 1.0f };
 	Vector3 hoveredColor = { 0.8f, 0.8f, 0.8f };
 	Vector3 pressedColor = { 0.6f, 0.6f, 0.6f };

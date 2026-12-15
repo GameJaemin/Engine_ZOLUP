@@ -6,6 +6,7 @@
 #include "Audio/AudioSystem.h"
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
+#include "Component/AnimationComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "InteractionTrigger.h"
 #include "SceneryCollision.h"
@@ -46,6 +47,53 @@
 
 namespace
 {
+	// Double-door art (B1F_DoorBreak): each leaf hangs on a bone (L_Root / R_Root)
+	// at its centre. Swing both on their outer edges (the side away from the
+	// other leaf) by yaw * opening, towards side (+1/-1 along the art's local z).
+	// side 0 picks the side away from the player. Returns the side used.
+	float PoseDoorLeaves(GameObject& node, float opening, float yaw, float side, const Vector3& player)
+	{
+		if (auto* animation = node.GetComponent<AnimationComponent>(); animation && animation->GetModel())
+		{
+			const auto& nodes = animation->GetModel()->sceneNodes;
+			std::size_t leaf[2] = {nodes.size(), nodes.size()};
+			for (std::size_t i = 0; i < nodes.size(); ++i)
+			{
+				if (nodes[i].name == "L_Root") leaf[0] = i;
+				if (nodes[i].name == "R_Root") leaf[1] = i;
+			}
+			const auto& rest = animation->GetRestPose();
+			if (leaf[0] < rest.size() && leaf[1] < rest.size())
+			{
+				if (side == 0.0f)
+				{
+					Matrix4x4 inverse;
+					const Matrix4x4 world = node.GetComponent<TransformComponent>()->GetWorldMatrix();
+					const float z = world.GetAffineInverse(inverse) ? inverse.TransformPoint(player).z : 0.0f;
+					side = z > rest[leaf[0]].position.z ? -1.0f : 1.0f;
+				}
+				std::vector<Transform> pose = animation->GetPose();
+				for (int k = 0; k < 2; ++k)
+				{
+					const Vector3 self = rest[leaf[k]].position, other = rest[leaf[1 - k]].position;
+					const Vector3 hinge = self + (self - other) * 0.5f; // leaves meet in the middle
+					const Vector3 arm = self - hinge;
+					// Pick the turn that brings the leaf's free edge to the wanted side.
+					const auto turn = [](float a) { return Matrix4x4::CreateFromQuaternion(Quaternion::CreateFromEulerAngles({0, a, 0})); };
+					const float sweep = turn(std::abs(yaw)).TransformPoint(arm).z * side > 0.0f ? std::abs(yaw) : -std::abs(yaw);
+					const float angle = sweep * opening;
+					const Matrix4x4 r = turn(angle);
+					pose[leaf[k]].position = hinge + r.TransformPoint(arm);
+					pose[leaf[k]].rotation = Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(rest[leaf[k]].rotation) * r);
+				}
+				animation->SetPose(std::move(pose));
+			}
+		}
+		for (auto* child : node.GetChildren())
+			if (!child->IsPendingDestroy()) side = PoseDoorLeaves(*child, opening, yaw, side, player);
+		return side;
+	}
+
 	// Interaction triggers (Pawn-only sensors on placements) start switched off
 	// in Play and hold a body only near the player (InteractionOverlaps), so they
 	// cost nothing at load; every other box collider is a permanent body.
@@ -1321,6 +1369,17 @@ void BabyDollApplication::UpdateContentAudio()
 		if (i.enabled && i.kind == ContentKind::Sound && !i.asset.empty())
 		{
 			auto found = contentScene->sounds.find(i.id);
+			// 작동 조건(activationCondition)이 있는 환경음은 조건이 참인 동안만 난다
+			// (예: !power = 끊어진 전선을 잇기 전까지 스파크). 거짓이 되면 끄고 다시 참이 되면 새로 튼다.
+			if (!i.activationCondition.empty() && levelScenario && !ScenarioCondition(i.activationCondition))
+			{
+				if (found != contentScene->sounds.end())
+				{
+					if (found->second) { system->StopSound(*found->second); }
+					contentScene->sounds.erase(found);
+				}
+				continue;
+			}
 			if (found != contentScene->sounds.end())
 			{
 				if (found->second)
@@ -1565,6 +1624,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		{
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
+			PlayReplicatedCue("pickup_card", player->GetPosition());
 			toast = "카드키를 얻었다: " + selected->item.name;
 		}
 		else { toast = "카드키는 하나만 가질 수 있다."; }
@@ -1576,6 +1636,8 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		{
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
+			// 03_Item 줍기: 오리·라디오 같은 유인 아이템은 가방 소리, 배터리·연결 부품은 퓨즈 획득음.
+			PlayReplicatedCue(selected->item.behavior == ContentBehavior::Lure ? "pickup_card" : "pickup_fuse", player->GetPosition());
 			toast = "물건을 들었다: " + selected->item.name;
 		}
 		else
@@ -1595,7 +1657,11 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 			objectSounds->Trigger(selected->item.id, "door", opened ? "Open" : "Close", selected->item.transform.position);
 			toast = opened ? "문을 열었다" : "문을 닫았다";
 		}
-		else { toast = "맞는 카드키가 필요하다"; }
+		else
+		{
+			toast = "맞는 카드키가 필요하다";
+			PlayReplicatedCue("door_locked", selected->item.transform.position);
+		}
 	}
 	toastTime = 2;
 	StepContentGameplay(0);
@@ -1707,6 +1773,13 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			}
 			binding.door->Step(dt, occupied);
 			const float alpha = binding.door->state.opening;
+			if (item.leafOpenYaw != 0.0f && !binding.destroyed && alpha != binding.leafShown)
+			{
+				// Closed: back to rest and forget the side, so the next opening swings away from the player again.
+				binding.leafSide = alpha <= 0.0f ? (PoseDoorLeaves(*root, 0.0f, item.leafOpenYaw, 1.0f, {}), 0.0f)
+					: PoseDoorLeaves(*root, alpha, item.leafOpenYaw, binding.leafSide, player->GetPosition() + Vector3{0, 100, 0});
+				binding.leafShown = alpha;
+			}
 			transform.position = item.transform.ToMatrix().TransformPoint(item.openOffset * alpha);
 			transform.rotation = Quaternion::CreateFromRotationMatrix(
 				Matrix4x4::CreateFromQuaternion(item.transform.rotation) *

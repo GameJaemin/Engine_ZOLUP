@@ -30,10 +30,10 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ConcretePillars\\B1F_ConcretePillars_Source.blend",
-      "sha256": "6720cc15f3c41d6f04834aa9300f518d5ff119df347b21db0e985263a9654795"
+      "sha256": "47a3ca440df7ee41a3f3497fbe161ae154a50d4941355a8acc036e32b2eead6f"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ConcretePillars\\conversion-bh5h3rw7",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ConcretePillars\\conversion-pj79wb8c",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ConcretePillars",
   "warnings": [
     "M_Concrete_Pillar: doubleSided is not represented by the engine material"
@@ -52,7 +52,7 @@
     {
       "name": "Concrete_Pillar",
       "kind": "static",
-      "vertices": 2386
+      "vertices": 1750
     }
   ],
   "validation": {
@@ -61,22 +61,17 @@
     "meshes": [
       {
         "index": 0,
-        "name": "SM_Concrete_Pillar_Part0",
+        "name": "SM_Concrete_Pillar_Engine_Part0",
         "kind": "static"
       },
       {
         "index": 1,
-        "name": "SM_Concrete_Pillar.001_Part0",
-        "kind": "static"
-      },
-      {
-        "index": 2,
         "name": "SM_Concrete_Pillar.002_Part0",
         "kind": "static"
       }
     ],
-    "vertices": 7158,
-    "triangles": 13554,
+    "vertices": 4206,
+    "triangles": 7770,
     "skins": 0,
     "jointCounts": [],
     "animations": [],
@@ -86,8 +81,8 @@
   },
   "files": {
     "AssetDefinition.json": "6bc7f3e33d7579c7750cdc7216a0b61194cd6b2a4a6a81ab77797e23bafdb77f",
-    "B1F_ConcretePillars.bin": "f3771a8a9a497216ab464fe890a35c9c276f269d89b2e0c73db280e8b9573e48",
-    "B1F_ConcretePillars.gltf": "3447c29f81783d48992a08f0a6cd6787307bfbbac96a22cf8926712dbf9d29e2",
+    "B1F_ConcretePillars.bin": "eccb08cf5d58bf350644ec02147e85db8e6d47f8bde5374a38ca0984d1e262f6",
+    "B1F_ConcretePillars.gltf": "8c4ea32ca0d169dac83407a9b6e4b99edee14322a5795d668dfd3b6def4d7bd5",
     "Textures/Texture0.png": "2993b015204fa77299b676626d0a89be892d432cd14d586df273b29b022ad2d2",
     "Textures/Texture1.png": "5e05e1a792dce6e698b5d4e6b1012bb0f086034ba57f8dc2cd93cd8d5e26ca08",
     "Textures/Texture2.png": "1a225d1f9b98f06717c2e621c8850647be66b392c64836214d66e502edd1219c"

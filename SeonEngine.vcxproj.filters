@@ -223,6 +223,12 @@
     <ClCompile Include="Engine\Source\Mesh\StaticMesh.cpp">
       <Filter>Engine\Source\Mesh</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\Sprite.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\SpriteAtlas.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Texture\Texture2D.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
@@ -395,6 +401,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\ParticleEffectFile.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\ParticleRendering.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\ParticleSettingsFields.cpp">
@@ -909,6 +918,9 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\ParticleRendering.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
@@ -1094,6 +1106,12 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\Mesh\StaticMesh.h">
       <Filter>Engine\Source\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\Sprite.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\SpriteAtlas.h">
+      <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\Texture2D.h">
       <Filter>Engine\Source\Texture</Filter>

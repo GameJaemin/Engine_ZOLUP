@@ -30,13 +30,18 @@
   "sources": [
     {
       "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShelfToys\\B1F_ShelfToys_Source.blend",
-      "sha256": "ff5c3dca914f90175b2f16f8c93e4c74bad31a550d9632717b9d3b4a9ae1c4e3"
+      "sha256": "5be375fc34b757c6094eea737bc9f103e859b9f9280c61bd63ff4a205e5aff4b"
     }
   ],
-  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShelfToys\\conversion-nbn2ex6n",
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_ShelfToys\\conversion-1s6gowfl",
   "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_ShelfToys",
   "warnings": [],
   "sourceMeshes": [
+    {
+      "name": "ShelfDoll_18",
+      "kind": "static",
+      "vertices": 458
+    },
     {
       "name": "ShelfDoll_17",
       "kind": "static",
@@ -153,7 +158,7 @@
   "files": {
     "AssetDefinition.json": "344f48c04a63c2fedc992f02775b4633e03516b36b7e20d948b18c1a0d0f6d47",
     "B1F_ShelfToys.bin": "f08026af448384be28034707aa11d299d5c53054e1532d9130ea951ef22c0c6a",
-    "B1F_ShelfToys.gltf": "906de1097442a6beff53a2b839c207a77608a0fb2e281c3a39fd1820ee1297c2",
+    "B1F_ShelfToys.gltf": "14c299de27a5c7aa026eb08fc3440862aba9eec8169015c5e4a50db1d6a7c759",
     "Textures/Texture0.png": "58663729ec1f31911ebe80c64498526042d48e44da2c37b1dc4212f151d4344a",
     "Textures/Texture1.png": "6e507d612743d78621def42fe41e6c1836762706455ed8ab5ad6e811425c2919",
     "Textures/Texture2.png": "436c96af47f36e8c75a9c50641d7153168b0634169d2422a9ca3160884037150",

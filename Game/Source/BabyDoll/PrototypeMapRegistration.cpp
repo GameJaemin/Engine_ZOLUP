@@ -116,6 +116,7 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	FIELD(interactionRadius);
 	FIELD(openSeconds);
 	FIELD(openYaw);
+	FIELD(leafOpenYaw);
 	FIELD(keyID);
 	FIELD(requiredKeyID);
 	FIELD(hidingUses);
@@ -171,8 +172,8 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	ok=ContentFieldViews::Expose(registry, "designID",[](const C& c){return c.item.designID;},[](C& c,std::string id){c.item.designID=id;if(c.GetGameObject())c.identityOwner=c.GetGameObject()->GetObjectID().ToString();},{.displayName="식별 ID (비우면 자동 / 복제 시 새 ID)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "identityOwner",[](const C& c){return c.identityOwner.empty()&&c.GetGameObject()?c.GetGameObject()->GetObjectID().ToString():c.identityOwner;},[](C& c,std::string id){c.identityOwner=id;},{.visibility=FieldVisibility::Hidden})&&ok;
 	FIELD(role); FIELD(triggerEvent); FIELD(triggerTarget);
-	const std::vector<std::string> eventCodes={"","enter","start","interact","pickup","hide","exit","open","close","signal","readClose"};
-	ok=ContentFieldViews::Expose(registry, "eventType",[eventCodes](const C& c){auto it=std::find(eventCodes.begin(),eventCodes.end(),c.item.triggerEvent);return it==eventCodes.end()?int(eventCodes.size()):int(it-eventCodes.begin());},[eventCodes](C& c,int v){if(v<0||v>int(eventCodes.size()))return false;if(v==int(eventCodes.size()))return true;c.item.triggerEvent=eventCodes[v];if(v>2&&c.item.triggerTarget.empty())c.item.triggerTarget="$self";return true;},{.displayName="트리거 / 발동 이벤트",.enumNames={"이벤트 없음","영역 진입","시작","상호작용","습득","은신 진입","은신 탈출","문 열기","문 닫기","신호 수신","읽기 종료","직접 입력 코드"}},true)&&ok;
+	const std::vector<std::string> eventCodes={"","enter","start","interact","pickup","hide","exit","open","close","signal","readClose","restart"};
+	ok=ContentFieldViews::Expose(registry, "eventType",[eventCodes](const C& c){auto it=std::find(eventCodes.begin(),eventCodes.end(),c.item.triggerEvent);return it==eventCodes.end()?int(eventCodes.size()):int(it-eventCodes.begin());},[eventCodes](C& c,int v){if(v<0||v>int(eventCodes.size()))return false;if(v==int(eventCodes.size()))return true;c.item.triggerEvent=eventCodes[v];if(v>2&&c.item.triggerTarget.empty())c.item.triggerTarget="$self";return true;},{.displayName="트리거 / 발동 이벤트",.enumNames={"이벤트 없음","영역 진입","시작","상호작용","습득","은신 진입","은신 탈출","문 열기","문 닫기","신호 수신","읽기 종료","체크포인트 재시작","직접 입력 코드"}},true)&&ok;
 	FIELD(triggerCondition); FIELD(triggerOnce);
 	ok=ContentFieldViews::Expose(registry, "triggerActions",[](const C& c){return ContentAuthoring::Compile(c);},[](C& c,std::string s){return c.SetActions(std::move(s));},{.displayName="직접 실행 코드 (구조화 단계 사용 시 읽기 전용)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "useStructuredSteps",[](const C& c){return c.useStructuredSteps;},[](C& c,bool v){c.useStructuredSteps=v;},{.displayName="자식 컴포넌트의 순차 실행 단계 사용"})&&ok;

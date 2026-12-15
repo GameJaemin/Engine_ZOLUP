@@ -82,6 +82,21 @@ float StitchCreatureAnimation::Update(PoseAnimatorComponent& animator, const Bab
 	roarElapsed = roaring ? (wasRoaring ? roarElapsed + input.deltaTime : 0.0f) : 0.0f;
 	wasRoaring = roaring;
 
+	// 0. 상행 벨트 등반: 양손으로 통로 벽을 번갈아 짚는 Climb 루프. 다른 동작보다 먼저이며, 촉수는 거둔다.
+	//    손이 벽에서 미끄러지지 않게 실제 이동 속도로 재생 속도를 맞춘다. 붙잡혀 서 있을 때도 느리게 허우적댄다.
+	if (input.climbing && character.clips.contains("climb"))
+	{
+		if (role != "climb")
+		{
+			animator.StopLayer(RetractBlend);
+			tentacles = Tentacles::Closed;
+			fullBody = FullBody::None;
+			fidgetTimer = -1.0f;
+		}
+		PlayBase(animator, character, "climb", RetractBlend, true);
+		return std::clamp(input.climbSpeed / ClimbReferenceSpeed, 0.35f, 2.0f);
+	}
+
 	// 1. 전신 1회 재생. Smash·Scream은 중간에 끊지 않는다(문서 5장). 랜덤 동작은 순찰을 벗어나면 즉시 끊는다.
 	if (fullBody == FullBody::Fidget)
 	{

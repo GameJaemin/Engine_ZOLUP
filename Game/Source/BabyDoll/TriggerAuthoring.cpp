@@ -45,6 +45,8 @@ auto TriggerAuthoring::EventName(const std::string &event) -> std::string {
     return "문을 닫았을 때";
   if (event == "signal")
     return "게임 신호를 받았을 때";
+  if (event == "restart")
+    return "체크포인트에서 다시 시작할 때";
   return "사용자 정의 이벤트: " + event;
 }
 
@@ -214,6 +216,9 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
         {"radiosay", "라디오 자막 (라디오 위 타이핑)"},
         {"lightsout", "주변 전등 파괴 (다시 켜지지 않음)"},
         {"darken", "맵 전체 소등"},
+        {"lightoff", "조명 끄기 (오브젝트 ID, 0이면 켜기)"},
+        {"skylight", "스카이라이트(HDRI) 세기 변경"},
+        {"fog", "포그 밀도 변경"},
         {"noise", "소음 발생"},
         {"heart", "심박 상태 변경"},
         {"roar", "포효"},
