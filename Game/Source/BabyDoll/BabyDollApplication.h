@@ -564,6 +564,10 @@ private:
 	Vector3 previousMonsterPosition;
 	float previousMonsterYaw = 180.0f;
 	float monsterAnimationSpeed = 0.0f;
+	// 상행 벨트 등반(Climb) 재생 속도용: 표시 위치로 잰 실제 이동 속도.
+	Vector3 climbLastPosition;
+	float climbSpeed = 0.0f;
+	bool climbWasClimbing = false;
 	float audioObstructionTimer = 0.0f;
 	bool monsterAudioOccluded = false;
 	bool monsterLocomoting = false;

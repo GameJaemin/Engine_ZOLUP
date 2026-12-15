@@ -1770,6 +1770,15 @@ void BabyDollApplication::Present(float deltaTime)
 			input.deltaTime = paused ? 0.0f : deltaTime;
 			// 대본·문 두드리기가 정한 포효는 연출이므로 촉수가 닫혀 있어도 Scream을 낸다(AI의 정찰 포효는 Listen).
 			input.scripted = levelScenario && CurrentStitchControl() != StitchControl::Brain;
+			input.climbing = levelScenario && levelScenario->monsterBelt >= 0.0f;
+			if (input.climbing && !paused && deltaTime > 0.0f)
+			{
+				const float speed = PrototypeMath::Distance(monsterPosition, climbLastPosition) / deltaTime;
+				climbSpeed = climbWasClimbing ? climbSpeed + (speed - climbSpeed) * PrototypeMath::Response(8.0f, deltaTime) : 0.0f;
+			}
+			climbWasClimbing = input.climbing;
+			climbLastPosition = monsterPosition;
+			input.climbSpeed = climbSpeed;
 			playbackRate = creatureAnimation.Update(*animator, stitchCharacter, input);
 			stitchAnimationRole = creatureAnimation.GetRole();
 		}

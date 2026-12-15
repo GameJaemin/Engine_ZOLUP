@@ -1830,11 +1830,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
     float alpha = std::clamp(s.monsterBelt / (length / speed), 0.f, 1.f);
     auto snap = brain->Capture();
-    // He rides up facing the player (yaw = atan2(x, z) in degrees).
+    // He climbs facing up the belt, toward the player riding ahead of him
+    // (yaw = atan2(x, z) in degrees). The Climb clip plants his hands on the
+    // shaft walls at his sides, so he keeps the belt's heading even after the
+    // player has stepped off sideways at the top.
     const Vector3 stitchAt = BeltPath::Position(a, b, alpha),
-                  toPlayer = player->GetPosition() - stitchAt;
-    snap.movement.Reset(stitchAt, std::hypot(toPlayer.x, toPlayer.z) > 1
-                                      ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f
+                  heading = b - a;
+    snap.movement.Reset(stitchAt, std::hypot(heading.x, heading.z) > 1
+                                      ? std::atan2(heading.x, heading.z) * 57.2957795f
                                       : snap.movement.GetYaw());
     brain->Restore(snap);
     s.visible = true;
