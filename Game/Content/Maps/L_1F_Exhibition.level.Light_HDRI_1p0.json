@@ -17746,6 +17746,30 @@
 					"field": "scale",
 					"value": [1.5, 1.5, 1.5]
 				}, {
+					"target": "f14d02f0-e007-48cf-b44b-4cb1033c6627",
+					"targetName": "Art: SM_Radio_Part1 (dial bezel)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [3.069397, 5.0, 6.3120117]
+				}, {
+					"target": "f14d02f0-e007-48cf-b44b-4cb1033c6627",
+					"targetName": "Art: SM_Radio_Part1 (dial bezel)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.5, 1.5]
+				}, {
+					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
+					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [3.069397, 5.0, 6.3120117]
+				}, {
+					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
+					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.5, 1.5]
+				}, {
 					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
 					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
 					"component": "StaticMeshComponent",
