@@ -1899,8 +1899,297 @@
                 "sizeToContent": false
               }
             }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Title",
+            "fields": {
+              "text": "컨베이어 제어판",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 28,
+              "color": [
+                0.871367,
+                0.904661,
+                0.879622
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  470,
+                  336,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "BoardLabel",
+            "fields": {
+              "text": "자르는 판",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 21,
+              "color": [
+                0.62396,
+                0.693872,
+                0.73791
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  470,
+                  398,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "LightLabel",
+            "fields": {
+              "text": "끝 불",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 21,
+              "color": [
+                0.62396,
+                0.693872,
+                0.73791
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1327,
+                  398,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0.5,
+                  0
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "LegendP1",
+            "fields": {
+              "text": "파랑이면 P1 [{key}]",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 22,
+              "color": [
+                0.502886,
+                0.854993,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  470,
+                  956,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "LegendP2",
+            "fields": {
+              "text": "핑크면 P2 [{key}]",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 22,
+              "color": [
+                1,
+                0.630757,
+                0.791298
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  700,
+                  956,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "MissLabel",
+            "fields": {
+              "text": "실수",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 21,
+              "color": [
+                0.62396,
+                0.693872,
+                0.73791
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  322,
+                  192,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": true
+              }
+            }
           }
         ]
+      },
+      {
+        "type": "ImageWidget",
+        "name": "Close",
+        "fields": {
+          "imageSize": [
+            166.8,
+            55.2
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1.0,
+          "sprite": {
+            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Close_Esc.png"
+          }
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              1.0,
+              1.0
+            ],
+            "anchorMaximum": [
+              1.0,
+              1.0
+            ],
+            "offsets": [
+              -229.2,
+              -68.4,
+              166.8,
+              55.2
+            ],
+            "alignment": [
+              0.0,
+              0.0
+            ],
+            "sizeToContent": false
+          }
+        }
       }
     ]
   }

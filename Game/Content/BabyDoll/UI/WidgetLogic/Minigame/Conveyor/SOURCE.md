@@ -28,6 +28,20 @@
 | `OutputN_Key` | `Key_0N` (글자 S 모양) | 가로 가운데 정렬로 바꿈(키 이름이 S가 아니어도 판 가운데에 오게) |
 | `OutputN_KeyDot` | `Key_03` (마침표 모양, 크기 90) | 마침표용 칸을 줄마다 따로 둠 |
 | `Alarm1~3` | `WarningLight_01~03` (경고등 위젯) | |
+| `Close` | 발전기 `Close` 그림 (`GeneratorStudy/Textures/Close_Esc.png`) | 컨베이어 원본에는 없어서 발전기와 같은 그림·자리로 넣음 |
+
+## 우리가 넣은 안내 글자 (원본 없음)
+문구는 UI 기획서 v2 28장을 따른다. 아트가 정식 글꼴·문구를 주면 이 칸들을 바꾼다.
+글꼴은 공용 `Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf`. 색은 아트 시안 `Interaction_PlayerColors_20261215`의 값이다. 발전기와 같은 스타일이다.
+
+| 칸 | 문구 | 크기 · 색 |
+|---|---|---|
+| `Title` | 컨베이어 제어판 | 28 · 본문색 |
+| `BoardLabel` | 자르는 판 | 21 · 안내색 |
+| `LightLabel` | 끝 불 | 21 · 안내색 |
+| `LegendP1` | 파랑이면 P1 [{key}] | 22 · P1 색 |
+| `LegendP2` | 핑크면 P2 [{key}] | 22 · P2 색 |
+| `MissLabel` | 실수 | 21 · 안내색 (경고등 받침대 왼쪽 끝) |
 
 ## 코드가 바꾸는 것 (`Game/Source/BabyDoll/WidgetLogic/Minigame/ConveyorView.cpp`)
 - `Wires`: 프리셋 번호에 맞는 `Textures/Wires/T_CV_Wiring0N.png`
@@ -35,6 +49,7 @@
 - `LampN`, `OutputN_Plate`: 불 색(파랑/핑크)에 맞는 그림
 - `OutputN_Key` / `OutputN_KeyDot`: 불 색에 맞는 발 키 이름. 마침표면 `KeyDot`을 켠다
 - `Timer`: 남은 시간
+- `LegendP1` / `LegendP2`: 문구의 `{key}`를 그 색의 발 키 이름으로 바꾼다 (칸이 없으면 건너뜀)
 - `Alarm1~3`: 실수 수만큼 켜고, 켜진 것은 `Textures/Alarm/*_4x4.spriteatlas.json` 16칸을 초당 14칸으로 넘긴다
 
 ## 배선 프리셋 (원본 `Data/Connections.csv`)

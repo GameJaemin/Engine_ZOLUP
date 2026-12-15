@@ -699,6 +699,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.h" />
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp" />

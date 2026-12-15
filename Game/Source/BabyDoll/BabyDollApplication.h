@@ -147,7 +147,7 @@ private:
 	void UpdateWidgetHud(float elapsed);
 	void UpdateWidgetModals(const InputState& input, float elapsed);
 	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
-	bool UpdateMinigameScreens(float elapsed);
+	bool UpdateMinigameScreens(const InputState& input, float elapsed);
 	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
 	void UpdateWidgetLevelFade();
 	void BeginWidgetRun(bool load);

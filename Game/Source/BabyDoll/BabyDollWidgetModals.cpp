@@ -35,7 +35,7 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
   h.root.Attach(GetWidgetWorld());
   h.root.Fade(0);
   // 위젯 파일로 만든 미니게임 화면이 있으면 그것을 띄우고 아래 옛 화면은 건너뛴다.
-  if (UpdateMinigameScreens(elapsed))
+  if (UpdateMinigameScreens(input, elapsed))
     return;
   if (s.readID.empty()) {
     h.floor = -1;

@@ -1524,6 +1524,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>

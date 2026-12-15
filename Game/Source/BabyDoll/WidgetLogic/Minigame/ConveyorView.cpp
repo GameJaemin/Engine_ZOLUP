@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <string>
+#include <string_view>
 namespace BabyDoll::WidgetLogic {
 namespace {
 #define CONVEYOR_DIR "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/"
@@ -43,6 +44,14 @@ constexpr float WrongFlashSeconds = .45f;
 std::string Numbered(const char *prefix, int number, const char *suffix = "") {
   return prefix + std::to_string(number) + suffix;
 }
+
+// 위젯 문구의 {key}를 키 이름으로 바꾼다. {key}가 없으면 문구 그대로다.
+std::string WithKey(std::string format, const std::string &key) {
+  constexpr std::string_view Token = "{key}";
+  if (const auto at = format.find(Token); at != std::string::npos)
+    format.replace(at, Token.size(), key);
+  return format;
+}
 } // namespace
 
 ConveyorView::ConveyorView() : screen(WidgetPath) {}
@@ -58,6 +67,12 @@ bool ConveyorView::Bind() {
   wires = screen.Find<ImageWidget>("Wires");
   timer = screen.Find<TextBlock>("Timer");
   bool found = wires && timer;
+  legendBlue = screen.Find<TextBlock>("LegendP1");
+  legendPink = screen.Find<TextBlock>("LegendP2");
+  if (legendBlue)
+    legendBlueFormat = legendBlue->GetText();
+  if (legendPink)
+    legendPinkFormat = legendPink->GetText();
   for (int i = 0; i < Rows; ++i) {
     auto &r = rows[i];
     const int n = i + 1;
@@ -94,6 +109,17 @@ bool ConveyorView::Bind() {
   lampPink = LoadSprite(LampPinkPath);
   outputBlue = LoadSprite(OutputBluePath);
   outputPink = LoadSprite(OutputPinkPath);
+  // 빈 스프라이트는 흰 사각형으로 그려지므로, 그림이 하나라도 없으면 옛 화면을
+  // 쓴다. 없는 파일 이름은 AssetManager가 남겼다.
+  bool loaded = inputIdle && inputCorrect && inputWrong && lampBlue &&
+                lampPink && outputBlue && outputPink;
+  for (const auto &sprite : wireSprites)
+    loaded = loaded && sprite;
+  if (!loaded) {
+    Log::Write(LogLevel::Error, "BabyDoll", "Conveyor textures could not be loaded");
+    bindFailed = true;
+    return false;
+  }
   bound = true;
   return true;
 }
@@ -119,13 +145,20 @@ bool ConveyorView::Show(World *world, const ConveyorFrame &f) {
   const bool wrongFlash = clock < wrongUntil;
 
   const int count = (std::min)({int(m.permutation.size()), int(m.colors.size()), Rows});
-  // 프리셋이 아닌 배선(전선 수가 5가 아닌 판)은 맞는 그림이 없어 배선을 비운다.
+  // 프리셋이 아닌 배선(전선 수가 5가 아닌 판)은 맞는 그림이 없어 배선을 숨긴다.
+  // 빈 스프라이트를 넣으면 흰 사각형이 되므로 알파로 끈다.
   const int preset = FindConveyorPreset(m.permutation);
-  wires->SetSprite(preset >= 0 ? wireSprites[preset] : nullptr);
+  if (preset >= 0)
+    wires->SetSprite(wireSprites[preset]);
+  wires->SetAlpha(preset >= 0 ? 1.f : 0.f);
 
   char text[16];
   std::snprintf(text, sizeof(text), "%04.1f", (std::max)(0.f, f.secondsLeft));
   timer->SetText(text);
+  if (legendBlue)
+    legendBlue->SetText(WithKey(legendBlueFormat, f.blueKey));
+  if (legendPink)
+    legendPink->SetText(WithKey(legendPinkFormat, f.pinkKey));
 
   for (int i = 0; i < Rows; ++i) {
     auto &r = rows[i];

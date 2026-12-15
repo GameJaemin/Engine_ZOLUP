@@ -1,14 +1,18 @@
 #pragma once
 #include "ConveyorView.h"
+#include "Core/Math/Vector2.h"
+#include "GeneratorView.h"
+#include <optional>
 #include <string>
 class World;
 namespace BabyDoll::WidgetLogic {
 // 이번 프레임에 띄울 미니게임 화면과 그 값. 메인(BabyDollApplication::
 // UpdateMinigameScreens)이 채운다.
 struct MinigameFrame {
-  // 지금 열린 미니게임 모드("convpanel" 등). 비어 있으면 모두 내린다.
+  // 지금 열린 미니게임 모드("convpanel", "generator"). 비어 있으면 모두 내린다.
   std::string mode;
   ConveyorFrame conveyor;
+  GeneratorFrame generator;
 };
 
 // 위젯 파일로 만든 미니게임 화면들. 모드에 맞는 화면 하나만 띄운다.
@@ -20,8 +24,13 @@ public:
   // 그때는 부른 쪽이 옛 화면을 그린다.
   bool Update(World *world, const MinigameFrame &frame);
   void Hide();
+  // 발전기 화면이 떠 있으면 뷰포트 픽셀 위치를 추적 칸 안 0~1 좌표로 바꾼다.
+  std::optional<Vector2> GeneratorTrackingPoint(const Vector2 &absolute) const {
+    return generator.TrackingPoint(absolute);
+  }
 
 private:
   ConveyorView conveyor;
+  GeneratorView generator;
 };
 } // namespace BabyDoll::WidgetLogic

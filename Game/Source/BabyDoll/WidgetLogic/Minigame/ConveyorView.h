@@ -56,6 +56,9 @@ private:
   bool bound = false, bindFailed = false;
   ImageWidget *wires = nullptr;
   TextBlock *timer = nullptr;
+  // 누를 사람 안내. 위젯 문구의 {key}를 그 색의 발 키 이름으로 바꾼다. 없어도 된다.
+  TextBlock *legendBlue = nullptr, *legendPink = nullptr;
+  std::string legendBlueFormat, legendPinkFormat;
   std::array<Row, Rows> rows;
   std::array<ImageWidget *, Alarms> alarms{};
   std::array<std::shared_ptr<const Sprite>, Rows> wireSprites;
