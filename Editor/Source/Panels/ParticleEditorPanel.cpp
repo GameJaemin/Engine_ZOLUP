@@ -123,7 +123,7 @@ void ParticleEditorPanel::Draw()
 		return;
 	}
 
-	DrawAssetPreviewPane(*previewViewport);
+	DrawAssetPreviewPane(previewScene, *previewViewport);
 	ImGui::BeginChild("Properties");
 
 	ParticleSettings edited = effect->settings;

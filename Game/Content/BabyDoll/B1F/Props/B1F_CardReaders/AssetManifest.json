@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "generator": "SeonAssetPipeline",
+  "status": "passed",
+  "asset": "B1F_CardReaders",
+  "blenderVersion": "5.2.3 LTS",
+  "scriptHashes": {
+    "bake_material_textures.py": "632ed8e9895c0b66630485d01270587106d9b424a0987614f45322f45c1b571b",
+    "collapse_uv_layers.py": "c1ad2452fee1ccfb6763c499402bc5aada052d0161c7300ed89b78ab00677b49",
+    "convert_asset.py": "e88f5937f2d3760c4732b59266fa39ad519a6ad3ad72a5c0afa7f5466a7e10e2",
+    "gltf_asset.py": "cd81e80b3a28024ff6f0f7575849e319690f5555b27468a5ace95bea47be915b"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "name": "SeonEngine",
+    "maxJoints": 512,
+    "maxInfluences": 4,
+    "animationInterpolation": "LINEAR",
+    "imageFormat": "PNG",
+    "skeletonTolerance": 0.0001
+  },
+  "recipe": {
+    "schemaVersion": 1,
+    "name": "B1F_CardReaders",
+    "source": "../../../Intermediate/AssetPipeline/B1F_CardReaders/B1F_CardReaders_Source.blend",
+    "originalSource": "Collection \"04 Card reader | display\" of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders",
+    "sampleRate": 24
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CardReaders\\B1F_CardReaders_Source.blend",
+      "sha256": "1a19c3e8dfb0e3a6edb15b0987c6811ea24d678c5ccfaa5f22bf8404884fabd6"
+    }
+  ],
+  "stage": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Intermediate\\AssetPipeline\\B1F_CardReaders\\conversion-z5przgm7",
+  "output": "C:\\Users\\User\\Desktop\\Doll\\Engine_ZOLUP\\Game\\Content\\BabyDoll\\B1F\\Props\\B1F_CardReaders",
+  "warnings": [
+    "MI_CardReader_LED_Red: optional material extensions are not represented by the engine material"
+  ],
+  "sourceMeshes": [
+    {
+      "name": "SM_B1F_CardReader_Basement | review.002",
+      "kind": "static",
+      "vertices": 1236
+    },
+    {
+      "name": "SM_B1F_CardReader_Basement | review.001",
+      "kind": "static",
+      "vertices": 1236
+    },
+    {
+      "name": "SM_B1F_CardReader_Basement | review",
+      "kind": "static",
+      "vertices": 1236
+    },
+    {
+      "name": "CardReader_LED_Red | review.002",
+      "kind": "static",
+      "vertices": 122
+    },
+    {
+      "name": "CardReader_LED_Red | review.001",
+      "kind": "static",
+      "vertices": 122
+    },
+    {
+      "name": "CardReader_LED_Red | review",
+      "kind": "static",
+      "vertices": 122
+    },
+    {
+      "name": "CardReader_LED_Green | review.002",
+      "kind": "static",
+      "vertices": 122
+    },
+    {
+      "name": "CardReader_LED_Green | review.001",
+      "kind": "static",
+      "vertices": 122
+    },
+    {
+      "name": "CardReader_LED_Green | review",
+      "kind": "static",
+      "vertices": 122
+    }
+  ],
+  "validation": {
+    "status": "passed",
+    "classification": "static",
+    "meshes": [
+      {
+        "index": 0,
+        "name": "CardReader_LED_Green_Mesh.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 1,
+        "name": "CardReader_LED_Red_Mesh.001_Part0",
+        "kind": "static"
+      },
+      {
+        "index": 2,
+        "name": "SM_B1F_CardReader_Basement.002_Part0",
+        "kind": "static"
+      }
+    ],
+    "vertices": 2404,
+    "triangles": 2644,
+    "skins": 0,
+    "jointCounts": [],
+    "animations": [],
+    "warnings": [
+      "MI_CardReader_LED_Red: optional material extensions are not represented by the engine material"
+    ]
+  },
+  "files": {
+    "AssetDefinition.json": "146ab73959dbd759aa781c59761f3a1231511071d21a4d45d2e7887c4d19ba58",
+    "B1F_CardReaders.bin": "2a759757631ab854e529a154da14b6bb33db30e03873dcdf8e8a19cbffc08d0c",
+    "B1F_CardReaders.gltf": "3e3df817508a4fd849fef2ce6461f9d00683c87051eb8feef041c0c533e1114a",
+    "Textures/Texture0.png": "96f29cb5c94d3d0113f79130c83fb96d45e6bb577b025743ad64aefa40a601dc",
+    "Textures/Texture1.png": "87a947ba1bc74c481d726d6efff3945058ec728a355ab2d68909f807f37444bf",
+    "Textures/Texture2.png": "ca0621826c388a5a79db2cc9eab3ae10b770b9ff404a6bd632f9d285257680c3",
+    "Textures/Texture3.png": "5075fee5c7bdb37366d31ab46211b941c6f3a058d9aedf35c99c63d1fbe91575"
+  }
+}

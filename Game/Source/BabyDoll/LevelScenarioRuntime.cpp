@@ -40,6 +40,7 @@
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/DirectionalLightComponent.h"
+#include "Component/ExponentialHeightFogComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SkyboxComponent.h"
 #include "Component/SkyLightComponent.h"
@@ -67,9 +68,13 @@
 #include <cstdio>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <iterator>
 #include <limits>
+#include <map>
+#include <set>
+#include <string_view>
 
 #include "LayerNavigation.h"
 #include "PatrolRouteAuthoring.h"
@@ -157,6 +162,7 @@ bool BabyDollApplication::InitializeScenario() {
   interactionOverlaps.reset();
   interactionLatch = {};
   levelScenario = std::make_unique<LevelScenario>();
+  scenarioEnvironmentDefaults.clear();
   levelTransition = {};
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
@@ -192,8 +198,13 @@ bool BabyDollApplication::InitializeScenario() {
   for (auto &p : space.groundPatches)
     config.floorHeights.push_back(p.startHeight);
   std::sort(config.floorHeights.begin(), config.floorHeights.end());
+  // A storey, not every walkable top: a raised stage or platform (the 1F photo
+  // zone stage, 22 cm) stays on the floor below it. Counted as its own floor
+  // it put everything above 22 cm on "another floor" (the glass elevator door
+  // Stitch must open, sounds, lamps).
   config.floorHeights.erase(
-      std::unique(config.floorHeights.begin(), config.floorHeights.end()),
+      std::unique(config.floorHeights.begin(), config.floorHeights.end(),
+                  [](float lower, float upper) { return upper - lower < 150.0f; }),
       config.floorHeights.end());
   // Prototype.json values the map's GameRulesComponent edits under the same key
   // (heart, sound, step rhythm, AI timing, hiding, camera, rear CCTV, caught).
@@ -727,6 +738,49 @@ bool BabyDollApplication::ScenarioLightBroken(const Vector3 &lamp) const {
       return true;
   }
   return false;
+}
+bool BabyDollApplication::ScenarioLightSwitchedOff(const GameObject &light) const {
+  return levelScenario && levelScenario->Flag("lightoff:" + light.GetObjectID().ToString());
+}
+void BabyDollApplication::ApplyScenarioEnvironment() {
+  if (!levelScenario || !world)
+    return;
+  const auto &s = *levelScenario;
+  // "skylight:<id>" / "fog:<id>" -> the value the scenario asks for.
+  std::map<std::string, float> wanted;
+  for (const std::string kind : {"skylight:", "fog:"})
+    for (auto it = s.flags.lower_bound(kind); it != s.flags.end() && it->first.starts_with(kind); ++it) {
+      const auto colon = it->first.rfind(':');
+      if (it->second && colon > kind.size())
+        wanted[it->first.substr(0, colon)] = std::strtof(it->first.c_str() + colon + 1, nullptr);
+    }
+  std::set<std::string> keys;
+  for (const auto &[key, value] : wanted)
+    keys.insert(key);
+  for (const auto &[key, value] : scenarioEnvironmentDefaults)
+    keys.insert(key);
+  for (const auto &key : keys) {
+    const auto colon = key.find(':');
+    const auto id = ObjectID::Parse(std::string_view(key).substr(colon + 1));
+    GameObject *object = id ? world->FindGameObject(*id) : nullptr;
+    if (!object)
+      continue;
+    auto *sky = key.starts_with("skylight:") ? object->GetComponent<SkyLightComponent>() : nullptr;
+    auto *fog = key.starts_with("fog:") ? object->GetComponent<ExponentialHeightFogComponent>() : nullptr;
+    if (!sky && !fog)
+      continue;
+    const float current = sky ? sky->GetIntensity() : fog->GetDensity();
+    const auto asked = wanted.find(key);
+    if (asked != wanted.end())
+      scenarioEnvironmentDefaults.try_emplace(key, current);
+    const float target = asked != wanted.end() ? asked->second : scenarioEnvironmentDefaults[key];
+    if (std::abs(current - target) <= 1e-6f)
+      continue;
+    if (sky)
+      sky->SetIntensity(target);
+    else
+      fog->SetDensity(target);
+  }
 }
 // v5 5.1.3 (2008): Stitch knocks on a shut door once per doorKnockInterval
 // and breaks it on its kind's knock (normal 2, reinforced/unlocked keycard 10)
@@ -1299,14 +1353,16 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       // No route (turning on the spot is not stuck): the watched move opens
       // the doors he is allowed through (the 1F entrance starts him behind
       // the glass elevator's locked door). Skipping swings them fully open at
-      // once; none left to open ends it.
+      // once; none left to open ends it. Door reach is measured on the floor
+      // plan: a door's position is its leaf centre, half a door height up
+      // (the taller 1F elevator door was out of reach in 3D, Stitch shut in).
       if (snap.movement.HasArrived() || !snap.movement.GetPath().empty() || !contentScene)
         continue;
       bool opened = false;
       for (auto &b : contentScene->gameplay) {
         if (!b.door || b.door->IsPassable() || StitchDoorBlocked(b) ||
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
-            PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
+            std::hypot(b.item.transform.position.x - from.x, b.item.transform.position.z - from.z) > 185.0f)
           continue;
         if (!b.door->state.targetOpen) {
           b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
@@ -1371,7 +1427,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // starts him behind the glass elevator's locked door. When he cannot
     // move, he opens the nearby doors he is allowed through, locked or not.
     // Content stepping waits out a locked cinematic (see the return below),
-    // so those doors are swung here until they let him through.
+    // so those doors are swung here until they let him through. Reach is on
+    // the floor plan (see placeMonster above).
     const bool stuck = !snap.movement.HasArrived() &&
                        PrototypeMath::Distance(from, brain->GetPosition()) < .01f;
     const bool contentWaits = s.cut > 0 || s.moveID == "radio.target";
@@ -1380,7 +1437,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       for (auto &b : contentScene->gameplay) {
         if (!b.door || b.door->IsPassable() || StitchDoorBlocked(b) ||
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
-            PrototypeMath::Distance(from, b.item.transform.position) > 185.0f)
+            std::hypot(b.item.transform.position.x - from.x, b.item.transform.position.z - from.z) > 185.0f)
           continue;
         if (stuck && !b.door->state.targetOpen) {
           b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
@@ -1480,6 +1537,21 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       } else if (op == "darken")
         // darken : every light in the map goes out (v5 5.5, TRG01_14).
         s.flags["lights.darken"] = true;
+      else if (op == "lightoff") {
+        // lightoff|<light object id>[,<id>...][|0] : those lights go off at
+        // once (no flicker); |0 turns them back on. Object ids, since light
+        // names hold '|'. Kept as flags so checkpoints restore it.
+        for (const auto &id : LevelDesign::Split(a(1), ','))
+          s.flags["lightoff:" + id] = a(2) != "0";
+      } else if (op == "skylight" || op == "fog") {
+        // skylight|<object id>|<intensity>, fog|<object id>|<density> : one
+        // value per object, kept as a flag "<op>:<id>:<value>".
+        const std::string prefix = op + ":" + a(1) + ":";
+        for (auto &[k, v] : s.flags)
+          if (k.starts_with(prefix))
+            v = false;
+        s.flags[prefix + a(2)] = true;
+      }
       else if (op == "objective")
         s.objective = a(1);
       else if (op == "stage") {
@@ -2047,7 +2119,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // Engine Begin/EndOverlap owns contact state. Consume it in document order
   // on the simulation tick, keeping cut/ride deferral and checkpoint inside
   // state separate from physical contact state. Never run scripts in callbacks.
-  if (s.cut <= 0 && s.ride <= 0)
+  // The down belt (ride 1) is walked freely, so the volumes along it (belt.seg
+  // -> signal tower lights) must fire while the player passes them.
+  if (s.cut <= 0 && (s.ride <= 0 || s.ride == 1))
     for (const auto &item : contentScene->document.items) {
       if (item.triggerEvent != "enter" || !item.enabled || s.Flag("disabled:"+item.designID))
         continue;

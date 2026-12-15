@@ -68,6 +68,7 @@ void PreviewScene::AddDefaultEnvironment()
 	{
 		std::unique_ptr<SkyboxComponent> skybox = std::make_unique<SkyboxComponent>();
 		skybox->SetCubemap(cubemap);
+		defaultSkybox = skybox.get();
 		sky->AddComponent(std::move(skybox));
 		skyLight->SetCubemap(std::move(cubemap));
 	}
@@ -78,4 +79,15 @@ void PreviewScene::AddDefaultEnvironment()
 		skyLight->SetSourceType(SkyLightSourceType::Color);
 	}
 	sky->AddComponent(std::move(skyLight));
+}
+
+void PreviewScene::SetSkyVisible(bool visible)
+{
+	if (SkyboxComponent* skybox = defaultSkybox.Get()) { skybox->SetEnabled(visible); }
+}
+
+bool PreviewScene::IsSkyVisible() const
+{
+	const SkyboxComponent* skybox = defaultSkybox.Get();
+	return skybox != nullptr && skybox->IsEnabled();
 }

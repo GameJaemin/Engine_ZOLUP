@@ -100,6 +100,10 @@ struct ContentItem
 	Vector3 passageFixedPosition{0,150,-300}, passageFixedTarget{0,60,0};
 	float passageFixedFov = 65;
 	float interactionRadius = 200, openSeconds = 0.5f, openYaw = 0;
+	// Double-door art (bones L_Root / R_Root): when non-zero the door body stays
+	// put and each leaf swings this many degrees on its outer hinge, away from
+	// the player who opened it. openOffset / openYaw should then be zero.
+	float leafOpenYaw = 0;
 	int keyID = 3, requiredKeyID = 3, hidingUses = 1, passageKind = 0;
 	int hidingExitMask = 15;
 	// Entry directions (bits as hidingExitMask, around the entry point).

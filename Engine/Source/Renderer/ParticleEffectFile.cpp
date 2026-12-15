@@ -151,6 +151,7 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 
 	// 사람이 고칠 수 있는 고정 형식이라 오타를 조용히 넘기지 않도록 모르는 항목과 반복은 실패로 둔다.
 	ParticleSettings settings;
+	std::optional<int> fixedBurstCount;
 	std::unordered_set<std::string_view> seenNames;
 	for (const auto& member : document.GetObject())
 	{
@@ -182,13 +183,19 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "brightness") { assigned = Assign(settings.brightness, ReadFloat(value)); }
 		else if (name == "blendMode") { assigned = Assign(settings.blendMode, ReadBlendMode(value)); }
 		else if (name == "emitMode") { assigned = Assign(settings.emitMode, ReadEmitMode(value)); }
-		else if (name == "burstCount") { assigned = Assign(settings.burstCount, ReadInt(value)); }
+		else if (name == "burstCount") { fixedBurstCount = ReadInt(value); assigned = fixedBurstCount.has_value(); }
+		else if (name == "burstCountMin") { assigned = Assign(settings.burstCountMin, ReadInt(value)); }
+		else if (name == "burstCountMax") { assigned = Assign(settings.burstCountMax, ReadInt(value)); }
 		else if (name == "burstIntervalMin") { assigned = Assign(settings.burstIntervalMin, ReadFloat(value)); }
 		else if (name == "burstIntervalMax") { assigned = Assign(settings.burstIntervalMax, ReadFloat(value)); }
+		else if (name == "strongBurstCount") { assigned = Assign(settings.strongBurstCount, ReadInt(value)); }
+		else if (name == "linkedBurstCount") { assigned = Assign(settings.linkedBurstCount, ReadInt(value)); }
+		else if (name == "linkedStrongBurstCount") { assigned = Assign(settings.linkedStrongBurstCount, ReadInt(value)); }
 		else if (name == "flashColor") { assigned = Assign(settings.flashColor, ReadVector3(value)); }
 		else if (name == "flashIntensity") { assigned = Assign(settings.flashIntensity, ReadFloat(value)); }
 		else if (name == "flashRange") { assigned = Assign(settings.flashRange, ReadFloat(value)); }
 		else if (name == "flashDuration") { assigned = Assign(settings.flashDuration, ReadFloat(value)); }
+		else if (name == "strongFlashMultiplier") { assigned = Assign(settings.strongFlashMultiplier, ReadFloat(value)); }
 		else if (name == "texture") { assigned = Assign(settings.texturePath, ReadTexturePath(value)); }
 		else
 		{
@@ -203,6 +210,14 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		}
 	}
 
+	const bool hasMin = seenNames.contains("burstCountMin");
+	const bool hasMax = seenNames.contains("burstCountMax");
+	if (hasMin != hasMax || (fixedBurstCount.has_value() && hasMin))
+	{
+		LogFailure(pathText, "use either burstCount or both burstCountMin and burstCountMax");
+		return false;
+	}
+	if (fixedBurstCount.has_value()) { settings.burstCountMin = settings.burstCountMax = *fixedBurstCount; }
 	if (const std::optional<std::string_view> invalidField = FindInvalidParticleField(settings))
 	{
 		LogFailure(pathText, std::format("'{}' is out of range", *invalidField));
@@ -248,13 +263,26 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	addFloat("brightness", settings.brightness);
 	document.AddMember("blendMode", rapidjson::StringRef(settings.blendMode == ParticleBlendMode::Lit ? "Lit" : "Additive"), allocator);
 	document.AddMember("emitMode", rapidjson::StringRef(GetEmitModeName(settings.emitMode)), allocator);
-	document.AddMember("burstCount", settings.burstCount, allocator);
+	if (settings.burstCountMin == settings.burstCountMax)
+	{
+		document.AddMember("burstCount", settings.burstCountMin, allocator);
+	}
+	else
+	{
+		document.AddMember("burstCountMin", settings.burstCountMin, allocator);
+		document.AddMember("burstCountMax", settings.burstCountMax, allocator);
+	}
 	addFloat("burstIntervalMin", settings.burstIntervalMin);
 	addFloat("burstIntervalMax", settings.burstIntervalMax);
+	// 이 기능을 쓰지 않는 기존 파일이 다시 저장으로 바뀌지 않도록 기본값이면 쓰지 않는다.
+	if (settings.strongBurstCount != 0) { document.AddMember("strongBurstCount", settings.strongBurstCount, allocator); }
+	if (settings.linkedBurstCount != 0) { document.AddMember("linkedBurstCount", settings.linkedBurstCount, allocator); }
+	if (settings.linkedStrongBurstCount != 0) { document.AddMember("linkedStrongBurstCount", settings.linkedStrongBurstCount, allocator); }
 	addVector3("flashColor", settings.flashColor);
 	addFloat("flashIntensity", settings.flashIntensity);
 	addFloat("flashRange", settings.flashRange);
 	addFloat("flashDuration", settings.flashDuration);
+	if (settings.strongFlashMultiplier != 1.0f) { addFloat("strongFlashMultiplier", settings.strongFlashMultiplier); }
 	// 텍스처가 없어도 null로 써서 파일만 보고 항목을 알 수 있게 한다.
 	rapidjson::Value texture;
 	if (settings.texturePath.has_value()) { texture.SetString(settings.texturePath->c_str(), static_cast<rapidjson::SizeType>(settings.texturePath->size()), allocator); }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Math/Vector3.h"
 #include "SubViewport.h"
 
 #include <string>
@@ -28,6 +29,10 @@ public:
 	/** 휠 칸 수만큼 다가가거나(양수) 물러난다(음수). 거리는 MinDistance에서 MaxDistance 사이로 막는다. */
 	void Zoom(float wheelSteps);
 
+	/** 미리보기 World에 켜진 Skybox가 없을 때의 배경 색(RGB, 0~1)이다. */
+	const Vector3& GetBackgroundColor() const { return backgroundColor; }
+	void SetBackgroundColor(const Vector3& newColor) { backgroundColor = newColor; }
+
 	static constexpr float MinPitchDegrees = -89.0f;
 	static constexpr float MaxPitchDegrees = 89.0f;
 	// 단위는 cm다.
@@ -44,4 +49,6 @@ private:
 	float pitchDegrees = 20.0f;
 	// 원점까지의 거리이며 단위는 cm다.
 	float distance = 250.0f;
+	// Unreal 미리보기의 기본 EnvironmentColor와 같은 회색이다.
+	Vector3 backgroundColor = { 0.2f, 0.2f, 0.2f };
 };

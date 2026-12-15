@@ -1,0 +1,214 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "SM_GlassShards_Only",
+      "translation": [
+        -2.903228759765625,
+        0.003000000026077032,
+        -6.876055717468262
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_GlassShards_Only.001",
+      "rotation": [
+        0,
+        0.902643620967865,
+        0,
+        0.43038880825042725
+      ],
+      "translation": [
+        -9.08511734008789,
+        0.003000000026077032,
+        -1.1058552265167236
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_GlassShards_Only.002",
+      "rotation": [
+        0,
+        -0.9444916248321533,
+        0,
+        0.328535795211792
+      ],
+      "translation": [
+        -7.379519939422607,
+        0.003000000026077032,
+        -9.050375938415527
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_GlassShards_Only.003",
+      "translation": [
+        -12.226482391357422,
+        0.003000000026077032,
+        -18.394084930419922
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_GlassShards_Only.004",
+      "translation": [
+        -17.815841674804688,
+        0.003000000026077032,
+        -6.715701103210449
+      ]
+    },
+    {
+      "mesh": 0,
+      "name": "SM_GlassShards_Only.005",
+      "translation": [
+        5.810750484466553,
+        0.003000000026077032,
+        -1.356229305267334
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "MI_GlassShards_ClearBlueAndSilver",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "SM_GlassShards_Only.005_Part0",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/png",
+      "name": "T_GlassShards_BaseColor",
+      "uri": "Textures/Texture0.png"
+    },
+    {
+      "mimeType": "image/png",
+      "name": "T_GlassShards_ORM",
+      "uri": "Textures/Texture1.png"
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 444,
+      "max": [
+        1.6627289056777954,
+        0.06211036443710327,
+        1.6694022417068481
+      ],
+      "min": [
+        -1.5552780628204346,
+        -0.012751918286085129,
+        -1.5590496063232422
+      ],
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 444,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 444,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 624,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 5328,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 5328,
+      "byteOffset": 5328,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3552,
+      "byteOffset": 10656,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 1248,
+      "byteOffset": 14208,
+      "target": 34963
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 15456,
+      "uri": "B1F_GlassShards.bin"
+    }
+  ]
+}

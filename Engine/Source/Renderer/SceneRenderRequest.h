@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera/CameraViewInfo.h"
+#include "Core/Math/Vector3.h"
 #include "Renderer/DebugDrawList.h"
 
 #include <cstddef>
@@ -45,6 +46,9 @@ struct SceneView
 
 	// true면 털 섹션을 조명 없이 털 마스크 값(흰색 = 털, 검은색 = 털 없음)으로 그린다. 확인용이다.
 	bool showFurMask = false;
+
+	// 켜진 Skybox가 없을 때 배경을 채우는 색(RGB, 0~1)이다.
+	Vector3 backgroundColor = { 0.3f, 0.05f, 0.1f };
 };
 
 /** 이번 프레임에 그릴 장면, 출력 대상 및 그 시점의 값이다. */

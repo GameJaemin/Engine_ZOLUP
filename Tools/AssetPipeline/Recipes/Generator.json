@@ -1,8 +1,8 @@
 {
-  "schemaVersion": 1,
-  "name": "Generator",
-  "source": "../../../Intermediate/AssetPipeline/Generator/Generator_Source_NoTex.blend",
-  "originalSource": "D:/Baby Doll/지하/Generator.fbx (missing texture Baked_Parts_CurrentColors.png; switch source back once found)",
-  "output": "Game/Content/BabyDoll/B1F/Props/Generator",
-  "sampleRate": 30
+    "schemaVersion":  1,
+    "name":  "Generator",
+    "source":  "../../../Intermediate/AssetPipeline/Generator/Generator_Source_Cellar.blend",
+    "originalSource":  "Generator_Source_NoTex.blend with its mesh swapped for Generator_Cellar_Mesh (21 Cellar materials, packed textures) from D:/Baby Doll/지하/B1F_SeonEngine.blend; looks baked to one UV with Scripts/bake_material_textures.py (2048)",
+    "output":  "Game/Content/BabyDoll/B1F/Props/Generator",
+    "sampleRate":  30
 }

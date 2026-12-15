@@ -1,0 +1,7 @@
+{
+    "schemaVersion":  1,
+    "name":  "B1F_MetalRocker",
+    "source":  "../../../Intermediate/AssetPipeline/B1F_MetalRocker/B1F_MetalRocker_Source.blend",
+    "originalSource":  "Metal_Rocker (collection \"라이팅 (LN 무드)\") of B1F_SeonEngine000_R2_Sharing.blend",
+    "output":  "Game/Content/BabyDoll/B1F/Props/B1F_MetalRocker"
+}

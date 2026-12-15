@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "model": "Game/Content/BabyDoll/B1F/Props/B1F_DoorBreak/B1F_DoorBreak.gltf",
+  "classification": "mixed",
+  "clips": {
+    "Door_Break": {
+      "animationName": "Door_Break",
+      "durationSeconds": 1.25
+    },
+    "Door_Open": {
+      "animationName": "Door_Open",
+      "durationSeconds": 1.0
+    }
+  }
+}

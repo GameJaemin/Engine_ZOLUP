@@ -89,6 +89,20 @@ bool AudioComponent::Play()
 	return true;
 }
 
+bool AudioComponent::PlayOneShotAtOwnerLocation()
+{
+	if (!clip || !IsOwnerActive()) { return false; }
+
+	GameObject* owner = GetGameObject();
+	World& world = owner->GetWorld();
+	AudioSystem* audioSystem = world.GetAudioSystem();
+	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
+	if (audioSystem == nullptr || transform == nullptr) { return false; }
+
+	const SoundPlayOptions options{ .volume = volume, .pitch = pitch, .group = world.GetSoundGroup() };
+	return audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition(), options, attenuation).has_value();
+}
+
 void AudioComponent::Stop()
 {
 	if (!soundID.has_value()) { return; }

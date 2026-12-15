@@ -116,6 +116,7 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	FIELD(interactionRadius);
 	FIELD(openSeconds);
 	FIELD(openYaw);
+	FIELD(leafOpenYaw);
 	FIELD(keyID);
 	FIELD(requiredKeyID);
 	FIELD(hidingUses);

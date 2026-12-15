@@ -46,9 +46,14 @@ namespace
 		std::vector<FieldInfo<ParticleSettings>> fields;
 		fields.push_back(MakeFieldInfo<ParticleSettings, ParticleSettings>("emitMode", &GetEnumValue<&ParticleSettings::emitMode>, &SetEnumValue<&ParticleSettings::emitMode, 2>, { .enumNames = { "Continuous", "Burst" }, .category = "Emission" }));
 		fields.push_back(MakeMemberField("maxParticles", &ParticleSettings::maxParticles, { .category = "Emission" }));
-		fields.push_back(MakeMemberField("burstCount", &ParticleSettings::burstCount, { .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("burstCountMin", &ParticleSettings::burstCountMin, { .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("burstCountMax", &ParticleSettings::burstCountMax, { .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstIntervalMin", &ParticleSettings::burstIntervalMin, { .displayName = "Burst Interval Min (s)", .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstIntervalMax", &ParticleSettings::burstIntervalMax, { .displayName = "Burst Interval Max (s)", .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
+		// 세 값 모두 0이면 그 기능을 쓰지 않는다.
+		fields.push_back(MakeMemberField("strongBurstCount", &ParticleSettings::strongBurstCount, { .minValue = 0.0f, .maxValue = static_cast<float>(MaxParticleCount), .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("linkedBurstCount", &ParticleSettings::linkedBurstCount, { .minValue = 0.0f, .maxValue = static_cast<float>(MaxParticleCount), .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("linkedStrongBurstCount", &ParticleSettings::linkedStrongBurstCount, { .minValue = 0.0f, .maxValue = static_cast<float>(MaxParticleCount), .category = "Emission", .visibleWhen = burstOnly }));
 
 		fields.push_back(MakeFieldInfo<ParticleSettings, ParticleSettings>("shape", &GetEnumValue<&ParticleSettings::shape>, &SetEnumValue<&ParticleSettings::shape, 3>, { .enumNames = { "Cone", "Sphere", "Box" }, .category = "Shape" }));
 		fields.push_back(MakeMemberField("coneAngle", &ParticleSettings::coneAngleDegrees, { .displayName = "Cone Angle (deg)", .dragSpeed = 0.5f, .minValue = 0.0f, .maxValue = 180.0f, .category = "Shape", .visibleWhen = coneOnly }));
@@ -76,6 +81,7 @@ namespace
 		fields.push_back(MakeMemberField("flashIntensity", &ParticleSettings::flashIntensity, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Flash", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("flashRange", &ParticleSettings::flashRange, { .displayName = "Flash Range (cm)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Flash", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("flashDuration", &ParticleSettings::flashDuration, { .displayName = "Flash Duration (s)", .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Flash", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("strongFlashMultiplier", &ParticleSettings::strongFlashMultiplier, { .dragSpeed = 0.05f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Flash", .visibleWhen = burstOnly }));
 
 		fields.push_back(MakeFieldInfo<ParticleSettings, ParticleSettings>("blendMode", &GetEnumValue<&ParticleSettings::blendMode>, &SetEnumValue<&ParticleSettings::blendMode, 2>, { .enumNames = { "Additive", "Lit" }, .category = "Rendering" }));
 

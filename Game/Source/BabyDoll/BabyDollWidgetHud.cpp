@@ -25,7 +25,9 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   h.root.Fade(0);
   h.bodyHeart.Step(heart->GetBPM(), gameTime);
   h.heartMonitor.Step(heart->GetBPM(), gameTime);
-  const bool visible = !StartScreenOpen() && !inspect &&
+  // 적에게 잡힌 점프스케어 동안에는 HUD를 모두 끈다.
+  const bool jumpscare = player->GetMode() == PlayerMode::Caught && !caughtByHazard;
+  const bool visible = !StartScreenOpen() && !inspect && !jumpscare &&
                        progress.stage != EscapeStage::Cleared &&
                        s.readID.empty();
   h.fade = std::clamp(h.fade + (visible ? elapsed : -elapsed) / .15f, 0.f, 1.f);

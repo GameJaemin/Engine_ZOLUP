@@ -1,0 +1,8 @@
+{
+    "schemaVersion":  1,
+    "name":  "B1F_ShelfToys",
+    "source":  "../../../Intermediate/AssetPipeline/B1F_ShelfToys/B1F_ShelfToys_Source.blend",
+    "originalSource":  "Collection \"선반 위 인형\" (toy parts on racks) of D:/Baby Doll/지하/B1F_SeonEngine000.blend",
+    "output":  "Game/Content/BabyDoll/B1F/Props/B1F_ShelfToys",
+    "sampleRate":  24
+}

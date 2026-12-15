@@ -1,0 +1,15 @@
+{
+    "schemaVersion":  1,
+    "name":  "B1F_ShredderFog",
+    "source":  "../../../Intermediate/AssetPipeline/B1F_ShredderFog/B1F_ShredderFog_Source.blend",
+    "originalSource":  "Collection \"파쇄기 안개 3D\" (46 fog puffs, per-puff cycles resampled to one 270-frame loop, alpha fade folded into scale) of B1F_SeonEngine000_R2_Sharing.blend",
+    "output":  "Game/Content/BabyDoll/B1F/Props/B1F_ShredderFog",
+    "sampleRate":  24,
+    "includeSourceAnimations":  false,
+    "clips":  [
+                  {
+                      "name":  "FogLoop",
+                      "nlaTrack":  "FogLoop"
+                  }
+              ]
+}

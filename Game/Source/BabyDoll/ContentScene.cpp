@@ -128,7 +128,7 @@ bool ValidateContentDocument(const ContentDocument& doc, std::string& error)
 				return false;
 			}
 		}
-		if (static_cast<int>(i.behavior) < 0 || i.behavior > ContentBehavior::Mechanism || !Relative(i.visualAsset) || !Finite(vt.position) || !Finite(vt.scale) || vt.scale.x < 0.001f || vt.scale.y < 0.001f || vt.scale.z < 0.001f || !Finite(vq.x) || !Finite(vq.y) || !Finite(vq.z) || !Finite(vq.w) || std::abs(vq.x * vq.x + vq.y * vq.y + vq.z * vq.z + vq.w * vq.w - 1) > 0.001f || !Finite(i.collisionOffset) || !Finite(i.entryPoint) || !Finite(i.hidePoint) || !Finite(i.exitPoint) || !Finite(i.openOffset) || !Finite(i.interactionRadius) || i.interactionRadius <= 0 || !Finite(i.openSeconds) || i.openSeconds < 0.05f || !Finite(i.openYaw) || std::abs(i.openYaw) > 360 || i.keyID < 1 || i.keyID > 65535 || i.requiredKeyID < 0 || i.requiredKeyID > 65535 || i.hidingUses < 0 || i.hidingUses > 1000 || i.passageKind < 0 || i.passageKind > 2)
+		if (static_cast<int>(i.behavior) < 0 || i.behavior > ContentBehavior::Mechanism || !Relative(i.visualAsset) || !Finite(vt.position) || !Finite(vt.scale) || vt.scale.x < 0.001f || vt.scale.y < 0.001f || vt.scale.z < 0.001f || !Finite(vq.x) || !Finite(vq.y) || !Finite(vq.z) || !Finite(vq.w) || std::abs(vq.x * vq.x + vq.y * vq.y + vq.z * vq.z + vq.w * vq.w - 1) > 0.001f || !Finite(i.collisionOffset) || !Finite(i.entryPoint) || !Finite(i.hidePoint) || !Finite(i.exitPoint) || !Finite(i.openOffset) || !Finite(i.interactionRadius) || i.interactionRadius <= 0 || !Finite(i.openSeconds) || i.openSeconds < 0.05f || !Finite(i.openYaw) || std::abs(i.openYaw) > 360 || !Finite(i.leafOpenYaw) || std::abs(i.leafOpenYaw) > 180 || i.keyID < 1 || i.keyID > 65535 || i.requiredKeyID < 0 || i.requiredKeyID > 65535 || i.hidingUses < 0 || i.hidingUses > 1000 || i.passageKind < 0 || i.passageKind > 2)
 		{
 			error = "Invalid gameplay/visual settings: " + i.name;
 			return false;
@@ -251,6 +251,7 @@ std::string EncodeContentDocument(const ContentDocument& doc)
 			number("interactionRadius", i.interactionRadius);
 			number("openSeconds", i.openSeconds);
 			number("openYaw", i.openYaw);
+			number("leafOpenYaw", i.leafOpenYaw);
 			w.Key("keyID");
 			w.Int(i.keyID);
 			w.Key("requiredKeyID");

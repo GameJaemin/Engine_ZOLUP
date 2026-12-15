@@ -42,6 +42,7 @@ bool AssetPreviewViewport::BuildVisibleSceneView(SceneView& view)
 	view.camera.verticalFovDegrees = 60.0f;
 	view.camera.nearClipDistance = 1.0f;
 	view.camera.farClipDistance = 10000.0f;
+	view.backgroundColor = backgroundColor;
 	return true;
 }
 

@@ -51,6 +51,9 @@ public:
 	 */
 	bool Play();
 
+	/** 현재 소속 객체의 월드 위치에서 짧은 소리를 한 번 재생한다. 이 소리는 재생 중에 객체를 따라가지 않는다. */
+	bool PlayOneShotAtOwnerLocation();
+
 	/** 재생을 멈춘다. 재생 중이 아니면 아무것도 하지 않는다. */
 	void Stop();
 

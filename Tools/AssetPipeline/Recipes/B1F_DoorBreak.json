@@ -1,0 +1,19 @@
+{
+    "schemaVersion":  1,
+    "name":  "B1F_DoorBreak",
+    "source":  "../../../Intermediate/AssetPipeline/B1F_DoorBreak/B1F_DoorBreak_Source.blend",
+    "originalSource":  "Collection \"Door\" (Door_Break_Rig + frame; render-hidden hinge 경첩 left out) of D:/Baby Doll/지하/B1F_SeonEngine.blend",
+    "output":  "Game/Content/BabyDoll/B1F/Props/B1F_DoorBreak",
+    "sampleRate":  24,
+    "includeSourceAnimations":  false,
+    "clips":  [
+                  {
+                      "name":  "Door_Break",
+                      "action":  "Door_Break"
+                  },
+                  {
+                      "name":  "Door_Open",
+                      "action":  "Door_Open"
+                  }
+              ]
+}

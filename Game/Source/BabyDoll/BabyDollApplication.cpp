@@ -1077,6 +1077,9 @@ void BabyDollApplication::BeginCaught()
 {
 	if (player->GetMode() == PlayerMode::Caught) { return; }
 	caughtByHazard = false;
+	// 점프스케어는 UI 없이 보여 준다. 발전기 같은 조작판이 열린 채 잡히면 조용히 닫는다
+	// (readClose 이벤트는 보내지 않는다: 죽음이 체크포인트로 되돌린다).
+	if (levelScenario && !levelScenario->readID.empty()) { levelScenario->readID.clear(); levelScenario->mini.mode.clear(); SetCaptured(true); }
 	caughtCamera->Begin(brain->GetPosition(), player->GetPosition(), brain->GetYaw());
 	const bool creature=StitchCreatureAnimation::Supports(stitchCharacter);
 	if((useVoxelStitch && !stitchCharacter.IsCustom()) || creature)
@@ -1656,6 +1659,7 @@ void BabyDollApplication::Present(float deltaTime)
 	{
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
+	ApplyScenarioEnvironment();
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
 		ProximityLightComponent* lamp = lamps[index];
@@ -1669,7 +1673,13 @@ void BabyDollApplication::Present(float deltaTime)
 			// flicker as if shattered, then stay off for good.
 			const Vector3 lampAt = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
 			if (lampBrokenTime.size() < lamps.size()) { lampBrokenTime.resize(lamps.size(), -1.0f); }
-			if (levelScenario && ScenarioLightBroken(lampAt))
+			if (ScenarioLightSwitchedOff(*lamp->GetGameObject()))
+			{
+				// lightoff: switched off at once, no flicker.
+				lampBrokenTime[index] = -1.0f;
+				lamp->ApplyNetwork({ 1.0f, 0.0f, true });
+			}
+			else if (levelScenario && ScenarioLightBroken(lampAt))
 			{
 				// Same flicker as the proximity rule, then dark for good. Works
 				// on every light, proximity reaction on or off.
