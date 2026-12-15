@@ -1,0 +1,207 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_BD_Interaction_CloseDoor",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "DesignCanvas",
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "PressKey",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1124,
+                  498,
+                  40,
+                  40
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "texture": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Textures/Key_P1_Active.png",
+                "format": "RGBA8SRGB"
+              },
+              "imageSize": [
+                40,
+                40
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "InteractionKey",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1138.5,
+                  500.0,
+                  19,
+                  36.0
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "T",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 24,
+              "color": [
+                0.006049,
+                0.01096,
+                0.014444
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "ActionShadow",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1177,
+                  496.0,
+                  86,
+                  39.0
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "문 닫기",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.002428,
+                0.003677,
+                0.004025
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "ActionLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1176,
+                  494.0,
+                  86,
+                  39.0
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "문 닫기",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.913099,
+                0.904661,
+                0.854993
+              ],
+              "alpha": 1
+            }
+          }
+        ],
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        }
+      }
+    ]
+  }
+}

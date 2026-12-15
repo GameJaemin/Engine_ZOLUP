@@ -1444,47 +1444,13 @@
 					}
 				}]
 		}, {
-			"id": "96b6ce96-b547-5ec5-aa00-b14af8592d85",
-			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
-			"children": ["0209efff-6886-58ca-bc6c-244f1522c383"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [1167.0833, 0.0, -2329.0244],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.6, 1.2, 1.4]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 1,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 250.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "0209efff-6886-58ca-bc6c-244f1522c383",
-			"name": "Hiding Table (Break) | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
 			"id": "3fbebab9-16d7-59b2-8bf1-cbbae45289a3",
 			"name": "CardKey LV01 Staff",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1424.0, 145.44, -2988.0],
+						"position": [1201.3499, 100.361786, -2305.062],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -1501,11 +1467,11 @@
 		}, {
 			"id": "ab4b7145-702b-50f7-a2b0-276ff2e770ce",
 			"name": "CardKey LV02 Service",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1400.0, 145.44, -2988.0],
+						"position": [1177.3499, 100.361786, -2305.062],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -1522,11 +1488,11 @@
 		}, {
 			"id": "1fcf9956-1321-5571-801e-259fd1318e68",
 			"name": "CardKey LV03 Control",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1376.0, 145.44, -2988.0],
+						"position": [1153.3499, 100.361786, -2305.062],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -1543,7 +1509,7 @@
 		}, {
 			"id": "fce45312-af64-4763-9d25-a5750105f91d",
 			"name": "Object UV Set (ControlPanel, Connector, Battery)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"prefab": "Game/Content/BabyDoll/B1F/Props/ObjectUVSet/ObjectUVSet.gltf",
 			"transform": {
 				"position": [1398.732, 0.0, -3752.397],
@@ -1576,7 +1542,7 @@
 		}, {
 			"id": "176adc44-c6a4-4cce-ab10-a7213f95065c",
 			"name": "Battery Connector (Anim)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["3b7c6d8d-ad4e-4496-91aa-07582c27a538"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1610,7 +1576,7 @@
 		}, {
 			"id": "ae00a0c5-f412-4073-9f49-038ddac0ebea",
 			"name": "Generator",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1647,6 +1613,18 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [-763.5281, 20.0, 204.5877]
+				}, {
+					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
+					"targetName": "Reception radio",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.9409157, 0.0, 0.33864117]
+				}, {
 					"target": "094fcdf8-817b-4885-8295-9142ae3c1eb7",
 					"targetName": "Reception radio",
 					"component": "PrototypePlacementComponent",
@@ -1690,7 +1668,7 @@
 		}, {
 			"id": "294f0180-5904-43fe-83af-e296f67f6e33",
 			"name": "Battery Connector (Anim)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["34b7b232-69e0-4daa-9682-2dca88df9856"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1724,7 +1702,7 @@
 		}, {
 			"id": "5eeb70c2-a8fa-442e-9dc0-e654b2ee1cb4",
 			"name": "Generator",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1751,43 +1729,9 @@
 					}
 				}]
 		}, {
-			"id": "514419e1-24e1-4169-86cb-51235bdae5cc",
-			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
-			"children": ["4547b9fa-8a68-46d7-8d1c-8b9885c6c275"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-707.9856, 700.0, 359.3752],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
-						"scale": [1.2, 1.2, 1.2]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 1,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 250.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "4547b9fa-8a68-46d7-8d1c-8b9885c6c275",
-			"name": "Hiding Table (Break) | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/HidingTable/SM_B1F_HidingTable_Voronoi_Break.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
 			"id": "a0826370-ff3a-483a-9f8b-22faa4ee0581",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["05dc1450-0158-4614-98ae-cec6ecb964ae"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1821,7 +1765,7 @@
 		}, {
 			"id": "694e32f1-7b94-4642-8b26-99cdfd64b428",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["02f56bb6-76ac-4f88-97fa-571d9f69aa08"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1855,7 +1799,7 @@
 		}, {
 			"id": "f9df9635-8ed8-48c6-8b46-cab10603efdd",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["274eae1b-8c46-4314-8a77-5f1236ab489b"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1889,7 +1833,7 @@
 		}, {
 			"id": "e4788a5a-5888-4d71-be5b-2dba37e6d587",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["da5b39d2-d512-4e99-ac4a-fa87eb580ab6"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1923,7 +1867,7 @@
 		}, {
 			"id": "8ed801a5-4755-4d97-b235-49fe5f4a9bea",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["f627b175-4013-4a1f-a215-28604385f9aa"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1957,7 +1901,7 @@
 		}, {
 			"id": "542f9fba-45c9-4873-8f18-e40101e78b26",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["5a32a5c2-9daf-44be-bd74-07b9a21fead4"],
 			"components": [{
 					"type": "TransformComponent",
@@ -1991,7 +1935,7 @@
 		}, {
 			"id": "2c479596-c699-46da-9f3f-52871d362663",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["274cb6b5-e179-4c4c-8d18-bd3be494ab3e"],
 			"components": [{
 					"type": "TransformComponent",
@@ -2025,7 +1969,7 @@
 		}, {
 			"id": "8a39aa98-fdaf-405c-a1b5-edab86102e0d",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["a2d12aa8-407c-4b8d-a93a-9546b55580fd"],
 			"components": [{
 					"type": "TransformComponent",
@@ -2059,7 +2003,7 @@
 		}, {
 			"id": "0b9710d6-2df2-434c-9426-93853b6e67ca",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["2da321b6-0ed7-48f7-b0f2-697a57ca3810"],
 			"components": [{
 					"type": "TransformComponent",
@@ -2092,7 +2036,7 @@
 			}
 		}, {
 			"id": "1f3e2dc1-15ef-4394-89a3-c51711986c07",
-			"name": "Lighting | RM_웜풀_하층_발전기",
+			"name": "Lighting015",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -2113,30 +2057,8 @@
 					}
 				}]
 		}, {
-			"id": "2c3b79cb-ead1-4a29-a107-76087c324817",
-			"name": "Lighting | RM_웜풀_하층_발전기",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [1451.888, 1065.2366, 410.04303],
-						"rotationQuaternion": [0.48179227, -0.009325704, 0.4327396, 0.76192254],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.7,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 625.0,
-						"outerConeAngleDegrees": 74.5
-					}
-				}]
-		}, {
 			"id": "a1933812-dbe5-4fb3-a828-d85aa7d081ef",
-			"name": "Lighting | RM_웜풀_하층_발전기",
+			"name": "Lighting026",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -2148,8 +2070,8 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.01,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.31,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 995.0,
@@ -2158,20 +2080,20 @@
 				}]
 		}, {
 			"id": "2918311e-43ef-4041-94d5-ec27045443f5",
-			"name": "Lighting | RM_웜풀_하층_발전기",
+			"name": "Lighting010",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1282.9098, 627.9342, -2997.1067],
+						"position": [1282.9098, 692.5341, -2997.1067],
 						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.06902635, 0.08281332, 0.25790757],
-						"intensity": 0.01,
+						"color": [1.0, 0.70980394, 0.4509804],
+						"intensity": 0.1,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 1295.0,
@@ -2180,19 +2102,19 @@
 				}]
 		}, {
 			"id": "66e60fd9-4104-4c9e-846d-5d5a562b6448",
-			"name": "Lighting | RM_웜풀_하층_발전기",
+			"name": "Lighting011",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-430.76532, 627.9342, -2997.1067],
+						"position": [-430.76532, 674.2167, -2997.1067],
 						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.71, 0.45],
+						"color": [1.0, 0.70980394, 0.4509804],
 						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
@@ -2202,12 +2124,12 @@
 				}]
 		}, {
 			"id": "4f326590-115e-4ea7-a68a-5bd950230c70",
-			"name": "Lighting | RM_웜풀_하층_발전기",
+			"name": "Lighting006",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [2443.8774, 627.9342, -2997.1067],
+						"position": [2443.8774, 863.995, -2997.1067],
 						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -2341,7 +2263,7 @@
 		}, {
 			"id": "b246ffea-a323-4971-9f29-4cd429f11463",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["cd341b5c-4204-4a07-85f2-bef07a81dd95"],
 			"components": [{
 					"type": "TransformComponent",
@@ -2375,7 +2297,7 @@
 		}, {
 			"id": "5c7bb420-262c-4554-adc6-ad25be99d956",
 			"name": "Hiding Table (Break)",
-			"folder": "Assets/ControlRoom",
+			"folder": "Assets",
 			"children": ["e4ebf284-7ae9-4e06-ab6e-d474360fe556"],
 			"components": [{
 					"type": "TransformComponent",
@@ -2550,6 +2472,7 @@
 			"id": "21d9c3c1-b926-5d31-b36f-b55aacbe68ff",
 			"name": "녹색 법랑 펜던트 조명 (6)",
 			"folder": "B1F_Lamps",
+			"children": ["69a1656f-bc2d-5019-9eed-9eec94b6003f"],
 			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_Lamps/B1F_Lamps.gltf",
 			"transform": {
 				"position": [0.0, 0.0, 0.0],
@@ -2596,7 +2519,14 @@
 				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2, 1.2, 1.2]
+				}]
 		}, {
 			"id": "08e325ec-ea6f-5220-9228-0fbb3fd3a875",
 			"name": "컨베이어 벨트 (Down/Up)",
@@ -4027,7 +3957,7 @@
 			}
 		}, {
 			"id": "e693376b-79c3-5f43-9877-11ede14a00b2",
-			"name": "Lighting | Lamp_B1F_01",
+			"name": "Lighting017",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4039,16 +3969,16 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.15,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 975.5
+						"rangeCm": 171.0
 					}
 				}]
 		}, {
 			"id": "351b7aea-9feb-5450-ba89-c31c257650df",
-			"name": "Lighting | Lamp_B1F_02",
+			"name": "Lighting019",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4060,16 +3990,16 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.3,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 865.5
+						"rangeCm": 175.5
 					}
 				}]
 		}, {
 			"id": "a5fccc24-7a2e-5375-9a93-d65bddc929a5",
-			"name": "Lighting | Lamp_B1F_04",
+			"name": "Lighting012",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4081,16 +4011,16 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.15,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 945.5
 					}
 				}]
 		}, {
 			"id": "875d0e51-8230-532e-abfa-c1bfb43e6e84",
-			"name": "Lighting | Lamp_B1F_06",
+			"name": "Lighting013",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4102,21 +4032,21 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.26999998, 0.5364233, 1.0],
+						"intensity": 0.25,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 960.5
 					}
 				}]
 		}, {
 			"id": "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce",
-			"name": "Lighting008",
+			"name": "Lighting009",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1159.7701, 649.0567, -2334.3652],
+						"position": [1186.8389, 649.0567, -2328.1406],
 						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4127,13 +4057,13 @@
 						"intensity": 0.6,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 680.0,
+						"rangeCm": 850.0,
 						"outerConeAngleDegrees": 18.0
 					}
 				}]
 		}, {
 			"id": "54d98b54-d299-5ddb-b0a4-45e9c8631a46",
-			"name": "Lighting006",
+			"name": "Lighting007",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -4155,7 +4085,7 @@
 				}]
 		}, {
 			"id": "d42f1a26-a402-5f59-97a3-93c97915554e",
-			"name": "Lighting | RM_웜풀_경비실_숨는테이블",
+			"name": "Lighting022",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -4168,8 +4098,8 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.56,
-						"enabled": false,
+						"intensity": 0.31,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 470.0,
 						"outerConeAngleDegrees": 41.5
@@ -4177,13 +4107,13 @@
 				}]
 		}, {
 			"id": "74d28843-1e08-5004-b72e-ccfa2aad996d",
-			"name": "Lighting | RM_웜풀_상층_발전기",
+			"name": "Lighting027",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1260.0, 1070.0, 550.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"position": [-1076.856, 1070.0, 550.0],
+						"rotationQuaternion": [0.67555654, -0.20888649, -0.20888254, 0.6755427],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -4191,7 +4121,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 490.0,
 						"outerConeAngleDegrees": 41.5
@@ -4199,7 +4129,7 @@
 				}]
 		}, {
 			"id": "23041e85-7b2e-5f04-8aa1-edd971f8ab6c",
-			"name": "Lighting | RM_웜풀_상층_커넥터",
+			"name": "Lighting030",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -4211,9 +4141,9 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.75, 0.56],
+						"color": [0.54901963, 0.8784314, 1.0],
 						"intensity": 0.44,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 503.3,
 						"outerConeAngleDegrees": 41.5
@@ -4221,7 +4151,7 @@
 				}]
 		}, {
 			"id": "7344deae-1b53-5bc1-8b95-50d3fc232520",
-			"name": "Lighting | RM_웜풀_하층_커넥터",
+			"name": "Lighting014",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -4233,22 +4163,22 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.75, 0.56],
-						"intensity": 0.44,
-						"enabled": false,
+						"color": [0.5474453, 0.8777772, 1.0],
+						"intensity": 0.3,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 504.6,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 324.6,
+						"outerConeAngleDegrees": 26.5
 					}
 				}]
 		}, {
 			"id": "32a9f652-14cc-58cf-bd84-63094a5357bc",
-			"name": "Lighting | RM_웜풀_하층_발전기",
+			"name": "Lighting016",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [680.0, 340.0, -90.0],
+						"position": [680.0, 504.02783, -223.26682],
 						"rotationQuaternion": [0.44721, 0.0, -0.0, 0.89443],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4257,20 +4187,20 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 545.0,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 665.0,
+						"outerConeAngleDegrees": 31.0
 					}
 				}]
 		}, {
 			"id": "29f34249-2bda-5295-a885-8d860e902eba",
-			"name": "Lighting | RM_쿨필_01",
+			"name": "Lighting021",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1400.0, 400.0, -600.0],
+						"position": [1718.2583, 400.0, -646.14514],
 						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4279,29 +4209,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 520.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "1c12d28b-c49f-52f8-bde7-decf546ccb90",
-			"name": "Lighting | RM_쿨필_02",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-200.0, 400.0, -800.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.47, 0.7, 0.6],
-						"intensity": 0.2,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 520.0,
 						"outerConeAngleDegrees": 41.5
@@ -4309,12 +4217,12 @@
 				}]
 		}, {
 			"id": "a4c941bf-786e-51c1-b735-58eeb762a524",
-			"name": "Lighting | RM_쿨필_03",
+			"name": "Lighting033",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [800.0, 400.0, -1700.0],
+						"position": [727.04004, 346.30832, -814.6133],
 						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4323,108 +4231,42 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 520.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "7c5b013c-f01e-5ffc-bc8c-57dfd0c1dda3",
-			"name": "Lighting | RM_쿨필_04",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-800.0, 400.0, -2000.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.47, 0.7, 0.6],
-						"intensity": 0.2,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 520.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "76f7d049-eae1-55f7-9993-e2d205532bc6",
-			"name": "Lighting | RM_쿨필_05",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2400.0, 419.99997, -3000.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.47, 0.7, 0.6],
-						"intensity": 0.2,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 540.0,
 						"outerConeAngleDegrees": 41.5
 					}
 				}]
 		}, {
 			"id": "20e6a190-e1d3-567c-afec-6d1b605ae228",
-			"name": "Lighting | RM_쿨필_06",
+			"name": "Lighting032",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [100.0, 419.99997, -3000.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"position": [332.55338, 579.23584, -3469.139],
+						"rotationQuaternion": [0.6999813, 0.1001857, 0.100183785, 0.69996595],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.46, 0.63, 0.7],
-						"intensity": 0.2,
-						"enabled": false,
+						"color": [0.7761557, 0.62407285, 0.4230143],
+						"intensity": 0.7,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 540.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "501cb804-8a68-57e0-85c6-ec92b998a4bb",
-			"name": "Lighting | RM_쿨필_07",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1000.0, 419.99997, -3100.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.47, 0.7, 0.6],
-						"intensity": 0.2,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 540.0,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 650.0,
+						"outerConeAngleDegrees": 27.5
 					}
 				}]
 		}, {
 			"id": "9c2b067f-00a6-59eb-8791-1c4932e46602",
-			"name": "Lighting | RM_쿨필_08",
+			"name": "Lighting024",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [2250.0, 419.99997, -120.00001],
+						"position": [1801.8142, 419.99997, -51.108986],
 						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4433,21 +4275,21 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 540.0,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 580.0,
+						"outerConeAngleDegrees": 28.0
 					}
 				}]
 		}, {
 			"id": "5a9df721-e1f4-58e8-a486-fdbce4d07f23",
-			"name": "Lighting | RM_쿨필_09",
+			"name": "Lighting028",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1800.0, 1000.0, 560.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"position": [1921.3195, 1067.613, 560.0],
+						"rotationQuaternion": [0.21217766, -6.135377e-7, 1.332116e-7, 0.9772311],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -4455,20 +4297,20 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 420.0,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 530.0,
+						"outerConeAngleDegrees": 45.0
 					}
 				}]
 		}, {
 			"id": "736bcaf9-8804-5173-8ffa-bb6c1d4292a4",
-			"name": "Lighting | RM_쿨필_10",
+			"name": "Lighting029",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [400.0, 1000.0, 560.0],
+						"position": [400.0, 1039.1742, 560.0],
 						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -4477,53 +4319,9 @@
 					"fields": {
 						"color": [0.47, 0.7, 0.6],
 						"intensity": 0.2,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 420.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "db9641cc-af99-5c42-8fc7-d3f4cfdf84f6",
-			"name": "Lighting | RM_쿨필_11",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2830.0, 920.0, -400.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.46, 0.63, 0.7],
-						"intensity": 0.2,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 340.0,
-						"outerConeAngleDegrees": 41.5
-					}
-				}]
-		}, {
-			"id": "9c40199e-ed18-5743-aac6-dc29e35377e2",
-			"name": "Lighting | RM_쿨필_12",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2830.0, 650.0, -2400.0],
-						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.47, 0.7, 0.6],
-						"intensity": 0.2,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 150.0,
+						"rangeCm": 500.0,
 						"outerConeAngleDegrees": 41.5
 					}
 				}]
@@ -4648,51 +4446,9 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.63,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 245.0
-					}
-				}]
-		}, {
-			"id": "b1a5e618-c21e-5716-89c9-5a8b3a4d49f7",
-			"name": "Lighting | RM_랜턴_상층발전기",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1260.0, 830.0, 320.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.62, 0.33],
-						"intensity": 0.45,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 300.0
-					}
-				}]
-		}, {
-			"id": "b0db7c87-9b6d-5153-9f87-84351a77ce9c",
-			"name": "Lighting | RM_랜턴_하층발전기",
-			"folder": "B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [680.0, 170.0, -90.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.62, 0.33],
-						"intensity": 0.45,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 300.0
 					}
 				}]
 		}, {
@@ -4720,7 +4476,7 @@
 				}]
 		}, {
 			"id": "5e315d35-bf0e-589d-8643-34ca03effd71",
-			"name": "Lighting | Lamp_B1F_01.001",
+			"name": "Lighting020",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4732,16 +4488,16 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.25,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 1006.2
+						"rangeCm": 771.0
 					}
 				}]
 		}, {
 			"id": "06cb9bf6-0acb-5d8b-99f2-90f3966e8b97",
-			"name": "Lighting | Lamp_B1F_01.002",
+			"name": "Lighting023",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4753,16 +4509,16 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.2,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 975.5
 					}
 				}]
 		}, {
 			"id": "4a217cf2-c888-5d28-b77a-773c621f2c3b",
-			"name": "Lighting | Lamp_B1F_01.003",
+			"name": "Lighting021",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4774,16 +4530,16 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.3,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 872.2
+						"rangeCm": 752.2
 					}
 				}]
 		}, {
 			"id": "80f17cea-2c66-5bc0-8e98-a44fb6102978",
-			"name": "Lighting | Lamp_B1F_04.001",
+			"name": "Lighting025",
 			"folder": "B1F_Lamps",
 			"components": [{
 					"type": "TransformComponent",
@@ -4795,11 +4551,11 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
+						"color": [0.27058825, 0.8352941, 1.0],
 						"intensity": 1.0,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 945.5
+						"rangeCm": 125.5
 					}
 				}]
 		}, {
@@ -5936,14 +5692,13 @@
 		}, {
 			"id": "69a1656f-bc2d-5019-9eed-9eec94b6003f",
 			"name": "Lamp_B1F_04.001 복사",
-			"folder": "B1F_Lamps",
 			"children": ["63b02871-1330-57f0-9717-00614b20e178", "44def5ab-de5c-5196-8f47-5eb7ff891d13", "ac9d71f3-9f00-56e5-aa31-cfa55294b3a9", "1092583a-a5df-5da8-902e-da878cc7aac3", "1685317e-7e6c-5648-9498-3dd7a6490f9a", "06fc442a-445e-5886-a7b0-15185e9c456e"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
 						"position": [1350.049, 630.0, -2730.5],
-						"rotationQuaternion": [0.0, -0.3429, 0.0, 0.93937],
-						"scale": [1.0, 1.0, 1.0]
+						"rotationQuaternion": [0.0, -0.34289953, 0.0, 0.9393721],
+						"scale": [0.9999991, 1.0, 0.9999991]
 					}
 				}]
 		}, {
@@ -6059,9 +5814,9 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.6, 0.27],
-						"intensity": 1.0,
-						"enabled": false,
+						"color": [0.26999998, 0.8348177, 1.0],
+						"intensity": 0.3,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 945.5
 					}
@@ -6178,7 +5933,7 @@
 				}]
 		}, {
 			"id": "57b85756-c2ab-4164-8dae-5f466f81336a",
-			"name": "Lighting007",
+			"name": "Lighting008",
 			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
@@ -6196,6 +5951,261 @@
 						"castShadow": true,
 						"rangeCm": 862.7,
 						"outerConeAngleDegrees": 19.0
+					}
+				}]
+		}, {
+			"id": "ac9ed0e0-3af2-4656-8b66-b9c95da4a651",
+			"name": "철제 흔들 목마",
+			"folder": "B1F_Props",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_MetalRocker/B1F_MetalRocker.gltf",
+			"transform": {
+				"position": [0.0, 0.0, -171.2306],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1190.7301, 0.0, -2154.6448]
+				}, {
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.09150162, 0.0, 0.9958049]
+				}, {
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2, 1.2, 1.2]
+				}]
+		}, {
+			"id": "3ea0c975-d373-45a4-865c-55bc4552b447",
+			"name": "Lighting009",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [200.26208, 673.3861, -625.96857],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.5,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 970.0,
+						"outerConeAngleDegrees": 47.0
+					}
+				}]
+		}, {
+			"id": "ca812738-d196-45e8-b404-ee289b3af6d4",
+			"name": "Lighting018",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [949.385, 554.764, -1626.7072],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.27058825, 0.8352941, 1.0],
+						"intensity": 0.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 850.0,
+						"outerConeAngleDegrees": 42.5
+					}
+				}]
+		}, {
+			"id": "4451b4f6-67fe-43ba-be54-9a66e1a164ed",
+			"name": "Lighting031",
+			"folder": "B1F_Lamps",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1931.329, 996.2179, 1085.8536],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.75606936, 0.18491483],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 692.2
+					}
+				}]
+		}, {
+			"id": "21468d39-3da1-4317-be81-1206937ec369",
+			"name": "Lighting034",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [992.58344, 466.89987, -82.892235],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.46, 0.63, 0.7],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 520.0,
+						"outerConeAngleDegrees": 41.5
+					}
+				}]
+		}, {
+			"id": "28f73dc7-0c7c-4df6-806c-406b8c291acc",
+			"name": "Lighting035",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1588.9293, 568.0949, -82.892235],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.46, 0.63, 0.7],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 540.0,
+						"outerConeAngleDegrees": 29.0
+					}
+				}]
+		}, {
+			"id": "cfe651f1-b26b-404c-8190-c258b48e411c",
+			"name": "Lighting036",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-580.17566, 423.69153, -155.76285],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.46, 0.63, 0.7],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 520.0,
+						"outerConeAngleDegrees": 41.5
+					}
+				}]
+		}, {
+			"id": "ab116271-31f5-4b28-92b4-5e68b1a79e38",
+			"name": "Lighting037",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-705.04584, 1010.00006, 355.4105],
+						"rotationQuaternion": [4.2684803e-8, 0.70710677, -0.70710677, 4.2684803e-8],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.54901963, 0.8784314, 1.0],
+						"intensity": 0.44,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 403.3,
+						"outerConeAngleDegrees": 38.0
+					}
+				}]
+		}, {
+			"id": "bedaa09a-3232-4a4e-b018-efbcb57a4168",
+			"name": "철제 흔들 목마",
+			"folder": "B1F_Props",
+			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_MetalRocker/B1F_MetalRocker.gltf",
+			"transform": {
+				"position": [500.95886, 677.87317, -1780.9226],
+				"rotation": [0.0, 0.99998593, 0.0, 0.005310388],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1190.7301, 0.0, -2154.6448]
+				}, {
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "rotationQuaternion",
+					"value": [0.0, 0.09150162, 0.0, 0.9958049]
+				}, {
+					"target": "30f23a7d-bbcc-0633-8d02-ca9432db4888",
+					"targetName": "Metal_Rocker",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2, 1.2, 1.2]
+				}]
+		}, {
+			"id": "22581dc9-d040-42f1-9c9b-7f0b95032abb",
+			"name": "Lighting038",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2835.2288, 1034.4518, 677.5861],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.47, 0.7, 0.6],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 740.0,
+						"outerConeAngleDegrees": 28.0
+					}
+				}]
+		}, {
+			"id": "7e0f50c7-f973-4a3a-a3ed-6e116954c168",
+			"name": "Lighting038",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2622.9412, 1082.0396, 599.331],
+						"rotationQuaternion": [0.70711, 0.0, 0.0, 0.70711],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.47, 0.7, 0.6],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 610.0,
+						"outerConeAngleDegrees": 31.5
 					}
 				}]
 		}]

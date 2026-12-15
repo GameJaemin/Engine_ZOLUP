@@ -27,7 +27,7 @@ float SampleShadowTile(Texture2D atlas, float3 P, matrix lightVP, float4 tile)
     return atlas.SampleCmpLevelZero(g_SamplerShadow, uv, ndc.z);
 }
 
-float GlobalShadow(float3 P)
+int GlobalCascade(float3 P)
 {
     const float viewDepth = mul(float4(P, 1.0f), g_V).z;
 
@@ -39,6 +39,13 @@ float GlobalShadow(float3 P)
         if (g_LSplit[i] > 0.0f && viewDepth <= g_LSplit[i])
             cascade = i;
     }
+
+    return cascade;
+}
+
+float GlobalShadow(float3 P)
+{
+    const int cascade = GlobalCascade(P);
 
     if (cascade < 0)
         return 1.0f;
@@ -96,6 +103,75 @@ float GlobalShadowPreset(float3 P, uint preset)
         return GlobalShadow(P);
 
     return PresetShadow(index, P);
+}
+
+static const int SHADOW_SOFT_TAPS = 8;
+static const float SHADOW_SOFT_RADIUS_TEXELS = 1.5f;
+static const float SHADOW_SOFT_MIN_COS = 0.25f;
+static const float SHADOW_SOFT_GOLDEN_ANGLE = 2.39996323f;
+
+float ShadowTexelWorld(float3 P, matrix lightVP, float tileScale, float atlasWidth)
+{
+    const float w = abs(mul(float4(P, 1.0f), lightVP).w);
+    const float clipPerWorld = length(float3(lightVP[0][0], lightVP[1][0], lightVP[2][0]));
+
+    return 2.0f * w / max(clipPerWorld * tileScale * atlasWidth, 1e-6f);
+}
+
+float GlobalShadowTexel(float3 P, uint preset)
+{
+    const uint index = preset * SHADOW_PRESET_ENTRY_MAX + SHADOW_PRESET_GLOBAL;
+
+    float2 atlasSize;
+
+    if (g_ShadowPresets[index].lightSlot != 0)
+    {
+        g_ShadowLocal.GetDimensions(atlasSize.x, atlasSize.y);
+        return ShadowTexelWorld(P, g_ShadowPresets[index].vp, g_ShadowPresets[index].tile.x, atlasSize.x);
+    }
+
+    const int cascade = GlobalCascade(P);
+
+    if (cascade < 0)
+        return 0.0f;
+
+    g_ShadowGlobal.GetDimensions(atlasSize.x, atlasSize.y);
+    return ShadowTexelWorld(P, g_LVP[cascade], g_LTile[cascade].x, atlasSize.x);
+}
+
+float GlobalShadowPresetSoft(float3 P, float3 N, uint preset, int taps, float radiusTexels)
+{
+    const float radius = GlobalShadowTexel(P, preset) * radiusTexels;
+
+    if (taps <= 1 || !(radius > 0.0f) || !any(N))
+        return GlobalShadowPreset(P, preset);
+
+    const float3 n = normalize(N);
+    const float3 L = normalize(-g_LDir);
+    const float NdotL = dot(n, L);
+
+    float3 T = L - n * NdotL;
+    T = dot(T, T) > 1e-6f ? normalize(T) : normalize(cross(abs(n.y) < 0.99f ? float3(0.0f, 1.0f, 0.0f) : float3(1.0f, 0.0f, 0.0f), n));
+    const float3 B = cross(n, T);
+
+    const float stretch = 1.0f / max(abs(NdotL), SHADOW_SOFT_MIN_COS);
+
+    float sum = 0.0f;
+
+    for (int i = 0; i < taps; i++)
+    {
+        const float r = sqrt(((float)i + 0.5f) / (float)taps) * radius;
+        const float a = (float)i * SHADOW_SOFT_GOLDEN_ANGLE;
+
+        sum += GlobalShadowPreset(P + (T * (cos(a) * stretch) + B * sin(a)) * r, preset);
+    }
+
+    return sum / (float)taps;
+}
+
+float GlobalShadowPresetSoft(float3 P, float3 N, uint preset)
+{
+    return GlobalShadowPresetSoft(P, N, preset, SHADOW_SOFT_TAPS, SHADOW_SOFT_RADIUS_TEXELS);
 }
 
 uint2 PresetLightMask(uint preset)

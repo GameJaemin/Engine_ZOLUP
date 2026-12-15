@@ -183,7 +183,7 @@ float3 ShadeSurface(float3 P, float3 N, float3 V, float3 albedo, float rough, fl
     const float3 energy = SpecularEnergy(N, V, albedo, rough, metal);
 
     const float3 globalL = normalize(-g_LDir);
-    float3 color = BRDF(N, V, globalL, albedo, rough, metal, energy) * g_LCol.rgb * PI * GeometryHorizon(Ng, N, globalL) * GlobalShadowPreset(P, preset);
+    float3 color = BRDF(N, V, globalL, albedo, rough, metal, energy) * g_LCol.rgb * PI * GeometryHorizon(Ng, N, globalL) * GlobalShadowPresetSoft(P, any(Ng) ? Ng : N, preset);
 
     const uint2 presetMask = PresetLightMask(preset);
 
@@ -212,7 +212,7 @@ float3 ShadeSurfaceAllLights(float3 P, float3 N, float3 V, float3 albedo, float 
     const float3 energy = SpecularEnergy(N, V, albedo, rough, metal);
 
     const float3 globalL = normalize(-g_LDir);
-    float3 color = BRDF(N, V, globalL, albedo, rough, metal, energy) * g_LCol.rgb * PI * GeometryHorizon(Ng, N, globalL) * GlobalShadowPreset(P, preset);
+    float3 color = BRDF(N, V, globalL, albedo, rough, metal, energy) * g_LCol.rgb * PI * GeometryHorizon(Ng, N, globalL) * GlobalShadowPresetSoft(P, any(Ng) ? Ng : N, preset);
 
     const uint2 presetMask = PresetLightMask(preset);
 
