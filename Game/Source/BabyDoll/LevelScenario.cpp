@@ -118,7 +118,9 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",
         "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom",
-        "radiosay", "lightsout", "darken", "lightoff", "skylight", "fog", "level", "smashloop", "knock", "repair", "board"};
+        "radiosay", "skylight", "fog", "level", "smashloop", "knock", "repair", "board",
+        // Removed light-off actions: still accepted (and ignored) so older maps load.
+        "lightsout", "darken", "lightoff"};
     for (const auto &[id, item] : authored)
       if (!item->triggerEvent.empty())
         for (const auto &line :

@@ -389,10 +389,6 @@ private:
 	void StartScenarioKnock(const ContentItem& item, bool trapped = false);
 	// v5 5.1.3: knocks that break this door (GameRules normal/reinforcedDoorBreakCount).
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
-	/** v5 5.5: true when a scenario event broke this light (lightsout|point|radius, or darken). */
-	bool ScenarioLightBroken(const Vector3& lamp) const;
-	/** lightoff|<light object id>: true when a scenario switched this light off. */
-	bool ScenarioLightSwitchedOff(const GameObject& light) const;
 	/** skylight|<id>|<intensity>, fog|<id>|<density>: applies the scenario's values, or the map's own once no flag asks for one (checkpoint restore). */
 	void ApplyScenarioEnvironment();
 	void ChaseAfterKnock();
@@ -460,8 +456,6 @@ private:
 	float wakeLockRemaining = 0;
 	// v5 4.14: after a death, sitting at the checkpoint until any key.
 	bool respawnWaiting = false;
-	// v5 5.5: seconds since each scenario-broken light began to fail (-1 = intact).
-	std::vector<float> lampBrokenTime;
 	// Map values of the sky lights and fogs a scenario changed ("skylight:<id>" / "fog:<id>").
 	std::map<std::string, float> scenarioEnvironmentDefaults;
 	/** v5 4.14: the start screen (first menu before Start) is showing. */

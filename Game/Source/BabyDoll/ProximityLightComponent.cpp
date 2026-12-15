@@ -3,6 +3,7 @@
 #include "AssetManager.h"
 #include "Reflection/TypeRegistry.h"
 #include "Component/LightComponent.h"
+#include "Component/ParticleSystemComponent.h"
 #include "Component/StaticMeshComponent.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
@@ -18,6 +19,20 @@ namespace
 	constexpr float RoomBelow = 60.0f;
 	constexpr float RoomStorey = 600.0f;
 	constexpr const char* DefaultOffMaterial = "Game/Content/BabyDoll/Materials/LampOff.material.json";
+	// 임시 스파크. 에디터로 놓은 ParticleSystemComponent가 없을 때만 쓴다.
+	constexpr const char* TempSparkEffect = "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json";
+
+	std::uint32_t Mix(std::uint32_t value)
+	{
+		value ^= value >> 16; value *= 0x7feb352dU;
+		value ^= value >> 15; value *= 0x846ca68bU;
+		value ^= value >> 16;
+		return value;
+	}
+	float Unit(std::uint32_t seed, std::uint32_t index, std::uint32_t salt)
+	{
+		return static_cast<float>(Mix(seed ^ Mix(index * 0x9e3779b9U + salt)) & 0xffffffU) / static_cast<float>(0xffffffU);
+	}
 
 	/** 램프 메시 전체가 함께 켜지고 꺼지도록 모든 재질 슬롯에 같은 재질을 넣는다. 메시가 없어도 슬롯 0은 넣는다. */
 	void SetAllMaterialSlots(StaticMeshComponent& mesh, const std::shared_ptr<const Material>& material)
@@ -25,6 +40,36 @@ namespace
 		const std::size_t slotCount = std::max<std::size_t>(mesh.GetMaterialSlotCount(), 1);
 		for (std::size_t slotIndex = 0; slotIndex < slotCount; ++slotIndex) { mesh.SetMaterial(slotIndex, material); }
 	}
+}
+
+float ProximityLightFlickerScale(float t, std::uint32_t seed)
+{
+	if (!(t >= 0.0f)) { return 1.0f; }
+	// 스티치의 형체가 보이도록 대부분 켜져 있고 짧게 끊긴다. 꺼짐/켜짐이 번갈아 오며
+	// 꺼짐은 35~90ms(눈에 보이는 가장 짧은 길이), 켜짐은 대개 120~420ms이고 가끔 40~80ms로 짧아
+	// 연달아 두세 번 끊기는 느낌을 낸다. 켜짐 세기는 0.8~1.3배로 흔들린다. 켜짐 비율은 약 75%.
+	// 24칸(약 4~5초)짜리 패턴을 끝없이 되풀이한다.
+	constexpr std::uint32_t Segments = 24;
+	const auto length = [seed](std::uint32_t index)
+	{
+		const float u = Unit(seed, index, 1U);
+		if ((index & 1U) == 0) { return 0.035f + 0.055f * u; }
+		return Unit(seed, index, 3U) < 0.3f ? 0.04f + 0.04f * u : 0.12f + 0.30f * u;
+	};
+	float cycle = 0.0f;
+	for (std::uint32_t index = 0; index < Segments; ++index) { cycle += length(index); }
+	float local = std::fmod(t, cycle);
+	for (std::uint32_t index = 0; index < Segments; ++index)
+	{
+		const float span = length(index);
+		if (local < span || index + 1 == Segments)
+		{
+			const float level = Unit(seed, index, 2U);
+			return (index & 1U) != 0 ? 0.8f + 0.5f * level : 0.08f * level;
+		}
+		local -= span;
+	}
+	return 1.0f;
 }
 
 int FindProximityLightRoom(const std::vector<ProximityLightRoom>& rooms, const Vector3& p)
@@ -195,12 +240,64 @@ int ProximityLightComponent::BindArtVisual()
 	return static_cast<int>(visualMeshes.size());
 }
 
+std::uint32_t ProximityLightComponent::FlickerSeed() const
+{
+	const ObjectID id = GetGameObject() ? GetGameObject()->GetObjectID() : ObjectID{};
+	return Mix(static_cast<std::uint32_t>(id.high) ^ static_cast<std::uint32_t>(id.high >> 32)
+		^ Mix(static_cast<std::uint32_t>(id.low) ^ static_cast<std::uint32_t>(id.low >> 32)));
+}
+float ProximityLightComponent::FlickerIntensityAt(float t) const
+{
+	return GetBaseIntensity() * ProximityLightFlickerScale(t, FlickerSeed());
+}
+bool ProximityLightComponent::BindSpark()
+{
+	spark = {};
+	GameObject* self = GetGameObject();
+	if (!self || !sparks) { return false; }
+	ParticleSystemComponent* emitter = nullptr;
+	std::vector<GameObject*> objects{ self };
+	for (std::size_t index = 0; index < objects.size() && !emitter; ++index)
+	{
+		if (objects[index]->IsPendingDestroy()) { continue; }
+		emitter = objects[index]->GetComponent<ParticleSystemComponent>();
+		const auto& children = objects[index]->GetChildren();
+		objects.insert(objects.end(), children.begin(), children.end());
+	}
+	if (!emitter)
+	{
+		// 임시: 아트가 스파크를 놓기 전까지 Play 월드의 조명에만 붙인다(저장되지 않는다).
+		std::shared_ptr<const ParticleEffect> effect = AssetManager::Get().LoadParticleEffect(TempSparkEffect);
+		if (!effect) { return false; }
+		auto added = std::make_unique<ParticleSystemComponent>();
+		emitter = added.get();
+		self->AddComponent(std::move(added));
+		emitter->SetEffect(std::move(effect));
+	}
+	emitter->SetEmitting(false);
+	spark = emitter->GetGameObject()->GetObjectID();
+	sparkLit = true;
+	return true;
+}
+
 void ProximityLightComponent::ApplyOutput()
 {
 	if (!GetGameObject()) { return; }
 	if (driving)
 	{
 		if (LightComponent* light = GetGameObject()->GetComponent<LightComponent>()) { light->SetIntensity(outputIntensity); }
+	}
+	if (spark.IsValid())
+	{
+		// 깜빡임 중 다시 켜지는 순간(꺼짐→켜짐)과 완전히 꺼지는 순간에만 한 프레임 방출한다.
+		// 에셋의 Burst 간격이 아주 짧아 그 프레임에 한 번 터진다.
+		const bool lit = !driving || outputIntensity >= baseIntensity * 0.5f;
+		const bool fire = driving && lit && !sparkLit;
+		sparkLit = lit;
+		if (GameObject* object = GetGameObject()->GetWorld().FindGameObject(spark))
+		{
+			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>()) { emitter->SetEmitting(fire); }
+		}
 	}
 	if (visualMeshes.empty()) { return; }
 	World& world = GetGameObject()->GetWorld();
@@ -233,7 +330,7 @@ void ProximityLightComponent::ApplyOutput()
 	}
 	appliedVisualLevel = level;
 }
-void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config, int monsterRoom)
+void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool enabled, const PrototypeConfig& config, int monsterRoom, bool darkWhenIdle)
 {
 	if (!GetGameObject()) { return; }
 	const Vector3 position = GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
@@ -242,17 +339,27 @@ void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool
 	else
 	{
 		const bool sameFloor = config.FloorAt(position.y) == config.FloorAt(monster.y);
-		inRange = sameFloor && PrototypeMath::Distance(position, monster) <= darkRadius;
+		// 조명과 스티치가 서로 다른 방(Room Area)에 있으면 벽 너머라 반경 안이어도 반응하지 않는다.
+		const bool otherRoom = room >= 0 && monsterRoom >= 0 && room != monsterRoom;
+		inRange = sameFloor && !otherRoom && PrototypeMath::Distance(position, monster) <= darkRadius;
 	}
-	if (!proximityEnabled || !reactToStitch || !enabled || !inRange) { Reset(); }
-	else
+	if (proximityEnabled && reactToStitch && enabled && inRange)
 	{
 		BeginDrive();
 		elapsed += deltaTime;
-		dark = elapsed >= flickerTime;
-		const int phase = static_cast<int>(elapsed * 20.0f);
-		outputIntensity = dark ? 0.0f : baseIntensity * (phase % 3 == 0 ? 1.0f : 0.12f);
+		// 스티치가 범위 안에 있는 동안 계속 깜빡인다(꺼진 채로 남지 않는다). 시나리오로 꺼진 조명도 스티치 곁에서는 깜빡인다.
+		dark = false;
+		outputIntensity = FlickerIntensityAt(elapsed);
 	}
+	else if (darkWhenIdle)
+	{
+		// 시나리오로 꺼진 조명: 스티치가 없으면 꺼진 채로 둔다.
+		BeginDrive();
+		elapsed = 0.0f;
+		dark = true;
+		outputIntensity = 0.0f;
+	}
+	else { Reset(); }
 	ApplyOutput();
 }
 bool RegisterPrototypeLightType()
@@ -270,5 +377,6 @@ bool RegisterPrototypeLightType()
 	if (!registry.AddField<ProximityLightComponent>("noiseVolume", &ProximityLightComponent::GetNoiseVolume, &ProximityLightComponent::SetNoiseVolume, { .displayName = "조명 소리 음량 (0 = 무음)", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("noiseMinDistanceCm", &ProximityLightComponent::GetNoiseMinDistance, &ProximityLightComponent::SetNoiseMinDistance, { .displayName = "조명 소리 최소 거리 (cm)", .dragSpeed = 10.0f, .minValue = 1.0f, .maxValue = 99999.0f })) { return false; }
 	if (!registry.AddField<ProximityLightComponent>("noiseMaxDistanceCm", &ProximityLightComponent::GetNoiseMaxDistance, &ProximityLightComponent::SetNoiseMaxDistance, { .displayName = "조명 소리 최대 거리 (cm)", .dragSpeed = 10.0f, .minValue = 2.0f, .maxValue = 100000.0f })) { return false; }
+	if (!registry.AddField<ProximityLightComponent>("sparks", &ProximityLightComponent::GetSparks, &ProximityLightComponent::SetSparks, { .displayName = "Flicker Sparks (임시)" })) { return false; }
 	return registry.AddField<ProximityLightComponent>("offMaterial", &ProximityLightComponent::GetOffMaterial, &ProximityLightComponent::SetOffMaterial, { .displayName = "Art Off Material" });
 }

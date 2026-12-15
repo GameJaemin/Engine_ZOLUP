@@ -385,7 +385,7 @@ void D3D12Renderer::ResolveSkippedFront(const DX12_RenderLayer& layer, const Dat
 static std::array<ActionID, RENDER_ACTION_NODE_MAX> builtinFrontTables[2][DX12_BuiltinActionId_Count];
 static uint32_t builtinDepthTables[2][DX12_BuiltinActionId_Count];
 static bool builtinFrontTablesReady = false;
-static_assert(RENDER_BUILTIN_PRECOMPUTE_MAX <= RENDER_ACTION_NODE_MAX, "PreCompute 칸 수가 선행 칸 수 (RENDER_ACTION_NODE_MAX) 보다 많음");
+static_assert(RENDER_BUILTIN_PRECOMPUTE_BASE_MAX <= RENDER_ACTION_NODE_MAX, "PreCompute 칸 수가 선행 칸 수 (RENDER_ACTION_NODE_MAX) 보다 많음");
 
 inline static void BuildBuiltinFrontTables()
 {
@@ -397,8 +397,11 @@ inline static void BuildBuiltinFrontTables()
 		for (uint32_t id = 0; id < DX12_BuiltinActionId_Count; id++)
 			table[id].fill(0);
 
-		for (uint32_t i = 0; i < RENDER_BUILTIN_PRECOMPUTE_MAX; i++)
+		for (uint32_t i = 0; i < RENDER_BUILTIN_PRECOMPUTE_BASE_MAX; i++)
 		{
+			for (uint32_t k = 0; k < RENDER_ACTION_NODE_MAX; k++)
+				table[DX12_BuiltinActionId_PreCompute0 + i][k] = DX12_BuiltinActionId_PreComputeFront0 + i * RENDER_ACTION_NODE_MAX + k;
+
 			table[DX12_BuiltinActionId_EarlyZ][i] = DX12_BuiltinActionId_PreCompute0 + i;
 			table[DX12_BuiltinActionId_GBuffer][i] = DX12_BuiltinActionId_PreCompute0 + i;
 			table[DX12_BuiltinActionId_Pick][i] = DX12_BuiltinActionId_PreCompute0 + i;
@@ -924,13 +927,13 @@ void D3D12Renderer::ReadActionNode()
 		uint32_t nodeOfId[DX12_BuiltinActionId_Count] = {};
 
 
-		for (uint32_t i = 0; i < RENDER_BUILTIN_PRECOMPUTE_MAX; i++)
+		for (uint32_t id = DX12_BuiltinActionId_PreComputeFront0; id < DX12_BuiltinActionId_EarlyZ; id++)
 		{
-			const RTB_ActionCompute& src = layerDesc.actionPreComputes[i];
+			const RTB_ActionCompute& src = layerDesc.actionPreComputes[GetPreComputeSlot(id)];
 			if (src.csId == 0)
 				continue;
 
-			nodeList[n] = DX12_RenderActionNode{1,DX12_BuiltinActionId_PreCompute0 + i};
+			nodeList[n] = DX12_RenderActionNode{1,id};
 			FillRenderAction(actionList[n], src, layerVp);
 			ReadActionComputeRequest(src, layer, n);
 			RegisterActionNode(layer, n, depthTable, nodeOfId);
@@ -1380,8 +1383,8 @@ const DataHub::RTB_Action& D3D12Renderer::GetActionSource(const DataHub::RTB_Lay
 	default:								break;
 	}
 
-	if (id >= DX12_BuiltinActionId_PreCompute0 && id < DX12_BuiltinActionId_EarlyZ)
-		return layerDesc.actionPreComputes[id - DX12_BuiltinActionId_PreCompute0];
+	if (id >= DX12_BuiltinActionId_PreComputeFront0 && id < DX12_BuiltinActionId_EarlyZ)
+		return layerDesc.actionPreComputes[GetPreComputeSlot(id)];
 	if (id >= DX12_BuiltinActionId_GlobalSDW0 && id < DX12_BuiltinActionId_LocalSDW0)
 		return layerDesc.actionGlobalSDWs[id - DX12_BuiltinActionId_GlobalSDW0];
 	if (id >= DX12_BuiltinActionId_LocalSDW0 && id < DX12_BuiltinActionId_FogCompute0)

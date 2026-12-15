@@ -1667,6 +1667,8 @@ void BabyDollApplication::Present(float deltaTime)
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
 	ApplyScenarioEnvironment();
+	// 스티치가 있는 방. 조명은 같은 방(또는 방 밖)일 때만 반응해 벽 너머 조명이 깜빡이지 않는다.
+	const int stitchRoom = FindProximityLightRoom(lampRooms, monsterPosition);
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
 		ProximityLightComponent* lamp = lamps[index];
@@ -1675,32 +1677,10 @@ void BabyDollApplication::Present(float deltaTime)
 		bool lampCreature = monsterPlaced;
 		if (!(levelScenario && OnlineGuest() && online->hasRemoteCamera))
 		{
-			const int monsterRoom = lamp->GetModeEnum() == ProximityLightMode::Room && lamp->GetRoom() >= 0 ? FindProximityLightRoom(lampRooms, lampMonster) : -1;
-			// v5 5.5: lights broken by a scenario event (lightsout / darken)
-			// flicker as if shattered, then stay off for good.
-			const Vector3 lampAt = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
-			if (lampBrokenTime.size() < lamps.size()) { lampBrokenTime.resize(lamps.size(), -1.0f); }
-			if (ScenarioLightSwitchedOff(*lamp->GetGameObject()))
-			{
-				// lightoff: switched off at once, no flicker.
-				lampBrokenTime[index] = -1.0f;
-				lamp->ApplyNetwork({ 1.0f, 0.0f, true });
-			}
-			else if (levelScenario && ScenarioLightBroken(lampAt))
-			{
-				// Same flicker as the proximity rule, then dark for good. Works
-				// on every light, proximity reaction on or off.
-				float& t = lampBrokenTime[index];
-				t = (std::max)(0.0f, t) + (paused ? 0.0f : deltaTime);
-				const bool off = t >= lamp->GetFlickerTime();
-				const int phase = static_cast<int>(t * 20.0f);
-				lamp->ApplyNetwork({t, off ? 0.0f : lamp->GetBaseIntensity() * (phase % 3 == 0 ? 1.0f : 0.12f), off});
-			}
-			else
-			{
-				lampBrokenTime[index] = -1.0f;
-				lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lightsEnabled && !inspect && lampCreature, config, monsterRoom);
-			}
+			const int monsterRoom = stitchRoom;
+			const bool lampEnabled = lightsEnabled && !inspect && lampCreature;
+			// Lights only flicker while Stitch is near; no scenario switches them off.
+			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lampEnabled, config, monsterRoom);
 		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;

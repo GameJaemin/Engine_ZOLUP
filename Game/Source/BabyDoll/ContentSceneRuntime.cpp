@@ -6,6 +6,7 @@
 #include "Audio/AudioSystem.h"
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
+#include "InteractionVolumes.h"
 #include "Component/AnimationComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "InteractionTrigger.h"
@@ -977,6 +978,7 @@ void BabyDollApplication::CollectProximityLights()
 		ProximityLightComponent* lamp = lamps[index];
 		if (!lamp || !lamp->GetGameObject() || (index < deletedLamps.size() && deletedLamps[index])) { continue; }
 		if (!lamp->HasVisual()) { lamp->BindArtVisual(); }
+		lamp->BindSpark();
 		const Vector3 position = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
 		lamp->SetRoom(FindProximityLightRoom(lampRooms, position));
 	}
@@ -1353,7 +1355,10 @@ void BabyDollApplication::UpdateContentAudio()
 	{
 		return;
 	}
-	if (paused || inspect || !captured || progress.stage == EscapeStage::Cleared)
+	// 발전기·컨베이어 제어판 같은 시나리오 창은 마우스를 풀지만 게임은 계속 돈다.
+	// 그동안에도 배치한 환경음은 들려야 한다(지도처럼 게임을 멈추는 창은 제외).
+	const bool scenarioWindow = levelScenario && !levelScenario->readID.empty() && !ScenarioMapPaused();
+	if (paused || inspect || (!captured && !scenarioWindow) || progress.stage == EscapeStage::Cleared)
 	{
 		StopContentAudio();
 		return;
@@ -1522,6 +1527,9 @@ void BabyDollApplication::BuildContentGameplay()
 Vector3 ContentInteractionPoint(const ContentGameplayBinding& binding, const Vector3& from)
 {
 	const auto& item = binding.item;
+	// A key card is aimed at where it lies: its front point turns and scales
+	// with the card and can end up behind a wall (the 1F staff room card).
+	if (!binding.door && InteractionVolumes::IsPickupCard(item)) { return item.transform.ToMatrix().TransformPoint(item.collisionOffset); }
 	if (!binding.door) { return item.transform.ToMatrix().TransformPoint(item.entryPoint); }
 	const float alpha = binding.door->state.opening;
 	Transform leaf = item.transform;

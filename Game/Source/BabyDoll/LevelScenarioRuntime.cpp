@@ -793,32 +793,6 @@ Vector3 BabyDollApplication::SafeScenarioRestart(const Vector3 &monster, const V
   }
   return monster;
 }
-bool BabyDollApplication::ScenarioLightBroken(const Vector3 &lamp) const {
-  const auto &s = *levelScenario;
-  if (s.Flag("lights.darken"))
-    return true;
-  for (auto it = s.flags.lower_bound("lightsout:");
-       it != s.flags.end() && it->first.starts_with("lightsout:"); ++it) {
-    if (!it->second)
-      continue;
-    const auto rest = it->first.substr(10);
-    const auto colon = rest.rfind(':');
-    if (colon == std::string::npos)
-      continue;
-    const auto *at = s.Find(rest.substr(0, colon));
-    if (!at)
-      continue;
-    const float radius = std::strtof(rest.c_str() + colon + 1, nullptr);
-    const auto p = at->transform.position;
-    if (config.FloorAt(p.y) == config.FloorAt(lamp.y) &&
-        Vector3{lamp.x - p.x, 0, lamp.z - p.z}.Length() <= radius)
-      return true;
-  }
-  return false;
-}
-bool BabyDollApplication::ScenarioLightSwitchedOff(const GameObject &light) const {
-  return levelScenario && levelScenario->Flag("lightoff:" + light.GetObjectID().ToString());
-}
 void BabyDollApplication::ApplyScenarioEnvironment() {
   if (!levelScenario || !world)
     return;
@@ -1213,7 +1187,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           9,
           "Open-bottom tables are hiding places; solid display cases are not");
     }
-    if (s.Flag("broken:break.table") && !s.moving && s.runs.empty())
+    if (s.ExhibitTableBroken() && !s.moving && s.runs.empty())
       advance(
           11,
           "Wait in hiding, then cross the exhibition to the customer lounge");
@@ -1280,10 +1254,18 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       if ((before < config.smashStrikeTime && now >= config.smashStrikeTime) ||
           (now < before && config.smashStrikeTime <= now)) {
         Vector3 at = brain->GetPosition();
-        if (auto *t = ScenarioBinding(s.moveID))
+        auto *t = ScenarioBinding(s.moveID);
+        if (t)
           at = t->item.transform.position;
         StitchImpactShake(at, 0.75f);
-        PlayReplicatedCue("door_knock", at);
+        // A hiding table takes the first blow like the AI's smash: its damaged
+        // look and a cracking thud; the break| that follows splits it.
+        if (t && t->table >= 0 && !t->destroyed && !tables[t->table]->IsBroken()) {
+          if (!tables[t->table]->IsDamaged())
+            tables[t->table]->Strike();
+          PlayReplicatedCue("table_break", tables[t->table]->center, 0.6f);
+        } else
+          PlayReplicatedCue("door_knock", at);
       }
     }
   }
@@ -1473,8 +1455,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     command.pulse = command.interact = false; // Space must not also make noise
     s.cut = 0;
     if (s.moving && s.knockID.empty()) {
-      placeMonster(point(s.moveID));
+      placeMonster(s.moveToGoal ? s.moveGoal : point(s.moveID));
       s.moving = false;
+      s.moveToGoal = false;
     }
     for (auto &run : s.runs) {
       const bool cinematic = std::any_of(run.lines.begin(), run.lines.end(), [](const std::string &line) {
@@ -1504,7 +1487,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // A scripted target can be a prop on furniture (the 1F radio sits on a
     // console top). Stitch walks to the floor under it: on his own floor the
     // goal takes his height, or 3D arrival would never be reached.
-    Vector3 goal = point(s.moveID);
+    Vector3 goal = s.moveToGoal ? s.moveGoal : point(s.moveID);
     if (config.FloorAt(goal.y) == config.FloorAt(from.y))
       goal.y = from.y;
     snap.movement.Step(goal, speed, dt, config, movementFloor);
@@ -1540,8 +1523,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     s.moveTimeout -= dt;
     if (snap.movement.HasArrived()) {
       s.moving = false;
+      s.moveToGoal = false;
     } else if (s.moveTimeout <= 0) {
       s.moving = false;
+      s.moveToGoal = false;
       s.flags["movement.failed"] = true;
       s.subtitle =
           "Scenario movement blocked; inspect authored collision near " +
@@ -1616,21 +1601,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.radioSayID = a(1);
         s.radioSay = a(2);
         s.radioSaySince = s.time;
-      } else if (op == "lightsout") {
-        // lightsout|pointID|radius : lights around the point shatter and
-        // stay off (v5 5.5). Kept as a flag so checkpoints restore it.
-        s.flags["lightsout:" + a(1) + ":" + std::to_string(int(num(2, 1200)))] = true;
-        // 엑셀 A4: 형광등이 팡 터지며 깨진다.
-        PlayReplicatedCue("lamp_burst", point(a(1)));
-      } else if (op == "darken")
-        // darken : every light in the map goes out (v5 5.5, TRG01_14).
-        s.flags["lights.darken"] = true;
-      else if (op == "lightoff") {
-        // lightoff|<light object id>[,<id>...][|0] : those lights go off at
-        // once (no flicker); |0 turns them back on. Object ids, since light
-        // names hold '|'. Kept as flags so checkpoints restore it.
-        for (const auto &id : LevelDesign::Split(a(1), ','))
-          s.flags["lightoff:" + id] = a(2) != "0";
+      } else if (op == "lightsout" || op == "darken" || op == "lightoff") {
+        // Removed: triggers no longer switch lights off. Lights only flicker
+        // while Stitch is near (ProximityLightComponent). Older maps that
+        // still hold these lines load and run them as nothing.
       } else if (op == "skylight" || op == "fog") {
         // skylight|<object id>|<intensity>, fog|<object id>|<density> : one
         // value per object, kept as a flag "<op>:<id>:<value>".
@@ -1672,6 +1646,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.scriptMonster = true;
       } else if (op == "move") {
         s.moveID = where(a(1));
+        s.moveToGoal = false;
         // A plain move (no shot of its own) is gameplay, not cutscene: the
         // player walks while Stitch does. A skip ends before it, so Stitch
         // walks there as when the cutscene is watched instead of appearing
@@ -1699,6 +1674,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.moveID = a(1);
         auto snap = brain->Capture();
         snap.action = StitchAction::Smashing;
+        snap.actionTime = 0;
+        // Swing at the target, not wherever the walk left him facing.
+        if (ScenarioBinding(a(1))) {
+          Vector3 face = point(a(1)) - snap.movement.GetPosition();
+          face.y = 0;
+          if (face.Length() > 1)
+            snap.movement.Reset(snap.movement.GetPosition(), std::atan2(face.x, face.z) * 57.2957795f);
+        }
         brain->Restore(snap);
         s.attackTime = 0;
       } else if (op == "knock") {
@@ -1733,8 +1716,84 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.knockScriptDone = 0;
         run.wait = s.knockScriptCount * interval + .05f;
         break;
-      } else if (op == "break")
+      } else if (op == "break") {
+        // break|<hiding table> (TRG01_08): Stitch does not split a table from
+        // across the room. He walks up beside it, swings (the first blow
+        // cracks it), and the table breaks as the second blow lands. The
+        // steps run as attack| / wait| / break|<id>|now right after this line.
+        auto *tb = a(2) != "now" ? ScenarioBinding(a(1)) : nullptr;
+        std::optional<Vector3> stand;
+        if (tb && tb->table >= 0 && !tb->destroyed && s.visible &&
+            config.FloorAt(tb->item.transform.position.y) == config.FloorAt(brain->GetPosition().y)) {
+          const auto &item = tb->item;
+          const Matrix4x4 frame = item.transform.ToMatrix();
+          Matrix4x4 inverse;
+          if (frame.GetAffineInverse(inverse)) {
+            const Vector3 at = brain->GetPosition();
+            const Vector3 center = frame.TransformPoint(Vector3{});
+            const Vector3 local = inverse.TransformPoint(at);
+            const float base = std::atan2(local.x, local.z);
+            const auto floorSpace = LayerNavigation::AgentFloor(
+                space, config.floorHeights[config.FloorAt(at.y)], config.monsterRadius);
+            // His side of the table first, then around it; a little further
+            // out if props crowd every side.
+            for (float extra : {0.f, 40.f, 80.f}) {
+              for (float turn : {0.f, .5f, -.5f, 1.f, -1.f, 1.6f, -1.6f, 2.3f, -2.3f, 3.1416f}) {
+                const float dx = std::sin(base + turn), dz = std::cos(base + turn);
+                const float edge = (std::min)(
+                    std::abs(dx) > 1e-3f ? item.halfExtents.x / std::abs(dx) : 1e9f,
+                    std::abs(dz) > 1e-3f ? item.halfExtents.z / std::abs(dz) : 1e9f);
+                const Vector3 rim = frame.TransformPoint(Vector3{dx * edge, 0, dz * edge});
+                Vector3 out{rim.x - center.x, 0, rim.z - center.z};
+                if (out.Length() < 1)
+                  continue;
+                Vector3 p = rim + out / out.Length() *
+                                      (config.monsterRadius + s.Tune("tableSmashGap", 35) + extra);
+                p.y = at.y;
+                if (floorSpace.IsFree(p, config.monsterRadius, 296)) {
+                  stand = p;
+                  break;
+                }
+              }
+              if (stand)
+                break;
+            }
+          }
+        }
+        if (stand) {
+          run.lines.insert(run.lines.begin() + std::ptrdiff_t(run.next),
+                           {"attack|" + a(1), "wait|" + std::to_string((std::max)(.1f, config.smashTime - .05f)),
+                            "break|" + a(1) + "|now"});
+          s.moveID = a(1);
+          s.moveGoal = *stand;
+          s.moveToGoal = true;
+          s.scriptMonster = true;
+          if (run.skipping) {
+            placeMonster(*stand);
+            s.moveToGoal = false;
+            continue;
+          }
+          Vector3 gap = *stand - brain->GetPosition();
+          gap.y = 0;
+          if (gap.Length() <= 40) {
+            s.moveToGoal = false; // already beside it: swing at once
+            continue;
+          }
+          s.moving = true;
+          s.moveTimeout = 10;
+          run.arrive = true;
+          break;
+        }
         ScenarioBreak(a(1));
+        if (a(2) == "now" && s.attackTime >= 0) {
+          // The table is split: the swing ends here, no blow on its pieces.
+          s.attackTime = -1;
+          auto snap = brain->Capture();
+          snap.action = StitchAction::Waiting;
+          snap.actionTime = 0;
+          brain->Restore(snap);
+        }
+      }
       else if (op == "repair")
         ScenarioRepair(a(1));
       else if (op == "board") {
@@ -2289,8 +2348,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       }
     }
-  if (s.forceHeart)
-    heart->OnDetected();
+  // heart|max (TRG01_05, the run to the toilets) is a scare for the player
+  // only: it must not make the heartbeat a 15 m sound that sets Stitch on her.
+  // He chases there only for what she does (a wrong step, a run).
+  heart->SetForced(s.forceHeart);
   StepBarrierWait(dt);
   monsterPlaced = s.visible;
   FilterScenarioPatrol();
