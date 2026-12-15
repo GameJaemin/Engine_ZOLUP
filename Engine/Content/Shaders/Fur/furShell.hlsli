@@ -24,6 +24,10 @@ cbuffer FurCB : OBJECT_CB(2)
     FUR_PARAMS
 };
 
+// 껍질 PS 의 해 그림자 가장자리 풀기 (GlobalShadowPresetSoft): 껍질 겹마다 다시 읽으니 기본 (8 탭 / 1.5 텍셀) 보다 가볍게
+static const int FUR_SHADOW_TAPS = 4;
+static const float FUR_SHADOW_RADIUS_TEXELS = 1.0f;
+
 
 // uv 자리의 마스크 값 = 털 길이 배율 (dx / dy = 화면 한 픽셀만큼의 uv 변화, 밉 고르는 용도)
 // 마스크를 다른 데서 얻는 특수화 PS 는 include 앞에 FUR_MASK_CUSTOM 을 정의하고, include 뒤에 같은 모양의 FurMask 를 직접 작성

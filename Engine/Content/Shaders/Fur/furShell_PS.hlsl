@@ -12,7 +12,7 @@ float3 FurShade(float3 P, float3 N, float3 V, float3 albedo, float ao)
     const float3 L = normalize(-g_LDir);
     const float wrapped = saturate((dot(N, L) + fur_Wrap) / (1.0f + fur_Wrap));
 
-    float3 color = albedo * g_LCol.rgb * wrapped * GlobalShadowPreset(P, preset);
+    float3 color = albedo * g_LCol.rgb * wrapped * GlobalShadowPresetSoft(P, N, preset, FUR_SHADOW_TAPS, FUR_SHADOW_RADIUS_TEXELS);
 
     const uint2 presetMask = PresetLightMask(preset);
 
