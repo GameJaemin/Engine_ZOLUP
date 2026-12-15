@@ -2,6 +2,9 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Game\Source\BabyDoll"><UniqueIdentifier>{db267647-4237-4ddb-8cd2-2a8205d629ae}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic"><UniqueIdentifier>{2addaab3-5dc8-48bd-8b96-569fca1835c1}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Common"><UniqueIdentifier>{cd74c2c8-c3ff-4c90-8f09-5d1f0515e307}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Minigame"><UniqueIdentifier>{fe1d846b-abf9-44fc-bf78-a6197b45a8e3}</UniqueIdentifier></Filter>
     <Filter Include="Engine">
       <UniqueIdentifier>{f8b23e92-c7f9-412a-ace9-3c42c08fa714}</UniqueIdentifier>
     </Filter>
@@ -1515,6 +1518,14 @@
     <ClInclude Include="Game\Source\BabyDoll\HudProjection.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Common</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Common</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>

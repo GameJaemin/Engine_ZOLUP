@@ -95,6 +95,7 @@ void BabyDollApplication::DrawPanelContents()
 	ImGui::SeparatorText("시험 옵션");
 	ImGui::Checkbox("AI 켜기", &aiEnabled);
 	ImGui::Checkbox("잡혀도 무시", &godMode);
+	ImGui::Checkbox("옛 미니게임 화면", &legacyMinigameUi);
 	ImGui::Checkbox("CCTV 미리 보기", &previewRear);
 	ImGui::SliderFloat("CCTV 채도", &config.rearSaturation, 0.0f, 1.0f, "%.2f");
 	ImGui::Checkbox("근접 조명", &lightsEnabled);

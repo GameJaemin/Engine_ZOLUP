@@ -2420,6 +2420,7 @@ void BabyDollApplication::Shutdown() noexcept
 	tables.assign(2,nullptr);tableVisuals.assign(2,nullptr);
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
 	interactionPrompt.Detach();
+	minigameScreens.Hide();
 	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->hud.Detach(); playerUi->levelFade.Detach(); playerUi.reset(); }
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 메시에 남긴 외곽선 색을 지운다.
 	if (world) { interactionHighlight.HideAll(); interactionHighlight.Apply(*world); }

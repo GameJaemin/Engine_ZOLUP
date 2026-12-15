@@ -693,6 +693,14 @@
     <ClInclude Include="Game\Source\BabyDoll\HudProjection.h" />
     <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.h" />
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h" />
     <ClCompile Include="Game\Source\BabyDoll\TraversalComponent.cpp" />
