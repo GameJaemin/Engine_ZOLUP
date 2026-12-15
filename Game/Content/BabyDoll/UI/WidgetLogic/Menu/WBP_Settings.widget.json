@@ -758,7 +758,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -767,7 +767,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -1267,7 +1267,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -1276,7 +1276,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -1776,7 +1776,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -1785,7 +1785,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -2285,7 +2285,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -2294,7 +2294,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -2794,7 +2794,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -2803,7 +2803,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -3303,7 +3303,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -3312,7 +3312,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -3812,7 +3812,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -3821,7 +3821,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -4321,7 +4321,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -4330,7 +4330,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {
@@ -4830,7 +4830,7 @@
                     "fields": {
                       "imageSize": [
                         1130,
-                        63.5
+                        64
                       ],
                       "color": [
                         1,
@@ -4839,7 +4839,7 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
                       }
                     },
                     "slot": {

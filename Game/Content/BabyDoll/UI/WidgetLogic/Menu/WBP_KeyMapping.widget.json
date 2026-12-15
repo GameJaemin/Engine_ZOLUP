@@ -420,7 +420,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
                           }
                         },
                         "slot": {
@@ -734,7 +734,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
                           }
                         },
                         "slot": {
@@ -1237,7 +1237,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
                           }
                         },
                         "slot": {
@@ -1551,7 +1551,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
                           }
                         },
                         "slot": {
@@ -2054,7 +2054,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -2368,7 +2368,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -2682,7 +2682,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -2996,7 +2996,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -3310,7 +3310,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -3624,7 +3624,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -3938,7 +3938,7 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
                           }
                         },
                         "slot": {
@@ -4256,7 +4256,7 @@
                   ],
                   "alpha": 0,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Reset_189.png"
                   }
                 },
                 "slot": {

@@ -25,7 +25,10 @@
 - **버튼은 쓰지 않는다.** 엔진 Button은 비활성이어도 마우스 왼쪽을 가져간다. 원본 Button은 모두 CanvasPanel + 바탕 그림(`*_Plate`)으로 바꿨다. 클릭과 마우스 올림은 지금 메뉴 코드가 칸 위치로 직접 판정한다.
 - **켜고 끄는 칸은 알파 1(보임) / 0(숨김)만 쓴다.** 엔진에 숨김 기능이 없고 패널 알파가 자식에게 안 간다. 그래서 숨길 칸은 그림·글자마다 알파를 0으로 둔다.
   - 그래서 슬라이더 홈(원본: 그림 없음, 알파 0.549)은 알파 140짜리 흰 그림 `Slider_Track.png`로 바꾸고 칸 알파는 1로 뒀다. 색은 원본 그대로다.
-- **줄 강조는 `Menu_Hover.png` 하나로 한다.** 원본에는 메뉴 줄 강조만 있다. 설정 줄·키 줄·초기화 버튼의 고른 표시도 같은 그림을 늘려 쓴다(`*_Highlight`, 처음엔 알파 0). 아트 확인이 필요하다.
+- **줄 강조는 `Menu_Hover.png`가 기준이다.** 원본에는 메뉴 줄(547×73) 강조만 있다. 설정 줄·키 줄·초기화 버튼의 고른 표시(`*_Highlight`, 처음엔 알파 0)는 아트 확인이 필요하다.
+  - 처음엔 `Menu_Hover`를 그대로 늘려 썼는데, 그림 안의 표시선(x15~17)이 같이 늘어나 줄 이름 글자(설정 x25, 키 x21)와 겹쳤다(2026-12-15 화면 확인).
+  - 그래서 줄 크기별 그림 `Highlight_*`(아래 대응표)를 `Menu_Hover`에서 만들어 쓴다. 테두리·모서리는 늘리지 않고, 표시선은 3px 그대로 x8~10에 둔다. 초기화 버튼은 글자가 가운데라 표시선을 뺐다.
+  - `Menu_Hover`가 바뀌면 이 그림들도 다시 만든다. 9-slice가 엔진에 들어오면 `Menu_Hover` 하나로 돌아갈 수 있다(표시선 위치는 따로 정해야 함).
 - **글자 칸은 크기 자동(sizeToContent)이다.** 코드가 글자를 바꿔도 잘리지 않는다. 가운데·오른쪽 정렬 칸은 slot alignment로 맞췄다.
 - **폭이 바뀌는 칸은 오른쪽 끝에 붙였다**(설정 값 칸 `RowN_Value`, 키캡 `Key_*_Cap`). 코드가 폭만 바꾸면 된다. 9-slice가 없어서, 그림은 폭별 그림(`Value_132/154/173/328`, `Key_<묶음>_<폭>`) 중 가장 가까운 것을 코드가 고른다.
 - 위젯마다 맨 밑에 `Shade`(화면 왼쪽 어둡게)를 깔았다. 지금 메뉴가 쓰는 `UI/title_shade.png`를 `Shade.png`로 복사한 것이다. 원본 시안에는 없다.
@@ -125,7 +128,10 @@
 | 우리 | 원본 (`Textures/` 또는 `Textures/Controls/`) | 쓰는 곳 |
 |---|---|---|
 | `Logo` | `T_BD_Title_A_ProtestRevolution` | Title·Esc |
-| `Menu_Hover` | `T_BD_MenuHover_Mint` | 줄 강조 |
+| `Menu_Hover` | `T_BD_MenuHover_Mint` | 메뉴 줄 강조 (Title·Esc·Clear) |
+| `Highlight_Row_1130` | 없음 (`Menu_Hover`에서 만듦) | 설정 줄 강조 |
+| `Highlight_Key_503`, `_624` | 없음 (`Menu_Hover`에서 만듦) | 키 줄 강조 (P1·P2 / 솔로) |
+| `Highlight_Reset_189` | 없음 (`Menu_Hover`에서 만듦, 표시선 없음) | 키 초기화 버튼 강조 |
 | `Notice_Diamond` | `T_BD_Notice_Diamond` | 안내 줄 |
 | `Close_Plate`, `Key_Close_62` | `Plate_fbfb4621c638`, `Plate_73e056ab989f` | Esc 닫기 |
 | `Tabs_Line`, `Tab_On`, `Tab_Off` | `Plate_60fc0bc11afa`, `Plate_8666c093e497`, `Plate_3d166732b28c` | 설정 탭 |
