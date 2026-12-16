@@ -18806,7 +18806,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|4\nspawn|monster.1\nnoise|monster.1|0|elevator_arrive\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|0.1\nfog|35a3e2e3-3d51-538e-8d73-65241892bbfa|0.04\nattack|radio.target\nwait|1.5\nsmashloop|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets\nlightoff|1858c333-718e-51ac-959c-14ed6eac55e8\nwait|0.7\nlightoff|63d684ca-e832-5376-9d97-afd53359072f\nwait|0.7\nlightoff|34743908-8a56-544e-9e11-858f668fa5ad\nwait|0.7\nlightoff|f9b06b04-c7e5-5114-a39a-cd6bb46d01b1,df1b6969-1bbb-500a-bbb2-278aeab0a803,a1fd2814-8be8-55ee-85ac-add87a81cdad,d508a4c5-826c-5441-b6cc-7c1a69f9ae11,be042fad-f7fe-58dd-9f2a-067b813f6121,b0617bc3-c7af-55af-92d7-45af8883f144"
+					"value": "stage|4\nspawn|monster.1\nnoise|monster.1|0|elevator_arrive\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|0.1\nfog|35a3e2e3-3d51-538e-8d73-65241892bbfa|0.04\nattack|radio.target\nwait|1.5\nsmashloop|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19115,7 +19115,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|trigger|1500\nlightsout|TRG01_08|1000\nstage|10\nflag|glass.breached|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nbreak|L1:lv4qmw2wxfogo\nshot|L1:lv4qmw2wxfogo|2|테이블이 부서졌다\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
+					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nbreak|L1:lv4qmw2wxfogo\nshot|L1:lv4qmw2wxfogo|2|테이블이 부서졌다\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19223,7 +19223,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "roar\ndarken\nflag|chase|0"
+					"value": "roar\nflag|chase|0"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20621,13 +20621,13 @@
 				}]
 		}, {
 			"id": "34a92867-6c91-eadd-b81e-38af7751e8ef",
-			"name": "Collider | 0e19f3ce-d400-fa3a-eee1-62362ef67894",
+			"name": "w",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-0.0825, 0.0, 1.1192],
-						"rotationQuaternion": [0.0, -0.9422202, 0.0, 0.3349942],
-						"scale": [0.454546, 0.454545, 0.454546]
+						"position": [-5.9353027, -0.0000034679067, 1.1514893],
+						"rotationQuaternion": [0.0, 0.999869, 0.0, 0.016187156],
+						"scale": [0.454546, 0.454545, 0.255]
 					}
 				}, {
 					"type": "BoxColliderComponent",
@@ -20692,7 +20692,7 @@
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
 						"localCenter": [0.0, 231.0, 0.0],
-						"localHalfExtents": [33.765, 231.0, 33.77]
+						"localHalfExtents": [33.764, 231.0, 33.77]
 					}
 				}]
 		}, {
@@ -20938,8 +20938,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -8.958],
+						"localHalfExtents": [25.361, 47.957, 46.458]
 					}
 				}]
 		}, {
@@ -20957,8 +20957,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -9.801],
+						"localHalfExtents": [25.361, 47.957, 47.301]
 					}
 				}]
 		}, {
@@ -20976,8 +20976,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -9.917],
+						"localHalfExtents": [25.361, 47.957, 47.417]
 					}
 				}]
 		}, {
@@ -20995,8 +20995,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -10.944],
+						"localHalfExtents": [25.361, 47.957, 48.444]
 					}
 				}]
 		}, {
@@ -21014,8 +21014,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -11.209],
+						"localHalfExtents": [25.361, 47.957, 48.709]
 					}
 				}]
 		}, {
@@ -21033,8 +21033,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -12.346],
+						"localHalfExtents": [25.361, 47.957, 49.846]
 					}
 				}]
 		}, {
@@ -21052,8 +21052,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -12.678],
+						"localHalfExtents": [25.361, 47.957, 50.178]
 					}
 				}]
 		}, {
@@ -21071,8 +21071,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -13.838],
+						"localHalfExtents": [25.361, 47.957, 51.338]
 					}
 				}]
 		}, {
@@ -21090,8 +21090,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -14.148],
+						"localHalfExtents": [25.361, 47.957, 51.648]
 					}
 				}]
 		}, {
@@ -21109,8 +21109,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -15.24],
+						"localHalfExtents": [25.361, 47.957, 52.74]
 					}
 				}]
 		}, {
@@ -21128,8 +21128,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -15.441],
+						"localHalfExtents": [25.361, 47.957, 52.941]
 					}
 				}]
 		}, {
@@ -21147,8 +21147,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.384],
+						"localHalfExtents": [25.361, 47.957, 53.884]
 					}
 				}]
 		}, {
@@ -21166,8 +21166,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.4],
+						"localHalfExtents": [25.361, 47.957, 53.9]
 					}
 				}]
 		}, {
@@ -21185,8 +21185,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.421],
+						"localHalfExtents": [25.361, 47.957, 53.921]
 					}
 				}]
 		}, {
@@ -21204,8 +21204,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.911],
+						"localHalfExtents": [25.361, 47.957, 54.411]
 					}
 				}]
 		}, {
@@ -21223,8 +21223,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.681],
+						"localHalfExtents": [25.361, 47.957, 54.181]
 					}
 				}]
 		}, {
@@ -21242,8 +21242,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.912],
+						"localHalfExtents": [25.361, 47.957, 54.412]
 					}
 				}]
 		}, {
@@ -21261,8 +21261,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.422],
+						"localHalfExtents": [25.361, 47.957, 53.922]
 					}
 				}]
 		}, {
@@ -21280,8 +21280,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.394],
+						"localHalfExtents": [25.361, 47.957, 53.894]
 					}
 				}]
 		}, {
@@ -21299,8 +21299,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -16.375],
+						"localHalfExtents": [25.361, 47.957, 53.875]
 					}
 				}]
 		}, {
@@ -21318,8 +21318,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -15.435],
+						"localHalfExtents": [25.361, 47.957, 52.935]
 					}
 				}]
 		}, {
@@ -21337,8 +21337,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -15.232],
+						"localHalfExtents": [25.361, 47.957, 52.732]
 					}
 				}]
 		}, {
@@ -21356,8 +21356,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -14.143],
+						"localHalfExtents": [25.361, 47.957, 51.643]
 					}
 				}]
 		}, {
@@ -21375,8 +21375,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -13.83],
+						"localHalfExtents": [25.361, 47.957, 51.33]
 					}
 				}]
 		}, {
@@ -21394,8 +21394,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -12.673],
+						"localHalfExtents": [25.361, 47.957, 50.173]
 					}
 				}]
 		}, {
@@ -21413,8 +21413,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -12.338],
+						"localHalfExtents": [25.361, 47.957, 49.838]
 					}
 				}]
 		}, {
@@ -21432,8 +21432,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -11.204],
+						"localHalfExtents": [25.361, 47.957, 48.704]
 					}
 				}]
 		}, {
@@ -21451,8 +21451,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -10.936],
+						"localHalfExtents": [25.361, 47.957, 48.436]
 					}
 				}]
 		}, {
@@ -21470,8 +21470,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -9.911],
+						"localHalfExtents": [25.361, 47.957, 47.411]
 					}
 				}]
 		}, {
@@ -21489,8 +21489,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -9.792],
+						"localHalfExtents": [25.361, 47.957, 47.292]
 					}
 				}]
 		}, {
@@ -21508,8 +21508,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -8.952],
+						"localHalfExtents": [25.361, 47.957, 46.452]
 					}
 				}]
 		}, {
@@ -21527,8 +21527,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -8.341],
+						"localHalfExtents": [25.361, 47.957, 45.841]
 					}
 				}]
 		}, {
@@ -21546,8 +21546,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 47.957, 0.0],
-						"localHalfExtents": [25.3612, 47.957, 37.5]
+						"localCenter": [0.0, 47.957, -8.346],
+						"localHalfExtents": [25.361, 47.957, 45.846]
 					}
 				}]
 		}, {
@@ -21591,12 +21591,12 @@
 				}]
 		}, {
 			"id": "5550522a-10fc-6475-33fe-9be32e084978",
-			"name": "Collider | elevator north",
+			"name": "Collider | elevator door north",
 			"folder": "Collision (generated)",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1474.8514, 0.0, 3999.1465],
+						"position": [-1396.0, 0.0, 3988.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -21606,17 +21606,37 @@
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
 						"localCenter": [0.0, 173.772, 0.0],
-						"localHalfExtents": [130.0259, 173.772, 8.68]
+						"localHalfExtents": [56.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "5047b006-2606-4481-b8ad-8ca5ff0fe2a0",
+			"name": "Collider | storage east plaster wall",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [384.0, 0.0, 741.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 232.5, 0.0],
+						"localHalfExtents": [9.0, 232.5, 657.0]
 					}
 				}]
 		}, {
 			"id": "a799a930-34ab-2c1c-c916-bba4c8f55c88",
-			"name": "Collider | elevator south",
+			"name": "Collider | elevator door south",
 			"folder": "Collision (generated)",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1474.8514, 0.0, 4296.854],
+						"position": [-1396.0, 0.0, 4269.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -21626,18 +21646,18 @@
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
 						"localCenter": [0.0, 173.772, 0.0],
-						"localHalfExtents": [130.0259, 173.772, 8.68]
+						"localHalfExtents": [56.0, 173.772, 9.0]
 					}
 				}]
 		}, {
-			"id": "b88091a1-4a5f-923c-c084-d2f517a5645e",
-			"name": "Collider | elevator west",
+			"id": "0c0af33b-2636-433d-9f40-3974b4c5b09c",
+			"name": "Collider | elevator ring 01",
 			"folder": "Collision (generated)",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1596.1973, 0.0, 4148.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"position": [-1466.3564, 0.0, 4286.3774],
+						"rotationQuaternion": [0.0, 0.3214, 0.0, 0.9469],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -21646,7 +21666,347 @@
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
 						"localCenter": [0.0, 173.772, 0.0],
-						"localHalfExtents": [8.68, 173.772, 157.53369]
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "1b21e205-1608-4159-8952-a5d035c76589",
+			"name": "Collider | elevator ring 02",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1511.346, 0.0, 4312.352],
+						"rotationQuaternion": [0.0, 0.1951, 0.0, 0.9808],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "a682ae9a-7ccb-4bdd-bbb5-c436613b29c2",
+			"name": "Collider | elevator ring 03",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1561.5253, 0.0, 4325.7974],
+						"rotationQuaternion": [0.0, 0.0654, 0.0, 0.9979],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "1292a197-43a1-48c2-8600-2cb70d5b7616",
+			"name": "Collider | elevator ring 04",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1613.4747, 0.0, 4325.7974],
+						"rotationQuaternion": [0.0, -0.0654, 0.0, 0.9979],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "3b88f96e-c7cd-406e-88df-dfcd25162ed4",
+			"name": "Collider | elevator ring 05",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1663.654, 0.0, 4312.352],
+						"rotationQuaternion": [0.0, -0.1951, 0.0, 0.9808],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "62f17eb0-b632-46ea-b2ec-80e6c38199f5",
+			"name": "Collider | elevator ring 06",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1708.6436, 0.0, 4286.3774],
+						"rotationQuaternion": [0.0, -0.3214, 0.0, 0.9469],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "5c8a7366-de32-4ab6-9288-f1894b8c69b3",
+			"name": "Collider | elevator ring 07",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1745.3773, 0.0, 4249.6436],
+						"rotationQuaternion": [0.0, -0.4423, 0.0, 0.8969],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "469d5c7e-b046-4274-ba87-3a1278f9ad47",
+			"name": "Collider | elevator ring 08",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1771.352, 0.0, 4204.654],
+						"rotationQuaternion": [0.0, -0.5556, 0.0, 0.8315],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "858cc921-6ffa-4e66-bc9f-6c1a5090f8bd",
+			"name": "Collider | elevator ring 09",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1784.7975, 0.0, 4154.4746],
+						"rotationQuaternion": [0.0, -0.6593, 0.0, 0.7518],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "4d93b5ae-a47f-4d5b-ad70-5cdd610017d9",
+			"name": "Collider | elevator ring 10",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1784.7975, 0.0, 4102.5254],
+						"rotationQuaternion": [0.0, -0.7518, 0.0, 0.6593],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "8e7bfa99-37c3-46cc-ae62-4a00e338daa4",
+			"name": "Collider | elevator ring 11",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1771.352, 0.0, 4052.346],
+						"rotationQuaternion": [0.0, -0.8315, 0.0, 0.5556],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "75e94db7-d48e-4c83-a772-b088e83a5ea0",
+			"name": "Collider | elevator ring 12",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1745.3773, 0.0, 4007.3564],
+						"rotationQuaternion": [0.0, -0.8969, 0.0, 0.4423],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "241530d5-8878-4457-a77b-654fb41ff943",
+			"name": "Collider | elevator ring 13",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1708.6436, 0.0, 3970.6228],
+						"rotationQuaternion": [0.0, -0.9469, 0.0, 0.3214],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "03a399ef-87dd-4338-a95a-cc5132f06de0",
+			"name": "Collider | elevator ring 14",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1663.654, 0.0, 3944.648],
+						"rotationQuaternion": [0.0, -0.9808, 0.0, 0.1951],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "b9927857-83ef-423b-938c-5d218130d118",
+			"name": "Collider | elevator ring 15",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1613.4747, 0.0, 3931.2024],
+						"rotationQuaternion": [0.0, -0.9979, 0.0, 0.0654],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "6d092b28-35e7-41ff-a102-801b16c37ee8",
+			"name": "Collider | elevator ring 16",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1561.5253, 0.0, 3931.2024],
+						"rotationQuaternion": [0.0, -0.9979, 0.0, -0.0654],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "fbd5966c-13c5-4e62-a544-9074e4e074d5",
+			"name": "Collider | elevator ring 17",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1511.346, 0.0, 3944.648],
+						"rotationQuaternion": [0.0, -0.9808, 0.0, -0.1951],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
+					}
+				}]
+		}, {
+			"id": "87944365-15cb-4231-8678-3e6fa6c5dbb4",
+			"name": "Collider | elevator ring 18",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1466.3564, 0.0, 3970.6228],
+						"rotationQuaternion": [0.0, -0.9469, 0.0, -0.3214],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 173.772, 0.0],
+						"localHalfExtents": [30.0, 173.772, 9.0]
 					}
 				}]
 		}, {
@@ -22084,6 +22444,14 @@
 						"materials": [],
 						"castShadow": true
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 28.35, -2.048],
+						"localHalfExtents": [25.5, 33.1, 26.43]
+					}
 				}]
 		}, {
 			"id": "b0e180ab-9597-5b79-af2b-874d92a024d2",
@@ -22146,6 +22514,14 @@
 						"materials": [],
 						"castShadow": true
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [-55.962, 110.5, 0.0],
+						"localHalfExtents": [56.517, 107.8, 15.6]
+					}
 				}]
 		}, {
 			"id": "3e3393ce-08ad-5c71-bb4f-d4d9bbb61d0e",
@@ -22189,6 +22565,14 @@
 						"materials": [],
 						"castShadow": true
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [-0.026, 45.396, 0.0],
+						"localHalfExtents": [70.008, 45.396, 34.97]
+					}
 				}]
 		}, {
 			"id": "32243402-d35d-5253-9eaa-fb101e7b1283",
@@ -22231,6 +22615,14 @@
 						"materials": [],
 						"castShadow": true
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [-0.009, 43.01, -0.026],
+						"localHalfExtents": [20.472, 43.01, 26.37]
+					}
 				}]
 		}, {
 			"id": "bdc7c626-1b3b-5611-9263-42743abdd611",
@@ -22251,6 +22643,14 @@
 						},
 						"materials": [],
 						"castShadow": true
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [-0.009, 43.01, -0.026],
+						"localHalfExtents": [20.472, 43.01, 26.37]
 					}
 				}]
 		}, {
@@ -23038,6 +23438,14 @@
 						"rotationQuaternion": [0.0, 0.7071069, 0.0, 0.7071067],
 						"scale": [2.0, 1.5, 2.0]
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 67.689, 0.0],
+						"localHalfExtents": [24.868, 67.689, 24.865]
+					}
 				}]
 		}, {
 			"id": "28958938-cef7-425d-8c92-fb61247f57a8",
@@ -23724,6 +24132,14 @@
 						"rotationQuaternion": [0.0, 0.7071069, 0.0, 0.7071067],
 						"scale": [2.0, 1.5, 2.0]
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 61.095, 0.0],
+						"localHalfExtents": [24.868, 61.095, 24.865]
+					}
 				}]
 		}, {
 			"id": "42fd9769-1314-4cf4-b0b7-2c23b2eb3100",
@@ -23897,8 +24313,8 @@
 					"fields": {
 						"collisionPreset": "SceneryProp",
 						"customCollision": [],
-						"localCenter": [0.0, 49.9849, -4.6827],
-						"localHalfExtents": [24.8692, 49.9846, 20.1827]
+						"localCenter": [0.0, 62.415, 0.0],
+						"localHalfExtents": [24.868, 62.415, 24.865]
 					}
 				}]
 		}, {
@@ -23972,6 +24388,14 @@
 						"position": [-2215.0, 0.0, 3485.0],
 						"rotationQuaternion": [0.0, 0.7071069, 0.0, 0.7071067],
 						"scale": [4.1852, 3.1389, 4.1852]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 26.993, 0.0],
+						"localHalfExtents": [24.868, 26.993, 24.865]
 					}
 				}]
 		}, {
@@ -25456,6 +25880,14 @@
 						"position": [-1196.6827, 143.8, 4991.1846],
 						"rotationQuaternion": [0.0, 0.76323247, 0.0, 0.646124],
 						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [-19.918, -69.45, -10.056],
+						"localHalfExtents": [106.468, 76.491, 80.446]
 					}
 				}]
 		}, {
@@ -33825,6 +34257,14 @@
 						"materials": [],
 						"castShadow": true
 					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 28.35, -2.048],
+						"localHalfExtents": [25.5, 33.1, 26.43]
+					}
 				}]
 		}, {
 			"id": "8c86d1ec-fe8d-4c77-a8fc-99e56d061880",
@@ -33868,6 +34308,14 @@
 						"position": [345.731, -4.7204146, 4773.928],
 						"rotationQuaternion": [0.0, -0.71852696, 0.0, 0.6954991],
 						"scale": [2.0, 2.0, 2.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 59.705, 0.0],
+						"localHalfExtents": [34.863, 59.705, 29.181]
 					}
 				}]
 		}, {
@@ -34118,6 +34566,14 @@
 						"position": [-1916.3623, -0.000029979356, 4997.372],
 						"rotationQuaternion": [0.0, 0.1305262, 0.0, 0.9914449],
 						"scale": [2.0, 1.7, 2.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 49.991, 0.0],
+						"localHalfExtents": [27.857, 49.991, 30.681]
 					}
 				}]
 		}, {

@@ -793,32 +793,6 @@ Vector3 BabyDollApplication::SafeScenarioRestart(const Vector3 &monster, const V
   }
   return monster;
 }
-bool BabyDollApplication::ScenarioLightBroken(const Vector3 &lamp) const {
-  const auto &s = *levelScenario;
-  if (s.Flag("lights.darken"))
-    return true;
-  for (auto it = s.flags.lower_bound("lightsout:");
-       it != s.flags.end() && it->first.starts_with("lightsout:"); ++it) {
-    if (!it->second)
-      continue;
-    const auto rest = it->first.substr(10);
-    const auto colon = rest.rfind(':');
-    if (colon == std::string::npos)
-      continue;
-    const auto *at = s.Find(rest.substr(0, colon));
-    if (!at)
-      continue;
-    const float radius = std::strtof(rest.c_str() + colon + 1, nullptr);
-    const auto p = at->transform.position;
-    if (config.FloorAt(p.y) == config.FloorAt(lamp.y) &&
-        Vector3{lamp.x - p.x, 0, lamp.z - p.z}.Length() <= radius)
-      return true;
-  }
-  return false;
-}
-bool BabyDollApplication::ScenarioLightSwitchedOff(const GameObject &light) const {
-  return levelScenario && levelScenario->Flag("lightoff:" + light.GetObjectID().ToString());
-}
 void BabyDollApplication::ApplyScenarioEnvironment() {
   if (!levelScenario || !world)
     return;
@@ -1627,21 +1601,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.radioSayID = a(1);
         s.radioSay = a(2);
         s.radioSaySince = s.time;
-      } else if (op == "lightsout") {
-        // lightsout|pointID|radius : lights around the point shatter and
-        // stay off (v5 5.5). Kept as a flag so checkpoints restore it.
-        s.flags["lightsout:" + a(1) + ":" + std::to_string(int(num(2, 1200)))] = true;
-        // 엑셀 A4: 형광등이 팡 터지며 깨진다.
-        PlayReplicatedCue("lamp_burst", point(a(1)));
-      } else if (op == "darken")
-        // darken : every light in the map goes out (v5 5.5, TRG01_14).
-        s.flags["lights.darken"] = true;
-      else if (op == "lightoff") {
-        // lightoff|<light object id>[,<id>...][|0] : those lights go off at
-        // once (no flicker); |0 turns them back on. Object ids, since light
-        // names hold '|'. Kept as flags so checkpoints restore it.
-        for (const auto &id : LevelDesign::Split(a(1), ','))
-          s.flags["lightoff:" + id] = a(2) != "0";
+      } else if (op == "lightsout" || op == "darken" || op == "lightoff") {
+        // Removed: triggers no longer switch lights off. Lights only flicker
+        // while Stitch is near (ProximityLightComponent). Older maps that
+        // still hold these lines load and run them as nothing.
       } else if (op == "skylight" || op == "fog") {
         // skylight|<object id>|<intensity>, fog|<object id>|<density> : one
         // value per object, kept as a flag "<op>:<id>:<value>".
