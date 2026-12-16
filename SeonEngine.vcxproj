@@ -828,6 +828,8 @@
     <ClInclude Include="Game\Source\BabyDoll\BodyHeartVisual.h" />
     <ClCompile Include="Game\Source\BabyDoll\HeartMonitorHud.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\HeartMonitorHud.h" />
+    <ClCompile Include="Game\Source\BabyDoll\RadioSubtitleHud.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\RadioSubtitleHud.h" />
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp" />
   </ItemGroup>
   <ItemGroup>

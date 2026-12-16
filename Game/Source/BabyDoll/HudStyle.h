@@ -40,6 +40,17 @@ const char *KeyGlyphFont();            // 키 글자 Barlow (한글은 BodyFont)
 const char *MouseKeyIcon(const std::string &keyName, bool dark);
 // 시작 메뉴 조작 안내의 "마우스로 둘러보기" 그림(초반 안내의 마우스 그림과 같은 파일).
 const char *MouseLookIcon();
+// 라디오 자막 아트(UI/Radio_Ring_Light_20261215 WBP_Radio_01~03 견본). 아트가 바뀌면 여기를 손으로 고친다.
+// - RadioNearSize / RadioFarSize: RadioNear / RadioFar(cm)에서의 글자 크기. 사이는 선형이다
+//   (견본 2 m 32px, 6 m 25px, 10 m 18px이 한 직선). 더 가깝거나 멀면 끝값.
+// - RadioWrapWidth: RadioNearSize 기준 줄바꿈 폭(견본 위젯 폭 460).
+// - RadioLineSpacing: 줄 간격 = 글자 크기 × 이 값(견본 43/32, 34/25, 24/18).
+// - RadioStroke: 외곽선 두께(px). 크기가 바뀌어도 같다.
+// - RadioLift: 라디오 위 자막 기준점 높이(cm), RadioHeldLift: 들고 있을 때 플레이어 발 위 높이.
+inline constexpr float RadioNearSize = 32, RadioFarSize = 18, RadioNear = 200,
+                       RadioFar = 1000, RadioWrapWidth = 460, RadioLineSpacing = 1.34f,
+                       RadioStroke = 2, RadioLift = 60, RadioHeldLift = 150;
+inline const Vector3 RadioTextColor{1, 1, 1}, RadioStrokeColor{0, 0, 0};
 // 안전 영역: 좌우·아래 64, 위 48 (5장).
 inline constexpr float SafeSide = 64, SafeTop = 48, SafeBottom = 64;
 inline const Vector3 P1{.30f, .83f, .92f}, P2{.95f, .40f, .63f},

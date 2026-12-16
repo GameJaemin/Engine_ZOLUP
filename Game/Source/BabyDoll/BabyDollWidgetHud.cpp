@@ -141,20 +141,30 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     for (unsigned char c : s.radioSay)
       chars += (c & 0xc0) != 0x80;
     if (age >= 0 && age < float(chars) / (std::max)(speed, 1.f) + 4) {
-      auto text = BabyDoll::HudRoot::Typed(s.radioSay, age, speed);
-      text = BabyDoll::HudRoot::Wrap(*h.radio.view, text, 420,
-                                     int(s.Tune("radioTextMaxLines", 3)));
+      const int maxLines = int(s.Tune("radioTextMaxLines", 3));
       // 라디오(또는 들고 있는 플레이어) 머리 위 월드 위치에 고정한다.
       // 화면 밖이나 카메라 뒤면 화면에 고정해 따라오게 하지 않고 숨긴다.
-      std::optional<Vector3> source;
-      if (auto *v = ScenarioBinding(s.radioSayID))
-        source = v->acquired ? player->GetPosition() + Vector3{0, 150, 0}
-                             : v->item.transform.position + Vector3{0, 60, 0};
-      else if (auto *item = s.Find(s.radioSayID))
-        source = item->transform.position + Vector3{0, 60, 0};
+      std::optional<Vector3> radio, source;
+      if (auto *v = ScenarioBinding(s.radioSayID)) {
+        radio = v->acquired ? player->GetPosition() : v->item.transform.position;
+        source = *radio + Vector3{0, v->acquired ? RadioHeldLift : RadioLift, 0};
+      } else if (auto *item = s.Find(s.radioSayID)) {
+        radio = item->transform.position;
+        source = *radio + Vector3{0, RadioLift, 0};
+      }
       if (source)
-        if (auto p = ProjectToHud(*camera, *source, h.root.CanvasSize()))
-          h.root.Set(h.radio, text, *p, {}, {.5f, 1});
+        if (auto p = ProjectToHud(*camera, *source, h.root.CanvasSize())) {
+          if (legacyHudUi) {
+            // 옛 모양: 26px 고정, 외곽선 없음.
+            auto text = BabyDoll::HudRoot::Typed(s.radioSay, age, speed);
+            text = BabyDoll::HudRoot::Wrap(*h.radio.view, text, 420, maxLines);
+            h.root.Set(h.radio, text, *p, {}, {.5f, 1});
+          } else
+            // 아트 견본 모양: 거리별 크기, 검은 외곽선, 줄마다 가운데(RadioSubtitleHud).
+            h.radioSubtitle.Draw(h.root, s.radioSay, size_t(age * speed), *p,
+                                 PrototypeMath::Distance(player->GetPosition(), *radio),
+                                 maxLines);
+        }
     }
   }
   if (respawnWaiting)
