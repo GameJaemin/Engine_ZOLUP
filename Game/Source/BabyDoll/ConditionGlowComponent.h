@@ -22,6 +22,8 @@ class StaticMeshComponent;
  * - materialFilter를 적으면 재질 이름에 그 글자가 든 슬롯만 빛난다 (예: Red → 빨간 칠만, 검은 이음부는 그대로).
  * - 맥동은 path(전류 경로 스플라인)를 따라 처음 점에서 끝 점 쪽으로 흐른다. path가 없으면 이 오브젝트 위치에서 멀어지는 쪽으로 흐른다.
  *   reverseCondition이 참인 동안은 반대로 흐른다 (예: 발전기를 켠 뒤 전류 방향이 바뀌는 구간).
+ * - 켜질 때는 조각 하나씩 차례로 켜진다. 흐름 방향(path 처음 → 끝, 흐름 속도가 음수거나 reverseCondition이면 반대)의
+ *   앞쪽 조각부터 revealSpeedCm 속도로 불이 번진다. 0이면 한꺼번에 켜진다. 맵을 불러올 때 이미 참이면 바로 다 켜져 있다.
  * - 조건이 다시 거짓이 되면(체크포인트 복원 등) 서서히 꺼지고 원래 재질로 돌아간다.
  * 한 메시는 발광 오브젝트 하나만 맡게 한다 (둘이 같은 메시를 맡으면 재질을 서로 덮어쓴다).
  * 엔진을 고치지 않고 재질 교체만 쓴다: 원래 재질에 발광 텍스처(한 픽셀 색)를 넣은 사본을 밝기 단계별로 만들어 두고,
@@ -45,6 +47,7 @@ public:
   float pulseLengthCm = 250.0f;                 // 맥동 한 마디 길이
   float pulseSpeedCm = 500.0f;                  // 맥동이 흐르는 속도 (cm/s). 음수면 반대로 흐른다
   int steps = 12;                               // 밝기 단계 수 (많을수록 부드럽고 재질이 늘어난다)
+  float revealSpeedCm = 400.0f;                 // 켜질 때 불이 조각에서 조각으로 번지는 속도 (cm/s). 0이면 한꺼번에
 
   SplineComponent *GetPath() const;
   void SetPath(SplineComponent *newPath);
@@ -65,6 +68,7 @@ private:
     std::vector<std::shared_ptr<const Material>> originals; // 켜기 전 슬롯별 덮어쓴 재질 (비어 있으면 메시 재질)
     float distanceCm = 0.0f;
     int shownStep = 0; // 지금 걸린 밝기 단계. 0은 원래 재질
+    float lit = 0.0f;  // 이 조각이 켜진 정도 0~1
   };
   void Resolve();
   void Show(Target &target, int step);
@@ -80,7 +84,10 @@ private:
   bool resolved = false;
   bool on = false;
   bool reverse = false;
-  float level = 0.0f;  // 0~1 켜진 정도
+  bool wasWanted = false;
+  bool settled = false;      // 플레이 시작 뒤 첫 판정을 했는지 (불러올 때 이미 켜진 배관은 차례 없이 켠다)
+  bool revealForward = true; // 켜질 때 경로 앞쪽(거리 작은 쪽)부터 번지는지
+  float front = 0.0f;        // 켜지기 시작한 뒤 불이 번진 거리 (cm)
   float travel = 0.0f; // 맥동이 지금까지 흐른 거리 (cm). 방향이 바뀌어도 이어진다
   float startDelay = 0.0f;
   // 원래 재질마다 밝기 단계별 발광 사본 (단계 1..steps). 색이나 단계 수가 바뀌면 다시 만든다.

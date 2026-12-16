@@ -16,8 +16,8 @@ namespace LureMotion
 		t.soundEnd = (std::max)(0.0f, duration);
 		t.soundStart = std::clamp(item.lureSoundStart, 0.0f, t.soundEnd);
 		t.speed = (std::max)(0.0f, item.lureMoveSpeed >= 0.0f ? item.lureMoveSpeed : defaults.speed);
-		// Without its own distance the lure walks for the whole sound, as before.
-		t.distance = (std::max)(0.0f, item.lureTravelDistance >= 0.0f ? item.lureTravelDistance : t.speed * defaults.duration);
+		// Without its own distance the lure walks the map-wide lureDistance.
+		t.distance = (std::max)(0.0f, item.lureTravelDistance >= 0.0f ? item.lureTravelDistance : defaults.distance);
 		t.radius = (std::max)(0.0f, item.lureNoiseRadius >= 0.0f ? item.lureNoiseRadius : defaults.radius);
 		t.wallStopAngle = std::clamp(item.lureWallStopAngle, 0.0f, 89.0f);
 		t.soundInterval = std::clamp(item.lureSoundInterval, 0.05f, 60.0f);

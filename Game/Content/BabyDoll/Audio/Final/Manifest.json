@@ -1240,23 +1240,26 @@
 	{
 		"source": "09_Shared/02_Fuse/fuse_A_02_InsertClack O.wav",
 		"output": "Shared/SFX_Shared_02_Fuse_Insert_A02.wav",
+		"gainDb": 10,
 		"channels": 1,
 		"seconds": 0.6,
-		"peak": 0.178
+		"peak": 0.562
 	},
 	{
 		"source": "09_Shared/02_Fuse/fuse_A_03_PowerCharge O.wav",
 		"output": "Shared/SFX_Shared_02_Fuse_PowerUp_A03.wav",
+		"gainDb": 11,
 		"channels": 1,
 		"seconds": 4.85,
-		"peak": 0.118
+		"peak": 0.42
 	},
 	{
 		"source": "09_Shared/03_Alarm/SFX_Shared_03_Alarm_01_Loop O.wav",
 		"output": "Shared/SFX_Shared_03_Alarm_01_Loop.wav",
+		"gainDb": 8,
 		"channels": 1,
 		"seconds": 9.6,
-		"peak": 0.24
+		"peak": 0.602
 	},
 	{
 		"source": "09_Shared/03_Alarm/alarm_A_01_RedAlert_loop O.wav",

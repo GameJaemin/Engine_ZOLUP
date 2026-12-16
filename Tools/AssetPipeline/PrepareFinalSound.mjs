@@ -252,9 +252,11 @@ add(`09_Shared/01_Generator/${O('generator_A_02_StartSuccess.wav')}`, 'Shared/SF
 add(`09_Shared/01_Generator/${O('generator_A_03_StableHum_loop.wav')}`, 'Shared/SFX_Shared_01_Generator_Run_Loop_A03.wav');
 for (const id of ['01', '02', '03']) add(`09_Shared/02_Fuse/${O(`SFX_Shared_02_Fuse_Spark_${id}.wav`)}`, `Shared/SFX_Shared_02_Fuse_Spark_${id}.wav`);
 add(`09_Shared/02_Fuse/${O('fuse_A_01_NoFuse_Sparks.wav')}`, 'Shared/SFX_Shared_02_Fuse_Spark_A01.wav');
-add(`09_Shared/02_Fuse/${O('fuse_A_02_InsertClack.wav')}`, 'Shared/SFX_Shared_02_Fuse_Insert_A02.wav');
-add(`09_Shared/02_Fuse/${O('fuse_A_03_PowerCharge.wav')}`, 'Shared/SFX_Shared_02_Fuse_PowerUp_A03.wav');
-add(`09_Shared/03_Alarm/${O('SFX_Shared_03_Alarm_01_Loop.wav')}`, 'Shared/SFX_Shared_03_Alarm_01_Loop.wav');
+// 배터리 커넥터·연결 부품을 끼울 때(엑셀 G2). 원본이 다른 효과음보다 10dB 넘게 작아 키운다.
+add(`09_Shared/02_Fuse/${O('fuse_A_02_InsertClack.wav')}`, 'Shared/SFX_Shared_02_Fuse_Insert_A02.wav', { gainDb: 10 });
+add(`09_Shared/02_Fuse/${O('fuse_A_03_PowerCharge.wav')}`, 'Shared/SFX_Shared_02_Fuse_PowerUp_A03.wav', { gainDb: 11 });
+// 발전기 사용 중 경보: 미니게임 내내 들려야 해서 원본보다 8dB 키운다(피크 -12 → 약 -4dB).
+add(`09_Shared/03_Alarm/${O('SFX_Shared_03_Alarm_01_Loop.wav')}`, 'Shared/SFX_Shared_03_Alarm_01_Loop.wav', { gainDb: 8 });
 add(`09_Shared/03_Alarm/${O('alarm_A_01_RedAlert_loop.wav')}`, 'Shared/SFX_Shared_03_Alarm_A01_Loop.wav');
 add(`09_Shared/04_Conveyor/${O('SFX_Shared_04_Conveyor_01_Loop.wav')}`, 'Shared/SFX_Shared_04_Conveyor_01_Loop.wav');
 add(`09_Shared/04_Conveyor/${O('conveyor_A_01_MotorBeltObjects_loop.wav')}`, 'Shared/SFX_Shared_04_Conveyor_A01_Loop.wav', { match: 'Shared/SFX_Shared_04_Conveyor_01_Loop.wav' });

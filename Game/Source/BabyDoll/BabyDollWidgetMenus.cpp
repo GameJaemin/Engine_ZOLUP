@@ -150,6 +150,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   config.invertMouseY = ui.invertY;
   if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
     worldAudio->SetMasterVolume(ui.volume);
+  audio.SetCategoryVolumes(ui.musicVolume, ui.effectsVolume);
   const bool fresh = StartScreenOpen(),
              clear = progress.stage == EscapeStage::Cleared;
   const bool menu = (paused || scenarioEscMenu || clear) && !captured &&
@@ -223,6 +224,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     config.invertMouseY = ui.invertY;
     if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
       worldAudio->SetMasterVolume(ui.volume);
+    audio.SetCategoryVolumes(ui.musicVolume, ui.effectsVolume);
     inputAdapter.keys = ui.bindings;
     SettingsMenu::ApplyDisplay(ui, false);
     if (!ui.Save()) {
@@ -498,6 +500,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                  {TabWidth - 50, 3}, {}, fade * (ui.selected == 0 ? 1.f : .55f),
                  ui.selected == 0 ? Common : White);
       const auto &items = Items(ui.settingsTab);
+      std::size_t sliderSlot = 0;
       for (size_t i = 0; i < items.size() && i < ui.rows.size(); ++i) {
         const bool chosen = int(i) + 1 == ui.selected;
         const float y = RowY + float(i) * RowStep, alpha = fade * (chosen ? 1.f : .52f);
@@ -505,10 +508,10 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                    {RowX, y}, {}, {}, alpha);
         std::string value = Value(ui, items[i], godMode, inputAdapter.keys.Feet(true));
         float valueX = ValueX;
-        if (IsSlider(items[i])) {
+        if (IsSlider(items[i]) && sliderSlot < ui.sliderTracks.size()) {
           const float t = SliderValue(ui, items[i]);
           valueX = ValueX + SliderWidth + 32;
-          const int slot = items[i] == Item::Volume ? 1 : 0;
+          const std::size_t slot = sliderSlot++;
           ui.hud.Set(ui.sliderTracks[slot], SliderTrack(), {ValueX, y + 22},
                      {SliderWidth, 8}, {}, fade * .55f);
           ui.hud.Set(ui.sliderHandles[slot], SliderHandle(),

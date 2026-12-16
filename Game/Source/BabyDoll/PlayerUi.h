@@ -31,9 +31,12 @@ struct PlayerUi {
   BabyDoll::HudRoot::Image tabLine;
   std::array<BabyDoll::HudRoot::Text, 6> keyLabels;
   std::array<BabyDoll::HudRoot::Image, 6> keys;
-  std::array<BabyDoll::HudRoot::Image, 2> sliderTracks, sliderHandles;
+  // 한 탭에 슬라이더가 여러 개일 수 있다(소리 탭: 전체 · 배경음 · 효과음).
+  std::array<BabyDoll::HudRoot::Image, 4> sliderTracks, sliderHandles;
   int screen = 0, selected = 0, context = -1;
   float volume = 1, sensitivity = .1f;
+  // 배경음(음악 버스: 드론 · 추격 음악 · 타이틀)과 그 밖의 효과음 배율. 0~2(200%), 전체 볼륨 아래에서 곱한다.
+  float musicVolume = 1, effectsVolume = 1;
   bool disableAssist = false, loaded = false;
   bool soloControls = false, soloWasd = false;
   // 화면 오른쪽 아래 심박 표시(숫자 · 심전도). 기본은 켜짐.

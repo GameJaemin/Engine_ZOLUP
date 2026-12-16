@@ -1049,6 +1049,7 @@
     "pitchMax": 1.02,
     "priority": 3,
     "maxInstances": 2,
+		"cooldownSeconds": 0.2,
     "spatial": true,
     "bus": "world",
     "minDistanceCm": 200,
@@ -1324,8 +1325,8 @@
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_Insert_A02.wav"
     ],
-    "volumeMin": 0.902,
-    "volumeMax": 0.95,
+    "volumeMin": 0.95,
+    "volumeMax": 1.0,
     "pitchMin": 0.98,
     "pitchMax": 1.02,
     "spatial": true,
@@ -1339,8 +1340,8 @@
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_PowerUp_A03.wav"
     ],
-    "volumeMin": 0.902,
-    "volumeMax": 0.95,
+    "volumeMin": 0.95,
+    "volumeMax": 1.0,
     "pitchMin": 0.98,
     "pitchMax": 1.02,
     "spatial": true,
@@ -1355,13 +1356,13 @@
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_03_Alarm_01_Loop.wav"
     ],
-    "volumeMin": 0.75,
-    "volumeMax": 0.75,
+    "volumeMin": 1.0,
+    "volumeMax": 1.0,
     "pitchMin": 1,
     "pitchMax": 1,
     "spatial": true,
     "minDistanceCm": 150,
-    "bus": "room",
+    "bus": "threat",
     "priority": 2,
     "maxInstances": 1,
     "maxDistanceCm": 4500,

@@ -31,7 +31,9 @@ enum class Item {
   Assist,
   GodMode,
   PlayerFur,
-  StitchFur
+  StitchFur,
+  MusicVolume,
+  EffectsVolume
 };
 inline constexpr int TabCount = 4;
 const char *TabName(int tab);

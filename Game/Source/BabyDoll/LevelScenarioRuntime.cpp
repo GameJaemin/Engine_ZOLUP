@@ -4,6 +4,7 @@
 #include "BabyDollApplication.h"
 #include "PropAnimationComponent.h"
 #include "ConditionGlowComponent.h"
+#include "LightStageComponent.h"
 #include "CardReaderComponent.h"
 #include "ScreenVideoComponent.h"
 #include "CameraCeilingComponent.h"
@@ -240,7 +241,7 @@ bool BabyDollApplication::InitializeScenario() {
   config.lureDuration = s.Tune("lureDuration",10);
   orbit->SetFixedBlendSeconds(s.Tune("fixedCamBlendTime",.5f));
   if(!stitchVisual->ConfigureOpening(s.Tune("tentacleOpenStartDistance",1500),s.Tune("tentacleOpenFullDistance",650),s.Tune("tentacleOpenSpeed",.9f),s.Tune("tentacleCloseSpeed",.55f))){Log::Write(LogLevel::Error,"LevelScenario","촉수 수치에서 열리기 시작 거리는 완전히 열리는 거리보다 커야 한다");return false;}
-  config.lureDistance = s.Tune("lureSpeed", 50) * config.lureDuration;
+  config.lureDistance = s.Tune("lureDistance", s.Tune("lureSpeed", 50) * config.lureDuration);
   space.navigationCell = s.Tune("navigationCell", 20);
   if (std::string error; !ValidatePrototypeConfig(config, error)) {
     Log::Write(LogLevel::Error, "LevelScenario",
@@ -483,6 +484,15 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     s.ride=3;s.rideID=i.designID;s.rideElapsed=0;player->Teleport(start);return true;
   }
   if(i.reusableDevice&&(role=="generator"||role=="convpanel")) {
+    // 제어판: 발전기 가동 뒤 카드키를 옆 리더기에 먼저 대야 조작을 시작할 수 있다.
+    if(DeviceAwaitsCard(i)&&ScenarioConditionWithoutCards(i.activationCondition)){
+      const bool card=ScenarioCondition(i.activationCondition);
+      CardReaderComponent::Notify(i.designID,card);
+      PlayReplicatedCue(card?"card_accept":"door_locked",i.transform.position);
+      if(card){s.flags[i.designID+".card"]=true;s.subtitle="카드를 인식했다. 제어판을 조작할 수 있다";s.saveRequested=true;}
+      else s.subtitle="카드 리더기가 빨갛다. 카드키가 필요하다";
+      return true;
+    }
     if(!ScenarioCondition(i.activationCondition)){
       s.subtitle="이 장치는 아직 작동할 수 없다.";
       if(role=="generator")PlayReplicatedCue("generator_fail",i.transform.position); // 엑셀 G1: 퓨즈 없이 시동 → 헛돎
@@ -706,6 +716,10 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     }
     s.ride = role == "beltDown" ? 1.f : 2.f;
     s.rideID = i.designID;
+    // 상행: 하행 때 켜 둔 신호탑을 끄고, 올라가며 지나가는 구간마다 다시 켠다(StepScenario 벨트 신호탑).
+    if (role == "beltUp")
+      for (std::size_t n = 1; n < beltTowerLit.size(); ++n)
+        s.flags["belt.tower." + std::to_string(n)] = false;
     s.rideElapsed = 0;
     s.beltS = -1; // StepBeltRide starts from where the player stands
     s.beltU = 0;
@@ -718,7 +732,7 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
   }
   if (b.door) {
     if (role == "shutter" && s.shutters[i.designID].closed) {
-      s.subtitle = "보안 패널로 방화셔터를 올리자";
+      s.subtitle = "방화셔터가 내려와 있다";
       return true;
     }
     bool wasOpen = b.door->state.targetOpen;
@@ -1290,21 +1304,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (t && t->table >= 0 && !t->destroyed && !tables[t->table]->IsBroken()) {
           if (!tables[t->table]->IsDamaged())
             tables[t->table]->Strike();
-          PlayReplicatedCue("table_break", tables[t->table]->center, 0.6f);
-        } else
+          PlayReplicatedCue("table_hit", tables[t->table]->center);
+        } else if (t && t->item.designID.find("barricade") != std::string::npos)
+          PlayReplicatedCue("barricade_hit", at); // 가구 바리케이드(TRG01_08)를 내려칠 때: 박스·판자가 흔들리는 타격음
+        else
           PlayReplicatedCue("door_knock", at);
       }
     }
   }
-  // Animated props that follow the scenario (a door's break or open clip).
-  // Rewinds go first, then starts: a door's open clip (parent) that stops as
-  // the door breaks must not rewind the break clip its child starts that frame.
-  for (const bool holds : {false, true})
-    for (const auto &object : world->GetGameObjects())
-      if (auto *prop = object->GetComponent<PropAnimationComponent>();
-          prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy() &&
-          ScenarioCondition(prop->condition) == holds)
-        prop->Follow(holds);
+  FollowScenarioProps();
   // Card readers that stay green once their step is done (V04 card reader lights).
   for (const auto &object : world->GetGameObjects())
     if (auto *reader = object->GetComponent<CardReaderComponent>();
@@ -1321,6 +1329,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         glow && !glow->condition.empty() && !object->IsPendingDestroy())
       glow->Follow(ScenarioCondition(glow->condition),
                    !glow->reverseCondition.empty() && ScenarioCondition(glow->reverseCondition));
+  // Lights that change with the story (B1F: start → upper generator → doll-room alarm).
+  FollowLightStages();
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
   for (auto &b : contentScene->gameplay)
@@ -1726,8 +1736,16 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // flags so checkpoints restore them. Every other light keeps the
         // Stitch proximity flicker.
         for (const auto &id : LevelDesign::Split(a(1), ','))
-          if (!id.empty())
-            s.flags["lightoff:" + id] = a(2) != "0";
+          if (!id.empty()) {
+            const bool off = a(2) != "0";
+            // 켜져 있던 조명이 꺼지는 순간 전구가 터지는 소리 (엑셀 A4 스파크 폭발). 컷신 건너뛰기 중에는 내지 않는다.
+            if (off && !s.Flag("lightoff:" + id) && !run.skipping)
+              if (const auto object = ObjectID::Parse(id))
+                if (auto *light = world->FindGameObject(*object))
+                  if (const auto *transform = light->GetComponent<TransformComponent>())
+                    PlayReplicatedCue("lamp_burst", transform->GetWorldTransform().position);
+            s.flags["lightoff:" + id] = off;
+          }
       } else if (op == "lightsout" || op == "darken") {
         // Removed: radius / whole-map blackouts. Older maps that still hold
         // these lines load and run them as nothing.
@@ -2106,6 +2124,20 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                   t < 1 ? std::hypot(travel.x, travel.z) / seconds : 0.f);
     if (t >= 1)
       FinishBeltRide(s.beltStepUp, &s.beltStepTo);
+  }
+  // 벨트 신호탑 (belt.seg.N 구간 → belt.tower.N). 하행은 구간 트리거가 켜고, 상행(ride 2)은 트리거를
+  // 돌리지 않으므로 여기서 플레이어가 지나가는 구간의 탑을 켠다. 탑불이 켜지는 순간 스파크 "탁".
+  for (std::size_t n = 1; n < beltTowerLit.size(); ++n) {
+    const std::string seg = "belt.seg." + std::to_string(n), tower = "belt.tower." + std::to_string(n);
+    const auto *volume = s.Find(seg);
+    if (!volume)
+      break;
+    if (s.ride == 2 && !s.Flag(tower) && scenarioOverlaps->Contains(seg))
+      s.flags[tower] = true;
+    const bool lit = s.Flag(tower);
+    if (lit && !beltTowerLit[n] && s.ride > 0)
+      PlayReplicatedCue("spark", volume->transform.position);
+    beltTowerLit[n] = lit;
   }
   // Both belts are walked on freely (StepBeltRide, after the player's own
   // step). Here the up ride (ride 2) only counts its warning lights.
@@ -2782,6 +2814,24 @@ void BabyDollApplication::CacheScenarioVisuals() {
   }
   RefreshScenarioVisuals();
 }
+// Animated props that follow the scenario (a door's break or open clip).
+// Rewinds go first, then starts: a door's open clip (parent) that stops as
+// the door breaks must not rewind the break clip its child starts that frame.
+void BabyDollApplication::FollowScenarioProps() {
+  for (const bool holds : {false, true})
+    for (const auto &object : world->GetGameObjects())
+      if (auto *prop = object->GetComponent<PropAnimationComponent>();
+          prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy() &&
+          ScenarioCondition(prop->condition) == holds)
+        prop->Follow(holds);
+}
+// 조명 단계: 성립한 단계 값으로 조명을 즉시 바꾼다. 진행 상태에서 매번 고르므로 체크포인트 복원에도 맞는다.
+void BabyDollApplication::FollowLightStages() {
+  for (const auto &object : world->GetGameObjects())
+    if (auto *stage = object->GetComponent<LightStageComponent>(); stage && !object->IsPendingDestroy())
+      stage->Follow(stage->Pick(!stage->stage2Condition.empty() && ScenarioCondition(stage->stage2Condition),
+                                !stage->stage3Condition.empty() && ScenarioCondition(stage->stage3Condition)));
+}
 bool BabyDollApplication::KeepsBrokenArt(const std::string &designID) const {
   const auto found = scenarioVisualCache.find(designID);
   return found != scenarioVisualCache.end() && found->second.keepBroken;
@@ -2882,7 +2932,14 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     }
     if (auto *light = root->GetComponent<PointLightComponent>()) {
       if(item.role=="securityIndicator")light->SetEnabled(true);
-      else if(item.role=="generatorAlarm")light->SetEnabled(s.mini.mode=="generator" || (s.alarmTime>0&&s.Flag("alarm.generator")));
+      else if(item.role=="generatorAlarm"){
+        // 가장 가까운 발전기가 가동을 마치면(완료 플래그) 그 뒤로도 켜 둔다.
+        const ContentGameplayBinding *generator=nullptr;
+        for(const auto &g:contentScene->gameplay)
+          if(g.item.role=="generator"&&(!generator||PrototypeMath::Distance(g.item.transform.position,item.transform.position)<PrototypeMath::Distance(generator->item.transform.position,item.transform.position)))generator=&g;
+        const bool running=generator&&s.Flag(generator->item.completionFlag.empty()?std::string("elevator.power"):generator->item.completionFlag);
+        light->SetEnabled(running || s.mini.mode=="generator" || (s.alarmTime>0&&s.Flag("alarm.generator")));
+      }
       else if(item.role=="panelAlarm")light->SetEnabled(s.alarmTime>0&&!s.Flag("alarm.generator"));
       else if (item.role == "beltAlarm")
         light->SetEnabled(s.alarmCount >= item.order);
@@ -3067,4 +3124,22 @@ void BabyDollApplication::PresentScenarioDeviceSounds(bool live) {
   const bool generatorAlarm = s.Flag("alarm.generator");
   audio.UpdateLoop(generatorAlarm ? "alarm_generator" : "alarm_panel", alarm ? alarm->transform.position : Vector3{},
                    live && alarm, 1.0f, {}, "device.alarm");
+}
+
+bool BabyDollApplication::DeviceAwaitsCard(const ContentItem &item) const {
+  if (!levelScenario || !item.reusableDevice || item.role != "convpanel" ||
+      levelScenario->Flag(item.designID + ".card"))
+    return false;
+  for (const auto &token : LevelDesign::Split(item.activationCondition, ','))
+    if (token == "card1" || token == "card2")
+      return true;
+  return false;
+}
+
+bool BabyDollApplication::ScenarioConditionWithoutCards(const std::string &expression) const {
+  std::string rest;
+  for (const auto &token : LevelDesign::Split(expression, ','))
+    if (token != "card1" && token != "card2")
+      rest += (rest.empty() ? "" : ",") + token;
+  return ScenarioCondition(rest);
 }

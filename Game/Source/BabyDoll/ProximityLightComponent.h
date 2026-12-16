@@ -113,12 +113,15 @@ public:
 	 * 없으면 임시 스파크 에셋으로 이 오브젝트에 하나 붙인다(Play 월드 전용). 연결했으면 true.
 	 */
 	bool BindSpark();
+	/** 지난 갱신에서 스파크를 튀겼으면 true를 한 번 돌려준다(스파크 소리용). */
+	bool TakeSparkFired() { const bool fired = sparkFired; sparkFired = false; return fired; }
 
 private:
 	std::uint32_t FlickerSeed() const;
 	ObjectID spark;
 	bool sparks = true;
 	bool sparkLit = true;
+	bool sparkFired = false;
 	bool proximityEnabled=true;
 	void ApplyOutput();
 	/** 깜빡임·소등을 시작하기 전에 조명의 현재 세기를 평소 세기로 잡아 두고, 이후 조명 세기를 이 컴포넌트가 쓴다. */

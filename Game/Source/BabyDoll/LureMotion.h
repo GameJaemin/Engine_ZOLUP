@@ -14,6 +14,7 @@ struct LureDefaults
 {
 	float duration = 10.0f;  // lureDuration: seconds the sound lasts
 	float speed = 50.0f;     // lureSpeed: cm/s
+	float distance = 500.0f; // lureDistance: cm walked (also the green path preview)
 	float radius = 4500.0f;  // lureRadius: hearing radius cm
 };
 

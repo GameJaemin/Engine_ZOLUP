@@ -40,7 +40,9 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"monsterRadius", "충돌 / 적 반지름 cm", 28.0f, .001f, 10000},
       {"playerRadius", "충돌 / 플레이어 반지름 cm", 28.0f, .001f, 10000},
       {"navigationCell", "길찾기 / 격자 크기 cm", 10.0f, .001f, 10000},
-      {"lureSpeed", "유인 / 접근 속도", 50.0f, .001f, 10000},
+      {"lureSpeed", "오리 / 이동 속도 cm/초 (LureSpeed)", 50.0f, .001f, 10000},
+      // 놓은 오리가 걷는 거리. 초록 화살표(이동 경로 미리보기)도 이 길이로 그린다.
+      {"lureDistance", "오리 / 이동 거리 cm (LureDistance · 초록 화살표 길이)", 500.0f, 1, 4000},
       {"fixedCamBlendTime", "통로 / 고정 카메라 전환 초 (FixedCamBlendTime)", .5f, .001f, 15},
       {"pickupSeconds", "동작 / 아이템 줍기 잠금 초", 1.2f, .001f, 15},
       {"radioDuration", "유인 / 라디오 소리 지속 초 (RadioDuration)", 10.f, .1f, 600},
