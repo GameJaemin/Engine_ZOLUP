@@ -70,6 +70,13 @@ struct LureTuning;
 class LurePathPreview;
 struct ScenarioStitchActors;
 
+// 겉모습 Art 프리팹의 메시 객체 하나와, 만들 때 그 객체에 덮어써 있던 재질 목록(슬롯 순서, 덮어쓰지 않은 슬롯은 비어 있음).
+struct ArtMaterialRecord
+{
+	ObjectID object;
+	std::vector<std::shared_ptr<const Material>> materials;
+};
+
 struct ContentGameplaySnapshot
 {
 				std::string id;
@@ -192,6 +199,12 @@ private:
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
+	/**
+	 * parent 아래 partName 부품을 character.artPath의 Art 프리팹 인스턴스로 맞추고(없거나 다른 프리팹이면 새로 만듦) 그 루트를 반환한다.
+	 * Art 안에는 모델이 있는 AnimationComponent가 하나 있어야 하며, 모델 객체는 Art 루트 기준 원점, 회전 0, 크기 1이라고 본다(크기 맞추기가 모델 경계를 씀).
+	 * Art가 덮어쓴 재질은 records에 더한다. 실패하면 로그를 남기고 nullptr를 반환한다.
+	 */
+	GameObject* PlaceCharacterArt(GameObject& parent, std::string_view partName, const BabyDollCharacter& character, const std::string& name, std::vector<ArtMaterialRecord>& records);
 	void ApplyPlayerStartCharacter(const ContentItem& start);
 	void PresentPlayerCharacter(float deltaTime, float speed);
 	GameObject* GetPlayerHandAnchor(int hand);
@@ -599,7 +612,8 @@ private:
 	float footRadius = 0.0f;
 	float soundRadius = 0.0f;
 	float monsterScale = 1.0f;
-	float monsterFloorOffset = 0.0f;
+	// Stitch 겉모습의 실제 키(cm). Art 안 모델 원본 높이에 Art 루트까지의 크기를 곱한 값이며 BuildMonster가 정한다. 잡힘 카메라 구도에 쓴다.
+	float monsterHeight = 296.0f;
 	float visualYawOffset = 0.0f;
 	float toastTime = 0.0f;
 	std::string toast;
@@ -646,6 +660,8 @@ private:
 	// ...Shown은 지금 모델에 적용된 상태다. 모델을 새로 만들면 비워서 다음 프레임에 다시 적용한다.
 	bool playerFurEnabled = true, stitchFurEnabled = true;
 	std::optional<bool> playerFurShown, stitchFurShown;
+	// Player와 Stitch Art 프리팹의 메시 객체마다 만들 때 덮어써 있던 재질(털). 털을 끄면 모델 원래 재질로, 켜면 이 재질로 되돌린다. Initialize마다 비운다.
+	std::vector<ArtMaterialRecord> playerArtMaterials, stitchArtMaterials;
 	void ApplyFurSettings();
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;

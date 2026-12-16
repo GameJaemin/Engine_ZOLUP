@@ -10397,12 +10397,6 @@
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
 				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
-				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
 					"component": "SpotLightComponent",
@@ -33007,12 +33001,6 @@
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
 				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
-				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
 					"component": "SpotLightComponent",
@@ -33046,12 +33034,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
-				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
 				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
@@ -33087,12 +33069,6 @@
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
 				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
-				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
 					"component": "SpotLightComponent",
@@ -33126,12 +33102,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
-				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
 				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
@@ -33167,12 +33137,6 @@
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
 				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
-				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
 					"component": "SpotLightComponent",
@@ -33206,12 +33170,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
-				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
 				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
@@ -34638,12 +34596,6 @@
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
 				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
-				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
 					"component": "SpotLightComponent",
@@ -34677,12 +34629,6 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
-				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "TransformComponent",
-					"field": "scale",
-					"value": [1.7, 1.7, 1.7]
 				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",

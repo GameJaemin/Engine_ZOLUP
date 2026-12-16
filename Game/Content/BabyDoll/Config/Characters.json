@@ -1,7 +1,7 @@
 {
   "version": 1,
   "player": {
-    "model": "Game/Content/Characters/Doll/Doll.gltf",
+    "art": "Game/Content/Prefabs/Characters/Player_Art.prefab.json",
     "clips": {
       "idle": "A_Doll_Idle",
       "scared": "A_Doll_Idle_Scared",
@@ -33,19 +33,14 @@
       "caught": "A_Doll_Caught",
       "interactCarry": "A_Doll_Interact_Door_Carry"
     },
-    "materials": {
-      "Doll_fur - PBR": "Game/Content/Characters/Doll/Doll_Fur.material.json"
-    },
     "anchor": "hand_r",
-    "height": 120,
     "yaw": 0,
-    "groundOffset": 0,
     "headAnchor": "head",
     "headCarryOffset": 44,
     "carryArmsTime": 0.14
   },
   "stitch": {
-    "model": "Game/Content/Characters/Creature/Creature.gltf",
+    "art": "Game/Content/Prefabs/Characters/Stitch_Art.prefab.json",
     "clips": {
       "idle": "Patrol_Walk",
       "walk": "Patrol_Walk",
@@ -61,14 +56,8 @@
       "tentacleIn": "Tentacle_In",
       "climb": "Climb"
     },
-    "materials": {
-      "Creature.001": "Game/Content/Characters/Creature/Stitch_Body_Fur.material.json",
-      "Creature.002": "Game/Content/Characters/Creature/Stitch_Belly_Fur.material.json"
-    },
     "anchor": "Head",
-    "height": 307,
     "yaw": 0,
-    "groundOffset": 0,
     "fidgetMin": 8,
     "fidgetMax": 15,
     "fullBodyTentaclesOpen": false,

@@ -41,6 +41,7 @@
 #include "Component/BoxColliderComponent.h"
 #include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
+#include "Component/PrefabInstanceComponent.h"
 #include "Component/SkyboxComponent.h"
 #include "Component/SpotLightComponent.h"
 #include "Component/StaticMeshComponent.h"
@@ -71,9 +72,10 @@
 
 namespace
 {
-	bool CharacterModelPath(const std::string& value)
+	// Characters.json의 art(.prefab.json) 경로가 저장소 콘텐츠 안의 상대 경로인지 확인한다.
+	bool CharacterArtPath(const std::string& value)
 	{
-		return value.starts_with("Game/Content/") && value.ends_with(".gltf") &&
+		return value.starts_with("Game/Content/") && value.ends_with(".prefab.json") &&
 			value.find("..") == std::string::npos && value.find_first_of("\\:") == std::string::npos &&
 			value.find('\0') == std::string::npos;
 	}
@@ -166,70 +168,42 @@ namespace
 		return true;
 	}
 
-	/**
-	 * character.materials(glTF 재질 이름 -> 재질 파일)를 InstantiateModel의 메시별 재질 덮어쓰기로 만든다.
-	 * 바꿀 재질이 없으면 빈 목록이다. 모델에 없는 재질 이름이나 불러오지 못한 재질 파일은 로그를 남기고 false를 반환한다.
-	 */
-	bool CharacterMaterialOverrides(const Model& model, const BabyDollCharacter& character, const std::string& name, std::vector<std::shared_ptr<const Material>>& outOverrides)
+	/** root 아래 메시 객체마다 지금 덮어쓴 재질 목록을 records에 더한다. Art 프리팹이 덮어쓴 재질(털)을 기억해 ApplyArtFur가 되돌릴 때 쓴다. */
+	void RecordArtMaterials(GameObject* root, std::vector<ArtMaterialRecord>& records)
 	{
-		outOverrides.clear();
-		if (character.materials.empty()) { return true; }
-		outOverrides.resize(model.meshes.size());
-		for (const auto& [materialName, materialPath] : character.materials)
+		std::vector<GameObject*> pending{ root };
+		for (std::size_t index = 0; index < pending.size(); ++index)
 		{
-			const std::string sourcePath = model.GetPath() + Paths::SubAssetSeparator + materialName;
-			const auto source = std::find_if(model.materials.begin(), model.materials.end(),
-				[&](const auto& material) { return material && material->GetPath() == sourcePath; });
-			if (source == model.materials.end())
-			{
-				Log::Write(LogLevel::Error, "BabyDoll Character", name + ": model has no material named " + materialName);
-				return false;
-			}
-			const std::shared_ptr<const Material> replacement = AssetManager::Get().LoadMaterial(materialPath);
-			if (!replacement)
-			{
-				Log::Write(LogLevel::Error, "BabyDoll Character", name + ": could not load material " + materialPath);
-				return false;
-			}
-			for (std::size_t meshIndex = 0; meshIndex < model.meshes.size(); ++meshIndex)
-			{
-				const auto& meshMaterials = model.meshes[meshIndex]->materials;
-				if (std::find(meshMaterials.begin(), meshMaterials.end(), *source) != meshMaterials.end()) { outOverrides[meshIndex] = replacement; }
-			}
+			const auto& children = pending[index]->GetChildren();
+			pending.insert(pending.end(), children.begin(), children.end());
+			if (const auto* meshComponent = pending[index]->GetComponent<StaticMeshComponent>())
+				records.push_back({ pending[index]->GetObjectID(), meshComponent->GetMaterials() });
 		}
-		return true;
 	}
 
 	/**
-	 * root 아래 메시에서 character.materials에 적힌 glTF 재질 슬롯을 털 재질(furOn) 또는 모델 원래 재질로 바꾼다.
-	 * 원래 재질은 슬롯 덮어쓰기를 비워서 쓴다. 털 재질 파일을 읽지 못하면 그 슬롯은 원래 재질로 둔다.
+	 * root 아래 메시에서 Art 프리팹이 덮어쓴 재질 슬롯을 기록한 재질(furOn) 또는 모델 원래 재질로 바꾼다.
+	 * records에 없는 객체와 덮어쓰지 않았던 슬롯은 그대로 둔다.
 	 */
-	void ApplyCharacterFur(GameObject* root, const BabyDollCharacter& character, bool furOn)
+	void ApplyArtFur(GameObject* root, const std::vector<ArtMaterialRecord>& records, bool furOn)
 	{
-		if (!root || character.materials.empty()) { return; }
+		if (!root) { return; }
 		std::vector<GameObject*> pending{ root };
 		for (std::size_t index = 0; index < pending.size(); ++index)
 		{
 			const auto& children = pending[index]->GetChildren();
 			pending.insert(pending.end(), children.begin(), children.end());
 			auto* meshComponent = pending[index]->GetComponent<StaticMeshComponent>();
-			if (!meshComponent || !meshComponent->GetStaticMesh()) { continue; }
-			const auto& own = meshComponent->GetStaticMesh()->materials;
-			for (std::size_t slot = 0; slot < own.size(); ++slot)
-			{
-				if (!own[slot]) { continue; }
-				for (const auto& [materialName, materialPath] : character.materials)
-				{
-					if (own[slot]->GetPath() != character.modelPath + Paths::SubAssetSeparator + materialName) { continue; }
-					(void)meshComponent->SetMaterial(slot, furOn ? AssetManager::Get().LoadMaterial(materialPath) : nullptr);
-				}
-			}
+			const auto record = std::find_if(records.begin(), records.end(), [&](const ArtMaterialRecord& row) { return row.object == pending[index]->GetObjectID(); });
+			if (!meshComponent || record == records.end()) { continue; }
+			for (std::size_t slot = 0; slot < record->materials.size(); ++slot)
+				if (record->materials[slot]) { (void)meshComponent->SetMaterial(slot, furOn ? record->materials[slot] : nullptr); }
 		}
 	}
 
 	void LogCharacter(const BabyDollCharacter& character, const std::string& name)
 	{
-		Log::Write(LogLevel::Info, "BabyDoll Character", name + " model: " + character.modelPath);
+		Log::Write(LogLevel::Info, "BabyDoll Character", name + " art: " + character.artPath);
 		for (const auto& [role, clip] : character.clips)
 			Log::Write(LogLevel::Info, "BabyDoll Character", name + " " + role + " -> " + clip);
 	}
@@ -273,10 +247,11 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 		const auto roles = BabyDollCharacterRoles(stitch);
 		if (!doc.HasMember(name)) { return true; }
 		const auto& row = doc[name];
-		if (!row.IsObject() || !row.HasMember("model") || !row["model"].IsString()
+		// 겉모습(모델과 재질)은 art의 Art 프리팹이 정한다. 예전 model, materials 칸은 받지 않는다.
+		if (!row.IsObject() || !row.HasMember("art") || !row["art"].IsString() || row.HasMember("model") || row.HasMember("materials")
 			|| !row.HasMember("clips") || !row["clips"].IsObject()) { return false; }
-		character.modelPath.assign(row["model"].GetString(), row["model"].GetStringLength());
-		if (!CharacterModelPath(character.modelPath)) { return false; }
+		character.artPath.assign(row["art"].GetString(), row["art"].GetStringLength());
+		if (!CharacterArtPath(character.artPath)) { return false; }
 		const auto& bindings = row["clips"];
 		for (auto clip = bindings.MemberBegin(); clip != bindings.MemberEnd(); ++clip)
 		{
@@ -286,16 +261,6 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 		}
 		for (const char* required : {"idle", "walk", "run"})
 			if (!character.clips.contains(required)) { return false; }
-		if (row.HasMember("materials"))
-		{
-			const auto& materials = row["materials"];
-			if (!materials.IsObject()) { return false; }
-			for (auto material = materials.MemberBegin(); material != materials.MemberEnd(); ++material)
-			{
-				if (!material->value.IsString() || material->value.GetStringLength() == 0
-					|| !character.materials.emplace(material->name.GetString(), material->value.GetString()).second) { return false; }
-			}
-		}
 		if (row.HasMember("anchor"))
 		{
 			if (!row["anchor"].IsString()) { return false; }
@@ -314,8 +279,8 @@ bool LoadBabyDollCharacters(const std::filesystem::path& path, BabyDollCharacter
 		{
 			return !row.HasMember(key) || number(key, target, low, high);
 		};
-		return number("height", character.height, 10, 2000) && number("yaw", character.yaw, -360, 360)
-			&& number("groundOffset", character.groundOffset, -500, 500)
+		// 크기와 놓는 위치는 Art 프리팹이 정한다. 예전 height, groundOffset 칸은 받지 않는다.
+		return !row.HasMember("height") && !row.HasMember("groundOffset") && number("yaw", character.yaw, -360, 360)
 			&& optionalNumber("fidgetMin", character.fidgetMinSeconds, 0, 600) && optionalNumber("fidgetMax", character.fidgetMaxSeconds, 0, 600)
 			&& optionalNumber("tentacleOutSeconds", character.tentacleOutSeconds, 0, 30)
 			&& character.fidgetMinSeconds <= character.fidgetMaxSeconds
@@ -338,30 +303,50 @@ bool BabyDollApplication::LoadCharacterContent()
 	return true;
 }
 
+GameObject* BabyDollApplication::PlaceCharacterArt(GameObject& parent, std::string_view partName, const BabyDollCharacter& character,
+	const std::string& name, std::vector<ArtMaterialRecord>& records)
+{
+	// 맵에 넣어 둔 부품이 character.artPath와 같은 프리팹의 인스턴스면 그대로 쓰고, 다르거나 없으면 새로 만든다.
+	GameObject* art = GameRig::FindPart(&parent, partName);
+	const auto* marker = art ? art->GetComponent<PrefabInstanceComponent>() : nullptr;
+	if (art && (!marker || marker->GetPrefabPath() != character.artPath))
+	{
+		art->SetName(std::string(partName) + " (replaced)");
+		(void)art->SetParent(nullptr);
+		world->DestroyGameObject(art);
+		art = nullptr;
+	}
+	if (!art)
+	{
+		const auto prefab = AssetManager::Get().LoadPrefab(character.artPath);
+		if (!prefab) { Log::Write(LogLevel::Error, "BabyDoll Character", name + ": could not load art " + character.artPath); return nullptr; }
+		art = InstantiatePrefab(*world, *prefab, { std::string(partName), Transform{} });
+		if (!art || !art->SetParent(&parent)) { return nullptr; }
+		// Art 루트는 부모 바로 아래 원점에 둔다. 크기와 놓는 위치는 Art 안 모델 객체의 Transform이 정한다.
+		art->GetComponent<TransformComponent>()->SetTransform(Transform{});
+	}
+	const AnimationComponent* animation = GameRig::FindInSubtree<AnimationComponent>(art);
+	if (!animation || !animation->GetModel())
+	{
+		Log::Write(LogLevel::Error, "BabyDoll Character", name + ": art " + character.artPath + " has no AnimationComponent with a model");
+		return nullptr;
+	}
+	if (!ValidateCharacterModel(*animation->GetModel(), character, name)) { return nullptr; }
+	RecordArtMaterials(art, records);
+	return art;
+}
+
 bool BabyDollApplication::BuildPlayerCharacter()
 {
 	playerFurShown.reset();
-	const auto model = AssetManager::Get().LoadModel(playerCharacter.modelPath);
-	if (!model || !ValidateCharacterModel(*model, playerCharacter, "Player")) { return false; }
-	const auto [minimum, maximum] = CharacterBounds(*model);
-	if (maximum.y - minimum.y < 0.001f) { return false; }
-	const float scale = playerCharacter.height / (maximum.y - minimum.y);
+	GameObject* visual = PlaceCharacterArt(*playerVisual, "Player art", playerCharacter, "Player", playerArtMaterials);
+	if (!visual) { return false; }
+	AnimationComponent* animation = GameRig::FindInSubtree<AnimationComponent>(visual);
+	const std::shared_ptr<const Model> model = animation->GetModel();
+	// 크기와 놓는 위치는 Player_Art 안 모델 객체의 Transform이 정한다. 게임은 루트 기준 방향 보정(yaw)만 더한다.
 	Transform transform;
-	transform.position = {-0.5f * (minimum.x + maximum.x) * scale, -minimum.y * scale + playerCharacter.groundOffset,
-		-0.5f * (minimum.z + maximum.z) * scale};
-	transform.scale = {scale, scale, scale};
 	transform.rotation = Quaternion::CreateFromEulerAngles({0, playerCharacter.yaw, 0});
-	// A model already placed under the player visual (saved in the Player prefab, so the editor shows it)
-	// is used as is; Characters.json still decides its size and offset.
-	GameObject* visual = GameRig::FindPart(playerVisual, "Authored Player model");
-	if (visual) { visual->GetComponent<TransformComponent>()->SetTransform(transform); }
-	else
-	{
-		std::vector<std::shared_ptr<const Material>> materialOverrides;
-		if (!CharacterMaterialOverrides(*model, playerCharacter, "Player", materialOverrides)) { return false; }
-		visual = InstantiateModel(*world, model, materialOverrides, {std::string("Authored Player model"), transform});
-		if (!visual || !visual->SetParent(playerVisual)) { return false; }
-	}
+	visual->GetComponent<TransformComponent>()->SetTransform(transform);
 	// The placed voxel teddy stays in the map for editing; in play the authored model replaces it.
 	if (auto* voxel = playerVisual->GetComponent<VoxelDollComponent>())
 	{
@@ -369,16 +354,12 @@ bool BabyDollApplication::BuildPlayerCharacter()
 			if (GameObject* object = part ? world->FindGameObject(part->GetGameObject()->GetObjectID()) : nullptr)
 				object->GetComponent<TransformComponent>()->SetScale({0.00001f, 0.00001f, 0.00001f});
 	}
-	auto* animation = visual->GetComponent<AnimationComponent>();
-	if (!animation) { return false; }
-	playerAnimator = Attach<PoseAnimatorComponent>(*visual);
+	playerAnimator = Attach<PoseAnimatorComponent>(*animation->GetGameObject());
 	if (!playerAnimator->Initialize(model, *animation) || !playerAnimator->Play(playerCharacter.Clip("idle"), 0)) { return false; }
 	playerHandAnchor = world->CreateGameObject("Authored player hand anchor", {});
 	if (!playerHandAnchor || !playerHandAnchor->SetParent(playerObject)) { return false; }
 	playerHandAnchor->GetComponent<TransformComponent>()->SetPosition({31, 76, 0});
 	LogCharacter(playerCharacter, "Player");
-	Log::Write(LogLevel::Info, "BabyDoll Character", std::format("Player model transform: position ({:.4f}, {:.4f}, {:.4f}) scale {:.6f}",
-		transform.position.x, transform.position.y, transform.position.z, scale));
 	return true;
 }
 
@@ -543,9 +524,13 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 bool BabyDollApplication::BuildMonster(std::string_view role)
 {
 	stitchFurShown.reset();
-	monsterModel = AssetManager::Get().LoadModel(stitchCharacter.IsCustom() ? stitchCharacter.modelPath : "Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
-	if (!monsterModel) { return false; }
-	if (stitchCharacter.IsCustom() && !ValidateCharacterModel(*monsterModel, stitchCharacter, "Stitch")) { return false; }
+	// Characters.json에 stitch가 있으면 Art 프리팹으로 겉모습을 만들고, 없으면 옛 Scissorman 모델을 쓴다.
+	const bool art = stitchCharacter.IsCustom();
+	if (!art)
+	{
+		monsterModel = AssetManager::Get().LoadModel("Game/Content/BabyDoll/Scissorman/Scissorman.gltf");
+		if (!monsterModel) { return false; }
+	}
 	// Stitch and its lights are placed in the map (GameRigComponent). They are
 	// built here only when a map has not placed them yet; authored values win.
 	bool created = false, attached = false;
@@ -573,29 +558,37 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 		monsterFrontFill->SetRange(235.0f);
 		monsterFrontFill->SetIntensity(0.65f);
 	}
-	monsterVisual = GameRig::FindPart(monsterObject, "ScissormanVisual");
-	if (monsterVisual)
+	if (art)
 	{
-		// 맵/프리팹에 저장된 외형이 다른 모델(예: 예전 Scissorman)이면 Characters.json의 모델로 바꾼다.
-		const AnimationComponent* placed = monsterVisual->GetComponent<AnimationComponent>();
-		if (!placed || !placed->GetModel() || placed->GetModel()->GetPath() != monsterModel->GetPath())
+		monsterVisual = PlaceCharacterArt(*monsterObject, "Stitch art", stitchCharacter, "Stitch", stitchArtMaterials);
+		if (!monsterVisual) { return false; }
+		monsterModel = GameRig::FindInSubtree<AnimationComponent>(monsterVisual)->GetModel();
+	}
+	else
+	{
+		monsterVisual = GameRig::FindPart(monsterObject, "ScissormanVisual");
+		if (monsterVisual)
 		{
-			monsterVisual->SetName("ScissormanVisual (replaced)");
-			(void)monsterVisual->SetParent(nullptr);
-			world->DestroyGameObject(monsterVisual);
-			monsterVisual = nullptr;
+			// 맵/프리팹에 저장된 외형이 Scissorman 모델이 아니면 Scissorman으로 바꾼다.
+			const AnimationComponent* placed = monsterVisual->GetComponent<AnimationComponent>();
+			if (!placed || !placed->GetModel() || placed->GetModel()->GetPath() != monsterModel->GetPath())
+			{
+				monsterVisual->SetName("ScissormanVisual (replaced)");
+				(void)monsterVisual->SetParent(nullptr);
+				world->DestroyGameObject(monsterVisual);
+				monsterVisual = nullptr;
+			}
+		}
+		if (!monsterVisual)
+		{
+			monsterVisual = InstantiateModel(*world, monsterModel, {}, { std::string("ScissormanVisual"), Transform{} });
+			if (!monsterVisual || !monsterVisual->SetParent(monsterObject)) { return false; }
 		}
 	}
-	if (!monsterVisual)
-	{
-		std::vector<std::shared_ptr<const Material>> materialOverrides;
-		if (stitchCharacter.IsCustom() && !CharacterMaterialOverrides(*monsterModel, stitchCharacter, "Stitch", materialOverrides)) { return false; }
-		monsterVisual = InstantiateModel(*world, monsterModel, materialOverrides, { std::string("ScissormanVisual"), Transform{} });
-		if (!monsterVisual || !monsterVisual->SetParent(monsterObject)) { return false; }
-	}
-	AnimationComponent* animation = monsterVisual->GetComponent<AnimationComponent>();
+	// monsterVisual은 크기와 바닥을 맞추는 겉모습 루트이고, 애니메이션은 그 아래(또는 루트) 모델 객체가 맡는다.
+	AnimationComponent* animation = GameRig::FindInSubtree<AnimationComponent>(monsterVisual);
 	if (!animation) { return false; }
-	animator = Attach<PoseAnimatorComponent>(*monsterVisual);
+	animator = Attach<PoseAnimatorComponent>(*animation->GetGameObject());
 	const auto idle = stitchCharacter.IsCustom() ? stitchCharacter.Clip("idle") : std::string_view("Scissorman_Idle");
 	if (!animator->Initialize(monsterModel, *animation) || !animator->Play(idle, 0.0f)) { return false; }
 	inspectClip = 0;
@@ -603,26 +596,25 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 	{
 		if (monsterModel->animations[index]->GetName() == idle) { inspectClip = static_cast<int>(index); }
 	}
-	Vector3 minimum{ 1e9f, 1e9f, 1e9f };
-	Vector3 maximum{ -1e9f, -1e9f, -1e9f };
-	for (const GLTFSceneNode& node : monsterModel->sceneNodes)
-	{
-		if (!node.mesh) { continue; }
-		Matrix4x4 matrix = node.localTransform.ToMatrix();
-		std::optional<std::size_t> parent = node.parent;
-		while (parent) { matrix = matrix * monsterModel->sceneNodes[*parent].localTransform.ToMatrix(); parent = monsterModel->sceneNodes[*parent].parent; }
-		for (const MeshVertex& vertex : monsterModel->meshes[*node.mesh]->vertices)
-		{
-			const Vector3 point = ModelPoint(vertex.position, matrix);
-			minimum = { (std::min)(minimum.x, point.x), (std::min)(minimum.y, point.y), (std::min)(minimum.z, point.z) };
-			maximum = { (std::max)(maximum.x, point.x), (std::max)(maximum.y, point.y), (std::max)(maximum.z, point.z) };
-		}
-	}
+	const auto [minimum, maximum] = CharacterBounds(*monsterModel);
 	if (maximum.y - minimum.y < 0.001f) { return false; }
-	monsterScale = (stitchCharacter.IsCustom() ? stitchCharacter.height : 296.0f) / (maximum.y - minimum.y);
-	monsterFloorOffset = -minimum.y * monsterScale;
+	if (art)
+	{
+		// 크기와 놓는 위치는 Stitch_Art 안 모델 객체의 Transform이 정한다. 키는 모델 원본 높이에 Art 루트까지의 크기를 곱한 값이다.
+		monsterScale = 1.0f;
+		float artScale = 1.0f;
+		for (GameObject* object = animation->GetGameObject(); object && object != monsterVisual; object = object->GetParent())
+			artScale *= object->GetComponent<TransformComponent>()->GetScale().y;
+		monsterHeight = (maximum.y - minimum.y) * artScale;
+		LogCharacter(stitchCharacter, "Stitch");
+		return true;
+	}
+	// Characters.json에 stitch가 없을 때의 옛 Scissorman 모델: Art가 없으므로 키 296cm로 맞추고 바닥과 가운데를 맞춘다.
+	monsterHeight = 296.0f;
+	monsterScale = 296.0f / (maximum.y - minimum.y);
+	const float floorOffset = -minimum.y * monsterScale;
 	monsterVisual->GetComponent<TransformComponent>()->SetScale({ monsterScale, monsterScale, monsterScale });
-	monsterVisual->GetComponent<TransformComponent>()->SetPosition({ -(minimum.x + maximum.x) * 0.5f * monsterScale, monsterFloorOffset, -(minimum.z + maximum.z) * 0.5f * monsterScale });
+	monsterVisual->GetComponent<TransformComponent>()->SetPosition({ -(minimum.x + maximum.x) * 0.5f * monsterScale, floorOffset, -(minimum.z + maximum.z) * 0.5f * monsterScale });
 	// 원본 메시 경계 대신 실제 Idle 스킨 포즈의 최저점을 바닥에 맞춘다.
 	animator->Step(0.0f);
 	float posedMinimumY = 1e9f;
@@ -656,12 +648,6 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 		offset.y -= posedMinimumY;
 		visualTransform->SetPosition(offset);
 	}
-	if (stitchCharacter.IsCustom())
-	{
-		auto* visualTransform = monsterVisual->GetComponent<TransformComponent>();
-		visualTransform->SetPosition(visualTransform->GetPosition() + Vector3{0, stitchCharacter.groundOffset, 0});
-		LogCharacter(stitchCharacter, "Stitch");
-	}
 	return true;
 }
 
@@ -689,6 +675,8 @@ bool BabyDollApplication::Initialize()
 	deletedTables.clear();
 	doorEnabled = brassKeyEnabled = silverKeyEnabled = exitGoalEnabled = false;
 	// 맵 조명은 맵에 배치한 조명이 그대로 결정한다. 게임은 환경광을 만들거나 세기를 덮어쓰지 않는다.
+	stitchArtMaterials.clear();
+	playerArtMaterials.clear();
 	if (!BuildMonster()) { Log::Write(LogLevel::Error, "BabyDoll", "Monster construction failed"); return false; }
 	bool created = false, attached = false;
 	stitchVisualObject = GameRig::FindOrCreatePart(monsterObject, "Voxel Stitches visual", created);
@@ -1068,10 +1056,11 @@ int BabyDollApplication::FindInteraction() const
 namespace
 {
 	// Creature 잡힘 구도: 얼굴과 펼친 촉수가 한 화면에 들어오도록 모델 키에 비례해 물러선다.
-	float CreatureCaughtAimHeight(const BabyDollCharacter& character) { return character.height * 0.8f; }
-	CaughtCameraFraming CreatureCaughtFraming(const BabyDollCharacter& character)
+	// height는 Stitch 겉모습의 실제 키(cm, monsterHeight)다.
+	float CreatureCaughtAimHeight(float height) { return height * 0.8f; }
+	CaughtCameraFraming CreatureCaughtFraming(float height)
 	{
-		return CaughtCameraFraming{ character.height * 0.95f, character.height * 0.95f, 54.0f, 0.0f };
+		return CaughtCameraFraming{ height * 0.95f, height * 0.95f, 54.0f, 0.0f };
 	}
 }
 
@@ -1087,8 +1076,8 @@ void BabyDollApplication::BeginCaught()
 	if((useVoxelStitch && !stitchCharacter.IsCustom()) || creature)
 	{
 		// 촉수 바깥의 구도가 벽에 막히면 가까운 방향부터 빈 구도를 찾는다.
-		const Vector3 origin=brain->GetPosition()+Vector3{0.0f,creature?CreatureCaughtAimHeight(stitchCharacter):config.caughtTentacleAimHeight,0.0f};
-		const float required=creature?CreatureCaughtFraming(stitchCharacter).distance+18.0f:35.0f+config.caughtTentacleDistance+18.0f;
+		const Vector3 origin=brain->GetPosition()+Vector3{0.0f,creature?CreatureCaughtAimHeight(monsterHeight):config.caughtTentacleAimHeight,0.0f};
+		const float required=creature?CreatureCaughtFraming(monsterHeight).distance+18.0f:35.0f+config.caughtTentacleDistance+18.0f;
 		const float initialYaw=caughtCamera->GetFacingYaw();
 		float bestYaw=initialYaw, bestClearance=-1.0f;
 		for(float offset:{0.0f,30.0f,-30.0f,60.0f,-60.0f,90.0f,-90.0f,135.0f,-135.0f,180.0f})
@@ -1871,11 +1860,11 @@ void BabyDollApplication::Present(float deltaTime)
 		// Creature는 머리만 잡으면 화면을 가득 채워 촉수가 잘린다. 머리보다 조금 아래를 겨누고 키에 비례해 물러선다.
 		const bool creature = StitchCreatureAnimation::Supports(stitchCharacter);
 		const std::optional<Vector3> face = voxelMonster ? std::optional<Vector3>{monsterPosition+Vector3{0.0f,config.caughtTentacleAimHeight,0.0f}+PrototypeMath::Direction(caughtCamera->GetFacingYaw())*35.0f}
-			: creature ? std::optional<Vector3>{ hasHead ? head - Vector3{ 0.0f, stitchCharacter.height * 0.1f, 0.0f } : monsterPosition + Vector3{ 0.0f, CreatureCaughtAimHeight(stitchCharacter), 0.0f } }
+			: creature ? std::optional<Vector3>{ hasHead ? head - Vector3{ 0.0f, monsterHeight * 0.1f, 0.0f } : monsterPosition + Vector3{ 0.0f, CreatureCaughtAimHeight(monsterHeight), 0.0f } }
 			: hasHead ? std::optional<Vector3>{ head + Vector3{ 0.0f, 12.0f, 0.0f } } : std::nullopt;
 		const std::optional<CaughtCameraFraming> framing = voxelMonster ? std::optional<CaughtCameraFraming>{
 			CaughtCameraFraming{config.caughtTentacleDistance,config.caughtTentacleMinimumDistance,config.caughtTentacleFov,4.0f}}
-			: creature ? std::optional<CaughtCameraFraming>{ CreatureCaughtFraming(stitchCharacter) } : std::nullopt;
+			: creature ? std::optional<CaughtCameraFraming>{ CreatureCaughtFraming(monsterHeight) } : std::nullopt;
 		caughtCamera->Present(*camera, caughtTime, config, face, framing);
 		if (voxelMonster)
 		{
@@ -2070,12 +2059,12 @@ void BabyDollApplication::ApplyFurSettings()
 {
 	if (playerFurShown != playerFurEnabled && playerCharacter.IsCustom())
 	{
-		ApplyCharacterFur(playerVisual, playerCharacter, playerFurEnabled);
+		ApplyArtFur(playerVisual, playerArtMaterials, playerFurEnabled);
 		playerFurShown = playerFurEnabled;
 	}
 	if (stitchFurShown != stitchFurEnabled && stitchCharacter.IsCustom())
 	{
-		ApplyCharacterFur(monsterVisual, stitchCharacter, stitchFurEnabled);
+		ApplyArtFur(monsterVisual, stitchArtMaterials, stitchFurEnabled);
 		stitchFurShown = stitchFurEnabled;
 	}
 }
