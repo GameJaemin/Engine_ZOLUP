@@ -19,6 +19,9 @@ struct PlayerUi {
   BabyDoll::HudRoot levelFade;
   BabyDoll::HudRoot::Image levelFadeShade;
   BabyDoll::HudRoot::Text levelFadeText;
+  // 함정(파쇄기) 사망: 검은 화면 위 '사망' 제목과 설명. deathShade는 되살아난 뒤 걷히는 암전 값이다.
+  BabyDoll::HudRoot::Text deathTitle, deathText;
+  float deathShade = 0;
   BabyDoll::HudRoot::Image shade;
   BabyDoll::HudRoot::Text title, notice, hint;
   // 메뉴 줄 글자. 설정 화면에서는 rows가 항목 이름, values가 값 칸이다.

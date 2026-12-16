@@ -170,7 +170,9 @@ private:
 	// 지도 화면(WidgetLogic/Map, 안내판·팸플릿)을 띄운다. 새 화면으로 그렸으면 true다.
 	bool UpdateMapScreen(const InputState& input);
 	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
-	void UpdateWidgetLevelFade();
+	void UpdateWidgetLevelFade(float elapsed);
+	// 함정(파쇄기) 사망 화면 길이. 룰 튜닝 hazardDeathSeconds.
+	float HazardDeathSeconds() const;
 	void BeginWidgetRun(bool load);
 	std::unique_ptr<PlayerUi> playerUi;
 	World* GetWidgetWorld() const { return world.get(); }
@@ -260,6 +262,11 @@ private:
 	void StepBeltRide(float deltaTime);
 	// Steps off the belt at the arrival marker (b1.landing / b1.top), or at a given spot.
 	void FinishBeltRide(bool up, const Vector3* at = nullptr);
+	// A pending scenario checkpoint (checkpoint step) saved now, if the player can stand here. Returns whether it saved.
+	bool CommitScenarioCheckpoint();
+	float BeltExitDistance(const Vector3& a, const Vector3& b) const;
+	// Up belt: Stitch has left the belt beside the conveyor door and walks out to b1.top (no Climb clip).
+	bool monsterBeltStepping = false;
 	void ApplyProgressVisuals();
 	int FindObjectiveInteraction() const;
 	void Simulate(const PrototypeCommand& command, float deltaTime);

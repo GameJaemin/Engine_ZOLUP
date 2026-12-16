@@ -214,12 +214,22 @@ float BabyDollApplication::UpdateCinematicHide(float elapsed) {
   }
   return cinematicHide.Update(gameTime, elapsed, cut, wakeLockRemaining > 0, rules);
 }
-void BabyDollApplication::UpdateWidgetLevelFade() {
+float BabyDollApplication::HazardDeathSeconds() const {
+  return levelScenario ? (std::max)(1.0f, levelScenario->Tune("hazardDeathSeconds", 3.0f)) : 3.0f;
+}
+void BabyDollApplication::UpdateWidgetLevelFade(float elapsed) {
   if (!playerUi || !levelScenario)
     return;
   auto &ui = *playerUi;
   ui.levelFade.Attach(GetWidgetWorld());
-  const float fade = LevelFadeAlpha();
+  // 파쇄기 사망: 0.6초에 검게 바뀌고 '사망'이 떠 있다가, 체크포인트에서 되살아나면 0.8초에 걸쳐 걷힌다.
+  const bool hazardDeath = player && player->GetMode() == PlayerMode::Caught && caughtByHazard;
+  ui.deathShade = hazardDeath ? std::clamp(caughtTime / .6f, 0.f, 1.f)
+                              : (std::max)(0.f, ui.deathShade - elapsed / .8f);
+  const float deathText = hazardDeath ? std::clamp((caughtTime - .5f) / .5f, 0.f, 1.f) : ui.deathShade;
+  ui.levelFade.Set(ui.deathTitle, "사망", {0, -24}, {.5f, .5f}, {.5f, .5f}, deathText, BabyDollHudStyle::Red);
+  ui.levelFade.Set(ui.deathText, "파쇄기에 휘말렸다", {0, 48}, {.5f, .5f}, {.5f, .5f}, deathText * .85f, BabyDollHudStyle::White);
+  const float fade = (std::max)(LevelFadeAlpha(), ui.deathShade);
   ui.levelFade.SetFill(ui.levelFadeShade, "", fade, {0, 0, 0});
   // While leaving for another map, "moving" fades in over the last 40%.
   const float text = !levelTransition.level.empty() && fade > .6f

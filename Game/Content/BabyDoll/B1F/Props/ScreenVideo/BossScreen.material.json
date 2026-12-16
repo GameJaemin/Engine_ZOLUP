@@ -1,0 +1,6 @@
+{
+  "baseColorTexture": "Game/Content/BabyDoll/B1F/Props/ScreenVideo/Boss_Flipbook.png",
+  "roughness": 0,
+  "metallic": 0,
+  "pixelShader": "Game/Content/BabyDoll/Shaders/ScreenVideo_Boss_PS.hlsl"
+}

@@ -103,6 +103,10 @@ struct LevelScenario {
   // The target itself is the saved flag "smashloop:<id>".
   float smashLoopTime = -1;
   float attackTime = -1; // attack|<id>: time into the scripted smash (strikes thud like smashloop)
+  // Flag "pathtables" (1F): the sound spot whose straight line was last checked
+  // for a hiding table in the way (transient; a restore checks again).
+  Vector3 pathTableGoal;
+  bool pathTableChecked = false;
   // Card door stand-off (monsterCannotOpen): door Stitch waits at, and for how long.
   // checkpoint|yaw : respawn facing for the pending save (v5 SpawnFacing). -1 = player yaw.
   float saveFacing = -1;

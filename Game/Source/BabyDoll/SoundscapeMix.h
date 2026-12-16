@@ -25,6 +25,9 @@ struct BabyDollAudioFrame
 	bool heartbeat = true;
 	// B1F(지하 공장): 콘크리트 발소리, 지하 앰비언스·드론. 아니면 1F 전시관(대리석).
 	bool basement = false;
+	// 0 이상이면 발소리는 위치 변화 대신 이 속도(cm/s, 플레이어가 스스로 걷는 속도)로 센다.
+	// 컨베이어 벨트처럼 몸이 실려 갈 때 가만히 서 있어도 발소리가 나지 않게 한다.
+	float ownWalkSpeed = -1.0f;
 };
 
 struct SoundscapeMix

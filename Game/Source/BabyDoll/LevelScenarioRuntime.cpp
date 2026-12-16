@@ -4,6 +4,7 @@
 #include "BabyDollApplication.h"
 #include "PropAnimationComponent.h"
 #include "CardReaderComponent.h"
+#include "ScreenVideoComponent.h"
 #include "CameraCeilingComponent.h"
 #include "LureMotion.h"
 #include "PlayerUi.h"
@@ -123,6 +124,14 @@ bool BabyDollApplication::ScenarioCondition(const std::string &text) const {
     } else if (token.starts_with("shutterClosed:")) {
       const auto it=s.shutters.find(token.substr(14));
       value=it!=s.shutters.end() && it->second.closed && !it->second.broken;
+    } else if (token.starts_with("doorOpen:")) {
+      // The door itself stands open (player, Stitch or script opened it), not
+      // broken. Drives a door art's open clip (PropAnimation).
+      const std::string id = token.substr(9);
+      const auto found = std::find_if(contentScene->gameplay.begin(), contentScene->gameplay.end(),
+                                      [&](const auto &b) { return b.door && b.item.designID == id; });
+      value = found != contentScene->gameplay.end() && found->door->state.targetOpen &&
+              !found->door->state.broken && !found->destroyed;
     } else if (token.starts_with("playerInside:")) {
       auto *room = s.Find(token.substr(13));
       value = room && ScenarioContains(*room, player->GetPosition());
@@ -143,8 +152,13 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
       continue;
     if (!genericContentMode && s.chapter == 2 && item.designID.starts_with("TRG01"))
       continue;
+    // mistake: the player made a wrong step (mistake sound) while standing in
+    // this volume (TRG01_05 hall: a slip while Stitch smashes the radio).
+    // Its target is ignored; the volume is the filter.
+    const bool mistake = event == "mistake";
     if (!item.enabled || s.Flag("disabled:"+item.designID) || item.triggerEvent != event ||
-        (!item.triggerTarget.empty() && item.triggerTarget != target))
+        (!mistake && !item.triggerTarget.empty() && item.triggerTarget != target) ||
+        (mistake && !ScenarioContains(item, player->GetPosition())))
       continue;
     if (item.triggerOnce && s.fired.contains(item.designID))
       continue;
@@ -903,8 +917,11 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
   // v5 5.0·5.1.3: suspicious or chasing, every shut door is knocked on until
   // it breaks (no knock-then-open any more); patrol opens it calmly in
   // doorOpenTimePatrol (1.5 s, design check pending).
-  if (brain->GetState() != StitchState::Patrol && !b.door->state.targetOpen &&
-      !b.item.designID.empty()) {
+  // A door with break art (Door_Break, PropAnimation broken:<id>) is never
+  // opened quietly by Stitch: in every state he knocks it down, so the break
+  // clip plays and the frame and fallen leaves stay.
+  if ((brain->GetState() != StitchState::Patrol || KeepsBrokenArt(b.item.designID)) &&
+      !b.door->state.targetOpen && !b.item.designID.empty()) {
     // A door he just failed to reach for knocking is left alone for a while.
     if (levelScenario->knockSkipTime > 0 && levelScenario->knockSkipID == b.item.designID)
       return false;
@@ -1270,15 +1287,24 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
   }
   // Animated props that follow the scenario (a door's break or open clip).
-  for (const auto &object : world->GetGameObjects())
-    if (auto *prop = object->GetComponent<PropAnimationComponent>();
-        prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy())
-      prop->Follow(ScenarioCondition(prop->condition));
+  // Rewinds go first, then starts: a door's open clip (parent) that stops as
+  // the door breaks must not rewind the break clip its child starts that frame.
+  for (const bool holds : {false, true})
+    for (const auto &object : world->GetGameObjects())
+      if (auto *prop = object->GetComponent<PropAnimationComponent>();
+          prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy() &&
+          ScenarioCondition(prop->condition) == holds)
+        prop->Follow(holds);
   // Card readers that stay green once their step is done (V04 card reader lights).
   for (const auto &object : world->GetGameObjects())
     if (auto *reader = object->GetComponent<CardReaderComponent>();
         reader && !reader->greenCondition.empty() && !object->IsPendingDestroy())
       reader->Hold(ScenarioCondition(reader->greenCondition));
+  // Monitor screens that start their video once a scenario condition holds.
+  for (const auto &object : world->GetGameObjects())
+    if (auto *screen = object->GetComponent<ScreenVideoComponent>();
+        screen && !screen->condition.empty() && !object->IsPendingDestroy())
+      screen->Follow(ScenarioCondition(screen->condition));
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
   for (auto &b : contentScene->gameplay)
@@ -1433,7 +1459,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
             std::hypot(b.item.transform.position.x - from.x, b.item.transform.position.z - from.z) > 185.0f)
           continue;
-        if (!b.door->state.targetOpen) {
+        if (!b.door->state.targetOpen && KeepsBrokenArt(b.item.designID)) {
+          // Skipped: the knocks he would have landed break the door at once.
+          b.door->Break();
+          ScenarioBreak(b.item.designID);
+          ScenarioEvent("break", b.item.designID);
+        } else if (!b.door->state.targetOpen) {
           b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
           objectSounds->Trigger(b.item.id, "door", "Open", b.item.transform.position);
         }
@@ -1509,6 +1540,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
             config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y) ||
             std::hypot(b.item.transform.position.x - from.x, b.item.transform.position.z - from.z) > 185.0f)
           continue;
+        if (stuck && !b.door->state.targetOpen && KeepsBrokenArt(b.item.designID)) {
+          // Break art: he knocks it down (the move waits while he knocks).
+          if (s.knockID.empty())
+            StartScenarioKnock(b.item);
+          continue;
+        }
         if (stuck && !b.door->state.targetOpen) {
           b.door->OpenForMonster(true, s.Tune("doorOpenTimePatrol", 1.5f));
           objectSounds->Trigger(b.item.id, "door", "Open", b.item.transform.position);
@@ -1534,6 +1571,59 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       Log::Write(LogLevel::Warning, "LevelScenario", s.subtitle);
     }
   }
+  // Flag "pathtables" (1F, set by TRG01_08): walking to a sound he heard,
+  // Stitch breaks a hiding table that lies across the straight line there
+  // (his body width): first blow damages it, the second splits it, then he
+  // walks on to the sound (pathresume). Broken tables are passed by. A map
+  // that never sets the flag keeps the old behaviour.
+  if (s.Flag("pathtables") && s.visible && !s.scriptMonster && !s.moving && s.cut <= 0 &&
+      brain->GetState() == StitchState::Suspicious && brain->GetAction() == StitchAction::Moving &&
+      std::none_of(s.runs.begin(), s.runs.end(), [](const auto &r) { return r.source == "pathtable"; })) {
+    const Vector3 from = brain->GetPosition(), goal = brain->GetDestination();
+    Vector3 shift = goal - s.pathTableGoal;
+    shift.y = 0;
+    if (!s.pathTableChecked || shift.Length() > 30) {
+      s.pathTableChecked = true;
+      s.pathTableGoal = goal;
+      const ContentGameplayBinding *hit = nullptr;
+      float hitT = 2;
+      for (const auto &b : contentScene->gameplay) {
+        if (b.table < 0 || b.destroyed || b.item.designID.empty() || tables[b.table]->IsBroken() ||
+            config.FloorAt(b.item.transform.position.y) != config.FloorAt(from.y))
+          continue;
+        Matrix4x4 inverse;
+        if (!b.item.transform.ToMatrix().GetAffineInverse(inverse))
+          continue;
+        const Vector3 p0 = inverse.TransformPoint(from), p1 = inverse.TransformPoint(goal);
+        const Vector3 &scale = b.item.transform.scale;
+        const float half[2] = {b.item.halfExtents.x + config.monsterRadius / (std::max)(.01f, std::abs(scale.x)),
+                               b.item.halfExtents.z + config.monsterRadius / (std::max)(.01f, std::abs(scale.z))};
+        const float start[2] = {p0.x, p0.z}, delta[2] = {p1.x - p0.x, p1.z - p0.z};
+        float t0 = 0, t1 = 1;
+        for (int axis = 0; axis < 2 && t0 <= t1; ++axis) {
+          if (std::abs(delta[axis]) < 1e-4f) {
+            if (std::abs(start[axis]) > half[axis])
+              t1 = -1;
+            continue;
+          }
+          float a = (-half[axis] - start[axis]) / delta[axis], c = (half[axis] - start[axis]) / delta[axis];
+          if (a > c)
+            std::swap(a, c);
+          t0 = (std::max)(t0, a);
+          t1 = (std::min)(t1, c);
+        }
+        if (t0 <= t1 && t0 < hitT) {
+          hitT = t0;
+          hit = &b;
+        }
+      }
+      if (hit)
+        s.runs.push_back({"pathtable",
+                          {"break|" + hit->item.designID,
+                           "pathresume|" + std::to_string(goal.x) + "|" + std::to_string(goal.y) + "|" + std::to_string(goal.z)}});
+    }
+  } else if (brain->GetState() != StitchState::Suspicious)
+    s.pathTableChecked = false;
   // A single ordered script interpreter; no code evaluation or external process
   // execution.
   for (auto &run : s.runs) {
@@ -1601,10 +1691,18 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.radioSayID = a(1);
         s.radioSay = a(2);
         s.radioSaySince = s.time;
-      } else if (op == "lightsout" || op == "darken" || op == "lightoff") {
-        // Removed: triggers no longer switch lights off. Lights only flicker
-        // while Stitch is near (ProximityLightComponent). Older maps that
-        // still hold these lines load and run them as nothing.
+      } else if (op == "lightoff") {
+        // lightoff|<light object id>[,<id>...][|0] : those lights go dark at
+        // once and stay dark, even with Stitch beside them (no flicker); |0
+        // lights them again. Object ids, since light names hold '|'. Kept as
+        // flags so checkpoints restore them. Every other light keeps the
+        // Stitch proximity flicker.
+        for (const auto &id : LevelDesign::Split(a(1), ','))
+          if (!id.empty())
+            s.flags["lightoff:" + id] = a(2) != "0";
+      } else if (op == "lightsout" || op == "darken") {
+        // Removed: radius / whole-map blackouts. Older maps that still hold
+        // these lines load and run them as nothing.
       } else if (op == "skylight" || op == "fog") {
         // skylight|<object id>|<intensity>, fog|<object id>|<density> : one
         // value per object, kept as a flag "<op>:<id>:<value>".
@@ -1804,6 +1902,18 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         auto *belt = ScenarioBinding(a(1));
         if (!belt || s.ride > 0)
           continue;
+        // The same door event may have started other runs after this one
+        // (TRG02_15: conveyor.open + checkpoint). Let them run first, then save
+        // their checkpoint here, in front of the door: a save cannot happen on
+        // the belt, so a shredder death would otherwise go back to an older one.
+        if (std::any_of(s.runs.begin(), s.runs.end(), [&](const auto &other) {
+              return &other != &run && other.next == 0 && !other.lines.empty();
+            })) {
+          --run.next;
+          run.wait = .001f;
+          break;
+        }
+        CommitScenarioCheckpoint();
         const bool up = belt->item.role == "beltUp";
         const auto *from = s.Find(up ? "belt.finish" : "ue.belt.0");
         if (!from)
@@ -1881,6 +1991,22 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // checkpoint|yaw : optional respawn facing (v5 4.14 SpawnFacing).
         s.saveRequested = true;
         s.saveFacing = a(1).empty() ? -1.f : num(1, -1);
+      }
+      else if (op == "pathresume") {
+        // pathresume|x|y|z : end of a path-table break (flag "pathtables").
+        // He goes on investigating the sound he was walking to.
+        auto snap = brain->Capture();
+        snap.state = StitchState::Suspicious;
+        snap.action = StitchAction::Moving;
+        snap.actionTime = 0;
+        snap.stateTime = 0;
+        snap.destination = Vector3{num(1, snap.destination.x), num(2, snap.destination.y), num(3, snap.destination.z)};
+        snap.movement.InvalidatePath();
+        brain->Restore(snap);
+        s.scriptMonster = false;
+        s.moving = false;
+        s.moveToGoal = false;
+        s.pathTableChecked = false;
       }
       else if (op == "roar") {
         auto snap = brain->Capture();
@@ -1971,11 +2097,19 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       }
     }
   }
+  monsterBeltStepping = false;
   if (s.monsterBelt >= 0) {
     s.monsterBelt += dt;
     auto a = point("belt.finish"), b = point("belt.start");
     const float length = BeltPath::Length(a, b),
                 speed = s.Tune("monsterBeltSpeed", 300);
+    // He leaves the belt beside the conveyor door (not at its far end) and
+    // walks out through the door to b1.top, like the player.
+    const Vector3 top = point("b1.top");
+    const float exitDistance = BeltExitDistance(a, b);
+    const Vector3 exitPoint = BeltPath::Position(a, b, exitDistance / length);
+    const float stepLength = std::hypot(top.x - exitPoint.x, top.z - exitPoint.z);
+    const float total = exitDistance + stepLength;
     // CS02_03: Stitch rides up fast behind the player but never passes him.
     // While the player still rides up, Stitch stays monsterBeltGap cm behind
     // the player's belt distance, so he reaches b1.top only after the player
@@ -1994,30 +2128,38 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       const float wait = s.Tune("beltLandGraceSeconds", 5) - (s.time - s.beltLandTime);
       if (wait > 0) {
         const float before = (std::max)(0.f, s.monsterBelt - dt) * speed,
-                    remaining = (std::max)(0.f, length - before),
+                    remaining = (std::max)(0.f, total - before),
                     step = (std::min)(dt * speed, remaining * dt / (std::max)(wait, dt));
         s.monsterBelt = (std::min)(s.monsterBelt,
-                                   (std::min)(before + step, length - 1.f) / speed);
+                                   (std::min)(before + step, total - 1.f) / speed);
       }
     }
-    float alpha = std::clamp(s.monsterBelt / (length / speed), 0.f, 1.f);
+    const float travelled = s.monsterBelt * speed;
     auto snap = brain->Capture();
-    // He climbs facing up the belt, toward the player riding ahead of him
-    // (yaw = atan2(x, z) in degrees). The Climb clip plants his hands on the
-    // shaft walls at his sides, so he keeps the belt's heading even after the
-    // player has stepped off sideways at the top.
-    const Vector3 stitchAt = BeltPath::Position(a, b, alpha),
-                  heading = b - a;
+    Vector3 stitchAt, heading;
+    if (travelled <= exitDistance) {
+      // He climbs facing up the belt, toward the player riding ahead of him
+      // (yaw = atan2(x, z) in degrees). The Climb clip plants his hands on the
+      // shaft walls at his sides.
+      stitchAt = BeltPath::Position(a, b, travelled / length);
+      heading = b - a;
+    } else {
+      const float k = stepLength > 1 ? std::clamp((travelled - exitDistance) / stepLength, 0.f, 1.f) : 1.f;
+      stitchAt = Vector3::Lerp(exitPoint, Vector3{top.x, exitPoint.y + (top.y - exitPoint.y) * k, top.z}, k);
+      heading = top - exitPoint;
+      monsterBeltStepping = true;
+    }
     snap.movement.Reset(stitchAt, std::hypot(heading.x, heading.z) > 1
                                       ? std::atan2(heading.x, heading.z) * 57.2957795f
                                       : snap.movement.GetYaw());
     brain->Restore(snap);
     s.visible = true;
     s.scriptMonster = true;
-    if (alpha >= 1) {
+    if (travelled >= total) {
       s.monsterBelt = -1;
       s.beltLandTime = -1;
-      brain->Reset(point("b1.top"));
+      monsterBeltStepping = false;
+      brain->Reset(top);
       brain->ChangeState(StitchState::Chase);
       s.flags["chase"] = true;
       s.scriptMonster = false;
@@ -2356,22 +2498,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   monsterPlaced = s.visible;
   FilterScenarioPatrol();
   aiEnabled = CurrentStitchControl() == StitchControl::Brain;
-  if (s.saveRequested && s.cut <= 0 && s.runs.empty() && s.ride <= 0 &&
-      player->GetMode() == PlayerMode::Moving &&
-      space.IsFree(player->GetPosition(), config.playerRadius,
-                   config.playerHeight)) {
-    s.saveRequested = false;
-    SaveCheckpoint(false);
-    if (s.saveFacing >= 0)
-      checkpoint.facingYaw = s.saveFacing;
-    s.saveFacing = -1;
-    // v5 4.14: the start screen offers Continue from this save. Online runs
-    // keep their checkpoint in memory only (SaveCheckpoint does the same).
-    std::filesystem::path path;
-    if (!online && checkpointWriter && contentScene &&
-        Paths::GetAbsolutePath(CheckpointPath(), path))
-      checkpointWriter->Save(path, checkpoint);
-  }
+  if (s.saveRequested && s.cut <= 0 && s.runs.empty())
+    CommitScenarioCheckpoint();
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
   // designer changes the cinematic route or speed beyond its nominal shot.
@@ -2486,7 +2614,27 @@ void BabyDollApplication::StepBeltRide(float dt) {
     player->SetYaw(PrototypeMath::ApproachAngle(player->GetYaw(),
                                                 std::atan2(walk.x, walk.z) * 57.2957795f,
                                                 PrototypeMath::Response(14.f, dt)));
-  if (up && s.beltS >= total - 1) {
+  // Up belt: step off beside the conveyor door (its projection on the path),
+  // not at the far end of the belt, and walk out through the door to b1.top.
+  float upExit = total - 1;
+  if (const auto *door = up ? s.Find("conveyor.door") : nullptr) {
+    float best = 1e30f, travelled = 0;
+    for (std::size_t n = 1; n < path.size(); ++n) {
+      const Vector3 segment = path[n] - path[n - 1];
+      const float length = segment.Length();
+      const Vector3 flat{segment.x, 0, segment.z};
+      const Vector3 rel{door->transform.position.x - path[n - 1].x, 0,
+                        door->transform.position.z - path[n - 1].z};
+      const float t = flat.Dot(flat) > .001f ? std::clamp(rel.Dot(flat) / flat.Dot(flat), 0.f, 1.f) : 0.f;
+      const Vector3 off = rel - flat * t;
+      if (const float d = off.Dot(off); d < best) {
+        best = d;
+        upExit = (std::min)(total - 1, travelled + t * length);
+      }
+      travelled += length;
+    }
+  }
+  if (up && s.beltS >= upExit) {
     // Top of the up belt: walk off to b1.top (ride 4) instead of appearing there.
     const auto *top = s.Find("b1.top");
     s.ride = 4;
@@ -2500,6 +2648,45 @@ void BabyDollApplication::StepBeltRide(float dt) {
     s.ride = 0;
     BeginHazardDeath();
   }
+}
+float BabyDollApplication::BeltExitDistance(const Vector3 &a, const Vector3 &b) const {
+  // Distance along the straight belt (BeltPath, a = belt.finish -> b =
+  // belt.start) beside the conveyor door; the whole length without one.
+  const float length = BeltPath::Length(a, b);
+  const auto *door = levelScenario ? levelScenario->Find("conveyor.door") : nullptr;
+  const float horizontal = std::hypot(b.x - a.x, b.z - a.z);
+  if (!door || horizontal < 1)
+    return length;
+  const Vector3 d = door->transform.position;
+  const float xz = std::clamp(((d.x - a.x) * (b.x - a.x) + (d.z - a.z) * (b.z - a.z)) /
+                                  (horizontal * horizontal), 0.f, 1.f);
+  const float flat = horizontal * BeltPath::Flat,
+              middle = std::hypot(horizontal * (1 - 2 * BeltPath::Flat), b.y - a.y);
+  if (xz <= BeltPath::Flat)
+    return xz * horizontal;
+  if (xz < 1 - BeltPath::Flat)
+    return flat + (xz - BeltPath::Flat) / (1 - 2 * BeltPath::Flat) * middle;
+  return (std::max)(0.f, length - (1 - xz) * horizontal);
+}
+bool BabyDollApplication::CommitScenarioCheckpoint() {
+  auto &s = *levelScenario;
+  if (!s.saveRequested || s.ride > 0 ||
+      player->GetMode() != PlayerMode::Moving ||
+      !space.IsFree(player->GetPosition(), config.playerRadius,
+                    config.playerHeight))
+    return false;
+  s.saveRequested = false;
+  SaveCheckpoint(false);
+  if (s.saveFacing >= 0)
+    checkpoint.facingYaw = s.saveFacing;
+  s.saveFacing = -1;
+  // v5 4.14: the start screen offers Continue from this save. Online runs
+  // keep their checkpoint in memory only (SaveCheckpoint does the same).
+  std::filesystem::path path;
+  if (!online && checkpointWriter && contentScene &&
+      Paths::GetAbsolutePath(CheckpointPath(), path))
+    checkpointWriter->Save(path, checkpoint);
+  return true;
 }
 void BabyDollApplication::FinishBeltRide(bool up, const Vector3 *at) {
   auto &s = *levelScenario;
@@ -2610,7 +2797,9 @@ void BabyDollApplication::RefreshScenarioVisuals() {
         inactive = (SplitFloorsByHeight() && (s.chapter == 1 ? visualY < -100 : visualY > -100)) ||
                    s.Flag("ending");
       }
-      if (b->destroyed && b->table<0)
+      // A door with break art (PropAnimation broken:<id>) stays visible once
+      // broken: its Door_Break clip plays and the fallen leaves remain.
+      if (b->destroyed && b->table<0 && !KeepsBrokenArt(item.designID))
         hide = true;
       if ((item.role == "card1" || item.role == "card2") && b->acquired)
         hide = true;

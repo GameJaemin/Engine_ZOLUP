@@ -1714,7 +1714,7 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) &&
 			!(binding.acquired && inventory->Holds(item.keyID)))
 			root->SetParent(nullptr);
-		if (binding.destroyed && binding.table<0) { transform.scale = {.00001f, .00001f, .00001f}; }
+		if (binding.destroyed && binding.table<0 && !KeepsBrokenArt(item.designID)) { transform.scale = {.00001f, .00001f, .00001f}; }
 		if (dt > 0.0f && (item.behavior == ContentBehavior::GlassTile || item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
 		{
 			const auto position = player->GetPosition();

@@ -171,9 +171,11 @@ bool BabyDollApplication::OnlineAutoTest() const { return online && online->laun
 
 bool BabyDollApplication::OnlineAudioLive() const
 {
-	if (!online) { return captured; }
+	// 발전기 · 제어판 같은 미니게임 화면은 마우스를 풀지만 게임은 계속 흐른다. 그동안에도 소리를 낸다.
+	const bool scenarioModal = levelScenario && !levelScenario->readID.empty();
+	if (!online) { return captured || scenarioModal; }
 	if (OnlineGuest()) { return online->started && !paused; }
-	return captured || OnlineAutoTest();
+	return captured || scenarioModal || OnlineAutoTest();
 }
 
 bool BabyDollApplication::OpenOnline(bool host)

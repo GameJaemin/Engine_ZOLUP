@@ -240,7 +240,7 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		previousMonster = frame.monsterPosition;
 		initializedPosition = true;
 	}
-	const float distance = PrototypeMath::Distance(frame.playerPosition, previousPlayer);
+	const float distance = frame.ownWalkSpeed >= 0.0f ? frame.ownWalkSpeed * deltaTime : PrototypeMath::Distance(frame.playerPosition, previousPlayer);
 	const float monsterDistance = PrototypeMath::Distance(frame.monsterPosition, previousMonster);
 	previousPlayer = frame.playerPosition;
 	previousMonster = frame.monsterPosition;
