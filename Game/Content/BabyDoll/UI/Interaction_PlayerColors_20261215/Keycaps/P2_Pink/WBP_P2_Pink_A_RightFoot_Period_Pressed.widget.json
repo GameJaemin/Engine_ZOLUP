@@ -47,9 +47,8 @@
                 1.0
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_A_Pressed_Muted.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Textures/Key_P2_Pink_A_Pressed_Muted.png"
               }
             },
             "slot": {

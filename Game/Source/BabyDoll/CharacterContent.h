@@ -50,7 +50,7 @@ inline std::span<const char* const> BabyDollCharacterRoles(bool stitch)
 {
 	static constexpr std::array player{"idle", "walk", "run", "jog", "walkL", "walkR", "jogL", "jogR", "runL", "runR", "stumble", "interact", "hide", "crawl", "ladder", "hang", "caught",
 		"scared", "stumbleRight", "hideExit", "wake", "wakeSit", "crawlEnter", "crawlExit", "pickup", "carryArms", "carryIdle", "carryWalk", "carryRun", "putDown", "interactCarry"};
-	static constexpr std::array monster{"idle", "walk", "run", "look", "roar", "smash", "catch", "listen", "fidget", "tentacleOut", "tentacleLoop", "tentacleIn"};
+	static constexpr std::array monster{"idle", "walk", "run", "look", "roar", "smash", "catch", "listen", "fidget", "tentacleOut", "tentacleLoop", "tentacleIn", "climb"};
 	if (stitch) { return monster; }
 	return player;
 }

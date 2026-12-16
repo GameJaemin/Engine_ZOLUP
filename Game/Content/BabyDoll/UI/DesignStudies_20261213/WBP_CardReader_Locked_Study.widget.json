@@ -61,9 +61,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Focus_Marker_36x36.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Focus_Marker_36x36.png"
               },
               "imageSize": [
                 36,
@@ -105,9 +104,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Interaction_Plate_312x84.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Interaction_Plate_312x84.png"
               },
               "imageSize": [
                 312,
@@ -149,9 +147,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Lock_Icon_24x24.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/Lock_Icon_24x24.png"
               },
               "imageSize": [
                 24,

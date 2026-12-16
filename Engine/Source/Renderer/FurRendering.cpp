@@ -2,7 +2,6 @@
 
 #include "Core/Log.h"
 #include "Mesh/StaticMesh.h"
-#include "Paths.h"
 #include "Renderer/HakkoResources.h"
 #include "Renderer/Material.h"
 
@@ -11,7 +10,6 @@
 #include "DataHub_Interface.h"
 
 #include <cstring>
-#include <filesystem>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -56,31 +54,10 @@ namespace
 	// 털 계산 셰이더 파일 이름이다. 등록과 조회가 같은 이름을 쓴다.
 	constexpr const char* SimulationShaderFileName = "furSim_CS.hlsl";
 
-	/** 털 셰이더 폴더의 fileName을 렌더러에 등록하는 이름(절대 경로)으로 바꾼다. 실패하면 로그를 남기고 false를 반환한다. */
-	bool MakeFurShaderName(const char* fileName, std::wstring& outShaderName)
-	{
-		const std::string shaderPath = std::string(FurShaderDirectory) + fileName;
-		std::filesystem::path absolutePath;
-		if (!Paths::GetAbsolutePath(shaderPath, absolutePath))
-		{
-			Log::Write(LogLevel::Error, "Fur", "Failed to resolve fur shader path: " + shaderPath);
-			return false;
-		}
-		outShaderName = absolutePath.wstring();
-		return true;
-	}
-
 	/** 털 셰이더 폴더의 fileName을 등록하고 ID를 반환한다. 이미 등록했으면 그 ID다. 실패하면 로그를 남기고 0을 반환한다. */
 	Hakko::DataHub::ShaderID RegisterFurShader(const char* fileName, Hakko::DataHub::ShaderType shaderType)
 	{
-		const std::string shaderPath = std::string(FurShaderDirectory) + fileName;
-		std::wstring shaderName;
-		if (!MakeFurShaderName(fileName, shaderName)) { return 0; }
-
-		Hakko::DataHub::ShaderID shaderID = Hakko::DataHub::GetShaderId(shaderName);
-		if (shaderID == 0) { shaderID = Hakko::DataHub::RegisterShader(shaderName.c_str(), shaderType); }
-		if (shaderID == 0) { Log::Write(LogLevel::Error, "Fur", "Failed to register fur shader: " + shaderPath); }
-		return shaderID;
+		return HakkoResources::FindOrRegisterShader(std::string(FurShaderDirectory) + fileName, shaderType);
 	}
 
 	/** name의 DrawProp을 만든다. 이미 있으면 그대로 쓴다. 실패하면 로그를 남기고 false를 반환한다. */
@@ -288,7 +265,7 @@ void FurRendering::ReleaseFurBuffers(const FurBuffers& buffers)
 	Hakko::DataHub::SendRTB(release);
 }
 
-DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, const ToonShadeParameters& toon, bool hasMask, bool showMask)
+DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, const ToonShadeParameters& toon, bool hasMask, std::uint32_t viewFlags)
 {
 	DtB_Fur params{};
 	params.length = fur.length;
@@ -307,7 +284,7 @@ DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, const Toon
 	params.colorJitter = fur.colorJitter;
 	params.fineDensity = fur.fineDensity;
 	params.fineVariation = fur.fineVariation;
-	params.flags = (hasMask ? FurFlag_UseMap : 0U) | (fur.multiplyBaseColorTexture ? FurFlag_TexBlend : 0U) | (showMask ? FurFlag_ShowMask : 0U);
+	params.flags = (hasMask ? FurFlag_UseMap : 0U) | (fur.multiplyBaseColorTexture ? FurFlag_TexBlend : 0U) | viewFlags;
 	params.wrap = fur.wrap;
 	params.shadeColor = ToFloat3(toon.shadeColor);
 	params.shadeStrength = toon.shadeStrength;
@@ -350,9 +327,8 @@ bool FurRendering::SetCompute(const FurBuffers& buffers, std::uint8_t layer, std
 	const Hakko::DataHub::CSBufferID sourceID = Hakko::DataHub::GetComputeBufferId(MakeSourceName(buffers.name));
 	const Hakko::DataHub::CSBufferID shellID = Hakko::DataHub::GetComputeBufferId(MakeShellName(buffers.name));
 	const Hakko::DataHub::CSBufferID plainID = Hakko::DataHub::GetComputeBufferId(MakePlainName(buffers.name));
-	// 이름 변환 실패 로그는 MakeFurShaderName이 남긴다. 등록 실패는 RegisterShaders가 이미 남겼다.
-	std::wstring shaderName;
-	const Hakko::DataHub::ShaderID shaderID = MakeFurShaderName(SimulationShaderFileName, shaderName) ? Hakko::DataHub::GetShaderId(shaderName) : 0;
+	// 등록 실패는 RegisterShaders가 이미 남겼다.
+	const Hakko::DataHub::ShaderID shaderID = HakkoResources::FindShader(std::string(FurShaderDirectory) + SimulationShaderFileName);
 	if (buffers.bufferCount == 0 || shaderID == 0 || sourceID == 0 || shellID == 0 || plainID == 0)
 	{
 		action.csId = 0;

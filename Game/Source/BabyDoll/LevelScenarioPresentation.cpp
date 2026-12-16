@@ -27,7 +27,7 @@ auto ScenarioPresentation::FirstFloorGoal(const LevelScenario &s, bool inPassage
     return {"L1:lv4qmw2wxfogo", 4, 2};
   if (!s.Flag("glass.breached"))
     return {"TRG01_08", 18, 8};
-  if (!s.Flag("broken:break.table"))
+  if (!s.ExhibitTableBroken())
     return {"L1:lv4mvn4a4wfhy", 4, 2};
   if (!s.fired.contains("TRG01_09"))
     return {"TRG01_09", 5, 9};

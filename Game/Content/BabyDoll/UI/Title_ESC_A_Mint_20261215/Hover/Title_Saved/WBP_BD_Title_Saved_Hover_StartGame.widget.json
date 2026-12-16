@@ -47,9 +47,8 @@
                 1.0
               ],
               "alpha": 1.0,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_Title_A_ProtestRevolution.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_Title_A_ProtestRevolution.png"
               }
             },
             "slot": {
@@ -132,9 +131,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png"
                   }
                 },
                 "slot": {
@@ -251,9 +249,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png"
                   }
                 },
                 "slot": {
@@ -370,9 +367,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png"
                   }
                 },
                 "slot": {
@@ -489,9 +485,8 @@
                     0.65,
                     0.65
                   ],
-                  "texture": {
-                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png",
-                    "format": "RGBA8SRGB"
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Title_ESC_A_Mint_20261215/Textures/T_BD_MenuHover_Mint.png"
                   }
                 },
                 "slot": {

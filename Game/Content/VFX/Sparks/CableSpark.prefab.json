@@ -51,7 +51,25 @@
 						"playAudioOnBurst": true,
 						"effect": {
 							"path": "Game/Content/VFX/Sparks/CableSpark.particle.json"
-						}
+						},
+						"burstPoints": [
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c120",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c121",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c122",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c123",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c124",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c125",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c126",
+							"f39818a1-b6d8-4b7c-9d10-aa0741c9c127",
+							"fbc355e0-599b-504e-aa24-d5d9fa9b911f",
+							"de1e4b13-049e-58ea-9603-be4c740b105b",
+							"edef7dab-7d05-5165-8594-788c53f94826",
+							"e15c3b58-0a04-572d-95e3-fbeea25304c2",
+							"001ac458-45cf-5cc3-b0bc-18beb06abab3",
+							"7b7685d1-cb75-5353-8213-3d85273177c7",
+							"abb18f9c-3349-5550-90e4-260361f7c0a8",
+							"257c593d-42cd-514f-9209-fed0c0b8a76b"
+						]
 					}
 				},
 				{

@@ -447,6 +447,8 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<ParticleSystemComponent>("emitting", &ParticleSystemComponent::IsEmitting, &ParticleSystemComponent::SetEmitting)) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("effect", &ParticleSystemComponent::GetEffect, &ParticleSystemComponent::SetEffect)) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("burstSource", &ParticleSystemComponent::GetBurstSource, &ParticleSystemComponent::SetBurstSource)) { return false; }
+	// Burst 입자의 출발점 목록이다. 칸을 늘린 뒤 Hierarchy의 객체를 끌어 놓아 채운다.
+	if (!registry.AddField<ParticleSystemComponent>("burstPoints", &ParticleSystemComponent::GetBurstPoints, &ParticleSystemComponent::SetBurstPoints, { .canResize = true })) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("playAudioOnBurst", &ParticleSystemComponent::GetPlayAudioOnBurst, &ParticleSystemComponent::SetPlayAudioOnBurst, { .displayName = "Play Audio on Burst" })) { return false; }
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent", { .description = "클립 하나를 재생해 노드 객체의 Transform을 움직인다. 붙이기만 해서는 재생되지 않는다." }) == nullptr) { return false; }

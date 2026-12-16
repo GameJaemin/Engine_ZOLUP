@@ -6,6 +6,7 @@
 #include "Audio/AudioSystem.h"
 #include "BabyDollApplication.h"
 #include "CheckpointWriter.h"
+#include "InteractionVolumes.h"
 #include "Component/AnimationComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "InteractionTrigger.h"
@@ -977,6 +978,7 @@ void BabyDollApplication::CollectProximityLights()
 		ProximityLightComponent* lamp = lamps[index];
 		if (!lamp || !lamp->GetGameObject() || (index < deletedLamps.size() && deletedLamps[index])) { continue; }
 		if (!lamp->HasVisual()) { lamp->BindArtVisual(); }
+		lamp->BindSpark();
 		const Vector3 position = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();
 		lamp->SetRoom(FindProximityLightRoom(lampRooms, position));
 	}
@@ -1353,7 +1355,10 @@ void BabyDollApplication::UpdateContentAudio()
 	{
 		return;
 	}
-	if (paused || inspect || !captured || progress.stage == EscapeStage::Cleared)
+	// 발전기·컨베이어 제어판 같은 시나리오 창은 마우스를 풀지만 게임은 계속 돈다.
+	// 그동안에도 배치한 환경음은 들려야 한다(지도처럼 게임을 멈추는 창은 제외).
+	const bool scenarioWindow = levelScenario && !levelScenario->readID.empty() && !ScenarioMapPaused();
+	if (paused || inspect || (!captured && !scenarioWindow) || progress.stage == EscapeStage::Cleared)
 	{
 		StopContentAudio();
 		return;
@@ -1369,6 +1374,17 @@ void BabyDollApplication::UpdateContentAudio()
 		if (i.enabled && i.kind == ContentKind::Sound && !i.asset.empty())
 		{
 			auto found = contentScene->sounds.find(i.id);
+			// 작동 조건(activationCondition)이 있는 환경음은 조건이 참인 동안만 난다
+			// (예: !power = 끊어진 전선을 잇기 전까지 스파크). 거짓이 되면 끄고 다시 참이 되면 새로 튼다.
+			if (!i.activationCondition.empty() && levelScenario && !ScenarioCondition(i.activationCondition))
+			{
+				if (found != contentScene->sounds.end())
+				{
+					if (found->second) { system->StopSound(*found->second); }
+					contentScene->sounds.erase(found);
+				}
+				continue;
+			}
 			if (found != contentScene->sounds.end())
 			{
 				if (found->second)
@@ -1511,6 +1527,9 @@ void BabyDollApplication::BuildContentGameplay()
 Vector3 ContentInteractionPoint(const ContentGameplayBinding& binding, const Vector3& from)
 {
 	const auto& item = binding.item;
+	// A key card is aimed at where it lies: its front point turns and scales
+	// with the card and can end up behind a wall (the 1F staff room card).
+	if (!binding.door && InteractionVolumes::IsPickupCard(item)) { return item.transform.ToMatrix().TransformPoint(item.collisionOffset); }
 	if (!binding.door) { return item.transform.ToMatrix().TransformPoint(item.entryPoint); }
 	const float alpha = binding.door->state.opening;
 	Transform leaf = item.transform;
@@ -1613,6 +1632,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		{
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
+			PlayReplicatedCue("pickup_card", player->GetPosition());
 			toast = "카드키를 얻었다: " + selected->item.name;
 		}
 		else { toast = "카드키는 하나만 가질 수 있다."; }
@@ -1624,6 +1644,8 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 		{
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
+			// 03_Item 줍기: 오리·라디오 같은 유인 아이템은 가방 소리, 배터리·연결 부품은 퓨즈 획득음.
+			PlayReplicatedCue(selected->item.behavior == ContentBehavior::Lure ? "pickup_card" : "pickup_fuse", player->GetPosition());
 			toast = "물건을 들었다: " + selected->item.name;
 		}
 		else
@@ -1643,7 +1665,11 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 			objectSounds->Trigger(selected->item.id, "door", opened ? "Open" : "Close", selected->item.transform.position);
 			toast = opened ? "문을 열었다" : "문을 닫았다";
 		}
-		else { toast = "맞는 카드키가 필요하다"; }
+		else
+		{
+			toast = "맞는 카드키가 필요하다";
+			PlayReplicatedCue("door_locked", selected->item.transform.position);
+		}
 	}
 	toastTime = 2;
 	StepContentGameplay(0);

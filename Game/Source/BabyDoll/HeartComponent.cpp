@@ -6,9 +6,17 @@ void HeartComponent::Reset(const PrototypeConfig& config)
 	bpm = config.heartRest;
 	sprintTime = calmingTime = 0.0f;
 	wasCalming = false;
+	shownFloor = 0.0f;
+	forced = false;
 }
 
 void HeartComponent::OnDetected() { bpm = maximum; }
+
+void HeartComponent::SetForced(bool value)
+{
+	forced = value;
+	if (forced) { shownFloor = maximum; }
+}
 
 float HeartComponent::GetSoundRadius() const
 {
@@ -20,6 +28,8 @@ float HeartComponent::GetSoundRadius() const
 void HeartComponent::Step(float speed, bool hidden, bool chasing, bool suspicious, float monsterDistance, float deltaTime, const PrototypeConfig& config)
 {
 	SetTuning(config);
+	if (forced) { shownFloor = maximum; }
+	else if (shownFloor > 0.0f) { shownFloor = (std::max)(0.0f, shownFloor - config.heartIdleDrop * 4.0f * deltaTime); }
 	const bool calming = hidden && suspicious;
 	if (calming && !wasCalming) { calmingStart = bpm; calmingTime = 0.0f; }
 	wasCalming = calming;

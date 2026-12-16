@@ -21,6 +21,8 @@
 #include "Texture/BakedEnvironmentFile.h"
 #include "Texture/EquirectToCube.h"
 #include "Texture/ORMImageBuilder.h"
+#include "Texture/Sprite.h"
+#include "Texture/SpriteAtlas.h"
 #include "Texture/Texture2D.h"
 #include "Texture/TextureCube.h"
 #include "UI/WidgetTree.h"
@@ -31,6 +33,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <format>
 #include <memory>
@@ -884,6 +887,117 @@ std::shared_ptr<const ParticleEffect> AssetManager::ReloadParticleEffectFile(std
 	return cached->second;
 }
 
+std::shared_ptr<const SpriteAtlas> AssetManager::LoadSpriteAtlas(std::string_view relativePath)
+{
+	// 아틀라스 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
+	constexpr std::string_view SpriteAtlasFileExtension = ".spriteatlas.json";
+	if (!Paths::MakeAssetKey(relativePath).ends_with(SpriteAtlasFileExtension))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Sprite atlas file name must end with .spriteatlas.json: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve sprite atlas path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const auto cached = spriteAtlases.find(resolved->cacheKey);
+	if (cached != spriteAtlases.end()) { return cached->second; }
+
+	// 실패 이유는 ReadSpriteAtlasFile과 LoadTexture2D가 남긴다.
+	SpriteAtlasSettings settings;
+	if (!ReadSpriteAtlasFile(resolved->absolutePath, settings)) { return nullptr; }
+	std::shared_ptr<const Texture2D> texture = LoadTexture2D(settings.texturePath, TextureFormat::RGBA8SRGB);
+	if (texture == nullptr)
+	{
+		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load sprite atlas texture {}", relativePath, settings.texturePath));
+		return nullptr;
+	}
+
+	// 칸 크기가 소수 픽셀이면 칸 경계가 픽셀 사이에 놓여 이웃 칸이 묻어나므로 받지 않는다.
+	const std::uint32_t columns = static_cast<std::uint32_t>(settings.columns);
+	const std::uint32_t rows = static_cast<std::uint32_t>(settings.rows);
+	if (texture->GetWidth() % columns != 0 || texture->GetHeight() % rows != 0)
+	{
+		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: texture size {}x{} is not divisible by {} columns and {} rows", relativePath, texture->GetWidth(), texture->GetHeight(), columns, rows));
+		return nullptr;
+	}
+
+	// 경로는 LoadParticleEffect처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
+	const std::u8string fileNameUtf8 = requestedPath.filename().u8string();
+	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - SpriteAtlasFileExtension.size());
+	const std::u8string pathUtf8 = requestedPath.generic_u8string();
+	const std::string atlasPath(pathUtf8.begin(), pathUtf8.end());
+
+	std::shared_ptr<SpriteAtlas> atlas = std::make_shared<SpriteAtlas>(std::string(nameUtf8.begin(), nameUtf8.end()), atlasPath);
+	atlas->texture = texture;
+
+	// 칸에는 이름이 없으므로 이름 없는 하위 이름("#번호")을 쓴다. 나중에 이름 붙은 영역이 생겨도 이 이름과 겹치지 않는다.
+	const std::size_t cellCount = static_cast<std::size_t>(columns) * rows;
+	const std::vector<std::string> subAssetNames = Paths::MakeSubAssetNames(std::vector<std::string>(cellCount));
+	const Vector2 uvSize = { 1.0f / static_cast<float>(columns), 1.0f / static_cast<float>(rows) };
+	atlas->sprites.reserve(cellCount);
+	for (std::size_t index = 0; index < cellCount; ++index)
+	{
+		const Vector2 uvPosition = { static_cast<float>(index % columns) * uvSize.x, static_cast<float>(index / columns) * uvSize.y };
+		atlas->sprites.push_back(std::make_shared<const Sprite>(subAssetNames[index], Paths::MakeSubAssetPath(atlasPath, subAssetNames[index]), texture, uvPosition, uvSize));
+	}
+
+	spriteAtlases.emplace(resolved->cacheKey, atlas);
+	return atlas;
+}
+
+std::shared_ptr<const Sprite> AssetManager::LoadSprite(std::string_view path)
+{
+	const std::optional<std::pair<std::string_view, std::string_view>> parts = Paths::SplitSubAssetPath(path);
+	if (!parts.has_value())
+	{
+		// 하위 이름이 없으면 그림 한 장 전체다. 위젯이 통째 그림과 아틀라스 칸을 같은 칸으로 받게 한다.
+		constexpr std::string_view TextureFileExtension = ".png";
+		if (!Paths::MakeAssetKey(path).ends_with(TextureFileExtension))
+		{
+			Log::Write(LogLevel::Error, "AssetManager", "Sprite path must be a .png file or have a sub-asset name: " + std::string(path));
+			return nullptr;
+		}
+
+		const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(path);
+		if (!resolved.has_value())
+		{
+			Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve sprite path: " + std::string(path));
+			return nullptr;
+		}
+
+		const auto cached = textureSprites.find(resolved->cacheKey);
+		if (cached != textureSprites.end()) { return cached->second; }
+
+		// 실패 이유는 LoadTexture2D가 남긴다.
+		std::shared_ptr<const Texture2D> texture = LoadTexture2D(path, TextureFormat::RGBA8SRGB);
+		if (texture == nullptr) { return nullptr; }
+
+		// 경로는 LoadParticleEffect처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+		const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(path.begin(), path.end())).lexically_normal();
+		const std::u8string fileNameUtf8 = requestedPath.filename().u8string();
+		const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - TextureFileExtension.size());
+		const std::u8string pathUtf8 = requestedPath.generic_u8string();
+
+		std::shared_ptr<const Sprite> sprite = std::make_shared<const Sprite>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(texture), Vector2{ 0.0f, 0.0f }, Vector2{ 1.0f, 1.0f });
+		textureSprites.emplace(resolved->cacheKey, sprite);
+		return sprite;
+	}
+
+	// 실패하면 LoadSpriteAtlas가 로그를 남긴다.
+	const std::shared_ptr<const SpriteAtlas> atlas = LoadSpriteAtlas(parts->first);
+	if (atlas == nullptr) { return nullptr; }
+
+	std::shared_ptr<const Sprite> sprite = FindSubAsset(atlas->sprites, parts->second);
+	if (sprite == nullptr) { Log::Write(LogLevel::Error, "AssetManager", "Invalid sprite path: " + std::string(path)); }
+	return sprite;
+}
+
 std::shared_ptr<const WidgetTree> AssetManager::LoadWidgetTree(std::string_view relativePath)
 {
 	// 에셋 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
@@ -1012,6 +1126,7 @@ bool AssetManager::UnloadAssetFile(std::string_view relativePath)
 	models.erase(fileKey);
 	textureCubes.erase(fileKey);
 	audioClips.erase(fileKey);
+	textureSprites.erase(fileKey);
 	bakedEnvironments.erase(fileKey);
 	failedBakedEnvironments.erase(fileKey);
 	std::unordered_set<std::uint64_t> removedTextureIDs;
@@ -1027,6 +1142,7 @@ bool AssetManager::UnloadAssetFile(std::string_view relativePath)
 	// 2) 다른 파일을 담아 만든 캐시다. 무엇을 담았는지 기록하지 않으므로 모두 버린다. 다시 만들 때 담긴 모델과 텍스처는 위 캐시에서 다시 쓴다.
 	materialFiles.clear();
 	particleEffects.clear();
+	spriteAtlases.clear();
 	prefabs.clear();
 	widgetTrees.clear();
 
@@ -1067,6 +1183,10 @@ namespace
 		else if constexpr (std::is_same_v<AssetType, WidgetTree>)
 		{
 			return std::make_shared<WidgetTree>(std::move(name), std::move(path), WidgetNodeData{});
+		}
+		else if constexpr (std::is_same_v<AssetType, Sprite>)
+		{
+			return std::make_shared<Sprite>(std::move(name), std::move(path), nullptr, Vector2{ 0.0f, 0.0f }, Vector2{ 0.0f, 0.0f });
 		}
 		else
 		{
@@ -1113,7 +1233,7 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 	return created;
 }
 
-// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 9개 타입만 여기서 만든다.
+// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 10개 타입만 여기서 만든다.
 template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, TextureFormat);
 template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, TextureFormat);
 template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, TextureFormat);
@@ -1123,3 +1243,4 @@ template std::shared_ptr<const AudioClip> AssetManager::GetMissingAsset<AudioCli
 template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<ParticleEffect>(std::string_view, TextureFormat);
 template std::shared_ptr<const Font> AssetManager::GetMissingAsset<Font>(std::string_view, TextureFormat);
 template std::shared_ptr<const WidgetTree> AssetManager::GetMissingAsset<WidgetTree>(std::string_view, TextureFormat);
+template std::shared_ptr<const Sprite> AssetManager::GetMissingAsset<Sprite>(std::string_view, TextureFormat);

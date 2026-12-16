@@ -9,6 +9,7 @@
 #include <rapidjson/document.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <iterator>
@@ -57,13 +58,15 @@ bool BabyDollAudio::Initialize(AudioSystem& system, SoundGroupID group)
 			else if (bus == "heart") { cue.bus = BabyDollSoundBus::Heart; }
 			else if (bus == "room") { cue.bus = BabyDollSoundBus::Room; }
 			else if (bus == "impact") { cue.bus = BabyDollSoundBus::Impact; }
+			else if (bus == "music") { cue.bus = BabyDollSoundBus::Music; }
 			else { return false; }
 		}
 		if (row.HasMember("looping"))
 		{
 			if (!row["looping"].IsBool()) { return false; }
+			// 루프는 Room(공간 공기·배치 음원), Music(드론·추격 음악), Threat(괴물 숨소리)만 쓴다.
 			cue.looping = row["looping"].GetBool();
-			if (cue.looping && cue.bus != BabyDollSoundBus::Room) { return false; }
+			if (cue.looping && cue.bus != BabyDollSoundBus::Room && cue.bus != BabyDollSoundBus::Music && cue.bus != BabyDollSoundBus::Threat) { return false; }
 		}
 		for (const std::pair<const char*, float*>& field : {std::pair{"cooldownSeconds", &cue.cooldownSeconds}, std::pair{"delaySeconds", &cue.delaySeconds}})
 		{
@@ -117,7 +120,7 @@ bool BabyDollAudio::Initialize(AudioSystem& system, SoundGroupID group)
 		}
 		if (!candidate.emplace(member->name.GetString(), std::move(cue)).second) { return false; }
 	}
-	for (const char* required : {"player_step", "crawl_step", "ladder_step", "monster_step", "monster_presence", "monster_strain", "monster_alert", "heartbeat", "mistake", "roar", "caught", "door_open", "door_open_fast", "door_open_slow", "door_close", "table_break", "crate_bump", "room_tone"})
+	for (const char* required : {"player_step_l", "player_step_r", "player_step_l_concrete", "player_step_r_concrete", "crawl_step_l", "crawl_step_r", "ladder_step", "monster_step", "monster_step_chase", "monster_breath_patrol", "monster_breath_chase", "monster_strain", "monster_alert", "heartbeat", "heartbeat_fast", "heartbeat_rapid", "mistake", "roar", "caught", "hide_in", "hide_out", "door_open", "door_open_fast", "door_open_slow", "door_close", "table_break", "crate_bump", "room_tone", "room_tone_b1f", "music_drone_1f", "music_drone_b1f", "music_chase", "music_chase_start", "music_chase_end"})
 	{
 		if (!candidate.contains(required)) { return false; }
 	}
@@ -142,6 +145,16 @@ void BabyDollAudio::SetDoorCueOverrides(const std::string& openWav, const std::s
 void BabyDollAudio::Shutdown()
 {
 	Reset();
+	if (audioSystem)
+	{
+		for (const SoundID id : interfaceVoices) { audioSystem->StopSound(id); }
+		for (const auto& loop : retiringInterfaceLoops) { audioSystem->StopSound(loop.first); }
+		if (interfaceLoop) { audioSystem->StopSound(*interfaceLoop); }
+	}
+	interfaceVoices.clear();
+	retiringInterfaceLoops.clear();
+	interfaceLoop.reset();
+	interfaceLoopCue.clear();
 	cues.clear();
 	lampNoise.reset();
 	audioSystem = nullptr;
@@ -154,6 +167,7 @@ void BabyDollAudio::Reset()
 	playerSteps.Reset();
 	monsterSteps.Reset();
 	heartPhase = impactFocusTime = 0.0f;
+	leftFoot = true;
 	monsterVoiceTime = 6.0f;
 	obstructionGain = 1.0f;
 	currentFrame = {};
@@ -239,7 +253,17 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 			Play("caught", frame.monsterPosition);
 		}
 	}
-	if (!IsCueActive("room_tone")) { Play("room_tone"); }
+	// 엑셀 A1 앰비언스·M1 드론: 층마다 다른 루프. 같은 출처 이름이라 층이 바뀌면 이전 루프는 페이드아웃된다.
+	UpdateLoop(frame.basement ? "room_tone_b1f" : "room_tone", {}, true, 1.0f, {}, "amb.room");
+	const bool chaseMusic = frame.monsterEnabled && frame.mode != PlayerMode::Caught && frame.monsterState == StitchState::Chase;
+	UpdateLoop(frame.basement ? "music_drone_b1f" : "music_drone_1f", {}, !chaseMusic && frame.mode != PlayerMode::Caught, 1.0f, {}, "music.drone");
+	UpdateLoop("music_chase", {}, chaseMusic, 1.0f, {}, "music.chase");
+	const bool wasChasing = previousMonsterState == StitchState::Chase;
+	if (chaseMusic && !wasChasing) { Play("music_chase_start"); }
+	else if (!chaseMusic && wasChasing && frame.mode != PlayerMode::Caught) { Play("music_chase_end"); }
+	// 숨기 B안: 숨는 순간·나오는 순간 천 스윽
+	if (frame.mode == PlayerMode::Hidden && previousMode != PlayerMode::Hidden) { Play("hide_in"); }
+	else if (frame.mode != PlayerMode::Hidden && previousMode == PlayerMode::Hidden && frame.mode != PlayerMode::Caught) { Play("hide_out"); }
 	if (!frame.monsterEnabled)
 	{
 		for (const BabyDollSoundVoice& voice : playing)
@@ -256,17 +280,23 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		const float stride = frame.mode == PlayerMode::Ladder ? frame.ladderStepCm * 2.0f : frame.strideCm * (1.0f + sprint * 0.7f);
 		if (playerSteps.Advance(distance, stride))
 		{
-			const char* cue = frame.mode == PlayerMode::Ladder ? "ladder_step" : frame.mode == PlayerMode::Crawling ? "crawl_step" : "player_step";
+			// 발소리 C안·기어가기 B안: 왼발(가벼움)과 오른발을 번갈아, 1F 대리석 / B1F 콘크리트.
+			std::string cue = frame.mode == PlayerMode::Ladder ? "ladder_step" : frame.mode == PlayerMode::Crawling ? (leftFoot ? "crawl_step_l" : "crawl_step_r") :
+				std::string(leftFoot ? "player_step_l" : "player_step_r") + (frame.basement ? "_concrete" : "");
+			leftFoot = !leftFoot;
 			Play(cue, frame.playerPosition, 0.65f + 0.35f * sprint);
 		}
 	}
 	else { playerSteps.Reset(); }
 	if (frame.monsterEnabled && frame.action == StitchAction::Moving && frame.mode != PlayerMode::Caught && monsterDistance > 0.001f)
 	{
-		if (monsterSteps.Advance(monsterDistance, 260.0f)) { Play("monster_step", frame.monsterPosition); }
+		const bool chasing = frame.monsterState == StitchState::Chase;
+		if (monsterSteps.Advance(monsterDistance, chasing ? 200.0f : 260.0f)) { Play(chasing ? "monster_step_chase" : "monster_step", frame.monsterPosition); }
 	}
 	else { monsterSteps.Reset(); }
-	if (frame.monsterState == StitchState::Chase || frame.action == StitchAction::Roaring || frame.action == StitchAction::Smashing || !CanPlayMonsterPresence(frame)) { RetireCue("monster_presence"); }
+	// 순찰 D안·추격 E안 숨소리 루프. 포효·잡기 동안은 멈춘다.
+	const bool breathing = frame.monsterEnabled && frame.mode != PlayerMode::Caught && frame.action != StitchAction::Roaring;
+	UpdateLoop(frame.monsterState == StitchState::Chase ? "monster_breath_chase" : "monster_breath_patrol", frame.monsterPosition, breathing, 1.0f, {}, "monster.breath");
 	if (frame.monsterEnabled && frame.mode != PlayerMode::Caught)
 	{
 		if (ShouldPlayMonsterAlert(frame, previousMonsterState))
@@ -276,17 +306,6 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		}
 		else if (frame.action == StitchAction::Roaring && previousAction != StitchAction::Roaring && !IsCueActive("monster_alert")) { Play("roar", frame.monsterPosition); }
 		if (frame.action == StitchAction::Smashing && previousAction != StitchAction::Smashing) { Play("monster_strain", frame.monsterPosition); }
-		monsterVoiceTime -= deltaTime;
-		if (!CanPlayMonsterPresence(frame)) { monsterVoiceTime = (std::max)(monsterVoiceTime, 4.0f); }
-		else if (monsterVoiceTime <= 0.0f)
-		{
-			if (Play("monster_presence", frame.monsterPosition))
-			{
-				std::uniform_real_distribution<float> interval(11.0f, 18.0f);
-				monsterVoiceTime = interval(random);
-			}
-			else { monsterVoiceTime = 2.0f; }
-		}
 	}
 	if (frame.mode != PlayerMode::Caught && std::isfinite(frame.bpm) && frame.bpm > 0.0f)
 	{
@@ -294,7 +313,9 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 		if (heartPhase >= 1.0f)
 		{
 			heartPhase = std::fmod(heartPhase, 1.0f);
-			if (frame.heartbeat) { Play("heartbeat", {}, HeartbeatPresentationGain(frame.bpm)); }
+			// 쿵-덕 간격이 박자에 맞는 테이크: 느림 / 보통 / 빠름
+			const char* beat = frame.bpm < 110.0f ? "heartbeat" : frame.bpm < 135.0f ? "heartbeat_fast" : "heartbeat_rapid";
+			if (frame.heartbeat) { Play(beat, {}, HeartbeatPresentationGain(frame.bpm)); }
 		}
 	}
 	UpdateMix();
@@ -333,6 +354,7 @@ bool BabyDollAudio::StartCue(std::string_view cueID, const Vector3& position, fl
 	std::uniform_real_distribution<float> volume(cue.volumeMin, cue.volumeMax);
 	std::uniform_real_distribution<float> pitch(cue.pitchMin, cue.pitchMax);
 	BabyDollSoundVoice voice;
+	voice.spatial = cue.spatial;
 	voice.followsMonster = cue.followsMonster;
 	voice.heightCm = cue.heightCm;
 	voice.cueID = cueID;
@@ -470,8 +492,54 @@ void BabyDollAudio::UpdateLoop(std::string_view cueID, const Vector3& position, 
 		}
 		active = true;
 		voice.baseVolume = std::clamp(voice.cueVolume * volumeScale, 0.0f, 1.0f);
-		audioSystem->SetSoundLocation(voice.id, position + Vector3{0.0f, voice.heightCm, 0.0f});
+		if (voice.spatial) { audioSystem->SetSoundLocation(voice.id, position + Vector3{0.0f, voice.heightCm, 0.0f}); }
 	}
 	if (on && !active) { StartCue(cueID, position, volumeScale, wav, false, source); }
 	UpdateMix();
+}
+
+bool BabyDollAudio::PlayInterface(std::string_view cueID)
+{
+	if (!audioSystem) { return false; }
+	const auto found = cues.find(std::string(cueID));
+	if (found == cues.end() || found->second.spatial || found->second.clips.empty()) { return false; }
+	BabyDollSoundCue& cue = found->second;
+	std::erase_if(interfaceVoices, [this](SoundID id) { return !audioSystem->IsSoundPlaying(id); });
+	if (interfaceVoices.size() >= 4) { return false; }
+	const std::optional<std::size_t> index = ChooseSoundVariant(cue.clips.size(), cue.lastVariant, random);
+	if (!index) { return false; }
+	std::uniform_real_distribution<float> volume(cue.volumeMin, cue.volumeMax);
+	const std::optional<SoundID> id = audioSystem->PlaySound2D(cue.clips[*index], { .volume = volume(random), .isLooping = false, .pitch = 1.0f, .group = soundGroup });
+	if (!id) { return false; }
+	cue.lastVariant = *index;
+	interfaceVoices.push_back(*id);
+	return true;
+}
+
+void BabyDollAudio::UpdateInterfaceLoop(std::string_view cueID, bool enabled)
+{
+	if (!audioSystem) { return; }
+	// 페이드아웃이 끝난 루프를 정리한다. 메뉴 중에는 Step이 돌지 않아 실제 시간으로 잰다.
+	const auto now = std::chrono::steady_clock::now();
+	std::erase_if(retiringInterfaceLoops, [&](const std::pair<SoundID, std::chrono::steady_clock::time_point>& loop) {
+		if (now < loop.second) { return false; }
+		audioSystem->StopSound(loop.first);
+		return true;
+	});
+	if (interfaceLoop && !audioSystem->IsSoundPlaying(*interfaceLoop)) { interfaceLoop.reset(); }
+	if (interfaceLoop && (!enabled || interfaceLoopCue != cueID))
+	{
+		audioSystem->FadeSoundVolume(*interfaceLoop, 0.0f, 0.6f);
+		retiringInterfaceLoops.emplace_back(*interfaceLoop, now + std::chrono::milliseconds(650));
+		interfaceLoop.reset();
+		interfaceLoopCue.clear();
+	}
+	if (!enabled || interfaceLoop) { return; }
+	const auto found = cues.find(std::string(cueID));
+	if (found == cues.end() || found->second.spatial || !found->second.looping || found->second.clips.empty()) { return; }
+	const BabyDollSoundCue& cue = found->second;
+	interfaceLoop = audioSystem->PlaySound2D(cue.clips.front(), { .volume = 0.0f, .isLooping = true, .pitch = 1.0f, .group = soundGroup });
+	if (!interfaceLoop) { return; }
+	audioSystem->FadeSoundVolume(*interfaceLoop, cue.volumeMax, 1.2f);
+	interfaceLoopCue = cueID;
 }

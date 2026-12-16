@@ -46,6 +46,9 @@ namespace
 	// LoadEditorFont가 합친 Font Awesome 7 Free Solid의 글자를 UTF-8로 적은 것이다.
 	constexpr const char* FolderIcon = "\xEF\x81\xBB";     // U+F07B folder
 	constexpr const char* GameObjectIcon = "\xEF\x86\xB2"; // U+F1B2 cube
+	constexpr const char* PrefabIcon = "\xEF\x86\xB3";     // U+F1B3 cubes, ContentBrowser의 Prefab 아이콘과 같다
+	// Prefab 인스턴스 루트와 안쪽 객체의 글자색이다.
+	constexpr ImVec4 PrefabTextColor{ 0.45f, 0.70f, 1.0f, 1.0f };
 	constexpr const char* EyeIcon = "\xEF\x81\xAE";        // U+F06E eye
 	constexpr const char* EyeSlashIcon = "\xEF\x81\xB0";   // U+F070 eye-slash
 
@@ -1081,7 +1084,26 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 
 	// 자신이나 조상이 숨겨졌거나 꺼진 줄과 검색에 걸리지 않은 조상 줄은 흐리게 그린다.
 	const bool isDimmed = visibility.IsHidden(gameObject) || !gameObject.IsActiveInHierarchy() || (IsSearching() && !searchMatches.contains(&gameObject));
-	if (isDimmed) { ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)); }
+
+	// Prefab 인스턴스 루트와 안쪽 객체는 파란 글자로 그린다. 안쪽 판단은 감싼 루트들이 넣어 둔 ID로 하며 IsInsidePrefabInstance와 같다.
+	// 흐린 줄도 회색으로 덮지 않고 파란색의 알파만 낮춰, 숨긴 Prefab이 일반 객체와 구분되게 한다.
+	const bool isInstanceRoot = gameObject.GetComponent<PrefabInstanceComponent>() != nullptr;
+	const bool isInsideInstance = std::ranges::any_of(prefabInnerIDStack, [&](const std::optional<std::unordered_set<ObjectID>>& innerIDs)
+		{
+			return !innerIDs.has_value() || innerIDs->contains(gameObject.GetObjectID());
+		});
+	const bool isPrefabRow = isInstanceRoot || isInsideInstance;
+	const bool pushesTextColor = isPrefabRow || isDimmed;
+	if (isPrefabRow)
+	{
+		ImVec4 color = PrefabTextColor;
+		if (isDimmed) { color.w *= ImGui::GetStyle().DisabledAlpha; }
+		ImGui::PushStyleColor(ImGuiCol_Text, color);
+	}
+	else if (isDimmed)
+	{
+		ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+	}
 
 	// 아래 SetNextItem 설정은 바로 다음에 그리는 항목 하나에만 쓰이므로, 눈 버튼 뒤 TreeNode 바로 앞에 둔다.
 	// 직전 프레임에 자식을 놓은 부모면 펼쳐서 옮긴 객체가 보이게 한다.
@@ -1105,11 +1127,12 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 	ImGui::SetNextItemSelectionUserData(selectionKey);
 
 	// 이름과 별개로 객체 주소를 ID에 사용해 같은 이름의 객체를 구분한다. 이름을 고치는 줄은 이름 자리에 입력 칸을 그린다.
+	const char* icon = isInstanceRoot ? PrefabIcon : GameObjectIcon;
 	const bool isOpen = isRenaming
-		? ImGui::TreeNodeEx(&gameObject, flags, "%s", GameObjectIcon)
-		: ImGui::TreeNodeEx(&gameObject, flags, "%s %s", GameObjectIcon, gameObject.GetName().c_str());
+		? ImGui::TreeNodeEx(&gameObject, flags, "%s", icon)
+		: ImGui::TreeNodeEx(&gameObject, flags, "%s %s", icon, gameObject.GetName().c_str());
 
-	if (isDimmed) { ImGui::PopStyleColor(); }
+	if (pushesTextColor) { ImGui::PopStyleColor(); }
 
 	// 접혀서 선택된 자손이 안 보이면 줄을 옅은 선택색으로 덮어, 그 안에 선택 객체가 있음을 알린다. 펼쳐져 있으면 자손이 직접 보이므로 칠하지 않는다.
 	if (!isOpen && selectedAncestors.contains(&gameObject))
@@ -1181,8 +1204,6 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 		// 만들기는 이름 창만 연다. World를 통째로 바꾸므로 실제 처리는 호출자가 다음 갱신에서 한다.
 		// 인스턴스 루트(Variant는 지원하지 않음)나 인스턴스 안쪽은 거절되므로 비활성으로 두고 이유를 툴팁으로 알린다.
 		// 바깥 참조는 자손 전체를 살펴야 해서 미리 막지 않으며, 만들 때 거절되고 이유가 로그에 남는다.
-		const bool isInstanceRoot = gameObject.GetComponent<PrefabInstanceComponent>() != nullptr;
-		const bool isInsideInstance = IsInsidePrefabInstance(gameObject, AssetManager::Get());
 		if (ImGui::MenuItem("프리팹 만들기...", nullptr, false, !isInstanceRoot && !isInsideInstance))
 		{
 			OpenCreatePrefabPopup(gameObject, defaultPrefabFolder);
@@ -1242,11 +1263,16 @@ void HierarchyPanel::DrawGameObjectNode(GameObject& gameObject, EditorSelection&
 
 	if (isOpen)
 	{
+		// 자식 줄을 그릴 인스턴스 루트만 안쪽 ID를 계산해 자식들이 함께 쓴다. 접힌 루트와 보일 자식이 없는 잎 줄 루트는 계산하지 않는다.
+		// 잎 줄은 ImGui가 항상 열림으로 돌려주므로 isOpen만으로는 거를 수 없다.
+		const bool pushesInnerIDs = isInstanceRoot && hasVisibleChild;
+		if (pushesInnerIDs) { prefabInnerIDStack.push_back(CollectPrefabInstanceInnerIDs(gameObject, AssetManager::Get())); }
 		for (GameObject* child : gameObject.GetChildren())
 		{
 			if (IsSearching() && !searchShownObjects.contains(child)) { continue; }
 			DrawGameObjectNode(*child, selection, visibility, revealPath);
 		}
+		if (pushesInnerIDs) { prefabInnerIDStack.pop_back(); }
 
 		ImGui::TreePop();
 	}

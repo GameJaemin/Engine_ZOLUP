@@ -86,7 +86,9 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     playerUi->Load();
     SettingsMenu::ApplyDisplay(*playerUi, true);
     // Editor/test sessions keep their explicit input profile on initialization.
-    if (contentScene && contentScene->testing) {
+    // A floor change (arrivalPending) continues the run, so it keeps the
+    // player's saved settings (Settings.json) instead of the map's profile.
+    if (contentScene && contentScene->testing && !arrivalPending) {
       playerUi->soloControls = soloControls;
       playerUi->soloWasd = freeMove;
       playerUi->bindings = inputAdapter.keys;
@@ -129,6 +131,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
              clear = progress.stage == EscapeStage::Cleared;
   const bool menu = (paused || scenarioEscMenu || clear) && !captured &&
                     levelScenario->readID.empty();
+  // 엑셀 M4: 타이틀 화면에서만 도는 메인 타이틀 음악.
+  audio.UpdateInterfaceLoop("music_title", menu && fresh);
   if (!menu) {
     ui.context = -1;
     return false;
@@ -151,6 +155,18 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   const bool moved = cursor && (!ui.lastCursor || ui.lastCursor->x != cursor->x ||
                                 ui.lastCursor->y != cursor->y);
   ui.lastCursor = cursor;
+  // 엑셀 U1·U2: 고른 줄이 바뀌면 이동음, 고르거나 화면이 바뀌면 조작음(딸깍 두 번).
+  const int selectedBefore = ui.selected, screenBefore = ui.screen;
+  bool confirmed = false;
+  struct MenuSound {
+    BabyDollApplication &app;
+    const int &selected, &screen, selectedBefore, screenBefore;
+    const bool &confirmed;
+    ~MenuSound() {
+      if (confirmed || screen != screenBefore) app.audio.PlayInterface("ui_select");
+      else if (selected != selectedBefore) app.audio.PlayInterface("ui_move");
+    }
+  } menuSound{*this, ui.selected, ui.screen, selectedBefore, screenBefore, confirmed};
   // 바뀐 설정을 게임에 바로 반영하고 저장한다.
   const auto applySettings = [&] {
     soloControls = ui.soloControls;
@@ -296,10 +312,13 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           if (SettingsMenu::IsSlider(items[row]))
             continue;
           useSetting(items[row], 1, true);
+          confirmed = true;
           continue;
         } else
           key = Key::Enter;
       }
+      if (key == Key::Enter || key == Key::T || key == Key::Left || key == Key::Right)
+        confirmed = confirmed || key == Key::Enter || key == Key::T || ui.screen == 1;
       if (key == Key::Up || key == Key::W)
         ui.selected = (ui.selected + count - 1) % count;
       if (key == Key::Down || key == Key::S)

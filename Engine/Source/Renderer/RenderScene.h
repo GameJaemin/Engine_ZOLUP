@@ -5,6 +5,7 @@
 #include "DataHub_RTB.h"
 #include "DataHub_Types.h"
 #include "Renderer/FurRendering.h"
+#include "Renderer/ParticleRendering.h"
 #include "Renderer/SceneShadowAtlases.h"
 
 #include <DirectXMath.h>
@@ -31,6 +32,7 @@ class SkyboxComponent;
 class SkyLightComponent;
 class StaticMesh;
 class StaticMeshComponent;
+class TransformComponent;
 struct CameraViewInfo;
 struct FrameShadowPasses;
 struct Frustum;
@@ -40,6 +42,7 @@ struct ToonShadeParameters;
 struct ParticleSettings;
 struct SceneRenderRequest;
 struct SceneView;
+enum class SceneViewMode;
 struct ViewportRect;
 enum class ParticleEmitMode;
 
@@ -165,8 +168,8 @@ public:
 	void RemoveExponentialHeightFogComponent(ExponentialHeightFogComponent* component);
 
 private:
-	/** 등록 순서대로 켜진 첫 안개 컴포넌트의 값을 지정한 레이어의 높이 안개로 적용한다. 없으면 안개를 끈다. */
-	void PrepareFog(std::uint8_t layer) const;
+	/** 등록 순서대로 켜진 첫 안개 컴포넌트의 값을 지정한 레이어의 높이 안개로 적용한다. 없거나 viewMode가 Unlit이면 안개를 끈다. */
+	void PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const;
 
 	// 비소유이며 등록 순서를 유지한다. 각 컴포넌트는 소멸 시 목록에서 자신을 제거한다.
 	std::vector<ExponentialHeightFogComponent*> exponentialHeightFogComponents;
@@ -189,26 +192,29 @@ private:
 	// 방출기 하나의 GPU 버퍼 상태다.
 	struct ParticleBufferEntry
 	{
-		// DataHub에 등록한 이름이다. 해제한 이름은 같은 프레임에 다시 쓸 수 없어 매번 새 번호로 만든다.
-		std::wstring name;
+		// 입자 버퍼와 Burst의 번호표, 출생 표 버퍼다. 버퍼 이름은 해제한 이름을 같은 프레임에 다시 쓸 수 없어 매번 새 번호로 만든다.
+		// 칸 수 0은 생성에 실패한 것이며 요청 수가 바뀔 때까지 다시 시도하지 않는다. 번호표나 출생 표가 없는 Burst 방출기는 계산하지도 그리지도 않는다.
+		ParticleRendering::ParticleBuffers buffers;
 		// 이 버퍼를 만들 때 요청한 maxParticles다. 컴포넌트 값과 다르면 다시 만든다.
 		int requestedCount = 0;
-		// 렌더러가 64의 배수로 올린 실제 칸 수다. 0이면 생성에 실패한 것이며 요청 수가 바뀔 때까지 다시 시도하지 않는다.
-		std::uint32_t bufferCount = 0;
-		// 버퍼를 만들 때의 방출 방식이다(0 = Continuous). 에셋 값과 다르면 다시 만든다. Burst만 번호표 버퍼가 있다.
+		// 버퍼를 만들 때의 방출 방식이다(0 = Continuous). 에셋 값과 다르면 다시 만든다. Burst만 번호표와 출생 표 버퍼가 있다.
 		ParticleEmitMode emitMode{};
-		// Burst 방출기의 번호표 버퍼 이름이다. 셰이더가 이번 Burst에 태어난 수를 세는 정수 하나다.
-		std::wstring counterName;
-		// 번호표 버퍼의 칸 수다. 0이면 없거나 생성에 실패한 것이며, 그 Burst 방출기는 시뮬레이션하지도 그리지도 않는다.
-		std::uint32_t counterCount = 0;
+		// 계산 값 DtB_ParticleSim이다. 0이면 아직 만들지 않았다. 한 프레임에 계산하는 레이어는 하나라 레이어별로 나누지 않는다. 버퍼를 해제할 때 함께 지운다.
+		Hakko::DataHub::DataBoxID simId = 0;
 		// Burst까지 남은 시간(초)이다. 버퍼를 만들 때 간격 하나를 골라 방출기마다 처음 터지는 때가 다르다.
 		float secondsUntilNextBurst = 0.0f;
 		// 마지막 Burst 뒤 흐른 시간(초)이다. 아직 터진 적이 없으면 비어 있다.
 		std::optional<float> secondsSinceLastBurst;
 		// 시뮬레이션하는 레이어에서 이번 Burst에 내보낼 개수다. 0이면 방출하지 않는다.
 		int burstCountThisFrame = 0;
+		// 이번 Burst 입자의 밝기 배율이다. 소스가 터져 함께 내보낸 연결 Burst만 linkedBurstBrightness이고 나머지는 1이다.
+		float burstBrightnessThisFrame = 1.0f;
 		// 마지막 Burst가 강한 Burst였으면 true다. 섬광 세기와 연결 방출 개수를 고를 때 쓴다.
 		bool lastBurstStrong = false;
+		// 직전 Burst 줄 0의 아틀라스 칸 번호다. 섞지 않았거나 아직 터지지 않았으면 -1이다. 버퍼를 다시 만들면 -1로 돌아간다.
+		int lastBurstFirstAtlasCell = -1;
+		// Pulse 최대 크기(cm)다. 소스가 터진 프레임에 PickPulsePeakSize로 골라 다음 Burst까지 유지한다. 아직 터지지 않았으면 쓰지 않는다.
+		float pulsePeakSize = 0.0f;
 		// ResetParticleSimulation을 불렀으면 true다. 다음 PrepareParticleBuffers가 이 버퍼를 해제하고 새로 만든다.
 		bool needsRebuild = false;
 	};
@@ -217,12 +223,12 @@ private:
 	 * DataHub 초기화 후 Sketch 전에 호출한다. 등록된 방출기마다 버퍼가 없으면 만들고,
 	 * maxParticles가 바뀌었으면 이전 버퍼를 해제하고 새로 만든다. 실패하면 경고를 남기고 그 방출기만 건너뛴다.
 	 * 꺼진 객체의 방출기는 버퍼를 해제하므로 다시 켜면 빈 버퍼에서 시작한다.
-	 * Burst 방출기는 번호표 버퍼도 함께 만들며, 방출 방식이 바뀌어도 다시 만든다.
+	 * Burst 방출기는 번호표와 출생 표 버퍼도 함께 만들며, 방출 방식이 바뀌어도 다시 만든다. Pulse 방출기는 maxParticles와 관계없이 1칸짜리 동적 버퍼를 만든다.
 	 * ResetParticleSimulation으로 다시 시작을 요청한 방출기도 다시 만든다.
 	 */
 	void PrepareParticleBuffers();
 
-	/** 항목이 만든 파티클 버퍼와 번호표 버퍼를 해제한다. 생성에 실패한 버퍼는 건너뛴다. */
+	/** 항목이 만든 파티클 버퍼, 번호표와 출생 표 버퍼 및 계산 값을 해제한다. 생성에 실패한 버퍼는 건너뛴다. */
 	static void ReleaseParticleEntry(const ParticleBufferEntry& entry);
 
 	/**
@@ -237,11 +243,26 @@ private:
 
 	/** settings의 두 간격 사이에서 다음 Burst까지의 시간(초)을 고른다. */
 	float PickBurstInterval(const ParticleSettings& settings);
+	/** Pulse 최대 크기(cm)를 고른다. strong이고 pulseStrongSize가 양수면 그 값, 아니면 sizeMin~sizeMax에서 고른다. */
+	float PickPulsePeakSize(const ParticleSettings& settings, bool strong);
 
 	/**
-	 * 버퍼를 만든 방출기를 등록 순서대로 computeSlots에서 칸을 받아 지정한 레이어에 그린다. 칸을 받지 못한 방출기는 경고 후 그리지 않는다.
-	 * deltaSeconds(초)가 양수면 이번 레이어에서 시뮬레이션 칸을 켜고, 아니면 칸을 끄고 그리기만 한다.
+	 * component의 이번 Burst count개 입자의 출생 값을 burstBirths에 채운다(앞의 count줄).
+	 * 유효한 출발점을 섞어 settings.burstPointSeparation 이상 떨어진 점을 count개까지 고르고, 입자 i는 고른 점 중 i % 고른 수 번째를 쓴다.
+	 * 고른 점이 없으면 emitPosition과 emitDirection(방출기 위치와 위쪽)을 쓴다.
+	 * 줄을 settings.burstWaveCount개 물결에 고르게 나눠 섞고, 물결 k의 지연은 물결 k-1의 지연에 간격 하나를 더한 값이다(물결 0은 0).
+	 * settings.burstStratifySpeedLife가 켜져 있으면 0~1을 count개 구간으로 나눠 줄마다 섞은 구간 하나에서 속력과 수명 위치를 고른다.
+	 * settings.burstShuffleAtlas가 켜져 있고 칸이 2개 이상이면 섞은 칸 번호 묶음을 이어 붙여 줄마다 주고, 줄 0이 lastFirstAtlasCell과 같지 않게 한다.
+	 * lastFirstAtlasCell에는 이번 줄 0의 칸 번호를 다시 쓴다(섞지 않으면 -1).
+	 */
+	void BuildBurstBirths(const ParticleSystemComponent& component, const ParticleSettings& settings, const Vector3& emitPosition, const Vector3& emitDirection, int count, int& lastFirstAtlasCell);
+
+	/**
+	 * 버퍼를 만든 방출기를 등록 순서대로 지정한 레이어에 그린다.
+	 * deltaSeconds(초)가 양수면 computeSlots에서 칸을 받아 이번 레이어에서 계산하고, 칸을 받지 못한 방출기는 경고 후 계산하지도 그리지도 않는다.
+	 * 양수가 아니면(같은 프레임의 다음 레이어, 일시정지) 칸을 받지 않고 그리기만 한다.
 	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 UpdateParticleBursts가 확정한 개수를 한꺼번에 내보낸다.
+	 * Pulse 방출기는 계산 칸을 받지 않고, deltaSeconds가 양수일 때 burstSource의 Burst 시각으로 입자 하나를 써서 그린다(Emitting이 꺼지면 크기 0).
 	 * view.hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
 	 * 쓰지 않은 칸은 부르는 쪽이 computeSlots.DisableUnused로 끈다.
 	 */
@@ -249,7 +270,18 @@ private:
 
 	// 아직 시뮬레이션에 쓰지 않은 파티클 시간(초)이다. 이번 프레임에 처음 준비하는 레이어가 가져가고 0으로 비운다.
 	float pendingParticleSeconds = 0.0f;
-	// Burst 간격을 고른다. 엔진에 공용 난수가 없어 장면마다 하나 둔다.
+	// Burst를 쏘는 프레임에 BuildBurstBirths가 채우는 출생 표와 출발점 후보다. 할당을 줄이려고 지우지 않고 다시 쓴다. 프레임을 넘겨 읽지 않는다.
+	std::vector<ParticleRendering::ParticleBirth> burstBirths;
+	std::vector<const TransformComponent*> burstPointCandidates;
+	// 물결마다의 지연(초)과 줄마다의 물결 번호다. 위와 같이 다시 쓴다.
+	std::vector<float> burstWaveDelays;
+	std::vector<int> burstWaveOrder;
+	// 줄마다의 속력과 수명 구간 번호다. burstStratifySpeedLife가 켜진 Burst에서만 채운다.
+	std::vector<int> burstSpeedLifeOrder;
+	// 줄마다의 아틀라스 칸 번호와 섞은 칸 묶음 하나다. burstShuffleAtlas가 켜진 Burst에서만 채운다.
+	std::vector<int> burstAtlasOrder;
+	std::vector<int> burstAtlasCells;
+	// Burst 간격, 개수와 출발점 순서를 고른다. 엔진에 공용 난수가 없어 장면마다 하나 둔다.
 	std::mt19937 burstRandom{ std::random_device{}() };
 	// 지금까지 쌓은 파티클 시간(초)이다. 셰이더 난수 씨앗으로 쓴다.
 	double totalParticleSeconds = 0.0;
@@ -305,11 +337,11 @@ private:
 	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
 	 * shadowTargets의 그림자 액션(해 그림자 캐스케이드, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
 	 * drawBodyShadow면 털 몸통 그림자 맵에 피부 겹만 보낸다.
-	 * showFurMask면 털 값의 마스크 보기 비트를 켜서 셸을 마스크 흑백으로 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
+	 * furViewFlags는 털 값에 더할 보기 비트다. FurFlag_ShowMask면 셸을 마스크 흑백으로, FurFlag_Unlit이면 조명 없이 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
 	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
 	 * generalId는 그 레이어 첫 털 섹션의 객체 데이터다. 월드 행렬이 객체마다 하나라 계산과 셸 그리기에 같이 쓴다.
 	 */
-	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, bool showFurMask, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
+	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, std::uint32_t furViewFlags, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
 	// 키는 비소유다. 컴포넌트를 제거할 때 버퍼를 해제하고 항목도 지운다. 값은 재질이 처음 나온 섹션 순서다.
 	std::unordered_map<const StaticMeshComponent*, std::vector<FurBufferEntry>> furBuffers;

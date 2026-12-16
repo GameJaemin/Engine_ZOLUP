@@ -332,7 +332,17 @@
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
-						"burstSource": "bad5144b-87fe-4c0d-9f00-337041af79d6"
+						"burstSource": "bad5144b-87fe-4c0d-9f00-337041af79d6",
+						"burstPoints": [
+							"14c4fcfd-a66d-5bab-976d-b7e99140f821",
+							"04b36759-da8c-5249-9cb9-368899a70017",
+							"196c73c8-190e-5e4c-85c8-6d435db3ac20",
+							"a516cf51-2a4c-58c3-9da0-286a3f9b8faf",
+							"f38d584d-84a3-5553-8f8f-2549a25658fe",
+							"a156639e-b3ee-5724-aafa-bba4dea3acc3",
+							"4b73c460-f307-5b19-836d-37e09d4240a7",
+							"3554ca44-6c63-5903-b86e-ecab38809264"
+						]
 					}
 				}
 			]
@@ -566,6 +576,7 @@
 		{
 			"id": "20272222-763e-5d00-b46f-781d6661c08d",
 			"name": "Tail Arc",
+			"children": ["09f74c05-386a-5071-8921-9d41181f2780"],
 			"components": [
 				{
 					"type": "TransformComponent",
@@ -597,6 +608,104 @@
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableTailArc.particle.json"
 						}
+					}
+				}
+			]
+		},
+		{
+			"id": "09f74c05-386a-5071-8921-9d41181f2780",
+			"name": "Long Tail Arc",
+			"children": [
+				"47f17865-a6d9-55d9-8d5f-092afb5fe175",
+				"5a0d4987-6a67-542e-94c2-cb19bbb6ab2a"
+			],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							-1.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"emitting": true,
+						"effect": {
+							"path": "Game/Content/VFX/CableElectric/CableLongTailArc.particle.json"
+						},
+						"burstPoints": [
+							"47f17865-a6d9-55d9-8d5f-092afb5fe175",
+							"5a0d4987-6a67-542e-94c2-cb19bbb6ab2a"
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "47f17865-a6d9-55d9-8d5f-092afb5fe175",
+			"name": "Tail Arc Point A",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1.05,
+							0.6,
+							0
+						],
+						"rotationQuaternion": [
+							0.7071067811865476,
+							0,
+							0,
+							0.7071067811865476
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				}
+			]
+		},
+		{
+			"id": "5a0d4987-6a67-542e-94c2-cb19bbb6ab2a",
+			"name": "Tail Arc Point B",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1.25,
+							0.15,
+							-2.1
+						],
+						"rotationQuaternion": [
+							0.7071067811865476,
+							0,
+							0,
+							0.7071067811865476
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
 					}
 				}
 			]

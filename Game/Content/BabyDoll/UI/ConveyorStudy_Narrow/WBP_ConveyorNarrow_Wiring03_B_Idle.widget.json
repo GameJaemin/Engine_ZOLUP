@@ -47,9 +47,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Cabinet_Wiring03_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Cabinet_Wiring03_FactoryKeys.png"
               }
             },
             "slot": {
@@ -91,9 +90,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Timer_0_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Timer_0_Factory.png"
               }
             },
             "slot": {
@@ -135,9 +133,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed01_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed01_FactoryKeys.png"
               }
             },
             "slot": {
@@ -191,9 +188,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey01_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey01_FactoryKeys.png"
               }
             },
             "slot": {
@@ -298,9 +294,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed02_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed02_FactoryKeys.png"
               }
             },
             "slot": {
@@ -354,9 +349,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey02_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey02_FactoryKeys.png"
               }
             },
             "slot": {
@@ -461,9 +455,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed03_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed03_FactoryKeys.png"
               }
             },
             "slot": {
@@ -517,9 +510,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey03_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey03_FactoryKeys.png"
               }
             },
             "slot": {
@@ -624,9 +616,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed04_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed04_FactoryKeys.png"
               }
             },
             "slot": {
@@ -680,9 +671,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey04_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey04_FactoryKeys.png"
               }
             },
             "slot": {
@@ -787,9 +777,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed05_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputLed05_FactoryKeys.png"
               }
             },
             "slot": {
@@ -843,9 +832,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey05_FactoryKeys.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/OutputKey05_FactoryKeys.png"
               }
             },
             "slot": {
@@ -962,9 +950,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact01_neutral_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact01_neutral_Factory.png"
               }
             },
             "slot": {
@@ -1024,9 +1011,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png"
                       }
                     },
                     "slot": {
@@ -1125,9 +1111,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact02_neutral_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact02_neutral_Factory.png"
               }
             },
             "slot": {
@@ -1187,9 +1172,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png"
                       }
                     },
                     "slot": {
@@ -1288,9 +1272,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact03_neutral_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact03_neutral_Factory.png"
               }
             },
             "slot": {
@@ -1350,9 +1333,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png"
                       }
                     },
                     "slot": {
@@ -1451,9 +1433,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact04_neutral_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact04_neutral_Factory.png"
               }
             },
             "slot": {
@@ -1513,9 +1494,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png"
                       }
                     },
                     "slot": {
@@ -1614,9 +1594,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact05_neutral_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Contact05_neutral_Factory.png"
               }
             },
             "slot": {
@@ -1676,9 +1655,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/NumberInset_Factory.png"
                       }
                     },
                     "slot": {
@@ -1765,9 +1743,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Bracket01_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/Bracket01_Factory.png"
               }
             },
             "slot": {
@@ -1840,9 +1817,8 @@
                 1
               ],
               "alpha": 1,
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/FooterMatte_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/FooterMatte_Factory.png"
               }
             },
             "slot": {
@@ -1896,9 +1872,8 @@
                 0.6,
                 0.6
               ],
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/CloseSurface_Factory.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/CloseSurface_Factory.png"
               }
             },
             "slot": {
@@ -1958,9 +1933,8 @@
                         1
                       ],
                       "alpha": 1,
-                      "texture": {
-                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/CloseKeycap_Factory.png",
-                        "format": "RGBA8SRGB"
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/ConveyorStudy_Narrow/Textures/CloseKeycap_Factory.png"
                       }
                     },
                     "slot": {

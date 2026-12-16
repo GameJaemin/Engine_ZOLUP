@@ -14,10 +14,17 @@ public:
 	void SetTuning(const PrototypeConfig& config) { audible=config.heartAudible; maximum=config.heartMaximum; soundMinimum=config.heartRadiusMinimum; soundMaximum=config.heartRadiusMaximum; exponent=config.soundCurveExponent; }
 	void Step(float speed, bool hidden, bool chasing, bool suspicious, float monsterDistance, float deltaTime, const PrototypeConfig& config);
 	void OnDetected();
-	float GetBPM() const { return bpm; }
+	// Scenario "heart|max": the heart the player sees and hears is held at the
+	// maximum, but Stitch hears only the simulated heart (GetSoundRadius), so a
+	// scripted scare does not by itself start a chase. Released, the shown
+	// value eases back down to the simulated one.
+	void SetForced(bool forced);
+	float GetBPM() const { return (std::max)(bpm, shownFloor); }
 	float GetSoundRadius() const;
 
 private:
+	float shownFloor = 0.0f;
+	bool forced = false;
 	float bpm = 72.0f;
 	float sprintTime = 0.0f;
 	float calmingTime = 0.0f;

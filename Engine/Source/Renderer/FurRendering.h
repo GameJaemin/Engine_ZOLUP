@@ -71,7 +71,9 @@ enum FurFlag : std::uint32_t
 	// 털 색에 베이스 컬러(texProp 칸 0)를 곱한다. 꺼지면 털 색은 틴트만이다.
 	FurFlag_TexBlend = 2,
 	// 확인용: 조명 없이 마스크 값을 그대로 출력한다.
-	FurFlag_ShowMask = 4
+	FurFlag_ShowMask = 4,
+	// 언릿 뷰 모드: 조명, 그림자, 뿌리 그늘 없이 털 색과 민둥 자리 기본 색만 출력한다. ShowMask가 먼저다.
+	FurFlag_Unlit = 8
 };
 
 // 털 셰이더의 FUR_SIM_PARAMS와 같은 배치다. 털 버퍼 하나에 하나이며 털 컴퓨트만 읽는다.
@@ -136,8 +138,11 @@ namespace FurRendering
 	/** bufferCount가 0이 아니면 연결 메시 두 개와 버퍼 세 개를 해제하고 해제 명령을 보낸다. 실제 해제는 같은 프레임의 렌더러 처리에서 일어난다. */
 	void ReleaseFurBuffers(const FurBuffers& buffers);
 
-	/** 털 값과 툰 명암 값을 셰이더 배치로 옮긴다. hasMask면 털 마스크(텍스처 칸 3)를 읽게 한다. showMask면 셰이더가 조명 없이 마스크 값을 출력한다. */
-	DtB_Fur MakeFurParams(const FurMaterialParameters& fur, const ToonShadeParameters& toon, bool hasMask, bool showMask);
+	/**
+	 * 털 값과 툰 명암 값을 셰이더 배치로 옮긴다. hasMask면 털 마스크(텍스처 칸 3)를 읽게 한다.
+	 * viewFlags는 보기 비트(FurFlag_ShowMask, FurFlag_Unlit)이며 flags에 그대로 더한다.
+	 */
+	DtB_Fur MakeFurParams(const FurMaterialParameters& fur, const ToonShadeParameters& toon, bool hasMask, std::uint32_t viewFlags);
 
 	/** 계산 값을 만든다. deltaSeconds(초)는 이번 계산에서 흐른 시간이고, reset이면 털끝을 쉬는 자리에 놓는다. */
 	DtB_FurSim MakeFurSim(const FurMaterialParameters& fur, std::uint32_t vertexCount, float deltaSeconds, bool reset);

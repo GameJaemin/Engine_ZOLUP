@@ -61,9 +61,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_StaticPreview.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_StaticPreview.png"
               },
               "imageSize": [
                 544,
@@ -105,9 +104,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_Frame_576x340.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_Frame_576x340.png"
               },
               "imageSize": [
                 576,
@@ -149,9 +147,8 @@
               }
             },
             "fields": {
-              "texture": {
-                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_Scanlines_544x262.png",
-                "format": "RGBA8SRGB"
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/DesignStudies_20261213/Textures/RearCam_Scanlines_544x262.png"
               },
               "imageSize": [
                 544,

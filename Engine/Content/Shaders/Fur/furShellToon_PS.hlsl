@@ -25,7 +25,7 @@ float3 FurShadeToon(float3 P, float3 N, float3 V, float3 albedo, float ao, float
     const float threshold = fur_ShadeThreshold + (FurRand(FurHash(tuftSeed ^ 0x2c1b3c6dU)) - 0.5f) * fur_ShadeJitter * tuftAmount;
     const float softness = max(fur_ShadeSoftness, 1.0f / 32.0f);
     const float ramp = smoothstep(threshold - softness, threshold + softness, dot(N, L));
-    const float shadow = GlobalShadowPreset(P, preset);
+    const float shadow = GlobalShadowPresetSoft(P, N, preset, FUR_SHADOW_TAPS, FUR_SHADOW_RADIUS_TEXELS);
     const float lit = ramp * shadow;
 
     const float3 shadeColor = lerp(1.0f.xxx, fur_ShadeColor, fur_ShadeStrength);
@@ -74,6 +74,9 @@ float4 PSMain(FurPSInput input) : SV_TARGET
 
     float3 albedo; float ao;
     FurSurface(input, hit, albedo, ao);
+
+    if ((fur_Flags & FUR_FLAG_UNLIT) != 0)
+        return float4(FurUnlitColor(input, hit, albedo), 1.0f);
 
     const FurSkinMaterial skin = FurSkin(input, hit);
 
