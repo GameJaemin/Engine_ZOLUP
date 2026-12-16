@@ -9692,7 +9692,7 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.78, 0.52],
-						"intensity": 0.72,
+						"intensity": 0.12,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 350.0
@@ -22855,19 +22855,19 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1379.1539, 633.2469, 1918.766],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"position": [-1364.8572, 460.36044, 1918.766],
+						"rotationQuaternion": [0.66888535, -0.4163624, 0.2293521, 0.5715176],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.70980394, 0.47058824],
-						"intensity": 1.4,
+						"intensity": 0.35,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 835.0,
-						"outerConeAngleDegrees": 35.0
+						"rangeCm": 745.0,
+						"outerConeAngleDegrees": 51.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
