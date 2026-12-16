@@ -1458,6 +1458,7 @@
     <ClCompile Include="Game\Source\BabyDoll\BabyDollApplication.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\ConditionGlowComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
@@ -1573,6 +1574,7 @@
     <ClCompile Include="Game\Source\BabyDoll\CardReaderComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\PropAnimationComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ScreenVideoComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ConditionGlowComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\SceneryCollision.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>

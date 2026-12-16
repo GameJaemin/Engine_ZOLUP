@@ -3,6 +3,7 @@
 #endif
 #include "BabyDollApplication.h"
 #include "PropAnimationComponent.h"
+#include "ConditionGlowComponent.h"
 #include "CardReaderComponent.h"
 #include "ScreenVideoComponent.h"
 #include "CameraCeilingComponent.h"
@@ -482,7 +483,11 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     s.ride=3;s.rideID=i.designID;s.rideElapsed=0;player->Teleport(start);return true;
   }
   if(i.reusableDevice&&(role=="generator"||role=="convpanel")) {
-    if(!ScenarioCondition(i.activationCondition)){s.subtitle="이 장치는 아직 작동할 수 없다.";return true;}
+    if(!ScenarioCondition(i.activationCondition)){
+      s.subtitle="이 장치는 아직 작동할 수 없다.";
+      if(role=="generator")PlayReplicatedCue("generator_fail",i.transform.position); // 엑셀 G1: 퓨즈 없이 시동 → 헛돎
+      return true;
+    }
     if(!i.completionFlag.empty()&&s.Flag(i.completionFlag)){s.subtitle="이미 완료된 장치다";return true;}
     s.mini={};s.mini.mode=role;s.mini.source=i.designID;s.mini.misses=s.deviceMisses[i.designID];
     LevelDesign::SeedMiniGame(s.mini,i.designID,s.time);
@@ -518,9 +523,13 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     if (!inventory->Contains(placed ? i.keyID : 102)) {
       s.subtitle = placed ? "배터리 커넥터를 들고 와 끊어진 전선 사이에 끼우자"
                           : "연결 부품을 끊어진 전선 끝으로 가져가자";
+      PlayReplicatedCue("fuse_spark", i.transform.position); // 엑셀 G2: 끊어진 연결부에서 스파크
       return true;
     }
     inventory->Consume();
+    // 엑셀 G2: 철컥 → (0.3초 뒤, 큐 지연) 전기가 차오름
+    PlayReplicatedCue("fuse_insert", i.transform.position);
+    PlayReplicatedCue("fuse_powerup", i.transform.position);
     if (placed) {
       s.flags[i.completionFlag] = true;
       if (!i.successSignal.empty())
@@ -646,6 +655,7 @@ bool BabyDollApplication::UseScenarioInteraction(ContentGameplayBinding &b) {
     // the advised order (the alarm calls him), not a lock.
     if (role == "generator" && !s.Flag("power")) {
       s.subtitle = "발전기가 움직이지 않는다. 끊어진 전선부터 연결하자";
+      PlayReplicatedCue("generator_fail", i.transform.position);
       return true;
     }
     if (role == "generator" && s.Flag("elevator.power")) {
@@ -1305,6 +1315,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     if (auto *screen = object->GetComponent<ScreenVideoComponent>();
         screen && !screen->condition.empty() && !object->IsPendingDestroy())
       screen->Follow(ScenarioCondition(screen->condition));
+  // Meshes that glow while a scenario condition holds (pipes carrying current).
+  for (const auto &object : world->GetGameObjects())
+    if (auto *glow = object->GetComponent<ConditionGlowComponent>();
+        glow && !glow->condition.empty() && !object->IsPendingDestroy())
+      glow->Follow(ScenarioCondition(glow->condition),
+                   !glow->reverseCondition.empty() && ScenarioCondition(glow->reverseCondition));
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
   for (auto &b : contentScene->gameplay)
@@ -1343,9 +1359,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       }
     } else if (op == "press" && M.mode == "generator") {
       if (M.Press(device.puzzleWindow,device.puzzleWindowBonus)) {
-        PlayReplicatedCue("crate_bump", player->GetPosition());
+        PlayReplicatedCue("puzzle_input_l", player->GetPosition());
         s.deviceProgress[M.source] = M.successes;
         if (M.successes >= device.puzzleCount) {
+          // 엑셀 G5 완료 철컥 → 약 0.3초 뒤 발전기 시동(큐 지연). 가동 루프는 PresentScenarioDeviceSounds.
+          PlayReplicatedCue("puzzle_complete", player->GetPosition());
+          PlayReplicatedCue("generator_start", device.transform.position);
           s.deviceProgress.erase(M.source);
           M.mode.clear();
           s.readID.clear();
@@ -1353,13 +1372,21 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           ScenarioEvent("signal", device.reusableDevice?device.successSignal:"generator.done");
           SetCaptured(true);
         }
-      }
+      } else
+        PlayReplicatedCue("puzzle_wrong", player->GetPosition());
     } else if (op == "color" && parts.size() > 1 && M.mode == "convpanel") {
       auto *src = s.Find(M.source);
       int result =
           M.Input(parts[1] == "B" ? 0 : 1, src ? src->mechanismSeconds : 10,device.puzzleCount,device.puzzleMistakes);
       if(device.reusableDevice)s.deviceMisses[M.source]=M.misses;
+      // 엑셀 G5: 왼쪽(B)·오른쪽(P) 입력음, 틀리면 부저, 완료 철컥 → 제어판 가동(G6, 큐 지연)
+      if (result == 0)
+        PlayReplicatedCue(parts[1] == "B" ? "puzzle_input_l" : "puzzle_input_r", player->GetPosition());
+      else if (result < 0)
+        PlayReplicatedCue("puzzle_wrong", player->GetPosition());
       if (result == 1) {
+        PlayReplicatedCue("puzzle_complete", player->GetPosition());
+        PlayReplicatedCue("control_panel_power", device.transform.position);
         M.mode.clear();
         s.readID.clear();
         if(device.reusableDevice&&!device.completionFlag.empty())s.flags[device.completionFlag]=true;
@@ -1416,6 +1443,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         M.time = device.mechanismSeconds;
         int result = M.Fail(device.puzzleMistakes);
         if(device.reusableDevice)s.deviceMisses[M.source]=M.misses;
+        PlayReplicatedCue("puzzle_wrong", player->GetPosition());
         if (result == -2) {
           s.alarmTime = device.alarmSeconds;s.alarmSource=M.source;
         s.flags["alarm.generator"] = false;
@@ -2889,6 +2917,7 @@ void BabyDollApplication::PresentScenarioCamera() {
                          !paused && OnlineAudioLive();
   // Loop sounds placed on objects (ObjectSoundEventComponent, event Loop).
   UpdateAuthoredSoundLoops(!paused && OnlineAudioLive());
+  PresentScenarioDeviceSounds(!paused && OnlineAudioLive());
   const auto *radio = s.Find("radio.target");
   if (radio && !HasAuthoredLoop("radio_static")) { // legacy maps without placed radio loops
     audio.UpdateLoop("radio_static", radio->transform.position,
@@ -3005,4 +3034,37 @@ void BabyDollApplication::RequestLevel(const std::string &level, const std::stri
     return;
   levelOpenRequested = true;
   world->OpenLevel(level, arrival);
+}
+
+// 장치 반복음(엑셀 G1·G3·G4). 맵 배치가 아니라 역할(generator/conveyor 벨트/경보 출처)로 찾으므로
+// 어느 층 맵이든 같은 장치에 같은 소리가 난다. 동시 음원 수를 아끼려고 들리는 거리 안의 것만 켠다.
+void BabyDollApplication::PresentScenarioDeviceSounds(bool live) {
+  if (!contentScene || !player)
+    return;
+  auto &s = *levelScenario;
+  const Vector3 listener = player->GetPosition();
+  const auto within = [&](const Vector3 &p, float cm) { return PrototypeMath::Distance(p, listener) < cm; };
+  const ContentGameplayBinding *nearestBelt = nullptr;
+  for (const auto &b : contentScene->gameplay) {
+    const auto &i = b.item;
+    if (i.role == "generator") {
+      // 재사용 발전기는 completionFlag, 옛 발전기는 elevator.power가 켜지면 계속 돈다.
+      const std::string &on = i.completionFlag.empty() ? std::string("elevator.power") : i.completionFlag;
+      audio.UpdateLoop("generator_loop", i.transform.position,
+                       live && !b.destroyed && s.Flag(on) && within(i.transform.position, 2000.f), 1.0f, {},
+                       "device.generator:" + i.designID);
+    } else if ((i.role == "beltUp" || i.role == "beltDown") && !b.destroyed &&
+               (!nearestBelt || PrototypeMath::Distance(i.transform.position, listener) <
+                                    PrototypeMath::Distance(nearestBelt->item.transform.position, listener)))
+      nearestBelt = &b;
+  }
+  // 벨트는 항상 움직인다(LevelScenarioRuntime 벨트 부품). 가까운 끝 하나에서만 낸다.
+  audio.UpdateLoop("conveyor_loop", nearestBelt ? nearestBelt->item.transform.position : Vector3{},
+                   live && nearestBelt && within(nearestBelt->item.transform.position, 2400.f), 1.0f, {},
+                   "device.conveyor");
+  // 경보: 발전기 사용 중(발전기 소음)과 제어판 실패(벨트 경보)를 다른 경보음으로 낸다.
+  const auto *alarm = s.alarmTime > 0 && !s.alarmSource.empty() ? s.Find(s.alarmSource) : nullptr;
+  const bool generatorAlarm = s.Flag("alarm.generator");
+  audio.UpdateLoop(generatorAlarm ? "alarm_generator" : "alarm_panel", alarm ? alarm->transform.position : Vector3{},
+                   live && alarm, 1.0f, {}, "device.alarm");
 }

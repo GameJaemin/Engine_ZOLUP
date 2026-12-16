@@ -13,6 +13,7 @@
 #include "BabyDoll/CardReaderComponent.h"
 #include "BabyDoll/CameraCeilingComponent.h"
 #include "BabyDoll/PropAnimationComponent.h"
+#include "BabyDoll/ConditionGlowComponent.h"
 #include "BabyDoll/ScreenVideoComponent.h"
 #include "BabyDoll/SceneryCollision.h"
 
@@ -20,6 +21,6 @@ namespace GameLaunch
 {
 bool RegisterComponents(TypeRegistry<Component>& registry)
 {
-	return RegisterSoundRingAppearanceComponent(registry) && RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) &&PatrolRouteAuthoring::Register(registry) && RegisterLevelPrototypePresentation(registry) && RegisterPrototypeMapComponents(registry) && HideTableStages::Register(registry) && LevelTransitionComponent::Register(registry) && CardReaderComponent::Register(registry) && CameraCeilingComponent::Register(registry) && PropAnimationComponent::Register(registry) && ScreenVideoComponent::Register(registry) && SceneryCollision::Register();
+	return RegisterSoundRingAppearanceComponent(registry) && RegisterPrototypeLightType() && GameRig::Register(registry) && ThirdPersonCameraAuthoring::Register(registry) && ObjectSoundAuthoring::Register(registry) &&PatrolRouteAuthoring::Register(registry) && RegisterLevelPrototypePresentation(registry) && RegisterPrototypeMapComponents(registry) && HideTableStages::Register(registry) && LevelTransitionComponent::Register(registry) && CardReaderComponent::Register(registry) && CameraCeilingComponent::Register(registry) && PropAnimationComponent::Register(registry) && ScreenVideoComponent::Register(registry) && ConditionGlowComponent::Register(registry) && SceneryCollision::Register();
 }
 }
