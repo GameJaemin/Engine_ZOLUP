@@ -113,7 +113,7 @@
           }
         },
         "fields": {
-          "text": "같은 행동을 블루·핑크로 비교하고 키캡·행동명·플레이어 표기 사이 여백을 확인합니다",
+          "text": "기본과 누름 상태에서 글자 중심을 고정하고, 누른 키는 어둡게 표시합니다.",
           "font": {
             "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
           },
@@ -520,7 +520,7 @@
           }
         },
         "fields": {
-          "text": "A  입체 키캡",
+          "text": "A  플랫 키",
           "font": {
             "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
           },
@@ -612,10 +612,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  30.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -637,11 +637,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
                 0.005182,
-                0.008023,
-                0.014444
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -852,10 +852,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  34.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -877,11 +877,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
-                0.846873,
-                0.887923,
-                0.904661
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
@@ -1133,10 +1133,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  30.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -1158,11 +1158,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
                 0.005182,
-                0.008023,
-                0.014444
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -1373,10 +1373,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  34.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -1398,11 +1398,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
-                0.846873,
-                0.887923,
-                0.904661
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
@@ -1778,10 +1778,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -1803,11 +1803,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
                 0.005182,
-                0.008023,
-                0.014444
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -2061,10 +2061,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -2086,11 +2086,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
-                0.846873,
-                0.887923,
-                0.904661
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
@@ -2385,10 +2385,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -2410,11 +2410,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
                 0.005182,
-                0.008023,
-                0.014444
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -2668,10 +2668,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -2693,11 +2693,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
-                0.846873,
-                0.887923,
-                0.904661
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
@@ -2938,7 +2938,7 @@
           }
         },
         "fields": {
-          "text": "C  코너 키",
+          "text": "C  플랫 키",
           "font": {
             "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
           },
@@ -3030,10 +3030,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -3055,11 +3055,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
                 0.005182,
-                0.008023,
-                0.014444
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -3270,10 +3270,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -3295,11 +3295,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
-                0.846873,
-                0.887923,
-                0.904661
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
@@ -3551,10 +3551,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -3576,11 +3576,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
                 0.005182,
-                0.008023,
-                0.014444
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -3791,10 +3791,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  45.0,
-                  33.0,
-                  17,
-                  42.0
+                  42,
+                  24,
+                  23,
+                  55
                 ],
                 "anchorMinimum": [
                   0,
@@ -3816,11 +3816,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
               },
-              "fontSize": 28,
+              "fontSize": 41,
               "color": [
-                0.846873,
-                0.887923,
-                0.904661
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
@@ -4206,10 +4206,10 @@
           "type": "CanvasPanelSlot",
           "fields": {
             "offsets": [
-              504.5,
-              900.0,
-              17,
-              42.0
+              501,
+              889,
+              25,
+              57
             ],
             "anchorMinimum": [
               0,
@@ -4231,11 +4231,11 @@
           "font": {
             "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
           },
-          "fontSize": 28,
+          "fontSize": 43,
           "color": [
             0.005182,
-            0.008023,
-            0.014444
+            0.015209,
+            0.024158
           ],
           "alpha": 1
         }
@@ -4331,10 +4331,10 @@
           "type": "CanvasPanelSlot",
           "fields": {
             "offsets": [
-              674.5,
-              900.0,
-              17,
-              42.0
+              671,
+              889,
+              25,
+              57
             ],
             "anchorMinimum": [
               0,
@@ -4356,11 +4356,11 @@
           "font": {
             "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
           },
-          "fontSize": 28,
+          "fontSize": 43,
           "color": [
-            0.846873,
-            0.887923,
-            0.904661
+            0.921582,
+            0.930111,
+            0.913099
           ],
           "alpha": 1
         }
@@ -4497,10 +4497,10 @@
           "type": "CanvasPanelSlot",
           "fields": {
             "offsets": [
-              1285.0,
-              880.5,
-              11,
-              60.0
+              1280,
+              839,
+              22,
+              107
             ],
             "anchorMinimum": [
               0,
@@ -4522,11 +4522,11 @@
           "font": {
             "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
           },
-          "fontSize": 40,
+          "fontSize": 81,
           "color": [
             0.005182,
-            0.008023,
-            0.014444
+            0.015209,
+            0.024158
           ],
           "alpha": 1
         }
@@ -4622,10 +4622,10 @@
           "type": "CanvasPanelSlot",
           "fields": {
             "offsets": [
-              1455.0,
-              880.5,
-              11,
-              60.0
+              1450,
+              839,
+              22,
+              107
             ],
             "anchorMinimum": [
               0,
@@ -4647,11 +4647,11 @@
           "font": {
             "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
           },
-          "fontSize": 40,
+          "fontSize": 81,
           "color": [
-            0.846873,
-            0.887923,
-            0.904661
+            0.921582,
+            0.930111,
+            0.913099
           ],
           "alpha": 1
         }
