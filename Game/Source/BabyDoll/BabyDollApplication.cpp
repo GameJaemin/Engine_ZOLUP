@@ -1369,7 +1369,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if (player->GetMode() == PlayerMode::Caught)
 	{
 		caughtTime += deltaTime;
-		if (caughtTime >= config.caughtDuration)
+		// 파쇄기 같은 함정 사망은 화면이 검게 바뀌고 '사망'을 보여 준 뒤 되살린다(UpdateWidgetLevelFade).
+		if (caughtTime >= (caughtByHazard ? HazardDeathSeconds() : config.caughtDuration))
 		{
 			RestoreCheckpoint();
 			// 엑셀 U3: 체크포인트 재시작 임팩트(2D). 리스폰 대기 화면에서도 들리게 메뉴 소리로 낸다.
@@ -1423,6 +1424,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		PlayReplicatedCue("mistake", player->GetPosition());
 		soundPulseTime = 0.8f;
 	}
+	// Triggers set to "mistake" fire when the slip happens inside their volume.
+	if (mistakeCount > 0 && levelScenario && contentScene) { ScenarioEvent("mistake", {}); }
 	physicsProps.EmitPlayerBumps(*world,player->GetPosition(),player->GetAttemptedSpeed(),*objectSounds);
 	const bool sameDoorFloor = std::abs(brain->GetPosition().y - layout.doorPosition.y) < 100.0f;
 	const bool monsterAtDoor = doorEnabled && aiEnabled && monsterPlaced && sameDoorFloor && PrototypeMath::Distance(brain->GetPosition(), layout.doorPosition) < 370.0f;
@@ -1511,6 +1514,12 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	soundFrame.bpm = heart->GetBPM();
 	soundFrame.heartbeat = !playerUi || playerUi->heartSound;
 	soundFrame.basement = levelScenario && levelScenario->chapter >= 2;
+	// 벨트(1 하행, 2 상행)나 장치(3)에 실려 가는 동안은 몸이 밀려도 발소리는 스스로 걷는 속도로만 센다.
+	if (levelScenario && levelScenario->ride >= 1 && levelScenario->ride <= 3)
+	{
+		const Vector3 walk = player->GetVelocity();
+		soundFrame.ownWalkSpeed = levelScenario->ride == 3 ? 0.0f : std::hypot(walk.x, walk.z);
+	}
 	soundFrame.strideCm = config.dollStrideLength;
 	soundFrame.ladderStepCm = config.ladderStep;
 	soundFrame.maxSpeed = config.maxSpeed;
@@ -1679,11 +1688,13 @@ void BabyDollApplication::Present(float deltaTime)
 		{
 			const int monsterRoom = stitchRoom;
 			const bool lampEnabled = lightsEnabled && !inspect && lampCreature;
-			// Lights only flicker while Stitch is near; no scenario switches them off.
-			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lampEnabled, config, monsterRoom);
+			// Lights flicker while Stitch is near. Only lights a scenario named
+			// with lightoff|<id> go dark, and stay dark (no flicker near Stitch).
+			const bool switchedOff = levelScenario && levelScenario->Flag("lightoff:" + lamp->GetGameObject()->GetObjectID().ToString());
+			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lampEnabled && !switchedOff, config, monsterRoom, switchedOff);
 		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
-		const bool audible = !paused && !inspect && captured && progress.stage != EscapeStage::Cleared;
+		const bool audible = !paused && !inspect && OnlineAudioLive() && progress.stage != EscapeStage::Cleared;
 		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible,
 			lamp->GetNoiseVolume(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
 		audio.UpdateLampNoise(index, source, gain, lamp->GetNoiseWav(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
@@ -1757,7 +1768,7 @@ void BabyDollApplication::Present(float deltaTime)
 			input.deltaTime = paused ? 0.0f : deltaTime;
 			// 대본·문 두드리기가 정한 포효는 연출이므로 촉수가 닫혀 있어도 Scream을 낸다(AI의 정찰 포효는 Listen).
 			input.scripted = levelScenario && CurrentStitchControl() != StitchControl::Brain;
-			input.climbing = levelScenario && levelScenario->monsterBelt >= 0.0f;
+			input.climbing = levelScenario && levelScenario->monsterBelt >= 0.0f && !monsterBeltStepping;
 			if (input.climbing && !paused && deltaTime > 0.0f)
 			{
 				const float speed = PrototypeMath::Distance(monsterPosition, climbLastPosition) / deltaTime;
@@ -2176,7 +2187,7 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	UpdateWidgetHud(elapsed);
 	UpdateWidgetMenus(input, elapsed);
 	ApplyFurSettings();
-	UpdateWidgetLevelFade();
+	UpdateWidgetLevelFade(elapsed);
 	UpdateInteractionPrompt();
 	CameraViewInfo audioView;
 	if (camera->GetCameraViewInfo(audioView))

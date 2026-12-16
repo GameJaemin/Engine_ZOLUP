@@ -18806,7 +18806,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|4\nspawn|monster.1\nnoise|monster.1|0|elevator_arrive\nshot|monster.1|3|유리 엘리베이터가 내려온다\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|0.1\nfog|35a3e2e3-3d51-538e-8d73-65241892bbfa|0.04\nattack|radio.target\nwait|1.5\nsmashloop|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets"
+					"value": "stage|4\nspawn|monster.1\nnoise|monster.1|0|elevator_arrive\nshot|monster.1|3|유리 엘리베이터가 내려온다\nsignal|lights.elevator.off\nmove|radio.target|8|스티치가 당신을 지나쳐 라디오를 내려친다\nattack|radio.target\nwait|1.5\nsmashloop|radio.target\nflag|radio.attack|1\nobjective|Go to the toilets"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -18863,7 +18863,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|5\nflag|radio.broadcast|0\nflag|radio.static|0\nflag|radio.attack|0\npatrol|1f.hall\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet"
+					"value": "stage|5\nflag|radio.broadcast|0\nflag|radio.static|0\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19115,7 +19115,13 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nbreak|L1:lv4qmw2wxfogo\nshot|L1:lv4qmw2wxfogo|2|테이블이 부서졌다\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
+					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nflag|pathtables|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nroar\nbreak|L1:lv4qmw2wxfogo\nbreak|break.table\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": ""
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19166,7 +19172,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|12\npatrol|1f.loop\nobjective|Find the staff room and lure toy"
+					"value": "stage|12\nsignal|patrol.shop\nobjective|Find the staff room and lure toy"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19241,7 +19247,7 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
-				"position": [-947.0, 150.0, 4534.364],
+				"position": [-290.5, 150.0, 4534.364],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -19256,7 +19262,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "halfExtents",
-					"value": [1365.894, 150.0, 128.7879]
+					"value": [709.5, 150.0, 128.7879]
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19274,13 +19280,13 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerCondition",
-					"value": "glass.breached"
+					"value": "glass.breached,!fired:TRG01_09"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|14\npatrol|1f.loop"
+					"value": "break|barrier.passage\npatrol|hall.route,shop.east"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19360,6 +19366,409 @@
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
 					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "920c43b2-d4de-4a72-b57f-b17b53d3f1c0",
+			"name": "LIGHT01_ELEVATOR_OFF",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-822.0, 0.0, 2898.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LIGHT01_ELEVATOR_OFF"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "920c43b2-d4de-4a72-b57f-b17b53d3f1c0"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "signal"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "lights.elevator.off"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "skylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|0.1\nfog|35a3e2e3-3d51-538e-8d73-65241892bbfa|0.04\nlightoff|1858c333-718e-51ac-959c-14ed6eac55e8\nwait|0.7\nlightoff|63d684ca-e832-5376-9d97-afd53359072f\nwait|0.7\nlightoff|34743908-8a56-544e-9e11-858f668fa5ad\nwait|0.7\nlightoff|f9b06b04-c7e5-5114-a39a-cd6bb46d01b1,df1b6969-1bbb-500a-bbb2-278aeab0a803,a1fd2814-8be8-55ee-85ac-add87a81cdad,d508a4c5-826c-5441-b6cc-7c1a69f9ae11,be042fad-f7fe-58dd-9f2a-067b813f6121,b0617bc3-c7af-55af-92d7-45af8883f144"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "68074d13-35d1-4891-8184-6979599a7dcf",
+			"name": "TRG01_05_SLIP",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1290.1818, 150.0, 1998.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [263.6364, 150.0, 580.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_05_SLIP"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "68074d13-35d1-4891-8184-6979599a7dcf"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "mistake"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "smashloop:radio.target"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "smashloop|radio.target|0\nbreak|radio.target\nroar\npatrol|1f.hall\nflag|chase|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "265270de-a552-4e15-92ec-12e6558f0478",
+			"name": "toilet.save",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1951.5732, 150.0, 1773.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [352.1341, 150.0, 362.5]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "toilet.save"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "265270de-a552-4e15-92ec-12e6558f0478"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "enter"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!chasing"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "checkpoint"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "965daf82-2ce9-4f90-8957-ad613dba4329",
+			"name": "PATROL01_SHOP",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1826.5455, 0.0, 5273.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "PATROL01_SHOP"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "965daf82-2ce9-4f90-8957-ad613dba4329"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "signal"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "patrol.shop"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "!fired:TRG01_13"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": true
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "patrol|shop.west,shop.east"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "dca6dada-96ec-45b5-a393-30af8c7e8b0e",
+			"name": "shop.west",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [-2150.0, 0.0, 4650.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [10.0, 10.0, 10.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "shop.west"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "dca6dada-96ec-45b5-a393-30af8c7e8b0e"
+				}]
+		}, {
+			"id": "c817294b-1f02-4aa7-b83a-c0e48ccb9c38",
+			"name": "shop.east",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [80.0, 0.0, 4580.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [10.0, 10.0, 10.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "shop.east"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "c817294b-1f02-4aa7-b83a-c0e48ccb9c38"
+				}]
+		}, {
+			"id": "57f5679a-732b-49ab-9c7a-05362a4276f3",
+			"name": "통로 차단봉 충돌 (barrier.passage · 스티치 통과 불가 · TRG01_13이 부숨)",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
+			"transform": {
+				"position": [54.421, 0.0, 4403.469],
+				"rotation": [0.0, -0.0610485, 0.0, 0.9981348],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 47.0, 0.0]
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openOffset",
+					"value": [0.0, 450.0, 0.0]
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openYaw",
+					"value": 0.0
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "halfExtents",
+					"value": [111.407, 47.0, 37.354]
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "monsterCannotOpen",
+					"value": true
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "designID",
+					"value": "barrier.passage"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "identityOwner",
+					"value": "be1532f3-43bb-de14-53d9-f7217b433210"
+				}],
+			"removedObjects": [{
+					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
+					"targetName": "Art readable blockout (replaceable)"
 				}]
 		}, {
 			"id": "5905b971-78df-41d9-95b2-86758d63c746",
@@ -20070,7 +20479,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2008.3636, 0.0, 3594.4282],
+						"position": [-1950.0, 0.0, 3850.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -20081,7 +20490,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1633.3636, 0.0, 2323.0],
+						"position": [-1850.0, 0.0, 2450.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -20092,7 +20501,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2047.15, 0.0, 4237.2856],
+						"position": [-1750.0, 0.0, 3250.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -25287,6 +25696,19 @@
 						"rotationQuaternion": [0.0, -0.0610485, 0.0, 0.9981348],
 						"scale": [3.825, 3.825, 3.825]
 					}
+				
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "!broken:barrier.passage",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
 				}]
 		}, {
 			"id": "3f2c375e-988b-476f-97a5-78e8dd466447",
@@ -25307,13 +25729,51 @@
 						"materials": [],
 						"castShadow": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
+				}]
+		}, {
+			"id": "a37d44d6-f0a3-4f9a-ba0b-811d3b9ac3ad",
+			"name": "BD12 | SM_RopeBarrier 통로 (쓰러짐 · broken:barrier.passage)",
+			"folder": "복제 가구 (평면도)",
+			"children": ["207da9fd-8416-4850-82dd-bc330ccd41aa"],
+			"components": [{
+					"type": "TransformComponent",
 					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [2.24609, 12.62207, 24.633791],
-						"localHalfExtents": [29.125977, 11.938477, 9.765623]
+						"position": [57.3764, -1.5381, 4308.9],
+						"rotationQuaternion": [0.0, -0.0610485, 0.0, 0.9981348],
+						"scale": [3.825, 3.825, 3.825]
+					}
+				
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "broken:barrier.passage",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "207da9fd-8416-4850-82dd-bc330ccd41aa",
+			"name": "BD12 | SM_RopeBarrier (쓰러짐)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 34.4, 10.0],
+						"rotationQuaternion": [0.7071068, 0.0, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mesh_1541cf8d.001_Part0 Engine_Part0"
+						},
+						"materials": [],
+						"castShadow": true
 					}
 				}]
 		}, {
