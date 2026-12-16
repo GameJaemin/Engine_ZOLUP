@@ -38,10 +38,10 @@
 | `Artboard` | `DesignCanvas` | 화면 가운데 → **아래 가운데**에 붙임(앵커·정렬 0.5, 1). 16:10처럼 세로가 긴 화면에서도 버튼이 바닥에서 뜨지 않게 |
 | `PNKeycap` | 같은 이름 | 그림은 코드가 Idle · Active · Pressed로 바꾼다 |
 | `PNFeedback` | `Correct`·`Mistake`의 `PNFeedback` | 평소 알파 0. 그림은 코드가 Correct · Mistake 테두리로 바꾼다 |
-| `PNGlyph` | `P1Glyph` ("S", 45) | 가로 가운데 정렬 + 내용 크기로 바꿈(키 이름이 바뀌어도 가운데). 가운데 x = 키캡 왼쪽 + 52 (원본 두 키 모두 같음) |
+| `PNGlyph` | `P1Glyph` ("S", 45) | 가로 가운데 정렬 + 내용 크기로 바꿈(키 이름이 바뀌어도 가운데). 가운데 x = 키캡 왼쪽 + 48 = 키캡 가운데. 원본 칸 가운데(+52)는 왼쪽 정렬 칸에 여백이 붙은 값이라 글자 가운데가 아니다(2026-12-16 고침, 처음엔 +52로 옮겨 4px 오른쪽으로 치우쳤음) |
 | `PNGlyphDot` | `P2Glyph` (".", 53) | 마침표는 아트가 크기·높이를 따로 맞춰서 칸을 따로 둠 |
 | `PNGlyphWide` | 원본 없음 | 한글·화살표 키 이름(좌클릭, ↑ 등)용 Noto 24. Barlow에 한글이 없다 |
-| `PNLabel` | 같은 이름 | 가로 가운데 정렬로 바꿈(혼자 하기 이름표 "왼발 / 오른발"도 가운데). 가운데 x는 키 글자와 같다 |
+| `PNLabel` | 같은 이름 | 가로 가운데 정렬로 바꿈(혼자 하기 이름표 "왼발 / 오른발"도 가운데). 가운데 x는 키 글자와 같다(키캡 가운데) |
 
 ### 코드에 있는 값 (위젯 기본값에 없는 것)
 색은 원본 7장의 값(선형)이다.
@@ -52,7 +52,7 @@
 | 이름표 색 | 차례·누름이면 P1 `0.283149, 0.658375, 0.930111` / P2 `0.896269, 0.412543, 0.584078`, 차례 아님·실수면 회색 `0.491021, 0.552011, 0.552011` |
 | 깜빡임 · 흔들림 | 맵 공통 수치(GameRulesComponent)로 맵마다 바꾼다. `footPressSeconds` 0.1 (UI 기획서 v2 13장 "0.1초 눌리고") · `footCorrectFlashSeconds` 0.15 (13·31장 CorrectFlashTime, 제안) · `footMistakeFlashSeconds` 0.26 (기획서에 시간이 없어 시안 뷰어 `BabyDoll__UI__.html` 값) · `footMistakeShake` 6px (13장 "좌우로 흔들린다", 폭은 우리가 정함, 0이면 끔). 흔들림은 키캡·테두리·키 글자만 움직이고 이름표는 그대로, 표시 시간 동안 3번 왕복하며 줄어든다 |
 | 혼자 하기 이름표 | "왼발" / "오른발" (원본에 없음, 우리가 정함) |
-| 키 글자 줄이기 | 이름이 70px보다 넓으면(Shift, 휠 클릭 등) 70px에 맞게 줄임, 최소 16. 칸 위쪽을 내려 보이는 가운데를 지킴 |
+| 키 글자 줄이기 | 이름이 64px(키캡 폭의 2/3)보다 넓으면(Shift, 휠 클릭 등) 64px에 맞게 줄임, 최소 16. 칸 위쪽을 내려 보이는 가운데를 지킴 |
 
 ## WBP_Tutorial
 
@@ -71,7 +71,7 @@
 | `Tutorial` | `WBP_BD_Tutorial_Start` | |
 | `Artboard` | `DesignCanvas` | `WBP_FootTurn`과 같이 **아래 가운데**에 붙임. 좌표는 원본 그대로라 발 버튼과의 간격이 유지된다 |
 | `TutorialPlate`, `WalkLeftKey`, `WalkRightKey`, `MouseIcon`, `WalkInstruction`, `LookInstruction` | 같은 이름 | 그대로 |
-| `WalkLeftGlyph` / `WalkRightGlyph` | `WalkLeftGlyph` ("S", 23) | 가로 가운데 정렬 + 내용 크기. 가운데 x = 작은 키 왼쪽 + 19 (원본 두 글자 모두 같음). 오른쪽 칸은 기본 알파 0 |
+| `WalkLeftGlyph` / `WalkRightGlyph` | `WalkLeftGlyph` ("S", 23) | 가로 가운데 정렬 + 내용 크기. 가운데 x = 작은 키 왼쪽 + 15 = 작은 키 가운데(원본 칸 가운데 +19는 여백이 붙은 값, 2026-12-16 고침). 오른쪽 칸은 기본 알파 0 |
 | `WalkLeftGlyphDot` / `WalkRightGlyphDot` | `WalkRightGlyph` (".", 28) | 마침표 칸. 왼쪽 칸은 기본 알파 0 |
 | `WalkLeftGlyphWide` / `WalkRightGlyphWide` | 원본 없음 | 한글·화살표 키 이름용 Noto 12, 칸 위쪽 773.5(Barlow 대문자 가운데에 맞춘 계산값) |
 
@@ -81,7 +81,7 @@
 | 뜨는 때 | 새 게임 시작 후 `tutorialDelay`초(기본 4.5, 시작 자막 4초 뒤), 조작 잠금이 풀린 뒤. 맵 공통 수치(GameRulesComponent)에서 바꾼다 |
 | 사라지는 걸음 | `tutorialHalfSteps` 4 · `tutorialHideSteps` 8 (UI 기획서 v2 31장 TutorialFadeSteps, 제안 값) |
 | 알파 바뀌는 시간 | 0.3초 (우리가 정함) |
-| 작은 키 글자 줄이기 | 이름이 22px보다 넓으면 줄임, 최소 8 (발 차례 버튼과 같은 비율) |
+| 작은 키 글자 줄이기 | 이름이 20px보다 넓으면 줄임, 최소 8 (발 차례 버튼과 같은 비율, 키 폭의 2/3) |
 | 안 뜨는 때 | 이어하기·체크포인트 재시작, 지하 도착(층 이동), 혼자 하기 WASD 자유 이동, 개발자 도구 "옛 HUD 화면" |
 
 ## 상호작용 안내 (위젯 파일 없음, 코드)
@@ -100,9 +100,9 @@
 
 | 값 | 내용 |
 |---|---|
-| 키 글자 | Barlow 24(`WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf`), 한글·화살표 이름은 Noto. 키캡 가운데, 위쪽 = 키캡 위쪽 + 2(원본 `InteractionKey`). 30px보다 넓으면 줄임, 최소 12 |
+| 키 글자 | Barlow 24(`WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf`), 한글·화살표 이름은 Noto. 키캡 가운데, 위쪽 = 키캡 위쪽 + 2(원본 `InteractionKey`). 27px(키캡 폭의 2/3)보다 넓으면 줄임, 최소 12 |
 | 글자 색 (원본 값) | 행동 이름 `0.913099, 0.904661, 0.854993` · 잠김 회색 `0.491021, 0.552011, 0.552011` · 둘째 줄("누르고 있기") `0.624, 0.694, 0.738`(PlayerColors) · 그림자 검정 (+1, +2) 알파 1 |
 | 위치 | 키 40px, 키와 글자 사이 12, 대상에서 오른쪽 40 (원본과 지금 코드가 같음). 글자 덩어리는 키 가운데보다 4.5px 위(원본 키 위쪽 498, 글자 위쪽 494) |
-| 누름 | 행동이 실제로 실행된 순간 바로 전에 그린 안내를 붙잡아 눌린 모양으로 `interactPressSeconds`(기본 0.1)초 보인다. 그동안 `interactPopTime`(0.1)초 커졌다 돌아온다(UI 기획서 v2 15장). 잠김·숨기에는 없다 |
+| 누름 | 행동이 실제로 실행된 순간 바로 전에 그린 안내를 붙잡아 눌린 모양으로 `interactPressSeconds`(기본 0.1)초 보인다. 그 시간 동안 `interactPressGrow`(기본 0.18 = 18%)만큼 커졌다 돌아온다(UI 기획서 v2 15장). 커질 때 키 가운데는 제자리(옛 모양은 왼쪽 끝 고정). 잠김·숨기에는 없다 |
 | 마우스 키 | 원본에 마우스 키캡이 없다. 우클릭은 Kenney `mouse_right`, 좌클릭·휠 클릭은 `[ 좌클릭 ]` 글자로 지금 그대로 둔다(2026-12-16 결정) |
 | 옛 모습 | 개발자 도구 "옛 HUD 화면"을 켜면 Kenney 키 그림과 옛 글자색으로 그린다 |

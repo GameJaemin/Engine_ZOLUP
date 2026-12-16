@@ -17,8 +17,6 @@ bool NeedsWideFont(const std::string &text) {
 }
 // 글자 칸 위쪽 + 글자 크기 × 비율 = 보이는 글자 가운데(KeyGlyph와 같은 값).
 constexpr float BarlowCenter = .65f, NotoCenter = .78f;
-// 활성이 될 때·누를 때 커지는 정도(UpdateInteractionPrompt의 interactScale과 같다).
-constexpr float PopGrow = .18f;
 } // namespace
 struct InteractionPromptUi::Impl {
   BabyDoll::HudRoot root;
@@ -146,6 +144,10 @@ struct InteractionPromptUi::Impl {
     if (look.anchor) {
       // 14장: 대상에서 오른쪽으로 PromptOffset 띄우고 세로 가운데를 맞춘다.
       p = {look.anchor->x + PromptOffset, look.anchor->y - height * .5f};
+      // 새 모양은 커질 때(활성·누름) 키 가운데를 제자리에 두고 키가 사방으로 커지게 한다.
+      // 옛 모양은 왼쪽 끝을 고정해 오른쪽으로만 늘어났다.
+      if (!look.legacy)
+        p.x -= PromptKey * (look.scale - 1) * .5f;
       // 실제 화면 캔버스의 안전 영역 안에 둔다.
       const Vector2 canvas = root.CanvasSize();
       p.x = std::clamp(p.x, SafeSide, (std::max)(SafeSide, canvas.x - SafeSide - width));
@@ -263,12 +265,12 @@ void InteractionPromptUi::Update(World *world,
     v.heldLine = -1;
   const bool holdDraw = v.heldLine >= 0;
   const InteractionPromptState &s = holdDraw ? v.held : in;
-  // 15장: 누르면 0.1초(interactPopTime) 커졌다 돌아온다. 활성이 될 때(14장)와 같은 크기다.
+  // 15장: 누르면 커졌다 돌아온다. 누른 모양을 보이는 시간(pressSeconds) 동안 한 번 커졌다 돌아온다.
   float pressScale = 1;
-  if (holdDraw && v.held.pressPopSeconds > 0) {
-    const float t = (in.time - v.heldAt) / v.held.pressPopSeconds;
+  if (holdDraw && v.held.pressSeconds > 0) {
+    const float t = (in.time - v.heldAt) / v.held.pressSeconds;
     if (t < 1)
-      pressScale = 1 + PopGrow * std::sin(t * 3.14159265f);
+      pressScale = 1 + v.held.pressGrow * std::sin(t * 3.14159265f);
   }
   // 4 m 안 · 사용 범위 밖: 대상 위 작은 흰 점만 (키·글자 없음).
   const bool preview = s.interact && s.interactPreview;

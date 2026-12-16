@@ -56,10 +56,10 @@ struct InteractionPromptState {
   bool legacyLook = false;
   // 지금 게임 시각(초, 일시정지 동안 멈춘다). 누른 모양의 시간을 잰다.
   float time = 0.0f;
-  // 누른 모양을 붙잡아 보이는 초(맵 수치 interactPressSeconds)와 그동안 커졌다 돌아오는
-  // 초(interactPopTime, UI 기획서 v2 15장 "누르면 0.1초 커졌다 돌아오고 바로 실행").
+  // 누른 모양을 붙잡아 보이는 초(맵 수치 interactPressSeconds). 그 시간 동안 pressGrow만큼
+  // 커졌다 돌아온다(interactPressGrow, UI 기획서 v2 15장 "누르면 0.1초 커졌다 돌아오고 바로 실행").
   float pressSeconds = 0.1f;
-  float pressPopSeconds = 0.1f;
+  float pressGrow = 0.18f;
 };
 
 /**

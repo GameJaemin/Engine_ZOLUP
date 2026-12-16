@@ -12,11 +12,12 @@ inline constexpr float PromptHeight = 56, PromptKey = 40, PromptText = 26,
 // 상호작용 안내 아트(InGameReview Interaction 9장 + PlayerColors 숨기 키캡). 출처와 원본 대응은
 // Game/Content/BabyDoll/UI/WidgetLogic/Hud/SOURCE.md "상호작용 안내" 절. 아트가 바뀌면 여기를 손으로 고친다.
 // - PromptGlyph: 키캡 위 키 글자 크기, PromptGlyphFit: 이보다 넓은 키 이름은 줄인다(최소 PromptGlyphMin).
+//   키캡 폭의 2/3로 발 차례·초반 안내와 같은 비율이다. 키 글자는 키캡 가운데에 맞춘다.
 // - PromptGlyphTop: 키캡 위쪽에서 키 글자 칸 위쪽까지(원본 키 498, 글자 500).
 // - PromptHoldArt: 숨기 키캡 그림을 그리는 크기. 그림 128px 중 키캡이 81px이라 키캡이 40px이 된다.
 // - PromptTextLift: 글자 덩어리를 키 가운데보다 올리는 양(원본 키 위쪽 498, 글자 위쪽 494, 글자 높이 39).
 // - PromptShadow: 글자 그림자 오프셋(원본 +1, +2).
-inline constexpr float PromptGlyph = 24, PromptGlyphFit = 30, PromptGlyphMin = 12,
+inline constexpr float PromptGlyph = 24, PromptGlyphFit = 27, PromptGlyphMin = 12,
                        PromptGlyphTop = 2, PromptHoldArt = 63, PromptTextLift = 4.5f,
                        PromptShadowX = 1, PromptShadowY = 2;
 // 원본 색 값(위젯 파일과 같은 선형 값).

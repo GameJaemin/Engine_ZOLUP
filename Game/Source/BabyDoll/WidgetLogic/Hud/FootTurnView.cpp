@@ -37,9 +37,9 @@ const Vector3 LabelColors[2] = {{0.283149f, 0.658375f, 0.930111f},
 const Vector3 LabelGray{0.491021f, 0.552011f, 0.552011f};
 // 혼자 하기 이름표. 아트에는 "P1 · 왼발 / P2 · 오른발"뿐이라 앞을 뺐다.
 constexpr const char *SoloLabels[2] = {"왼발", "오른발"};
-// 키캡 윗면은 96px 중 약 86px이다(192px 원본 그림 기준). 키 이름이 이보다 넓으면
+// 키캡 윗면은 96px 중 약 86px이다(192px 원본 그림 기준). 키 이름이 키캡 폭의 2/3보다 넓으면
 // 글자를 줄인다(Shift, 휠 클릭 등). 너무 작아지지 않게 아래 한계를 둔다.
-constexpr float MaxGlyphWidth = 70, MinGlyphSize = 16;
+constexpr float MaxGlyphWidth = 64, MinGlyphSize = 16;
 
 std::string Prefixed(int foot, const char *name) {
   return std::string(foot == 0 ? "P1" : "P2") + name;

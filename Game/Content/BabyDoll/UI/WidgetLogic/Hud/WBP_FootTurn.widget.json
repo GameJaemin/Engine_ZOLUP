@@ -65,7 +65,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [902, 894.5, 0, 0],
+                "offsets": [898, 894.5, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -86,7 +86,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [902, 875, 0, 0],
+                "offsets": [898, 875, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -107,7 +107,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [902, 905, 0, 0],
+                "offsets": [898, 905, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -128,7 +128,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [902, 981.5, 0, 0],
+                "offsets": [898, 981.5, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -189,7 +189,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [1026, 894.5, 0, 0],
+                "offsets": [1022, 894.5, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -210,7 +210,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [1026, 875, 0, 0],
+                "offsets": [1022, 875, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -231,7 +231,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [1026, 905, 0, 0],
+                "offsets": [1022, 905, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -252,7 +252,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [1026, 981.5, 0, 0],
+                "offsets": [1022, 981.5, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
