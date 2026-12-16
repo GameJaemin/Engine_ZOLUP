@@ -184,6 +184,7 @@ bool BabyDollApplication::InitializeScenario() {
   interactionLatch = {};
   levelScenario = std::make_unique<LevelScenario>();
   scenarioEnvironmentDefaults.clear();
+  b1LightPhase = -1;
   levelTransition = {};
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
@@ -840,6 +841,7 @@ void BabyDollApplication::ApplyScenarioEnvironment() {
   if (!levelScenario || !world)
     return;
   const auto &s = *levelScenario;
+  UpdateB1Lighting();
   // "skylight:<id>" / "fog:<id>" -> the value the scenario asks for.
   std::map<std::string, float> wanted;
   for (const std::string kind : {"skylight:", "fog:"})
@@ -1909,6 +1911,14 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (run.skipping)
           continue;
         s.cut = num(2, 2);
+        if (s.cameraID == "b1.power.tour") {
+          b1TourDuration = s.cut;
+          auto *view = camera->GetGameObject()->GetComponent<TransformComponent>();
+          b1TourStart = view->GetPosition();
+          const auto forward = view->GetForwardVector();
+          b1TourYaw = std::atan2(forward.x, forward.z) * 57.2957795f;
+          b1TourPitch = std::atan2(-forward.y, std::hypot(forward.x, forward.z)) * 57.2957795f;
+        }
         if (a(1) == "player.start" && playerUi && playerUi->transition > 0) { s.cut = playerUi->transitionDuration; }
         run.wait = s.cut;
         break;
@@ -3145,6 +3155,7 @@ void BabyDollApplication::PresentScenarioCamera() {
     monsterObject->GetComponent<TransformComponent>()->SetScale({1, 1, 1});
   if (s.cut > 0 || (s.moving && s.moveID == "radio.target")) {
     if (s.cameraID == "player.start" && playerUi) { return; }
+    if (s.cameraID == "b1.power.tour") { PresentB1Tour(); return; }
     auto *item = s.Find(s.cameraID);
     if (item) {
       auto p = item->transform.position;
@@ -3276,6 +3287,10 @@ void BabyDollApplication::PresentScenarioDeviceSounds(bool live) {
                    "device.conveyor");
   // 경보: 발전기 사용 중(발전기 소음)과 제어판 실패(벨트 경보)를 다른 경보음으로 낸다.
   const auto *alarm = s.alarmTime > 0 && !s.alarmSource.empty() ? s.Find(s.alarmSource) : nullptr;
+  const auto *entry = s.Find("TRG02_16");
+  if (entry)
+    audio.UpdateLoop("alarm_panel", entry->transform.position,
+                     live && s.Flag("b1.warehouse.alarm"), 1.f, {}, "b1.warehouse");
   const bool generatorAlarm = s.Flag("alarm.generator");
   audio.UpdateLoop(generatorAlarm ? "alarm_generator" : "alarm_panel", alarm ? alarm->transform.position : Vector3{},
                    live && alarm, 1.0f, {}, "device.alarm");

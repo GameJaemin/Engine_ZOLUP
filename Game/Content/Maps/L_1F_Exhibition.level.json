@@ -19102,6 +19102,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": ""
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
 					"field": "triggerCondition",
 					"value": "!glass.breached"
 				}, {
@@ -19110,12 +19116,6 @@
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
 					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nflag|pathtables|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nroar\nbreak|L1:lv4qmw2wxfogo\nbreak|break.table\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerEvent",
-					"value": ""
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19474,12 +19474,6 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "triggerOnce",
-					"value": true
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
 					"field": "triggerActions",
 					"value": "smashloop|radio.target|0\nbreak|radio.target\nroar\npatrol|1f.hall\nflag|chase|1"
 				}, {
@@ -19531,20 +19525,8 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
-					"field": "triggerEvent",
-					"value": "enter"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
 					"field": "triggerCondition",
 					"value": "!chasing"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerOnce",
-					"value": true
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -19614,12 +19596,6 @@
 					"component": "TriggerContentComponent",
 					"field": "triggerCondition",
 					"value": "!fired:TRG01_13"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerOnce",
-					"value": true
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20684,6 +20660,7 @@
 						"beltWidth": 240.0,
 						"beltStepOffSeconds": 0.7,
 						"beltShredderMargin": 40.0,
+						"hazardDeathSeconds": 3.0,
 						"beltUpSpeed": 190.0,
 						"monsterBeltSpeed": 300.0,
 						"monsterBeltGap": 600.0,
@@ -25690,7 +25667,6 @@
 						"rotationQuaternion": [0.0, -0.0610485, 0.0, 0.9981348],
 						"scale": [3.825, 3.825, 3.825]
 					}
-				
 				}, {
 					"type": "PropAnimationComponent",
 					"fields": {
@@ -25736,7 +25712,6 @@
 						"rotationQuaternion": [0.0, -0.0610485, 0.0, 0.9981348],
 						"scale": [3.825, 3.825, 3.825]
 					}
-				
 				}, {
 					"type": "PropAnimationComponent",
 					"fields": {

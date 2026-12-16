@@ -486,6 +486,12 @@ private:
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();
+	void UpdateB1Lighting();
+	void PresentB1Tour();
+	int b1LightPhase = -1;
+	float b1TourDuration = 0;
+	Vector3 b1TourStart{};
+	float b1TourYaw = 0, b1TourPitch = 0;
 	/** 발전기 가동·벨트·경보 반복음을 장치 역할로 찾아 켜고 끈다(층 공통). */
 	void PresentScenarioDeviceSounds(bool live);
 	/** 작동 조건에 카드(card1·card2)가 든 재사용 제어판은 카드를 리더기에 먼저 대야 열린다.
