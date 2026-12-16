@@ -19625,7 +19625,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "patrol|shop.west,shop.east"
+					"value": "flag|pathtables|0\nbreak|L1:nkdmkvfuzi481\nbreak|L1:lvkibj3j4wj99\npatrol|shop.west,shop.east"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",

@@ -176,6 +176,7 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
     s.runs.push_back(
         {item.designID, LevelDesign::Split(item.triggerActions, '\n')});
     s.runs.back().origin = item.designID;
+    Log::Write(LogLevel::Info, "LevelScenario", "run " + item.designID + " (" + event + " " + target + ")");
   }
 }
 bool BabyDollApplication::InitializeScenario() {
@@ -1789,6 +1790,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       }
       if (hit)
+        Log::Write(LogLevel::Info, "LevelScenario", "pathtable break " + hit->item.designID);
+      if (hit)
         s.runs.push_back({"pathtable",
                           {"break|" + hit->item.designID,
                            "pathresume|" + std::to_string(goal.x) + "|" + std::to_string(goal.y) + "|" + std::to_string(goal.z)}});
@@ -2010,6 +2013,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // cracks it), and the table breaks as the second blow lands. The
         // steps run as attack| / wait| / break|<id>|now right after this line.
         auto *tb = a(2) != "now" ? ScenarioBinding(a(1)) : nullptr;
+        // 이미 부서진 책상은 건너뛴다. 휴게실 진입(PATROL01_SHOP)이 소리를 따라
+        // 부수다 남은 책상을 차례대로 마저 부술 때, 부순 책상에서 다시 소리가 나지 않게 한다.
+        if (tb && tb->table >= 0 && tb->destroyed)
+          continue;
         std::optional<Vector3> stand;
         if (tb && tb->table >= 0 && !tb->destroyed && s.visible &&
             config.FloorAt(tb->item.transform.position.y) == config.FloorAt(brain->GetPosition().y)) {
@@ -2682,6 +2689,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           s.runs.push_back({script->designID,
                             LevelDesign::Split(script->triggerActions, '\n')});
           s.runs.back().origin = item.designID; // the volume stepped into
+          Log::Write(LogLevel::Info, "LevelScenario", "run " + script->designID + " (enter " + item.designID + ")");
         }
       }
       if (inside)

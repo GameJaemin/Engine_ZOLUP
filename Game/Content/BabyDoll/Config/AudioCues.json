@@ -1234,7 +1234,7 @@
     "pitchMax": 1,
     "spatial": false,
     "minDistanceCm": 200,
-    "bus": "player",
+    "bus": "threat",
     "priority": 2,
     "maxInstances": 1,
     "looping": true
