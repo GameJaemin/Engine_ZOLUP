@@ -21,12 +21,12 @@
 
 namespace
 {
-	/** time 이하인 마지막 키의 값으로 owner를 켜거나 끈다. 첫 키보다 앞이면 바꾸지 않는다. */
-	void ApplyActiveKeys(const std::vector<SequenceActiveKey>& keys, float time, GameObject& owner)
+	/** time 이하인 마지막 키의 값을 준다. 첫 키보다 앞이거나 키가 없으면 비어 있다. */
+	std::optional<bool> SampleBoolKeys(const std::vector<SequenceBoolKey>& keys, float time)
 	{
-		const auto next = std::ranges::upper_bound(keys, time, {}, &SequenceActiveKey::time);
-		if (next == keys.begin()) { return; }
-		owner.SetActive(std::prev(next)->active);
+		const auto next = std::ranges::upper_bound(keys, time, {}, &SequenceBoolKey::time);
+		if (next == keys.begin()) { return std::nullopt; }
+		return std::prev(next)->value;
 	}
 
 	/** Unreal 구간 규칙으로 시퀀스 시각을 클립 시각으로 바꾼다. 반복이면 잘라 낸 범위를 돌고, 아니면 범위 끝에서 멈춘다. 거꾸로면 그 결과를 범위 안에서 뒤집는다. */
@@ -63,7 +63,8 @@ SequencePlayerComponent::SequencePlayerComponent()
 void SequencePlayerComponent::SetSequence(std::shared_ptr<const Sequence> newSequence)
 {
 	if (newSequence == sequence) { return; }
-	// 옛 시퀀스로 만든 객체는 새 시퀀스에서 쓰지 않는다.
+	// 재생을 멈추므로 숨김을 되돌린다. 옛 시퀀스로 만든 객체는 새 시퀀스에서 쓰지 않는다.
+	RestoreHidden();
 	DestroySpawnedObjects();
 	sequence = std::move(newSequence);
 
@@ -155,6 +156,9 @@ bool SequencePlayerComponent::Play()
 		return false;
 	}
 
+	// 재생 중에 다시 부르면 앞 재생이 숨긴 값을 원래 값으로 기억하지 않게 먼저 되돌린다.
+	RestoreHidden();
+
 	// 실수 트랙의 타입과 필드는 재생 중 바뀌지 않으므로 여기서 한 번만 찾는다.
 	const SequenceData& data = sequence->data;
 	floatFields.assign(data.bindings.size(), {});
@@ -169,6 +173,7 @@ bool SequencePlayerComponent::Play()
 		const bool overridden = slot < bindingOverrides.size() && bindingOverrides[slot].has_value();
 		if (target == nullptr && (binding.spawn.empty() || overridden)) { emptySlots += std::format("{}'{}'", emptySlots.empty() ? "" : ", ", binding.slot); }
 		else if (target != nullptr && binding.transformBlend == SequenceTransformBlend::Relative && !relativeBases[slot].has_value()) { relativeBases[slot] = target->GetTransform(); }
+		if (target != nullptr && !binding.visibleKeys.empty()) { hiddenBases.push_back({ WeakObjectPtr<TransformComponent>(target), target->GetGameObject()->IsHiddenInGameSelf() }); }
 
 		floatFields[slot].resize(binding.floats.size());
 		for (std::size_t track = 0; track < binding.floats.size(); ++track)
@@ -213,6 +218,7 @@ void SequencePlayerComponent::Stop()
 {
 	playing = false;
 	ReleaseCameraCut();
+	RestoreHidden();
 	DestroySpawnedObjects();
 }
 
@@ -237,6 +243,7 @@ void SequencePlayerComponent::BeginPlay()
 void SequencePlayerComponent::EndPlay()
 {
 	ReleaseCameraCut();
+	RestoreHidden();
 	DestroySpawnedObjects();
 	Component::EndPlay();
 }
@@ -264,7 +271,8 @@ void SequencePlayerComponent::Evaluate(float time)
 		const SequenceBinding& binding = data.bindings[slot];
 
 		// 켜고 끄기를 먼저 적용한다. 카메라 컷이 같은 프레임에 켠 카메라를 쓸 수 있게 한다.
-		ApplyActiveKeys(binding.activeKeys, time, *owner);
+		if (const std::optional<bool> active = SampleBoolKeys(binding.activeKeys, time)) { owner->SetActive(*active); }
+		if (const std::optional<bool> visible = SampleBoolKeys(binding.visibleKeys, time)) { owner->SetHiddenInGame(!*visible); }
 		if (binding.transform.has_value())
 		{
 			const Transform key = binding.transform->Sample(time);
@@ -388,6 +396,15 @@ void SequencePlayerComponent::SpawnObjects()
 		// 새 객체 기준으로 Play가 다시 채운다.
 		relativeBases[slot].reset();
 	}
+}
+
+void SequencePlayerComponent::RestoreHidden()
+{
+	for (const HiddenBase& base : hiddenBases)
+	{
+		if (TransformComponent* target = base.target.Get()) { target->GetGameObject()->SetHiddenInGame(base.hidden); }
+	}
+	hiddenBases.clear();
 }
 
 void SequencePlayerComponent::DestroySpawnedObjects()

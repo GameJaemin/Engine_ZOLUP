@@ -17,10 +17,10 @@ class Sequence;
 class TransformComponent;
 
 /**
- * 시퀀스 하나를 재생해 슬롯에 연결한 객체의 Transform, 컴포넌트 실수 필드, 켜고 끄기를 시각에 맞춰 바꾼다.
+ * 시퀀스 하나를 재생해 슬롯에 연결한 객체의 Transform, 컴포넌트 실수 필드, 켜고 끄기, 보이기를 시각에 맞춰 바꾼다.
  * 애니메이션 구간은 그 슬롯의 AnimationComponent에 구간 시각의 클립 자세를 넣는다(FindAnimationTarget).
  * 카메라 컷 구간에는 그 슬롯 객체의 CameraComponent를 World 카메라 요청으로 넣고, 구간 밖이나 Stop, EndPlay에서 뺀다.
- * 끝나거나 Stop해도 바꾼 값은 되돌리지 않는다.
+ * 끝나거나 Stop하면 보이기(숨김)만 Play 직전 값으로 되돌린다(Unreal 레벨 시퀀스 기본 RestoreState). 나머지 바꾼 값은 그대로 둔다.
  */
 class SequencePlayerComponent : public Component
 {
@@ -81,20 +81,20 @@ public:
 	 * 비어 있는 슬롯, 만들지 못한 생성 슬롯과 등록부에서 찾지 못한 실수 트랙은 경고를 남기고 건너뛴다.
 	 */
 	bool Play();
-	/** 재생을 멈추고 카메라 요청을 빼고, 생성 슬롯의 객체를 지운다. 연결한 객체의 바뀐 값은 그대로 둔다. */
+	/** 재생을 멈추고 카메라 요청을 빼고, 숨김을 되돌리고, 생성 슬롯의 객체를 지운다. 연결한 객체의 다른 바뀐 값은 그대로 둔다. */
 	void Stop();
 	/** 끝 시각의 값을 적용하고 멈춘다. 재생 전이면 Play로 준비한 뒤 적용하고, 이미 끝에서 멈춰 있으면 아무것도 하지 않는다. 컷신 건너뛰기에 쓴다. */
 	void GoToEndAndStop();
 	bool IsPlaying() const { return playing; }
 
 	void BeginPlay() override;
-	/** 재생 중이면 카메라 요청을 빼고, 생성 슬롯의 객체를 지운다. */
+	/** 재생 중이면 카메라 요청을 빼고, 숨김을 되돌리고, 생성 슬롯의 객체를 지운다. */
 	void EndPlay() override;
 	/** 재생 중이면 시각을 진행하고 값을 적용한다. 길이에 닿으면 마지막 값을 적용하고 멈춘다. */
 	void Tick(float deltaTime) override;
 
 private:
-	/** time초의 값을 연결된 객체마다 켜고 끄기, Transform, 실수 필드, 애니메이션 구간 순서로 적용한 뒤 카메라 컷을 정한다. */
+	/** time초의 값을 연결된 객체마다 켜고 끄기, 보이기, Transform, 실수 필드, 애니메이션 구간 순서로 적용한 뒤 카메라 컷을 정한다. */
 	void Evaluate(float time);
 	/** 아직 남기지 않았으면 경고를 한 번 남긴다. Play가 되돌린다. */
 	void ReportProblem(std::string_view message);
@@ -110,6 +110,8 @@ private:
 	void SpawnObjects();
 	/** 만든 객체를 모두 삭제 예정으로 표시하고 칸을 비운다. */
 	void DestroySpawnedObjects();
+	/** Play가 기억한 숨김 값으로 대상 객체를 되돌리고 목록을 비운다. 지워진 대상은 건너뛴다. */
+	void RestoreHidden();
 
 	// Play가 채운다. [슬롯][실수 트랙] 순서이며 찾지 못한 트랙은 type이 nullptr다.
 	std::vector<std::vector<ComponentFloatField>> floatFields;
@@ -121,6 +123,13 @@ private:
 	// 생성 슬롯은 객체를 새로 만들 때 비워 새 객체 기준으로 다시 채운다.
 	// 다시 Play해도 새로 채우지 않아 끝난 자리에서 한 번 더 움직이지 않는다.
 	std::vector<std::optional<Transform>> relativeBases;
+	// 보이기 키가 있는 슬롯의 대상과 Play 직전 숨김 값이다. Play가 채우고 RestoreHidden이 되돌린 뒤 비운다. 대상은 비소유다.
+	struct HiddenBase
+	{
+		WeakObjectPtr<TransformComponent> target;
+		bool hidden = false;
+	};
+	std::vector<HiddenBase> hiddenBases;
 	// Play가 채운다. cameraCuts 순서의 슬롯 번호다.
 	std::vector<std::size_t> cameraCutSlots;
 	// 지금 요청을 넣은 컷 번호다. 넣지 않았으면 NoCameraCut이다.

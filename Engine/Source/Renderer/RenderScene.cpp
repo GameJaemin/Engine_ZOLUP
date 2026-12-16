@@ -1011,7 +1011,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 		}
 
 		// 숨긴 객체는 이 레이어에서 그리지만 않는다. 계산은 그대로 해서 다른 뷰포트와 시간이 어긋나지 않는다.
-		if (view.hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
 
 		// 실패 이유는 PrepareParticleTextureProp이 남기며, 그때는 둥근 점으로 그린다.
 		Hakko::DataHub::TexPropID texturePropID = 0;
@@ -1069,7 +1069,7 @@ void RenderScene::PrepareBackground(const Vector3& backgroundColor, std::uint8_t
 	const SkyboxComponent* chosenComponent = nullptr;
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
@@ -1121,7 +1121,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
 	for (const ReflectionCaptureComponent* component : reflectionCaptureComponents)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 		if (!IsAssetUsable(cubemap)) { continue; }
 		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
@@ -1137,7 +1137,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	{
 		for (const SkyLightComponent* component : skyLightComponents)
 		{
-			if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+			if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 			if (component->GetSourceType() == SkyLightSourceType::Color)
 			{
 				// 모든 방향이 같은 색이라 반사와 확산에 같은 큐브를 쓰고, 회전은 결과에 영향이 없다.
@@ -1176,7 +1176,7 @@ void RenderScene::PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
 		if (!usesFog) { break; }
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
 
@@ -1538,7 +1538,7 @@ std::optional<Vector3> RenderScene::PrepareGlobalLight(std::uint8_t layer)
 	std::optional<Vector3> shadowDirection;
 	for (const LightComponent* lightComponent : lightComponents)
 	{
-		if (!lightComponent->IsEnabled() || !lightComponent->IsOwnerActive()) { continue; }
+		if (!lightComponent->IsEnabled() || !lightComponent->IsOwnerVisible()) { continue; }
 
 		if (const DirectionalLightComponent* component = dynamic_cast<const DirectionalLightComponent*>(lightComponent))
 		{
@@ -1781,7 +1781,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	std::vector<RenderSceneLocalLight> lights;
 	for (const LightComponent* component : lightComponents)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 
 		Vector3 position;
 		Hakko::DataHub::DataBox_RenderLight light{};
@@ -1847,7 +1847,8 @@ void RenderScene::AppendParticleFlashLights(std::vector<RenderSceneLocalLight>& 
 	for (const ParticleSystemComponent* component : particleSystemComponents)
 	{
 		const auto found = particleBuffers.find(component);
-		if (found == particleBuffers.end() || !found->second.secondsSinceLastBurst.has_value()) { continue; }
+		// 꺼진 객체는 PrepareParticleBuffers가 항목을 지웠다. 숨긴 객체의 방출기는 번쩍임 조명도 내지 않는다.
+		if (found == particleBuffers.end() || !found->second.secondsSinceLastBurst.has_value() || !component->IsOwnerVisible()) { continue; }
 
 		const ParticleSettings& settings = component->GetEffect()->settings;
 		if (settings.emitMode != ParticleEmitMode::Burst || !(settings.flashIntensity > 0.0f)) { continue; }
@@ -1913,7 +1914,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
-		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerActive()) { continue; }
+		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
 
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (!IsAssetUsable(mesh)) { continue; }

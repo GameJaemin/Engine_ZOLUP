@@ -53,6 +53,15 @@ bool GameObject::IsActiveInHierarchy() const
 	return true;
 }
 
+bool GameObject::IsVisibleInHierarchy() const
+{
+	for (const GameObject* current = this; current != nullptr; current = current->parent)
+	{
+		if (!current->isActiveSelf || current->isHiddenInGameSelf) { return false; }
+	}
+	return true;
+}
+
 bool GameObject::SetObjectID(const ObjectID& newObjectID)
 {
 	if (!newObjectID.IsValid() || objectID.IsValid()) { return false; }

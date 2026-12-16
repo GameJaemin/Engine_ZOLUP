@@ -105,6 +105,10 @@ namespace
 		{
 			rows.push_back(TrackRow{ "Active (켜고 끄기)", binding.activeKeys.front().time, binding.activeKeys.back().time });
 		}
+		if (!binding.visibleKeys.empty())
+		{
+			rows.push_back(TrackRow{ "Visible (보이기)", binding.visibleKeys.front().time, binding.visibleKeys.back().time });
+		}
 		const AnimationComponent* animation = target != nullptr ? SequencePlayerComponent::FindAnimationTarget(*target) : nullptr;
 		for (const SequenceAnimationSection& section : binding.animationSections)
 		{

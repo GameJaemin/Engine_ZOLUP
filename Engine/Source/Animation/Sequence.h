@@ -23,11 +23,11 @@ struct SequenceFloatTrack
 	FloatCurve curve;
 };
 
-/** 이 시각부터 다음 키 전까지 객체를 켜거나 끈다. */
-struct SequenceActiveKey
+/** 이 시각부터 다음 키 전까지의 참 또는 거짓 값이다. 켜고 끄기와 보이기 키가 함께 쓴다. */
+struct SequenceBoolKey
 {
 	float time = 0.0f;
-	bool active = true;
+	bool value = true;
 };
 
 /** 바인딩 객체의 AnimationComponent에 시각을 정해 줄 구간이다. */
@@ -72,8 +72,10 @@ struct SequenceBinding
 	// transform 키의 적용 방식. 파일의 transform.blend이며 없으면 Absolute다.
 	SequenceTransformBlend transformBlend = SequenceTransformBlend::Absolute;
 	std::vector<SequenceFloatTrack> floats;
-	// 시각이 엄격히 커지는 순서다. 비어 있으면 켜고 끄지 않는다.
-	std::vector<SequenceActiveKey> activeKeys;
+	// 시각이 엄격히 커지는 순서다. 값은 GameObject::SetActive에 넣는다. 비어 있으면 켜고 끄지 않는다.
+	std::vector<SequenceBoolKey> activeKeys;
+	// 시각이 엄격히 커지는 순서다. true면 보임, false면 숨김이다(GameObject::SetHiddenInGame). 비어 있으면 바꾸지 않는다.
+	std::vector<SequenceBoolKey> visibleKeys;
 	// 시작 순서이며 서로 겹치지 않는다.
 	std::vector<SequenceAnimationSection> animationSections;
 };

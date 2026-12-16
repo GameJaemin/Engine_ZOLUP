@@ -206,18 +206,18 @@ namespace
 		}
 
 		/** [[시각, true 또는 false], ...]를 읽는다. 시각은 엄격히 커져야 한다. */
-		bool ReadActiveKeys(const rapidjson::Value& list, std::string_view where, std::vector<SequenceActiveKey>& outKeys) const
+		bool ReadBoolKeys(const rapidjson::Value& list, std::string_view where, std::vector<SequenceBoolKey>& outKeys) const
 		{
 			if (!CheckNonEmptyArray(list, where)) { return false; }
 
-			std::vector<SequenceActiveKey> keys(list.Size());
+			std::vector<SequenceBoolKey> keys(list.Size());
 			for (rapidjson::SizeType index = 0; index < list.Size(); ++index)
 			{
 				const std::string keyWhere = std::format("{}[{}]", where, index);
 				const rapidjson::Value& pair = list[index];
 				if (!pair.IsArray() || pair.Size() != 2 || !pair[1].IsBool()) { return Fail(keyWhere, "must be [time, true or false]"); }
 				if (!ReadNumber(pair[0], keyWhere, keys[index].time)) { return false; }
-				keys[index].active = pair[1].GetBool();
+				keys[index].value = pair[1].GetBool();
 				if (index > 0 && !(keys[index].time > keys[index - 1].time)) { return Fail(keyWhere, "times must increase strictly"); }
 			}
 
@@ -255,10 +255,10 @@ namespace
 			return true;
 		}
 
-		/** slot과 선택 항목 spawn, transform, floats, active, animation을 읽는다. */
+		/** slot과 선택 항목 spawn, transform, floats, active, visible, animation을 읽는다. */
 		bool ReadBinding(const rapidjson::Value& object, std::string_view where, SequenceBinding& outBinding) const
 		{
-			if (!CheckMembers(object, where, { "slot", "spawn", "transform", "floats", "active", "animation" }, { "slot" })) { return false; }
+			if (!CheckMembers(object, where, { "slot", "spawn", "transform", "floats", "active", "visible", "animation" }, { "slot" })) { return false; }
 
 			SequenceBinding binding;
 			if (!ReadText(object["slot"], std::format("{}.slot", where), binding.slot)) { return false; }
@@ -293,7 +293,8 @@ namespace
 				}
 			}
 
-			if (object.HasMember("active") && !ReadActiveKeys(object["active"], std::format("{}.active", where), binding.activeKeys)) { return false; }
+			if (object.HasMember("active") && !ReadBoolKeys(object["active"], std::format("{}.active", where), binding.activeKeys)) { return false; }
+			if (object.HasMember("visible") && !ReadBoolKeys(object["visible"], std::format("{}.visible", where), binding.visibleKeys)) { return false; }
 
 			if (object.HasMember("animation"))
 			{

@@ -42,8 +42,13 @@
 #   and is reported as a warning; the engine skips that section.
 # - A SkeletalMeshActor slot whose engine model is found spawns that model.
 #   Slots without a spawn path stay bound slots that the level connects.
-# - The visibility track is not converted. Section easing is not converted and
-#   is reported when it is not zero. Any other track kind stops the conversion.
+# - A visibility track becomes "visible" keys [[time, true or false], ...] (true
+#   is shown). The value Unreal has at the playback start is the first key at 0;
+#   keys that repeat the value before them are dropped. The engine hides only the
+#   drawing and gives the hidden state back when the sequence stops, as Unreal's
+#   level sequence default (RestoreState) does. Only top-level bindings may have it.
+# - Section easing is not converted and is reported when it is not zero. Any
+#   other track kind stops the conversion.
 #
 # Settings (all optional; a wrong entry stops the conversion):
 #   "spawn":         {slot: repo path}. Spawn path for the slot; wins over the
@@ -90,7 +95,6 @@ COMPONENT_TYPES = {
     "PointLightComponent": "PointLightComponent",
     "CineCameraComponent": "CameraComponent",
 }
-SKIPPED_TRACKS = {"MovieSceneVisibilityTrack"}
 
 
 class ConvertError(Exception):
@@ -444,6 +448,30 @@ class Converter:
             raise ConvertError("%s: more than one animation track" % slot["slot"])
         slot["animation"] = sections
 
+    def visibility(self, binding, track):
+        if binding["parent"]:
+            raise ConvertError("%s: visibility track on a component binding is not supported" % binding["displayName"])
+        section = self.single_section(binding, track)
+        channels = section["channels"]
+        if len(channels) != 1:
+            raise ConvertError("%s: visibility section must have one channel, has %d" % (binding["displayName"], len(channels)))
+        channel = channels[0]
+        keys = sorted(((k["frame"], bool(k["value"])) for k in channel["keys"]), key=lambda k: k[0])
+        # Before its first key a channel holds the first key's value; without keys, its default.
+        value = keys[0][1] if keys else bool(channel["default"])
+        for frame, key_value in keys:
+            if frame <= self.start:
+                value = key_value
+        result = [[0.0, value]]
+        for frame, key_value in keys:
+            if self.start < frame <= self.end and key_value != result[-1][1]:
+                result.append([self.time(frame), key_value])
+
+        slot = self.slot_of(binding)
+        if "visible" in slot:
+            raise ConvertError("%s: more than one visibility track" % slot["slot"])
+        slot["visible"] = result
+
     # ------------------------------------------------------------ whole file
     def convert(self):
         for binding in self.dump["bindings"]:
@@ -455,8 +483,8 @@ class Converter:
                     self.float_track(binding, track)
                 elif kind == "MovieSceneSkeletalAnimationTrack":
                     self.animation(binding, track)
-                elif kind in SKIPPED_TRACKS:
-                    self.notes.append("not converted: %s %s" % (binding["displayName"], kind))
+                elif kind == "MovieSceneVisibilityTrack":
+                    self.visibility(binding, track)
                 else:
                     raise ConvertError("%s: track %s is not supported" % (binding["displayName"], kind))
 
@@ -609,6 +637,8 @@ def check(result):
         if "transform" in binding:
             curves.append(binding["transform"]["times"])
         curves += [[k[0] for k in f["keys"]] for f in binding.get("floats", [])]
+        if "visible" in binding:
+            curves.append([k[0] for k in binding["visible"]])
         for times in curves:
             if any(not b > a for a, b in zip(times, times[1:])):
                 raise ConvertError("%s: key times must increase strictly" % name)

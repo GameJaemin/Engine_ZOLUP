@@ -67,6 +67,23 @@ public:
 private:
 	bool isActiveSelf = true;
 
+	// 게임 화면 숨김
+public:
+	/** 이 객체 자신의 값이다. 조상이 숨겨져 있으면 false여도 그리지 않는다. */
+	bool IsHiddenInGameSelf() const { return isHiddenInGameSelf; }
+
+	/** 자신과 모든 조상이 켜져 있고 숨겨져 있지 않으면 true다. 그리기, 그림자, 조명 수집은 이 값으로 판단한다. */
+	bool IsVisibleInHierarchy() const;
+
+	/**
+	 * 자신의 값만 바꾼다. 숨기면 자신과 자손을 그리지 않지만 갱신, 입력, 물리, 소리는 그대로 돈다.
+	 * 저장하지 않는 실행 중 값이며 처음 값은 false다.
+	 */
+	void SetHiddenInGame(bool hidden) { isHiddenInGameSelf = hidden; }
+
+private:
+	bool isHiddenInGameSelf = false;
+
 	// 식별자
 public:
 	/** 등록 전에는 무효 ID다. World에 등록된 뒤에는 바뀌지 않는다. */
