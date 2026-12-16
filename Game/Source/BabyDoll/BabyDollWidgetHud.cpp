@@ -56,7 +56,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                         {-SafeSide - BabyDoll::HeartMonitorHud::Width,
                          -SafeBottom - BabyDoll::HeartMonitorHud::Height},
                         config.heartRest, config.heartAudible,
-                        config.heartMaximum);
+                        config.heartMaximum, legacyHudUi);
   const int next = player->GetNextFoot();
   const bool footHint = !playerUi || playerUi->footHint;
   const bool wasd = soloControls && freeMove && !OnlineActive();
@@ -104,7 +104,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     h.lastCard = cardID;
   }
   const bool card = cardID != 0;
-  std::string cardIcon = KeycardImage();
+  std::string cardIcon = KeycardImage(legacyHudUi);
   for (const auto &v : contentScene->gameplay)
     if (card && !v.item.inventoryIcon.empty() &&
         (cardRole.empty() ? v.item.keyID == cardID : v.item.role == cardRole)) {

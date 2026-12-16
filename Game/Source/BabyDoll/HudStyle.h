@@ -51,6 +51,21 @@ inline constexpr float RadioNearSize = 32, RadioFarSize = 18, RadioNear = 200,
                        RadioFar = 1000, RadioWrapWidth = 460, RadioLineSpacing = 1.34f,
                        RadioStroke = 2, RadioLift = 60, RadioHeldLift = 150;
 inline const Vector3 RadioTextColor{1, 1, 1}, RadioStrokeColor{0, 0, 0};
+// 심박 표시 아트(UI/DesignStudies_20261213 WBP_PhotoZone_Threat_Study 시안, 위험 상태 한 장).
+// 판 왼쪽 위 기준 위치(px). 아트가 바뀌면 여기를 손으로 고친다.
+// - HeartNumber*: BPM 숫자(Barlow 54) 왼쪽 위, HeartUnit*: "BPM"(Barlow 22) 왼쪽 위.
+// - HeartDanger*: ⚠ 아이콘 왼쪽 위와 크기. heartAudible(주황 기준 BPM)을 넘으면 보인다(시안에 기준 없음).
+// - HeartWave*: 심전도 칸 왼쪽 위·크기. 시안은 그림 한 장이지만 박동·색을 보이려고 코드로 그린다.
+//   HeartWaveBaseline: 칸 위에서 바탕선까지, HeartWaveAmplitude: 솟음(+1) 높이, HeartWaveOutline: 검은 테두리 두께.
+inline constexpr float HeartNumberX = 16, HeartNumberY = 15, HeartNumberSize = 54,
+                       HeartUnitX = 16, HeartUnitY = 66, HeartUnitSize = 22,
+                       HeartDangerX = 61, HeartDangerY = 69, HeartDangerW = 18, HeartDangerH = 16,
+                       HeartWaveX = 134, HeartWaveY = 31, HeartWaveW = 130, HeartWaveH = 44,
+                       HeartWaveBaseline = 22, HeartWaveAmplitude = 16, HeartWaveStroke = 2,
+                       HeartWaveOutline = 1;
+inline const Vector3 HeartUnitColor{0.814847f, 0.775822f, 0.679542f}, HeartOutlineColor{0, 0, 0};
+const char *HeartPlateImage();
+const char *HeartDangerImage();
 // 안전 영역: 좌우·아래 64, 위 48 (5장).
 inline constexpr float SafeSide = 64, SafeTop = 48, SafeBottom = 64;
 inline const Vector3 P1{.30f, .83f, .92f}, P2{.95f, .40f, .63f},
@@ -64,7 +79,8 @@ const char *TitleShade();
 const char *SliderTrack();
 const char *SliderHandle();
 const char *MistakeImage(int foot);
-const char *KeycardImage();
+// 카드키 칸 그림. legacy면 개발자 도구 '옛 HUD 화면'용 옛 그림.
+const char *KeycardImage(bool legacy = false);
 // 숨는 책상 아래에서 화면 외곽을 어둡게 하는 그라데이션(흰색+알파, 검정으로 칠해 쓴다).
 const char *HideVignetteImage();
 const char *InteractDotImage();

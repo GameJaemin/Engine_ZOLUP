@@ -16,7 +16,7 @@
 | 원본 폴더 | `Game/Content/BabyDoll/UI/InGameReview/` |
 | 가져온 커밋 | c5acbd9 (원본은 옛 `texture` 표기, 우리 파일은 `sprite` 표기). 키캡 플랫 디자인은 db13b8b(2026-12-16)에서 다시 옮김: 키캡 그림 12장, 키 글자 크기·위치·색 |
 | 바뀐 값 보기 | `git diff db13b8b -- Game/Content/BabyDoll/UI/InGameReview Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215` |
-| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장 + `NearbyDot`을 같은 이름으로 복사. 숨기 키캡 2장은 아래 상호작용 절. 마우스 키 그림 `Mouse_Left_Dark`·`_Light`, `Mouse_Right_Dark`·`_Light` 4장은 `KeyMapping_Flat_20261216/Textures/Mouse/`에서 같은 이름으로 복사(db13b8b)) |
+| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장 + `NearbyDot`을 같은 이름으로 복사. 숨기 키캡 2장은 아래 상호작용 절. 마우스 키 그림 `Mouse_Left_Dark`·`_Light`, `Mouse_Right_Dark`·`_Light` 4장은 `KeyMapping_Flat_20261216/Textures/Mouse/`에서 같은 이름으로 복사(db13b8b). 카드키 칸 그림 `CardKey_LV01`은 12-14 시안 `DesignStudies_20261213/Textures/`에서 복사(776c4d6, 코드 HUD `HudStyle::KeycardImage`, 칸 150×150 안 112px. 시안의 칸 판 `Inventory_Slot_124x104`는 UI 기획서 v2 150 칸과 크기가 달라 안 씀). 심박 판 `Heart_Plate_Danger_280x110`·⚠ `Danger_Icon_18x16`도 같은 시안에서 복사(코드 HUD `HeartMonitorHud`, 자리 값은 `HudStyle`의 `Heart*` 상수 = 시안 `WBP_PhotoZone_Threat_Study` 값. 시안의 심전도 그림 `ECG_Danger_130x44`는 박동·색을 못 보여 안 쓰고 같은 자리에 코드로 그림)) |
 | 글꼴 | 키 글자: `WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf` · 이름표·한글 키: 공용 `Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf` (둘 다 원본 `InGameReview/Fonts/`와 같은 파일) |
 
 ## WBP_FootTurn
