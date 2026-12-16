@@ -1,0 +1,50 @@
+{
+  "design": [
+    1920,
+    1080
+  ],
+  "widget": "WarningLamp",
+  "rect": [
+    1248,
+    300,
+    360,
+    360
+  ],
+  "texture": "Flipbooks/Siren_6x4.png",
+  "frames": 24,
+  "columns": 6,
+  "rows": 4,
+  "cell": [
+    360,
+    360
+  ],
+  "order": "row-major",
+  "fps": 24,
+  "loop": true,
+  "audio": "Audio/Generator_Siren_Loop.wav",
+  "sampleRate": 48000,
+  "channels": 1,
+  "seconds": 1,
+  "stop": [
+    "Complete",
+    "Close"
+  ],
+  "rectByLayout": {
+    "A": [
+      1248,
+      300,
+      360,
+      360
+    ],
+    "B": [
+      1160,
+      415,
+      360,
+      360
+    ]
+  },
+  "lampCenter": [
+    1428,
+    480
+  ]
+}

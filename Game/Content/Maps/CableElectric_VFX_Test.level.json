@@ -151,13 +151,45 @@
 		}, {
 			"id": "7f622016-5c35-4ea6-b6c9-949f6998df04",
 			"name": "Cable Electric with Traveling Sparks",
-			"active": false,
 			"prefab": "Game/Content/VFX/CableElectric/CableElectricWithTravelingSparks.prefab.json",
 			"transform": {
 				"position": [0.0, 135.0, 35.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
-			}
+			},
+			"overrides": [{
+					"target": "f0ef35d9-aba4-404d-8bf2-5c925a955485",
+					"targetName": "Arc",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableArc.particle.json"
+					}
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableTailArc.particle.json"
+					}
+				}, {
+					"target": "09f74c05-386a-5071-8921-9d41181f2780",
+					"targetName": "Long Tail Arc",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableLongTailArc.particle.json"
+					}
+				}, {
+					"target": "0e6fc5f1-ee1d-4d36-8bdf-e79fea0a10ec",
+					"targetName": "Scattered Sparks",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/ScatteredSparks.particle.json"
+					}
+				}]
 		}, {
 			"id": "b2e9a07a-6040-4b12-a819-86ca5efec988",
 			"name": "Bulb Spark Bounce Floor",
@@ -208,7 +240,7 @@
 					"component": "ParticleSystemComponent",
 					"field": "effect",
 					"value": {
-						"path": "Game/Content/VFX/Sparks/BulbSpark.particle.json"
+						"path": "Game/Content/VFX/CableElectric/Test/BulbSparkLoop.particle.json"
 					}
 				}, {
 					"target": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
