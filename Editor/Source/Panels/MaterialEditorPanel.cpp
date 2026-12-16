@@ -2,12 +2,16 @@
 
 #include "AssetManager.h"
 #include "AssetPreviewViewport.h"
+#include "AssetReference.h"
 #include "Component/StaticMeshComponent.h"
+#include "Component/TransformComponent.h"
 #include "Core/Log.h"
+#include "Core/Math/AABB.h"
 #include "Core/Math/Transform.h"
 #include "EditorAssetPicker.h"
 #include "FieldEditor.h"
 #include "GameObject.h"
+#include "Mesh/StaticMesh.h"
 #include "Renderer/FurMaterialFields.h"
 #include "Paths.h"
 #include "Renderer/Material.h"
@@ -19,6 +23,7 @@
 #include <imgui.h>
 
 #include <cfloat>
+#include <cstddef>
 #include <filesystem>
 #include <string_view>
 #include <utility>
@@ -27,12 +32,22 @@
 namespace
 {
 	constexpr const char* WindowName = "Material Editor";
-	// 반지름 50cm이고 원점이 중심인 구다. 첫 메시의 슬롯 0에 연 재질을 씌운다.
+	// 반지름 50cm이고 원점이 중심인 구다. 고른 메시가 없을 때 이 파일의 첫 메시를 쓴다.
 	constexpr const char* PreviewSpherePath = "Engine/Content/EditorMeshes/Sphere.gltf";
 
-	/** 미리보기 구 메시다. 캐시에 있으면 다시 읽지 않는다. 없으면 경고를 남기고 nullptr이다(읽지 못한 이유는 LoadModel이 남김). */
-	std::shared_ptr<const StaticMesh> LoadPreviewSphere()
+	/**
+	 * path("모델경로|하위이름")의 메시다. 비었거나 찾지 못하면(이유는 LoadStaticMesh가 남김) 기본 구다.
+	 * 구도 없으면 경고를 남기고 nullptr이다(읽지 못한 이유는 LoadModel이 남김). 캐시에 있으면 다시 읽지 않는다.
+	 */
+	std::shared_ptr<const StaticMesh> LoadPreviewMesh(const std::string& path)
 	{
+		if (!path.empty())
+		{
+			std::shared_ptr<const StaticMesh> mesh = AssetManager::Get().LoadStaticMesh(path);
+			if (mesh != nullptr) { return mesh; }
+			Log::Write(LogLevel::Warning, "Editor", "Material preview uses the sphere because the mesh is not available: " + path);
+		}
+
 		const std::shared_ptr<const Model> model = AssetManager::Get().LoadModel(PreviewSpherePath);
 		if (model == nullptr || model->meshes.empty())
 		{
@@ -149,6 +164,19 @@ void MaterialEditorPanel::Draw()
 
 	DrawAssetPreviewPane(previewScene, *previewViewport);
 	ImGui::BeginChild("Properties");
+
+	// 버튼에는 지금 보이는 메시를 보인다. "없음"을 고르면 기본 구로 돌아간다.
+	ImGui::TextUnformatted("미리보기 메시");
+	ImGui::SameLine();
+	AssetReference shownMesh(previewMesh != nullptr ? previewMesh->GetStaticMesh() : std::shared_ptr<const StaticMesh>());
+	ImGui::PushID("PreviewMesh");
+	if (PickAsset(shownMesh))
+	{
+		previewMeshPath = shownMesh.GetAsset() != nullptr ? shownMesh.GetAsset()->GetPath() : std::string();
+		ShowInPreview();
+	}
+	ImGui::PopID();
+	ImGui::Separator();
 
 	// 칸 이름, 지금 텍스처, 재질 파일 항목이다.
 	struct TextureSlot
@@ -275,33 +303,46 @@ void MaterialEditorPanel::Draw()
 void MaterialEditorPanel::ShowInPreview()
 {
 	// 리임포트로 캐시가 바뀐 뒤에도 새 메시를 받도록 부를 때마다 찾는다.
-	std::shared_ptr<const StaticMesh> sphereMesh = LoadPreviewSphere();
+	std::shared_ptr<const StaticMesh> mesh = LoadPreviewMesh(previewMeshPath);
+	// 처음 놓을 때와 메시가 바뀔 때만 위치와 카메라 거리를 맞춘다. 같은 메시로 다른 재질을 열면 사용자가 맞춘 거리를 유지한다.
+	const bool isMeshChanged = previewMesh == nullptr || previewMesh->GetStaticMesh() != mesh;
+	const AABB bounds = isMeshChanged && mesh != nullptr ? mesh->CalculateLocalBounds() : AABB{};
+	// 슬롯이 여러 개인 메시도 모든 부분을 연 재질로 그린다. 목록을 통째로 바꾸므로 이전 메시의 슬롯 덮어쓰기가 남지 않는다.
+	const std::size_t slotCount = mesh != nullptr ? mesh->GetMaterialSlotCount() : 1;
+	std::vector<std::shared_ptr<const Material>> materials(slotCount, material);
 	if (previewMesh != nullptr)
 	{
-		previewMesh->SetStaticMesh(std::move(sphereMesh));
+		previewMesh->SetStaticMesh(std::move(mesh));
 		// 잘못된 값이면 덮어쓰기가 풀리고 메시 자신의 재질로 그린다.
-		if (!previewMesh->SetMaterial(0, material))
+		if (!previewMesh->SetMaterials(std::move(materials)))
 		{
 			Log::Write(LogLevel::Warning, "Editor", "Material preview could not use the values of " + material->GetPath());
 		}
-		return;
 	}
-
-	World* world = previewScene.GetWorld();
-	if (world == nullptr) { return; }
-	previewScene.AddDefaultEnvironment();
-	GameObject* sphere = world->CreateGameObject("Preview Sphere", Transform{});
-	if (sphere == nullptr) { return; }
-
-	// 값은 붙이기 전에 채운다(GameObject::AddComponent 계약).
-	std::unique_ptr<StaticMeshComponent> component = std::make_unique<StaticMeshComponent>();
-	component->SetStaticMesh(std::move(sphereMesh));
-	if (!component->SetMaterial(0, material))
+	else
 	{
-		Log::Write(LogLevel::Warning, "Editor", "Material preview could not use the values of " + material->GetPath());
+		World* world = previewScene.GetWorld();
+		if (world == nullptr) { return; }
+		previewScene.AddDefaultEnvironment();
+		GameObject* previewObject = world->CreateGameObject("Preview Mesh", Transform{});
+		if (previewObject == nullptr) { return; }
+
+		// 값은 붙이기 전에 채운다(GameObject::AddComponent 계약).
+		std::unique_ptr<StaticMeshComponent> component = std::make_unique<StaticMeshComponent>();
+		component->SetStaticMesh(std::move(mesh));
+		if (!component->SetMaterials(std::move(materials)))
+		{
+			Log::Write(LogLevel::Warning, "Editor", "Material preview could not use the values of " + material->GetPath());
+		}
+		previewMesh = component.get();
+		previewObject->AddComponent(std::move(component));
 	}
-	previewMesh = component.get();
-	sphere->AddComponent(std::move(component));
+
+	if (!isMeshChanged) { return; }
+	// 경계 상자 가운데가 원점에 오도록 객체를 옮긴다. 카메라는 늘 원점을 보므로 메시 가운데를 중심으로 돈다.
+	TransformComponent* transform = previewMesh->GetGameObject()->GetComponent<TransformComponent>();
+	transform->SetPosition(bounds.GetCenter() * -1.0f);
+	previewViewport->FrameBounds(bounds);
 }
 
 const std::optional<std::string>& MaterialEditorPanel::GetCachedBasePath()

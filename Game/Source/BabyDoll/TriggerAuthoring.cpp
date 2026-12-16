@@ -47,6 +47,8 @@ auto TriggerAuthoring::EventName(const std::string &event) -> std::string {
     return "게임 신호를 받았을 때";
   if (event == "restart")
     return "체크포인트에서 다시 시작할 때";
+  if (event == "mistake")
+    return "영역 안에서 플레이어가 발실수했을 때";
   return "사용자 정의 이벤트: " + event;
 }
 
@@ -192,6 +194,8 @@ auto PrototypeTriggerVolumeComponent::Conditions() const -> std::vector<std::str
         text = "플레이어가 " + NameFor(token.substr(13)) + " 안에 있음";
       else if (token.starts_with("shutterClosed:"))
         text = NameFor(token.substr(14)) + " 셔터가 닫힘";
+      else if (token.starts_with("doorOpen:"))
+        text = NameFor(token.substr(9)) + " 문이 열려 있음";
       else
         text = TriggerAuthoring::FlagName(token);
       out.push_back((no ? "아님: " : "필요: ") + text);
@@ -214,6 +218,7 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
         {"objective", "목표 안내 변경"},
         {"say", "자막 표시"},
         {"radiosay", "라디오 자막 (라디오 위 타이핑)"},
+        {"lightoff", "조명 끄기 (오브젝트 ID, 쉼표로 여러 개, 0이면 켜기)"},
         {"skylight", "스카이라이트(HDRI) 세기 변경"},
         {"fog", "포그 밀도 변경"},
         {"noise", "소음 발생"},

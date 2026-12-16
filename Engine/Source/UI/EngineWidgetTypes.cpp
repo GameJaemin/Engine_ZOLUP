@@ -58,6 +58,8 @@ namespace
 		if (!registry.AddField<ImageWidget>("imageSize", &ImageWidget::GetImageSize, &ImageWidget::SetImageSize, { .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 		if (!registry.AddField<ImageWidget>("color", &ImageWidget::GetColor, &ImageWidget::SetColor, { .isColor = true })) { return false; }
 		if (!registry.AddField<ImageWidget>("alpha", &ImageWidget::GetAlpha, &ImageWidget::SetAlpha, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
+		// 모두 0이면 9-slice를 쓰지 않는다. 단위는 스프라이트 텍스처 픽셀이다.
+		if (!registry.AddField<ImageWidget>("sliceMargin", &ImageWidget::GetSliceMargin, &ImageWidget::SetSliceMargin, { .displayName = "Slice Margin (left, top, right, bottom)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 
 		if (registry.Register<TextBlock, Widget>("TextBlock") == nullptr) { return false; }
 		if (!registry.AddField<TextBlock>("text", &TextBlock::GetText, &TextBlock::SetText)) { return false; }

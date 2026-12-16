@@ -10,6 +10,8 @@
 PlayerUi::PlayerUi() {
   levelFadeShade = levelFade.AddImage();
   levelFadeText = levelFade.AddText(20);
+  deathTitle = levelFade.AddText(72, true);
+  deathText = levelFade.AddText(24);
   shade = hud.AddImage();
   title = hud.AddText(108, true);
   notice = hud.AddText(20);

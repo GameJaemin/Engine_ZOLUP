@@ -444,11 +444,14 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<ExponentialHeightFogComponent>("maxOpacity", &ExponentialHeightFogComponent::GetMaxOpacity, &ExponentialHeightFogComponent::SetMaxOpacity, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 
 	if (registry.Register<ParticleSystemComponent, Component>("ParticleSystemComponent", { .description = "객체 위치에서 파티클을 뿜는다. 불꽃, 먼지처럼 계속 나오는 효과나 스파크처럼 간격마다 터지는 효과에 쓴다." }) == nullptr) { return false; }
-	if (!registry.AddField<ParticleSystemComponent>("emitting", &ParticleSystemComponent::IsEmitting, &ParticleSystemComponent::SetEmitting)) { return false; }
+	if (!registry.AddField<ParticleSystemComponent>("autoActivate", &ParticleSystemComponent::GetAutoActivate, &ParticleSystemComponent::SetAutoActivate, { .displayName = "Auto Activate" })) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("effect", &ParticleSystemComponent::GetEffect, &ParticleSystemComponent::SetEffect)) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("burstSource", &ParticleSystemComponent::GetBurstSource, &ParticleSystemComponent::SetBurstSource)) { return false; }
 	// Burst 입자의 출발점 목록이다. 칸을 늘린 뒤 Hierarchy의 객체를 끌어 놓아 채운다.
 	if (!registry.AddField<ParticleSystemComponent>("burstPoints", &ParticleSystemComponent::GetBurstPoints, &ParticleSystemComponent::SetBurstPoints, { .canResize = true })) { return false; }
+	if (!registry.AddField<ParticleSystemComponent>("floorBouncePlane", &ParticleSystemComponent::GetFloorBouncePlane, &ParticleSystemComponent::SetFloorBouncePlane, { .displayName = "Floor Bounce Plane" })) { return false; }
+	if (!registry.AddField<ParticleSystemComponent>("floorBounceRestitution", &ParticleSystemComponent::GetFloorBounceRestitution, &ParticleSystemComponent::SetFloorBounceRestitution, { .displayName = "Floor Bounce Restitution", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
+	if (!registry.AddField<ParticleSystemComponent>("floorBounceFriction", &ParticleSystemComponent::GetFloorBounceFriction, &ParticleSystemComponent::SetFloorBounceFriction, { .displayName = "Floor Bounce Friction (1/s)", .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX })) { return false; }
 	if (!registry.AddField<ParticleSystemComponent>("playAudioOnBurst", &ParticleSystemComponent::GetPlayAudioOnBurst, &ParticleSystemComponent::SetPlayAudioOnBurst, { .displayName = "Play Audio on Burst" })) { return false; }
 
 	if (registry.Register<AnimationComponent, Component>("AnimationComponent", { .description = "클립 하나를 재생해 노드 객체의 Transform을 움직인다. 붙이기만 해서는 재생되지 않는다." }) == nullptr) { return false; }

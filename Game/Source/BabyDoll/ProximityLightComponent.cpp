@@ -274,7 +274,7 @@ bool ProximityLightComponent::BindSpark()
 		self->AddComponent(std::move(added));
 		emitter->SetEffect(std::move(effect));
 	}
-	emitter->SetEmitting(false);
+	emitter->Deactivate();
 	spark = emitter->GetGameObject()->GetObjectID();
 	sparkLit = true;
 	return true;
@@ -296,7 +296,11 @@ void ProximityLightComponent::ApplyOutput()
 		sparkLit = lit;
 		if (GameObject* object = GetGameObject()->GetWorld().FindGameObject(spark))
 		{
-			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>()) { emitter->SetEmitting(fire); }
+			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>())
+			{
+				if (fire) { emitter->Activate(); }
+				else { emitter->Deactivate(); }
+			}
 		}
 	}
 	if (visualMeshes.empty()) { return; }
@@ -347,13 +351,13 @@ void ProximityLightComponent::Step(const Vector3& monster, float deltaTime, bool
 	{
 		BeginDrive();
 		elapsed += deltaTime;
-		// 스티치가 범위 안에 있는 동안 계속 깜빡인다(꺼진 채로 남지 않는다). 시나리오로 꺼진 조명도 스티치 곁에서는 깜빡인다.
+		// 스티치가 범위 안에 있는 동안 계속 깜빡인다(꺼진 채로 남지 않는다). 시나리오 lightoff로 꺼진 조명은 enabled=false로 와서 여기 오지 않는다.
 		dark = false;
 		outputIntensity = FlickerIntensityAt(elapsed);
 	}
 	else if (darkWhenIdle)
 	{
-		// 시나리오로 꺼진 조명: 스티치가 없으면 꺼진 채로 둔다.
+		// 시나리오로 꺼진 조명(lightoff): 꺼진 채로 둔다.
 		BeginDrive();
 		elapsed = 0.0f;
 		dark = true;

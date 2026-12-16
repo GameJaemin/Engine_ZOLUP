@@ -1,0 +1,6 @@
+{
+  "baseColorTexture": "Game/Content/BabyDoll/B1F/Props/ScreenVideo/TvOn_Flipbook.png",
+  "roughness": 0,
+  "metallic": 0,
+  "pixelShader": "Game/Content/BabyDoll/Shaders/ScreenVideo_TvOn_PS.hlsl"
+}

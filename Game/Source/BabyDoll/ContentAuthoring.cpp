@@ -56,6 +56,7 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"beltWidth", "벨트 / 하행 벨트 폭 cm (옆으로 움직이는 범위)", 240.0f, 1, 2000},
       {"beltStepOffSeconds", "벨트 / 옆으로 내려서는 데 걸리는 초", 0.7f, .1f, 5},
       {"beltShredderMargin", "벨트 / 벨트 끝(파쇄기) 몇 cm 앞에서 사망", 40.0f, 0, 2000},
+      {"hazardDeathSeconds", "벨트 / 파쇄기 사망 화면 전체 초 (암전 + 사망 표시 뒤 체크포인트)", 3.0f, 1.0f, 10},
       {"beltUpSpeed", "벨트 / 상행 속도", 190.0f, .001f, 10000},
       {"monsterBeltSpeed", "벨트 / 적 이동 속도", 300.0f, .001f, 10000},
       {"monsterBeltGap", "벨트 / 상행 중 적이 플레이어 뒤에 두는 최소 거리 cm", 600.0f, 0, 10000},

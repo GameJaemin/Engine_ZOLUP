@@ -15,7 +15,7 @@ class StaticMeshComponent;
 /**
  * Content Browser에서 연 재질 파일(.material.json) 하나의 Base, 셰이딩 모델, 텍스처 칸과 털 값을 고치는 창이다.
  * 고르면 파일에 바로 쓰고 같은 재질 객체에 다시 읽으므로 Undo가 없다. 털 값만 드래그가 끝날 때까지 창이 사본으로 들고 있다.
- * 왼쪽 칸에는 연 재질을 씌운 구를 미리보기로 보여 준다.
+ * 왼쪽 칸에는 연 재질을 씌운 미리보기 메시(기본은 구)를 보여 준다.
  */
 class MaterialEditorPanel
 {
@@ -39,14 +39,17 @@ private:
 	/** Base 칸에 쓸 base 경로다. 파일을 처음 볼 때만 읽고, 읽지 못하면(이유는 읽는 함수가 남김) base가 없는 것으로 기억한다. */
 	const std::optional<std::string>& GetCachedBasePath();
 
-	/** 미리보기 구에 연 재질을 씌운다. 처음 부를 때 하늘, 조명, 구를 놓는다. Open과 ReopenAfterAssetReload가 부른다. */
+	/** 미리보기 메시를 previewMeshPath로 다시 찾고 모든 슬롯에 연 재질을 씌운다. 처음 부를 때 하늘, 조명, 메시를 놓는다. */
 	void ShowInPreview();
 
 	PreviewScene previewScene;
 	// previewScene이 엔진에 넘긴 뷰포트다. Engine이 소유한다.
 	AssetPreviewViewport* previewViewport = nullptr;
-	// 미리보기 World의 구가 소유한다. 처음 ShowInPreview 전에는 nullptr이다.
+	// 미리보기 World의 메시 객체가 소유한다. 처음 ShowInPreview 전에는 nullptr이다.
 	StaticMeshComponent* previewMesh = nullptr;
+	// 미리보기에 쓸 메시의 "모델경로|하위이름" 경로다. 비어 있으면 기본 구다.
+	// 다른 재질을 열어도 유지하고, 에디터를 다시 켜면 구로 돌아간다(저장하지 않음).
+	std::string previewMeshPath;
 
 	// 연 재질이다. 파일을 고치면 ReloadMaterialFile이 이 객체의 값을 바꾼다. nullptr면 창이 닫힌 상태다.
 	std::shared_ptr<const Material> material;
