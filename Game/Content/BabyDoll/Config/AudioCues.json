@@ -25,7 +25,13 @@
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_03.wav",
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_04.wav",
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_05.wav",
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_06.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_06.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C01.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C03.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C04.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C05.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C06.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.95,
@@ -45,7 +51,13 @@
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_03_wall.wav",
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_04_wall.wav",
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_05_wall.wav",
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_06_wall.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_06_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C01_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C02_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C03_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C04_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C05_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_01_Patrol_Step_C06_wall.wav"
     ]
   },
   "monster_strain": {
@@ -77,7 +89,8 @@
   },
   "monster_alert": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_06.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A04.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -92,15 +105,18 @@
     "heightCm": 200,
     "maxDistanceCm": 3200,
     "muffledFiles": [
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_06_wall.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A02_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A04_wall.wav"
     ],
     "cooldownSeconds": 4
   },
   "roar": {
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_03.wav",
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_05.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_05.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A04.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A06.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -117,14 +133,18 @@
     "minGain": 0.2,
     "muffledFiles": [
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_01_wall.wav",
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_03_wall.wav",
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_05_wall.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_05_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A02_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A04_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A06_wall.wav"
     ],
     "cooldownSeconds": 0.8
   },
   "caught": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_06_Catch_Full_02.wav"
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_06_Catch_Full_02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_06_Catch_Full_03.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_06_Catch_Full_04.wav"
     ],
     "volumeMin": 0.9,
     "volumeMax": 0.9,
@@ -153,7 +173,10 @@
   },
   "mistake": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_03_Fall_06.wav"
+      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_03_Fall_02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_03_Fall_04.wav",
+      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_03_Fall_06.wav",
+      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_03_Fall_A01.wav"
     ],
     "volumeMin": 0.9,
     "volumeMax": 0.95,
@@ -169,8 +192,7 @@
   "door_open": {
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_02.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_03.wav"
+      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_02.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -200,8 +222,7 @@
   },
   "door_open_slow": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_03.wav"
+      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Open_01.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -217,7 +238,6 @@
   "door_close": {
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Close_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Close_02.wav",
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_01_Door_Close_03.wav"
     ],
     "volumeMin": 0.85,
@@ -269,11 +289,12 @@
   },
   "glass_step": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_03.wav",
       "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_05.wav",
       "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_07.wav",
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_08.wav"
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_08.wav",
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_A01.wav",
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_A02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_03_GlassShard_A03.wav"
     ],
     "volumeMin": 0.9,
     "volumeMax": 1,
@@ -301,8 +322,8 @@
   },
   "radio_break": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_BreakOff_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_BreakOff_02.wav"
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_BreakOff_02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_BreakOff_B02.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -424,7 +445,8 @@
   },
   "radio_broadcast": {
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_Loop_01.wav"
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_Loop_01.wav",
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_Loop_B01.wav"
     ],
     "volumeMin": 0.7,
     "volumeMax": 0.7,
@@ -743,9 +765,8 @@
     "minDistanceCm": 200,
     "bus": "player",
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_Open_01.wav",
       "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_Open_02.wav",
-      "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_Open_03.wav"
+      "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_Open_A01.wav"
     ],
     "volumeMin": 1,
     "volumeMax": 1
@@ -775,7 +796,7 @@
     "bus": "player",
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_PageTurn_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_PageTurn_02.wav"
+      "Game/Content/BabyDoll/Audio/Final/Item/SFX_Item_03_Paper_PageTurn_A02.wav"
     ],
     "volumeMin": 1,
     "volumeMax": 1
@@ -805,10 +826,8 @@
     "minDistanceCm": 200,
     "maxDistanceCm": 2500,
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_02_Locked_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_02_Locked_02.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_02_Locked_03.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_02_Locked_04.wav"
+      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_02_Locked_04.wav",
+      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_02_Locked_A01.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -825,8 +844,7 @@
     "maxDistanceCm": 2500,
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_03_Card_Accept_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_03_Card_Accept_02.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_03_Card_Accept_03.wav"
+      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_03_Card_Accept_A02.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -843,7 +861,6 @@
     "maxDistanceCm": 2500,
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Open_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Open_02.wav",
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Open_03.wav"
     ],
     "volumeMin": 0.85,
@@ -861,8 +878,7 @@
     "maxDistanceCm": 2500,
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Close_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Close_02.wav",
-      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Close_03.wav"
+      "Game/Content/BabyDoll/Audio/Final/Door/SFX_Door_04_Cabinet_Close_A02.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.9,
@@ -893,7 +909,8 @@
     "minDistanceCm": 300,
     "maxDistanceCm": 4500,
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_Loop_01.wav"
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_Loop_01.wav",
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_01_Radio_Loop_B01.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.85
@@ -923,7 +940,7 @@
     "minDistanceCm": 300,
     "maxDistanceCm": 4000,
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_02_Elevator_Arrive_02.wav"
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_02_Elevator_Arrive_A01.wav"
     ],
     "volumeMin": 0.9,
     "volumeMax": 0.9
@@ -1037,10 +1054,8 @@
     "minDistanceCm": 200,
     "maxDistanceCm": 1200,
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_01.wav",
-      "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_02.wav",
-      "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_03.wav",
-      "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_04.wav"
+      "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_04.wav",
+      "Game/Content/BabyDoll/Audio/Final/Ambience/SFX_Amb_04_Spark_04_Fix.wav"
     ],
     "volumeMin": 0.85,
     "volumeMax": 0.95
@@ -1203,9 +1218,244 @@
     "bus": "player",
     "minDistanceCm": 200,
     "files": [
-      "Game/Content/BabyDoll/Audio/Final/UI/SFX_UI_03_Checkpoint_Restart_01.wav"
+      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_07_Respawn_01.wav"
     ],
     "volumeMin": 0.8,
     "volumeMax": 0.8
+  },
+  "chase_stinger": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Player/SFX_Player_06_ChaseStinger_01.wav"
+    ],
+    "volumeMin": 0.7,
+    "volumeMax": 0.7,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 100,
+    "bus": "music",
+    "priority": 6,
+    "maxInstances": 1,
+    "cooldownSeconds": 5
+  },
+  "generator_fail": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_01_Generator_Fail_A01.wav"
+    ],
+    "volumeMin": 0.855,
+    "volumeMax": 0.9,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 1,
+    "maxDistanceCm": 2500,
+    "cooldownSeconds": 1.5
+  },
+  "generator_start": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_01_Generator_Start_A02.wav"
+    ],
+    "volumeMin": 0.902,
+    "volumeMax": 0.95,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "impact",
+    "priority": 5,
+    "maxInstances": 1,
+    "maxDistanceCm": 3000,
+    "delaySeconds": 0.9
+  },
+  "generator_loop": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_01_Generator_Run_Loop_A03.wav"
+    ],
+    "volumeMin": 1.0,
+    "volumeMax": 1.0,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "room",
+    "priority": 2,
+    "maxInstances": 2,
+    "maxDistanceCm": 1800,
+    "looping": true
+  },
+  "fuse_spark": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_Spark_01.wav",
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_Spark_02.wav",
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_Spark_03.wav",
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_Spark_A01.wav"
+    ],
+    "volumeMin": 0.855,
+    "volumeMax": 0.9,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 1,
+    "maxDistanceCm": 1500,
+    "cooldownSeconds": 0.6
+  },
+  "fuse_insert": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_Insert_A02.wav"
+    ],
+    "volumeMin": 0.902,
+    "volumeMax": 0.95,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 1,
+    "maxDistanceCm": 1500
+  },
+  "fuse_powerup": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_02_Fuse_PowerUp_A03.wav"
+    ],
+    "volumeMin": 0.902,
+    "volumeMax": 0.95,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "world",
+    "priority": 3,
+    "maxInstances": 1,
+    "maxDistanceCm": 2500,
+    "delaySeconds": 0.3
+  },
+  "alarm_generator": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_03_Alarm_01_Loop.wav"
+    ],
+    "volumeMin": 0.75,
+    "volumeMax": 0.75,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "room",
+    "priority": 2,
+    "maxInstances": 1,
+    "maxDistanceCm": 4500,
+    "looping": true
+  },
+  "alarm_panel": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_03_Alarm_A01_Loop.wav"
+    ],
+    "volumeMin": 0.75,
+    "volumeMax": 0.75,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "room",
+    "priority": 2,
+    "maxInstances": 1,
+    "maxDistanceCm": 4500,
+    "looping": true
+  },
+  "conveyor_loop": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_04_Conveyor_01_Loop.wav",
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_04_Conveyor_A01_Loop.wav"
+    ],
+    "volumeMin": 0.9,
+    "volumeMax": 0.9,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "room",
+    "priority": 2,
+    "maxInstances": 2,
+    "maxDistanceCm": 2200,
+    "looping": true
+  },
+  "puzzle_input_l": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_05_Puzzle_Input_01_Short.wav"
+    ],
+    "volumeMin": 0.85,
+    "volumeMax": 0.85,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": false,
+    "minDistanceCm": 100,
+    "bus": "player",
+    "priority": 3,
+    "maxInstances": 2
+  },
+  "puzzle_input_r": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_05_Puzzle_Input_02_Short.wav"
+    ],
+    "volumeMin": 0.85,
+    "volumeMax": 0.85,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": false,
+    "minDistanceCm": 100,
+    "bus": "player",
+    "priority": 3,
+    "maxInstances": 2
+  },
+  "puzzle_wrong": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_05_Puzzle_Wrong_01.wav"
+    ],
+    "volumeMin": 0.9,
+    "volumeMax": 0.9,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 100,
+    "bus": "player",
+    "priority": 4,
+    "maxInstances": 1,
+    "cooldownSeconds": 0.3
+  },
+  "puzzle_complete": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_05_Puzzle_Complete_01.wav"
+    ],
+    "volumeMin": 0.95,
+    "volumeMax": 0.95,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 100,
+    "bus": "player",
+    "priority": 5,
+    "maxInstances": 1
+  },
+  "control_panel_power": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Shared/SFX_Shared_06_ControlPanel_PowerUp_01.wav"
+    ],
+    "volumeMin": 0.855,
+    "volumeMax": 0.9,
+    "pitchMin": 0.98,
+    "pitchMax": 1.02,
+    "spatial": true,
+    "minDistanceCm": 150,
+    "bus": "impact",
+    "priority": 5,
+    "maxInstances": 1,
+    "maxDistanceCm": 3000,
+    "delaySeconds": 0.9
   }
 }
