@@ -44,7 +44,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 16.0, -61.0],
+						"position": [0.0, 16.5683, -12.2],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -58,7 +58,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [54.5, 16.0, -52.8275],
+						"position": [21.8, 17.3049, -10.5655],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -72,7 +72,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [94.3968, 16.0, -30.5],
+						"position": [37.7587, 18.5692, -6.1],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -86,7 +86,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [109.0, 16.0, -0.0],
+						"position": [43.6, 20.1813, -0.0],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -100,7 +100,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [94.3968, 16.0, 30.5],
+						"position": [37.7587, 18.4099, 6.1],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -114,7 +114,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [54.5, 16.0, 52.8275],
+						"position": [21.8, 16.4852, 10.5655],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -128,7 +128,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 16.0, 61.0],
+						"position": [0.0, 12.4859, 12.2],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -142,7 +142,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-54.5, 16.0, 52.8275],
+						"position": [-21.8, 13.8045, 10.5655],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -156,7 +156,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-94.3968, 16.0, 30.5],
+						"position": [-37.7587, 17.0182, 6.1],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -170,7 +170,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-109.0, 16.0, 0.0],
+						"position": [-43.6, 19.2595, 0.0],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -184,7 +184,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-94.3968, 16.0, -30.5],
+						"position": [-37.7587, 18.6675, -6.1],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -198,7 +198,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-54.5, 16.0, -52.8275],
+						"position": [-21.8, 16.9915, -10.5655],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -270,7 +270,7 @@
 					"fields": {
 						"autoActivate": true,
 						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
+							"path": "Game/Content/VFX/CableElectric/CombinedCableArc.particle.json"
 						},
 						"burstSource": "bad5144b-87fe-4c0d-9f00-337041af79d6",
 						"burstPoints": [
@@ -521,7 +521,7 @@
 				{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 16.0, -61.0],
+						"position": [0.0, 16.5683, -12.2],
 						"rotationQuaternion": [0, 0, 0, 1],
 						"scale": [1, 1, 1]
 					}
@@ -546,7 +546,7 @@
 					"fields": {
 						"autoActivate": true,
 						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableTailArc.particle.json"
+							"path": "Game/Content/VFX/CableElectric/CombinedCableTailArc.particle.json"
 						}
 					}
 				}
@@ -586,7 +586,7 @@
 					"fields": {
 						"autoActivate": true,
 						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableLongTailArc.particle.json"
+							"path": "Game/Content/VFX/CableElectric/CombinedCableLongTailArc.particle.json"
 						},
 						"burstPoints": [
 							"47f17865-a6d9-55d9-8d5f-092afb5fe175",
@@ -663,7 +663,7 @@
 			"name": "Scattered Sparks",
 			"components": [
 				{"type": "TransformComponent", "fields": {"position": [0, 0, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1]}},
-				{"type": "ParticleSystemComponent", "fields": {"autoActivate": true, "effect": {"path": "Game/Content/VFX/TravelingCableSparks/ScatteredSparks.particle.json"}}}
+				{"type": "ParticleSystemComponent", "fields": {"autoActivate": true, "effect": {"path": "Game/Content/VFX/CableElectric/CombinedScatteredSparks.particle.json"}}}
 			]
 		}
 	]
