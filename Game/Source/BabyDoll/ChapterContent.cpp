@@ -193,6 +193,8 @@ void BabyDollApplication::UseHand(int hand)
 			}
 		}
 	}
+	// 여기까지 왔으면 누름이 받아들여졌다. 방금 그린 안내를 잠깐 눌린 키캡으로 붙잡는다(UI 기획서 v2 15장).
+	interactionPrompt.Press(gameTime);
 	if (!keepCarry)
 	{
 		if (doll) { doll->UseHand(hand); }

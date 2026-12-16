@@ -48,12 +48,15 @@ int RowAt(Vector2 p) {
 }
 } // namespace KeyBindingLayout
 bool HandleKeyBindingMenu(PlayerUi &ui, const InputState &input,
-                          std::optional<Vector2> cursor) {
+                          std::optional<Vector2> cursor,
+                          const std::function<int(Vector2)> &rowAt,
+                          const std::function<bool(Vector2)> &closeAt) {
   if (ui.screen != 3)
     return false;
   bool changed = false;
   const int count = KeyBindingLayout::RowCount();
-  const int hovered = cursor ? KeyBindingLayout::RowAt(*cursor) : -1;
+  const int hovered =
+      cursor ? (rowAt ? rowAt(*cursor) : KeyBindingLayout::RowAt(*cursor)) : -1;
   const bool moved =
       cursor && (!ui.lastCursor || ui.lastCursor->x != cursor->x ||
                  ui.lastCursor->y != cursor->y);
@@ -84,6 +87,8 @@ bool HandleKeyBindingMenu(PlayerUi &ui, const InputState &input,
       changed = true;
       return changed;
     }
+    if (key == Key::MouseLeft && cursor && closeAt && closeAt(*cursor))
+      key = Key::Escape;
     if (key == Key::Escape) {
       ui.screen = 1;
       ui.settingsTab = SettingsMenu::TabOf(SettingsMenu::Item::KeyMapping);
