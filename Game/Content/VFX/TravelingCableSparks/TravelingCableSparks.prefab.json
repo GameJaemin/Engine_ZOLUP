@@ -65,7 +65,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": { "path": "Game/Content/VFX/TravelingCableSparks/SparkCluster.particle.json" }
 					}
 				}
@@ -79,7 +79,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": { "path": "Game/Content/VFX/TravelingCableSparks/ScatteredSparks.particle.json" }
 					}
 				}

@@ -50,6 +50,7 @@ namespace
 		std::vector<FieldInfo<ParticleSettings>> fields;
 		fields.push_back(MakeFieldInfo<ParticleSettings, ParticleSettings>("emitMode", &GetEnumValue<&ParticleSettings::emitMode>, &SetEnumValue<&ParticleSettings::emitMode, 3>, { .enumNames = { "Continuous", "Burst", "Pulse" }, .category = "Emission" }));
 		fields.push_back(MakeMemberField("maxParticles", &ParticleSettings::maxParticles, { .category = "Emission", .visibleWhen = particlesOnly }));
+		fields.push_back(MakeFieldInfo<ParticleSettings, ParticleSettings>("loopBehavior", &GetEnumValue<&ParticleSettings::loopBehavior>, &SetEnumValue<&ParticleSettings::loopBehavior, 2>, { .enumNames = { "Infinite", "Once" }, .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstCountMin", &ParticleSettings::burstCountMin, { .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstCountMax", &ParticleSettings::burstCountMax, { .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstIntervalMin", &ParticleSettings::burstIntervalMin, { .displayName = "Burst Interval Min (s)", .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
@@ -63,6 +64,9 @@ namespace
 		fields.push_back(MakeMemberField("burstWaveCount", &ParticleSettings::burstWaveCount, { .minValue = 1.0f, .maxValue = static_cast<float>(MaxParticleCount), .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstWaveIntervalMin", &ParticleSettings::burstWaveIntervalMin, { .displayName = "Burst Wave Interval Min (s)", .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstWaveIntervalMax", &ParticleSettings::burstWaveIntervalMax, { .displayName = "Burst Wave Interval Max (s)", .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("burstWaveSpread", &ParticleSettings::burstWaveSpread, { .displayName = "Burst Wave Spread (s)", .dragSpeed = 0.005f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("burstHorizontalSpeedMax", &ParticleSettings::burstHorizontalSpeedMax, { .displayName = "Burst Horizontal Speed Max (cm/s)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = burstOnly }));
+		fields.push_back(MakeMemberField("burstFollowEmitterUntilBirth", &ParticleSettings::burstFollowEmitterUntilBirth, { .displayName = "Follow Emitter Until Birth", .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("burstStratifySpeedLife", &ParticleSettings::burstStratifySpeedLife, { .displayName = "Stratify Speed and Life", .category = "Emission", .visibleWhen = burstOnly }));
 		fields.push_back(MakeMemberField("pulseDuration", &ParticleSettings::pulseDuration, { .displayName = "Pulse Duration (s)", .dragSpeed = 0.005f, .minValue = 0.001f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = pulseOnly }));
 		fields.push_back(MakeMemberField("pulseIdleSize", &ParticleSettings::pulseIdleSize, { .displayName = "Pulse Idle Size (cm)", .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Emission", .visibleWhen = pulseOnly }));
@@ -79,6 +83,7 @@ namespace
 		fields.push_back(MakeMemberField("speedMax", &ParticleSettings::speedMax, { .displayName = "Speed Max (cm/s)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Velocity", .visibleWhen = particlesOnly }));
 		fields.push_back(MakeMemberField("acceleration", &ParticleSettings::acceleration, { .displayName = "Acceleration (cm/s^2)", .dragSpeed = 1.0f, .category = "Velocity", .visibleWhen = particlesOnly }));
 		fields.push_back(MakeMemberField("drag", &ParticleSettings::drag, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Velocity", .visibleWhen = particlesOnly }));
+		fields.push_back(MakeMemberField("horizontalTurbulenceAcceleration", &ParticleSettings::horizontalTurbulenceAcceleration, { .displayName = "Horizontal Turbulence (cm/s^2)", .dragSpeed = 1.0f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Velocity", .visibleWhen = particlesOnly }));
 
 		fields.push_back(MakeMemberField("lifeMin", &ParticleSettings::lifeMin, { .displayName = "Life Min (s)", .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Lifetime and Size", .visibleWhen = particlesOnly }));
 		fields.push_back(MakeMemberField("lifeMax", &ParticleSettings::lifeMax, { .displayName = "Life Max (s)", .dragSpeed = 0.01f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Lifetime and Size", .visibleWhen = particlesOnly }));
@@ -86,6 +91,7 @@ namespace
 		fields.push_back(MakeMemberField("sizeMax", &ParticleSettings::sizeMax, { .displayName = "Size Max (cm)", .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Lifetime and Size" }));
 		// 수명이 끝날 때의 크기 배율이다. 1이면 그대로다.
 		fields.push_back(MakeMemberField("sizeEnd", &ParticleSettings::sizeEnd, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Lifetime and Size", .visibleWhen = particlesOnly }));
+		fields.push_back(MakeMemberField("sizeGrowDuration", &ParticleSettings::sizeGrowDuration, { .displayName = "Size Grow Duration (s)", .dragSpeed = 0.001f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Lifetime and Size", .visibleWhen = particlesOnly }));
 
 		fields.push_back(MakeMemberField("startColor", &ParticleSettings::startColor, { .isColor = true, .category = "Color" }));
 		fields.push_back(MakeMemberField("endColor", &ParticleSettings::endColor, { .isColor = true, .category = "Color", .visibleWhen = particlesOnly }));

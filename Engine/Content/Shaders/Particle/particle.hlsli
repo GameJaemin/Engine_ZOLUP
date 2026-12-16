@@ -1,4 +1,4 @@
-// 엔진 파티클 공용: 입자 하나의 배치 (C++ ParticleRendering::ParticleStride 와 같은 80바이트), VS 가 PS 로 넘기는 값
+// 엔진 파티클 공용: 입자 하나의 배치 (C++ ParticleRendering::ParticleStride 와 같은 84바이트), VS 가 PS 로 넘기는 값
 // 렌더러 기본 파티클 (Engine/Renderer 의 common/particle.hlsli) 의 사본에서 시작함. 렌더러 쪽은 고치지 않고 여기서 바꿈
 #ifndef ENGINE_PARTICLE_HLSLI
 #define ENGINE_PARTICLE_HLSLI
@@ -20,6 +20,7 @@ struct Particle
     uint   atlasCell;   // 고른 아틀라스 칸 번호 (0 부터, 왼쪽 위에서 행 우선)
     uint   atlasGrid;   // 열 | (행 << 16), 1 x 1 이면 텍스처 전체
     float  streakRevealDuration; // 꼬리가 펼쳐지는 시간 (초), 0이면 즉시 표시
+    uint   floorResting; // 1이면 충돌 평면에 누워 수평으로만 움직임. 태어날 때 0
 };
 
 // Burst 입자 하나의 출생 값 (C++ ParticleRendering::ParticleBirth 와 같은 48바이트). Burst 계산이 번호표 번호로 한 줄씩 읽음
@@ -30,7 +31,8 @@ struct ParticleBirth
     float3 direction;   // 방출 축 (정규화)
     float  speedLifeT;  // 속력과 수명의 위치 (0~1), 음수면 따로 무작위
     int    atlasCell;   // 아틀라스 칸 번호, -1 이면 무작위
-    float3 pad;
+    float  horizontalSpeedMax; // 월드 XZ 초기 속도에 더할 값의 상한 (cm/s)
+    float2 pad;
 };
 
 // VS 출력이자 두 PS 의 입력. VS 와 PS 가 각자 선언하면 레지스터 배치가 어긋날 수 있어 이 하나만 씀

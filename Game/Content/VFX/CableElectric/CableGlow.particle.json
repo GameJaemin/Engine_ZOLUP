@@ -5,8 +5,8 @@
 	"speedMax": 0.0,
 	"lifeMin": 0.10,
 	"lifeMax": 0.16,
-	"sizeMin": 14.0,
-	"sizeMax": 14.0,
+	"sizeMin": 42.0,
+	"sizeMax": 42.0,
 	"sizeEnd": 0.30,
 	"acceleration": [0.0, 0.0, 0.0],
 	"drag": 0.0,
@@ -16,7 +16,7 @@
 	"blendMode": "Additive",
 	"emitMode": "Pulse",
 	"pulseDuration": 0.18,
-	"pulseIdleSize": 4.5,
+	"pulseIdleSize": 13.5,
 	"pulseIdleBrightness": 0.24,
-	"pulseStrongSize": 20.0
+	"pulseStrongSize": 60.0
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Math/Margin.h"
 #include "Core/Math/Vector2.h"
 #include "Core/Math/Vector3.h"
 #include "UI/Widget.h"
@@ -36,6 +37,13 @@ public:
 	void SetImageSize(const Vector2& newImageSize);
 	const Vector2& GetImageSize() const { return imageSize; }
 
+	/**
+	 * 스프라이트 테두리 두께(left, top, right, bottom)다. 단위는 스프라이트 텍스처 픽셀이며 화면에는 같은 수의 위젯 단위로 그린다.
+	 * 모두 0이면 통째로 늘리고, 아니면 모서리는 그대로 두고 변과 가운데만 늘린다. 렌더 타깃에는 쓰지 않는다.
+	 */
+	void SetSliceMargin(const Margin& newSliceMargin);
+	const Margin& GetSliceMargin() const { return sliceMargin; }
+
 protected:
 	Vector2 ComputeDesiredSize(float layoutScale) const override;
 	void PaintSelf(WidgetDrawList& drawList) const override;
@@ -47,4 +55,5 @@ private:
 	Vector3 color = { 1.0f, 1.0f, 1.0f };
 	float alpha = 1.0f;
 	Vector2 imageSize = { 32.0f, 32.0f };
+	Margin sliceMargin;
 };

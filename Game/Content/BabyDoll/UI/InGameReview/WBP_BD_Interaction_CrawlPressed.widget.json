@@ -60,10 +60,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  1138.5,
-                  500.0,
-                  19,
-                  36.0
+                  1138,
+                  502,
+                  14,
+                  32
                 ],
                 "anchorMinimum": [
                   0,
@@ -85,11 +85,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
               },
-              "fontSize": 24,
+              "fontSize": 26,
               "color": [
-                0.913099,
-                0.904661,
-                0.854993
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }
