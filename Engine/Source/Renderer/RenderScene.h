@@ -251,6 +251,7 @@ private:
 	 * 유효한 출발점을 섞어 settings.burstPointSeparation 이상 떨어진 점을 count개까지 고르고, 입자 i는 고른 점 중 i % 고른 수 번째를 쓴다.
 	 * 고른 점이 없으면 emitPosition과 emitDirection(방출기 위치와 위쪽)을 쓴다.
 	 * 줄을 settings.burstWaveCount개 물결에 고르게 나눠 섞고, 물결 k의 지연은 물결 k-1의 지연에 간격 하나를 더한 값이다(물결 0은 0).
+	 * 같은 물결의 입자들은 settings.burstWaveSpread초에 걸쳐 등간격으로 태어난다. 입자가 하나면 물결 시작 시각에 태어난다.
 	 * settings.burstStratifySpeedLife가 켜져 있으면 0~1을 count개 구간으로 나눠 줄마다 섞은 구간 하나에서 속력과 수명 위치를 고른다.
 	 * settings.burstShuffleAtlas가 켜져 있고 칸이 2개 이상이면 섞은 칸 번호 묶음을 이어 붙여 줄마다 주고, 줄 0이 lastFirstAtlasCell과 같지 않게 한다.
 	 * lastFirstAtlasCell에는 이번 줄 0의 칸 번호를 다시 쓴다(섞지 않으면 -1).
@@ -273,9 +274,9 @@ private:
 	// Burst를 쏘는 프레임에 BuildBurstBirths가 채우는 출생 표와 출발점 후보다. 할당을 줄이려고 지우지 않고 다시 쓴다. 프레임을 넘겨 읽지 않는다.
 	std::vector<ParticleRendering::ParticleBirth> burstBirths;
 	std::vector<const TransformComponent*> burstPointCandidates;
-	// 물결마다의 지연(초)과 줄마다의 물결 번호다. 위와 같이 다시 쓴다.
+	// 물결 시작 지연(초)과 줄마다 섞어 배정한 출생 순번이다. 위와 같이 다시 쓴다.
 	std::vector<float> burstWaveDelays;
-	std::vector<int> burstWaveOrder;
+	std::vector<int> burstBirthOrder;
 	// 줄마다의 속력과 수명 구간 번호다. burstStratifySpeedLife가 켜진 Burst에서만 채운다.
 	std::vector<int> burstSpeedLifeOrder;
 	// 줄마다의 아틀라스 칸 번호와 섞은 칸 묶음 하나다. burstShuffleAtlas가 켜진 Burst에서만 채운다.

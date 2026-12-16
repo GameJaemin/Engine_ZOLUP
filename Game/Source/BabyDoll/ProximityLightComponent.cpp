@@ -274,7 +274,7 @@ bool ProximityLightComponent::BindSpark()
 		self->AddComponent(std::move(added));
 		emitter->SetEffect(std::move(effect));
 	}
-	emitter->SetEmitting(false);
+	emitter->Deactivate();
 	spark = emitter->GetGameObject()->GetObjectID();
 	sparkLit = true;
 	return true;
@@ -296,7 +296,11 @@ void ProximityLightComponent::ApplyOutput()
 		sparkLit = lit;
 		if (GameObject* object = GetGameObject()->GetWorld().FindGameObject(spark))
 		{
-			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>()) { emitter->SetEmitting(fire); }
+			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>())
+			{
+				if (fire) { emitter->Activate(); }
+				else { emitter->Deactivate(); }
+			}
 		}
 	}
 	if (visualMeshes.empty()) { return; }

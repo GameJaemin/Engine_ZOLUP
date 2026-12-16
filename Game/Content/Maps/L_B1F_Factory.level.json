@@ -21257,7 +21257,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -21279,7 +21279,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -21301,7 +21301,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -21350,7 +21350,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -21372,7 +21372,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -21394,7 +21394,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -22928,7 +22928,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -22950,7 +22950,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -22972,7 +22972,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23021,7 +23021,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23043,7 +23043,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23065,7 +23065,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23114,7 +23114,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23136,7 +23136,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23158,7 +23158,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23207,7 +23207,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23229,7 +23229,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23251,7 +23251,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23300,7 +23300,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23322,7 +23322,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23344,7 +23344,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23393,7 +23393,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23415,7 +23415,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23437,7 +23437,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23486,7 +23486,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23508,7 +23508,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23530,7 +23530,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23579,7 +23579,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23601,7 +23601,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23623,7 +23623,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23672,7 +23672,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23694,7 +23694,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23716,7 +23716,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23765,7 +23765,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23787,7 +23787,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23809,7 +23809,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23858,7 +23858,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23880,7 +23880,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23902,7 +23902,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -23951,7 +23951,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -23973,7 +23973,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -23995,7 +23995,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -24528,7 +24528,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -24550,7 +24550,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -24572,7 +24572,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -24621,7 +24621,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -24643,7 +24643,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -24665,7 +24665,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -24714,7 +24714,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -24736,7 +24736,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -24758,7 +24758,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -24807,7 +24807,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -24829,7 +24829,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -24851,7 +24851,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -24900,7 +24900,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -24922,7 +24922,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -24944,7 +24944,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -24993,7 +24993,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -25015,7 +25015,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -25037,7 +25037,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -25581,7 +25581,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -25603,7 +25603,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -25625,7 +25625,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -25674,7 +25674,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -25696,7 +25696,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -25718,7 +25718,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -25767,7 +25767,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -25789,7 +25789,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -25811,7 +25811,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -25860,7 +25860,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -25882,7 +25882,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -25904,7 +25904,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -25953,7 +25953,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -25975,7 +25975,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -25997,7 +25997,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -26046,7 +26046,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
 						},
@@ -26068,7 +26068,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
 						},
@@ -26090,7 +26090,7 @@
 				}, {
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},

@@ -102,6 +102,16 @@ namespace
 		return std::nullopt;
 	}
 
+	std::optional<ParticleLoopBehavior> ReadLoopBehavior(const rapidjson::Value& value)
+	{
+		if (!value.IsString()) { return std::nullopt; }
+
+		const std::string_view text(value.GetString(), value.GetStringLength());
+		if (text == "Infinite") { return ParticleLoopBehavior::Infinite; }
+		if (text == "Once") { return ParticleLoopBehavior::Once; }
+		return std::nullopt;
+	}
+
 	/** 비어 있지 않은 문자열이면 경로를, null이면 경로 없음을 담아 반환한다. 다른 값이면 nullopt를 반환한다. */
 	std::optional<std::optional<std::string>> ReadTexturePath(const rapidjson::Value& value)
 	{
@@ -197,9 +207,11 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "lifeMax") { assigned = Assign(settings.lifeMax, ReadFloat(value)); }
 		else if (name == "acceleration") { assigned = Assign(settings.acceleration, ReadVector3(value)); }
 		else if (name == "drag") { assigned = Assign(settings.drag, ReadFloat(value)); }
+		else if (name == "horizontalTurbulenceAcceleration") { assigned = Assign(settings.horizontalTurbulenceAcceleration, ReadFloat(value)); }
 		else if (name == "sizeMin") { assigned = Assign(settings.sizeMin, ReadFloat(value)); }
 		else if (name == "sizeMax") { assigned = Assign(settings.sizeMax, ReadFloat(value)); }
 		else if (name == "sizeEnd") { assigned = Assign(settings.sizeEnd, ReadFloat(value)); }
+		else if (name == "sizeGrowDuration") { assigned = Assign(settings.sizeGrowDuration, ReadFloat(value)); }
 		else if (name == "startColor") { assigned = Assign(settings.startColor, ReadVector3(value)); }
 		else if (name == "endColor") { assigned = Assign(settings.endColor, ReadVector3(value)); }
 		else if (name == "brightness") { assigned = Assign(settings.brightness, ReadFloat(value)); }
@@ -212,6 +224,7 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "streakTaperStart") { assigned = Assign(settings.streakTaperStart, ReadFloat(value)); }
 		else if (name == "streakRevealDuration") { assigned = Assign(settings.streakRevealDuration, ReadFloat(value)); }
 		else if (name == "emitMode") { assigned = Assign(settings.emitMode, ReadEmitMode(value)); }
+		else if (name == "loopBehavior") { assigned = Assign(settings.loopBehavior, ReadLoopBehavior(value)); }
 		else if (name == "burstCount") { fixedBurstCount = ReadInt(value); assigned = fixedBurstCount.has_value(); }
 		else if (name == "burstCountMin") { assigned = Assign(settings.burstCountMin, ReadInt(value)); }
 		else if (name == "burstCountMax") { assigned = Assign(settings.burstCountMax, ReadInt(value)); }
@@ -225,6 +238,9 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "burstWaveCount") { assigned = Assign(settings.burstWaveCount, ReadInt(value)); }
 		else if (name == "burstWaveIntervalMin") { assigned = Assign(settings.burstWaveIntervalMin, ReadFloat(value)); }
 		else if (name == "burstWaveIntervalMax") { assigned = Assign(settings.burstWaveIntervalMax, ReadFloat(value)); }
+		else if (name == "burstWaveSpread") { assigned = Assign(settings.burstWaveSpread, ReadFloat(value)); }
+		else if (name == "burstHorizontalSpeedMax") { assigned = Assign(settings.burstHorizontalSpeedMax, ReadFloat(value)); }
+		else if (name == "burstFollowEmitterUntilBirth") { assigned = Assign(settings.burstFollowEmitterUntilBirth, ReadBool(value)); }
 		else if (name == "burstStratifySpeedLife") { assigned = Assign(settings.burstStratifySpeedLife, ReadBool(value)); }
 		else if (name == "pulseDuration") { assigned = Assign(settings.pulseDuration, ReadFloat(value)); }
 		else if (name == "pulseIdleSize") { assigned = Assign(settings.pulseIdleSize, ReadFloat(value)); }
@@ -301,8 +317,10 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	addFloat("sizeMin", settings.sizeMin);
 	addFloat("sizeMax", settings.sizeMax);
 	addFloat("sizeEnd", settings.sizeEnd);
+	if (settings.sizeGrowDuration != defaults.sizeGrowDuration) { addFloat("sizeGrowDuration", settings.sizeGrowDuration); }
 	addVector3("acceleration", settings.acceleration);
 	addFloat("drag", settings.drag);
+	if (settings.horizontalTurbulenceAcceleration != defaults.horizontalTurbulenceAcceleration) { addFloat("horizontalTurbulenceAcceleration", settings.horizontalTurbulenceAcceleration); }
 	addVector3("startColor", settings.startColor);
 	addVector3("endColor", settings.endColor);
 	addFloat("brightness", settings.brightness);
@@ -315,6 +333,7 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	if (settings.streakTaperStart != defaults.streakTaperStart) { addFloat("streakTaperStart", settings.streakTaperStart); }
 	if (settings.streakRevealDuration != defaults.streakRevealDuration) { addFloat("streakRevealDuration", settings.streakRevealDuration); }
 	document.AddMember("emitMode", rapidjson::StringRef(GetEmitModeName(settings.emitMode)), allocator);
+	if (settings.loopBehavior != defaults.loopBehavior) { document.AddMember("loopBehavior", rapidjson::StringRef(settings.loopBehavior == ParticleLoopBehavior::Once ? "Once" : "Infinite"), allocator); }
 	if (settings.burstCountMin == settings.burstCountMax)
 	{
 		document.AddMember("burstCount", settings.burstCountMin, allocator);
@@ -335,6 +354,9 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	if (settings.burstWaveCount != defaults.burstWaveCount) { document.AddMember("burstWaveCount", settings.burstWaveCount, allocator); }
 	if (settings.burstWaveIntervalMin != defaults.burstWaveIntervalMin) { addFloat("burstWaveIntervalMin", settings.burstWaveIntervalMin); }
 	if (settings.burstWaveIntervalMax != defaults.burstWaveIntervalMax) { addFloat("burstWaveIntervalMax", settings.burstWaveIntervalMax); }
+	if (settings.burstWaveSpread != defaults.burstWaveSpread) { addFloat("burstWaveSpread", settings.burstWaveSpread); }
+	if (settings.burstHorizontalSpeedMax != defaults.burstHorizontalSpeedMax) { addFloat("burstHorizontalSpeedMax", settings.burstHorizontalSpeedMax); }
+	if (settings.burstFollowEmitterUntilBirth != defaults.burstFollowEmitterUntilBirth) { document.AddMember("burstFollowEmitterUntilBirth", settings.burstFollowEmitterUntilBirth, allocator); }
 	if (settings.burstStratifySpeedLife != defaults.burstStratifySpeedLife) { document.AddMember("burstStratifySpeedLife", settings.burstStratifySpeedLife, allocator); }
 	if (settings.pulseDuration != defaults.pulseDuration) { addFloat("pulseDuration", settings.pulseDuration); }
 	if (settings.pulseIdleSize != defaults.pulseIdleSize) { addFloat("pulseIdleSize", settings.pulseIdleSize); }
