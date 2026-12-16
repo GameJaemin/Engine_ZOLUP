@@ -147,6 +147,7 @@
 						"color": [0.82, 0.89, 1.0],
 						"intensity": 0.16,
 						"enabled": true,
+						"castShadow": false,
 						"rangeCm": 180.0
 					}
 				}]
