@@ -85,6 +85,7 @@ std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings&
 	if (!IsFiniteNonNegative(settings.pulseIdleSize)) { return "pulseIdleSize"; }
 	if (!IsFiniteNonNegative(settings.pulseIdleBrightness)) { return "pulseIdleBrightness"; }
 	if (!IsFiniteNonNegative(settings.pulseStrongSize)) { return "pulseStrongSize"; }
+	if (!IsFiniteNonNegative(settings.pulseAtlasFramesPerSecond)) { return "pulseAtlasFramesPerSecond"; }
 	if (!IsUnitColor(settings.flashColor)) { return "flashColor"; }
 	if (!IsFiniteNonNegative(settings.flashIntensity)) { return "flashIntensity"; }
 	if (!IsFiniteNonNegative(settings.flashRange)) { return "flashRange"; }

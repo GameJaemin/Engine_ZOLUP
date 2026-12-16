@@ -948,7 +948,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 			if (source != nullptr && source->burstCountThisFrame > 0) { entry.pulsePeakSize = PickPulsePeakSize(settings, source->lastBurstStrong); }
 			// 소스가 없거나 아직 터진 적이 없으면 평소 모습이다.
 			const float elapsed = source != nullptr ? source->secondsSinceLastBurst.value_or(settings.pulseDuration) : settings.pulseDuration;
-			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldTransform(), elapsed, entry.pulsePeakSize, component->IsActive());
+			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldTransform(), elapsed, totalParticleSeconds, entry.pulsePeakSize, component->IsActive());
 			if (!ParticleRendering::WritePulse(entry.buffers, pulse)) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle pulse buffer"); }
 		}
 		else if (simulates)
@@ -1271,9 +1271,8 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 		shadowPasses.furBody = PrepareFurBodyShadow(wantsFurBodyShadow, furBodyLightViewProj, shadowAtlases.local);
 	}
 
-	// 파티클은 칸을 못 받으면 보이지 않고 털은 털 없이 그려지므로 파티클이 먼저 칸을 받는다. 털 칸은 PrepareDrawRequests가 받는다.
+	// 털은 캐릭터 모습이라 방출기보다 먼저 칸을 받는다. 털 칸은 PrepareDrawRequests가 화면에 보이는 털만 받고, 칸이 모자라면 남은 방출기가 그려지지 않는다.
 	PreComputeSlotAllocator computeSlots(layer);
-	PrepareParticles(view, viewMatrix, particleDeltaSeconds, computeSlots, layer);
 
 	// 털은 파티클과 같은 시간을 쓰되, 큰 시간 한 번에 털끝이 튀지 않게 FurViewer처럼 1/30초까지만 진행한다.
 	const float furDeltaSeconds = (std::min)(particleDeltaSeconds, MaxFurDeltaSeconds);
@@ -1281,6 +1280,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 	{
 		return FramePreparationResult::Failed;
 	}
+	PrepareParticles(view, viewMatrix, particleDeltaSeconds, computeSlots, layer);
 
 	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
 	computeSlots.DisableUnused();

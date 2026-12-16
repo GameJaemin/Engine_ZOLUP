@@ -208,7 +208,7 @@ namespace ParticleRendering
 		return result;
 	}
 
-	Particle MakePulse(const ParticleSettings& settings, const Transform& emitter, float elapsedSeconds, float peakSize, bool visible)
+	Particle MakePulse(const ParticleSettings& settings, const Transform& emitter, float elapsedSeconds, double playbackSeconds, float peakSize, bool visible)
 	{
 		// 소스가 터진 순간 1, pulseDuration이 지나면 0이다. smoothstep으로 처음과 끝을 부드럽게 한다.
 		const float t = std::clamp(elapsedSeconds / settings.pulseDuration, 0.0f, 1.0f);
@@ -224,6 +224,16 @@ namespace ParticleRendering
 		particle.color = { color.x, color.y, color.z, 1.0f };
 		particle.size = size;
 		particle.sizeBirth = size;
+
+		const auto frameCount = static_cast<std::uint32_t>(settings.atlasColumns * settings.atlasRows);
+		if (settings.pulseAtlasFramesPerSecond > 0.0f && frameCount > 1)
+		{
+			const double framesPerSecond = settings.pulseAtlasFramesPerSecond;
+			const double cycleSeconds = frameCount / framesPerSecond;
+			const double frame = std::fmod(playbackSeconds, cycleSeconds) * framesPerSecond;
+			particle.atlasCell = (std::min)(static_cast<std::uint32_t>(frame), frameCount - 1);
+			particle.atlasGrid = static_cast<std::uint32_t>(settings.atlasColumns) | (static_cast<std::uint32_t>(settings.atlasRows) << 16);
+		}
 		return particle;
 	}
 
