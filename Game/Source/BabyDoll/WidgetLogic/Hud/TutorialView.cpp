@@ -78,6 +78,10 @@ void BabyDollApplication::UpdateTutorialScreen(float elapsed, float fade, bool s
     timing.hideSteps = static_cast<int>(std::lround(levelScenario->Tune("tutorialHideSteps", float(timing.hideSteps))));
   }
   // shown이 false면(혼자 하기 WASD 자유 이동, 발 걸음이 없다) 나타나지 않고 기다린다.
+  // 이미 나타난 뒤에 WASD로 바꾸면 걸음이 안 세어져 사라지지 않으므로 끝낸다.
+  // SD 이동으로 되돌려도 다시 뜨지 않는다(한 번 뜨는 안내).
+  if (!shown && tutorialGuide.Showing())
+    tutorialGuide.Stop();
   const bool ready = shown && fade > 0 && wakeLockRemaining <= 0;
   const float alpha = tutorialGuide.Update(gameTime, elapsed, ready, player ? player->GetStepCount() : 0, timing);
   if (!tutorialGuide.Active()) {

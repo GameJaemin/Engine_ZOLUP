@@ -20,6 +20,8 @@ public:
   void Start(float now);
   void Stop();
   bool Active() const { return phase != Phase::Off; }
+  // 이미 나타났으면 true(기다리는 중이면 false).
+  bool Showing() const { return phase == Phase::Showing; }
   // 매 프레임 부른다. 안내 알파(0~1)를 돌려준다.
   //   now: 게임 시간(초). elapsed: 지난 프레임부터 흐른 시간(알파를 부드럽게 바꾸는 데 쓴다).
   //   ready: 지금 나타나도 되는가(조작 잠금이 풀렸고 HUD가 보임).
