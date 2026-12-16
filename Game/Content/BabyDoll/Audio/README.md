@@ -55,3 +55,5 @@ SONNISS GameAudioGDC의 전문 제작용 녹음을 사용한다. 특정 출시 �
 
 
 `Horror/radio_break_1..3.wav`(큐 `radio_break`, 스티치가 라디오를 부술 때)와 `Horror/lure_break_1..3.wav`(큐 `lure_break`, 유인 인형을 부술 때)는 `Tools/AssetPipeline/MakeBreakSounds.py`로 만든다. Kenney Impact Sounds 1.0(CC0, 원본은 `Intermediate/AudioSources/Impact/`)의 `impactPlate_heavy`·`impactGlass_light`와 프로젝트의 `Prototype/RadioStatic.wav` 앞부분(라디오), `impactPlate_light`·`impactGeneric_light`(인형)를 겹쳐 모노 48kHz PCM24로 담았다. 겹친 원본·지연·음량은 `Horror/BreakSounds.json`에 있다. 조합을 바꾸려면 스크립트의 `LAYERS`를 고쳐 다시 실행하고, 파일만 바꾸려면 `Config/AudioCues.json`의 두 큐 경로를 고친다. 어떤 물건이 어느 큐를 쓰는지는 `Config/ObjectSounds.json`의 `radio`/`lure` "Break" 행이 정한다.
+
+`Final/UI/Generator_Siren_Loop.wav`(큐 `generator_siren`, 발전기 화면의 원형 비상등이 도는 동안 2D 1초 루프)는 UI 아트 커밋 3720fc9의 `UI/Generator_RoundSiren_20261216/Audio/Generator_Siren_Loop.wav`를 그대로 복사한 것이다(모노 48kHz PCM16). 원본 출처·라이선스는 아트 쪽에 확인이 필요하다. 재생 규칙은 `UI/WidgetLogic/Minigame/Generator/SOURCE.md`에 있다.

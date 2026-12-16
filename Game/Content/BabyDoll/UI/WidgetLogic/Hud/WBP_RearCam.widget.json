@@ -1,0 +1,185 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "RearCam",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Frame",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [-48, 48, 520, 296],
+            "anchorMinimum": [1, 0],
+            "anchorMaximum": [1, 0],
+            "alignment": [1, 0],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Border",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [0, 0, 520, 296],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "imageSize": [520, 296],
+              "color": [0.85, 0.1, 0.12],
+              "alpha": 0.8
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Backdrop",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [4, 4, 512, 288],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "imageSize": [512, 288],
+              "color": [0, 0, 0],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Video",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [4, 4, 512, 288],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "imageSize": [512, 288],
+              "color": [1, 1, 1],
+              "alpha": 0
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Noise",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [4, 4, 512, 288],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/CCTV_Screen.png" },
+              "imageSize": [512, 288],
+              "color": [1, 1, 1],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "TitleShadow",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [17, 16, 0, 0],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": true
+              }
+            },
+            "fields": {
+              "text": "REAR CAM",
+              "font": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf" },
+              "fontSize": 20,
+              "color": [0, 0, 0],
+              "alpha": 0.8
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Title",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [16, 15, 0, 0],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": true
+              }
+            },
+            "fields": {
+              "text": "REAR CAM",
+              "font": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf" },
+              "fontSize": 20,
+              "color": [0.913099, 0.904661, 0.854993],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "RecPlate",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [444, 2, 72, 54],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/CCTV_REC.png" },
+              "imageSize": [72, 54],
+              "color": [1, 1, 1],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "RecDot",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [444, 2, 72, 54],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/CCTV_Recording.png" },
+              "imageSize": [72, 54],
+              "color": [1, 1, 1],
+              "alpha": 1
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
