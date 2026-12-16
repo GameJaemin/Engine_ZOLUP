@@ -2,6 +2,7 @@
   "baseColorTexture": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/Textures/stacklight_basecolor.png",
   "normalTexture": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/Textures/stacklight_normal.png",
   "emissiveTexture": "Game/Content/BabyDoll/B1F/Props/SignalTowerLight/Textures/T_SignalTower_Red_InnerGlow_B1F.png",
+  "emissiveStrength": 1,
   "baseColor": [0.565, 0.021, 0.006],
   "roughness": 0.2,
   "metallic": 0.0,

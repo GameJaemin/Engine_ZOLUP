@@ -6,6 +6,7 @@
   ],
   "normalTexture": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/T_LV01_EtchedGlass_Normal.png",
   "emissiveTexture": "Game/Content/BabyDoll/LV01_DiamondEtchedPartition/T_LV01_PrivacyGlass_Scatter.png",
+  "emissiveStrength": 1,
   "alphaMode": "Blend",
   "baseColorAlpha": 0.955,
   "roughness": 0.87,

@@ -6,5 +6,6 @@
   ],
   "metallic": 0,
   "roughness": 0.55,
-  "emissiveTexture": "Game/Content/BabyDoll/Materials/LampCoolDim.png"
+  "emissiveTexture": "Game/Content/BabyDoll/Materials/LampCoolDim.png",
+  "emissiveStrength": 1
 }

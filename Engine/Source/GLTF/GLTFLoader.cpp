@@ -363,7 +363,7 @@ namespace
 		return occlusionTextureInfo;
 	}
 
-	/** 발광 필드의 형태를 검사한 뒤 원본 참조와 계수를 채운다. 잘못된 필드는 발광 기본값을 유지한다. */
+	/** 발광 필드와 KHR_materials_emissive_strength의 형태를 검사한 뒤 원본 참조, 계수와 배율을 채운다. 잘못된 필드는 발광 기본값을 유지한다. */
 	bool ReadMaterialEmission(const rapidjson::Value& item, GLTFMaterial& material)
 	{
 		const auto texture = item.FindMember("emissiveTexture");
@@ -380,13 +380,39 @@ namespace
 			const rapidjson::Value& rgb = factor->value;
 			if (!rgb.IsArray() || rgb.Size() != 3) { return false; }
 			if (!rgb[0].IsNumber() || !rgb[1].IsNumber() || !rgb[2].IsNumber()) { return false; }
+		}
 
+		// extensions.KHR_materials_emissive_strength.emissiveStrength가 있으면 읽는다.
+		double strengthValue = material.emissiveStrength;
+		const auto extensions = item.FindMember("extensions");
+		if (extensions != item.MemberEnd() && extensions->value.IsObject())
+		{
+			const auto strengthExtension = extensions->value.FindMember("KHR_materials_emissive_strength");
+			if (strengthExtension != extensions->value.MemberEnd())
+			{
+				const rapidjson::Value& extension = strengthExtension->value;
+				if (!extension.IsObject()) { return false; }
+
+				const auto strength = extension.FindMember("emissiveStrength");
+				if (strength != extension.MemberEnd())
+				{
+					if (!strength->value.IsNumber()) { return false; }
+					strengthValue = strength->value.GetDouble();
+				}
+			}
+		}
+
+		// 모든 형태 검사를 통과한 뒤에만 채워, 잘못된 필드가 있으면 발광 기본값이 남는다.
+		if (factor != item.MemberEnd())
+		{
+			const rapidjson::Value& rgb = factor->value;
 			material.emissiveFactor = { rgb[0].GetDouble(), rgb[1].GetDouble(), rgb[2].GetDouble() };
 		}
 		if (texture != item.MemberEnd())
 		{
 			material.emissiveTexture = ReadTextureInfo(texture->value);
 		}
+		material.emissiveStrength = strengthValue;
 		return true;
 	}
 
@@ -1077,6 +1103,10 @@ namespace
 		{
 			Log::Write(LogLevel::Warning, "GLTFLoader", std::format("Material {} ('{}'): emissiveFactor is out of range; emission disabled", materialIndex, source.name));
 		}
+		else if (!std::isfinite(source.emissiveStrength) || source.emissiveStrength < 0.0 || source.emissiveStrength > std::numeric_limits<float>::max())
+		{
+			Log::Write(LogLevel::Warning, "GLTFLoader", std::format("Material {} ('{}'): emissiveStrength is out of range; emission disabled", materialIndex, source.name));
+		}
 		else if (source.emissiveTexture.has_value() && !FindTextureImageUri(gltfDocument, *source.emissiveTexture, material.emissiveImageUri))
 		{
 			Log::Write(LogLevel::Warning, "GLTFLoader", std::format("Material {} ('{}'): emissiveTexture is not supported; emission disabled", materialIndex, source.name));
@@ -1084,6 +1114,7 @@ namespace
 		else
 		{
 			material.emissiveFactor = { static_cast<float>(emission[0]), static_cast<float>(emission[1]), static_cast<float>(emission[2]) };
+			material.emissiveStrength = static_cast<float>(source.emissiveStrength);
 		}
 
 		outMaterial = std::move(material);

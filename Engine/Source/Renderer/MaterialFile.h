@@ -21,6 +21,8 @@ struct MaterialFileDefinition
 	std::optional<std::string> normalTexturePath;
 	std::optional<std::string> ormTexturePath;
 	std::optional<std::string> emissiveTexturePath;
+	// DefaultLit, Toon: 발광 텍스처에 곱하는 0 이상의 선형 배율이다. 텍스처만 적고 이 값을 비우면 base 값(base가 없으면 0)이라 빛나지 않는다.
+	std::optional<float> emissiveStrength;
 	// 저장소 루트 기준 픽셀 셰이더(.hlsl) 경로다.
 	std::optional<std::string> pixelShaderPath;
 	// 성분마다 0부터 1까지의 선형 RGB다.

@@ -165,6 +165,7 @@ namespace
 			return std::nullopt;
 		}
 
+		if (definition.emissiveStrength.has_value()) { parameters.emissiveStrength = *definition.emissiveStrength; }
 		if (definition.baseColor.has_value()) { parameters.baseColor = *definition.baseColor; }
 		if (definition.alphaMode.has_value()) { parameters.alphaMode = *definition.alphaMode; }
 		if (definition.baseColorAlpha.has_value()) { parameters.baseColorAlpha = *definition.baseColorAlpha; }
@@ -318,10 +319,15 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 					texturePath = MakeModelImagePath(modelDirectory, source.emissiveImageUri);
 				}
 
+				// 칸 3이 비면 흰색이므로, 텍스처를 준비하지 못하면 세기를 0으로 두어 발광을 끈다.
 				parameters.emissiveTexture = LoadEmissiveTexture(texturePath, factor);
 				if (parameters.emissiveTexture == nullptr)
 				{
 					Log::Write(LogLevel::Warning, "AssetManager", std::format("Material '{}': could not prepare emissive texture", source.name));
+				}
+				else
+				{
+					parameters.emissiveStrength = source.emissiveStrength;
 				}
 			}
 

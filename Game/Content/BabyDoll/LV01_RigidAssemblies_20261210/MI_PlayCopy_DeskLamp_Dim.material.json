@@ -1,4 +1,5 @@
 {
   "base": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly palette 54",
-  "emissiveTexture": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/T_PlayCopy_DeskLamp_Emissive_Dim.png"
+  "emissiveTexture": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/T_PlayCopy_DeskLamp_Emissive_Dim.png",
+  "emissiveStrength": 1
 }

@@ -2080,6 +2080,8 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 				objectData.blendColor = { color.x, color.y, color.z, isBlended ? parameters.baseColorAlpha : 1.0f };
 				objectData.roughness = parameters.roughness;
 				objectData.metalic = parameters.metallic;
+				// 발광 칸이 비면 흰색이 들어가므로, 발광이 없는 재질은 세기 0으로 빛나지 않는다.
+				objectData.emissionScale = parameters.emissiveStrength;
 			}
 
 			// 처음 그리는 섹션은 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.

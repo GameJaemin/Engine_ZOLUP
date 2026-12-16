@@ -159,8 +159,11 @@ struct MaterialParameters
 	// nullptr이면 ORM 텍스처가 없는 정상 상태이며 차폐 없이 거칠기와 금속성 계수만 쓴다.
 	std::shared_ptr<const Texture2D> ormTexture;
 
-	// 선형 RGB 발광 계수가 반영된 sRGB 텍스처다. nullptr이면 발광이 없다.
+	// 선형 RGB 발광 계수가 반영된 sRGB 텍스처다. nullptr이면 흰색을 쓰며, 발광 여부와 밝기는 emissiveStrength가 정한다.
 	std::shared_ptr<const Texture2D> emissiveTexture;
+
+	// 발광 텍스처에 곱하는 선형 배율이다. 0 이상이며 0이면 발광이 없고, 1보다 크면 블룸에 걸리는 HDR 발광이 된다.
+	float emissiveStrength = 0.0f;
 
 	// ORM의 G에 곱할 거칠기 계수다. 범위는 0부터 1까지다.
 	// 1이면 텍스처 값을 유지하고, 0이면 최종 거칠기가 0이 된다.
