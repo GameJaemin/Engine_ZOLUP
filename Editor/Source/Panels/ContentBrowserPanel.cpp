@@ -351,12 +351,12 @@ namespace
 
 	/**
 	 * 파일 이름에서 이름 바꾸기가 유지할 확장자 부분을 반환한다. 반환값은 fileName의 뒷부분을 가리킨다.
-	 * .prefab.json, .material.json, .particle.json, .widget.json, .spriteatlas.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
+	 * .prefab.json, .material.json, .particle.json, .widget.json, .spriteatlas.json, .sequence.json, .level.json은 통째로, 그 밖에는 마지막 점부터다. 점이 없거나 맨 앞에만 있으면 빈 문자열이다.
 	 */
 	std::string_view GetFixedExtension(std::string_view fileName)
 	{
 		const std::string key = Paths::MakeAssetKey(fileName);
-		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".particle.json"), std::string_view(".widget.json"), std::string_view(".spriteatlas.json"), std::string_view(".level.json") })
+		for (const std::string_view suffix : { std::string_view(".prefab.json"), std::string_view(".material.json"), std::string_view(".particle.json"), std::string_view(".widget.json"), std::string_view(".spriteatlas.json"), std::string_view(".sequence.json"), std::string_view(".level.json") })
 		{
 			// 접미사만 있는 이름은 이름 부분이 비게 되므로 겹 확장자로 보지 않는다.
 			if (key.size() > suffix.size() && key.ends_with(suffix)) { return fileName.substr(fileName.size() - suffix.size()); }

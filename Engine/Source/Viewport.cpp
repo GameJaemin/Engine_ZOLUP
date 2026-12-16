@@ -31,6 +31,7 @@ bool Viewport::BuildSceneView(SceneView& view)
 	if (camera == nullptr || !camera->IsOwnerActive() || !camera->GetCameraViewInfo(view.camera)) { return false; }
 
 	view.saturation = camera->GetSaturation();
+	view.usesDisplayGamma = true;
 	view.postProcessPasses = camera->MakePostProcessPasses();
 	return true;
 }

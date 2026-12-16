@@ -1581,10 +1581,10 @@ bool ReplaceSubtreeWithInstance(SceneSnapshot& snapshot, ObjectID rootID, const 
 	}
 
 	// 6) 활성 카메라가 자손 안에 있었으면 새 ID로 바꾼다.
-	const auto camera = newIDByOldID.find(snapshot.activeCameraObjectID);
+	const auto camera = newIDByOldID.find(snapshot.defaultCameraObjectID);
 	if (camera != newIDByOldID.end())
 	{
-		snapshot.activeCameraObjectID = camera->second;
+		snapshot.defaultCameraObjectID = camera->second;
 	}
 
 	snapshot.objects = std::move(objects);
@@ -1770,10 +1770,10 @@ std::optional<Prefab> ApplyPrefabInstance(SceneSnapshot& snapshot, ObjectID root
 	// 5) 다른 인스턴스는 지금 원본(캐시)과 비교해 접는다. 이 인스턴스 항목은 표시 컴포넌트가 없어 건너뛰므로 옛 원본과 비교되지 않는다.
 	if (!CollapsePrefabInstances(objects, assets, context)) { return std::nullopt; }
 
-	const auto camera = newIDByOldID.find(snapshot.activeCameraObjectID);
+	const auto camera = newIDByOldID.find(snapshot.defaultCameraObjectID);
 	if (camera != newIDByOldID.end())
 	{
-		snapshot.activeCameraObjectID = camera->second;
+		snapshot.defaultCameraObjectID = camera->second;
 	}
 	snapshot.objects = std::move(objects);
 	return std::move(created->prefab);

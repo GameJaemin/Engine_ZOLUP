@@ -84,6 +84,8 @@ std::optional<SceneRenderRequest> SceneCapture2DComponent::BuildRenderRequest()
 	if (!camera->GetCameraViewInfo(view.camera)) { return std::nullopt; }
 
 	view.saturation = camera->GetSaturation();
+	// 캡처 결과는 HUD 이미지처럼 톤맵을 다시 거치지 않고 화면에 나가므로 게임 화면과 같은 밝기를 적용한다.
+	view.usesDisplayGamma = true;
 	view.postProcessPasses = camera->MakePostProcessPasses();
 	return SceneRenderRequest{ owner->GetWorld().GetRenderScene(), renderTarget.get(), std::move(view) };
 }

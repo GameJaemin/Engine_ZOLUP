@@ -37,6 +37,16 @@ namespace
 		return static_cast<float>(number);
 	}
 
+	/** float로 담을 수 있는 0 이상의 유한한 숫자면 그 값을, 아니면 nullopt를 반환한다. */
+	std::optional<float> ReadNonNegativeFloat(const rapidjson::Value& value)
+	{
+		if (!value.IsNumber()) { return std::nullopt; }
+
+		const double number = value.GetDouble();
+		if (!std::isfinite(number) || number < 0.0 || number > static_cast<double>(FLT_MAX)) { return std::nullopt; }
+		return static_cast<float>(number);
+	}
+
 	/** 0부터 1까지의 숫자 3개로 된 배열이면 Vector3를, 아니면 nullopt를 반환한다. */
 	std::optional<Vector3> ReadUnitVector3(const rapidjson::Value& value)
 	{
@@ -105,6 +115,7 @@ namespace
 	{
 		using Model = MaterialShadingModel;
 		visit("emissiveTexture", { Model::DefaultLit, Model::Toon }, definition.emissiveTexturePath);
+		visit("emissiveStrength", { Model::DefaultLit, Model::Toon }, definition.emissiveStrength);
 		visit("pixelShader", { Model::DefaultLit }, definition.pixelShaderPath);
 		visit("alphaMode", { Model::DefaultLit }, definition.alphaMode);
 		visit("baseColorAlpha", { Model::DefaultLit }, definition.baseColorAlpha);
@@ -402,6 +413,7 @@ bool ReadMaterialFileDefinition(const std::filesystem::path& absolutePath, Mater
 		else if (name == "normalTexture") { assigned = Assign(definition.normalTexturePath, ReadRelativePath(value)); }
 		else if (name == "ormTexture") { assigned = Assign(definition.ormTexturePath, ReadRelativePath(value)); }
 		else if (name == "emissiveTexture") { assigned = Assign(definition.emissiveTexturePath, ReadRelativePath(value)); }
+		else if (name == "emissiveStrength") { assigned = Assign(definition.emissiveStrength, ReadNonNegativeFloat(value)); }
 		else if (name == "pixelShader") { assigned = Assign(definition.pixelShaderPath, ReadRelativePath(value)); }
 		else if (name == "baseColor") { assigned = Assign(definition.baseColor, ReadUnitVector3(value)); }
 		else if (name == "alphaMode") { assigned = Assign(definition.alphaMode, ReadAlphaMode(value)); }
@@ -466,6 +478,11 @@ bool WriteMaterialFileDefinition(const std::filesystem::path& absolutePath, cons
 		LogFailure(pathText, std::format("'{}' is not used by the shading model and was not written", *unused));
 		return false;
 	}
+	if (definition.emissiveStrength.has_value() && !(*definition.emissiveStrength >= 0.0f && *definition.emissiveStrength <= FLT_MAX))
+	{
+		LogFailure(pathText, "'emissiveStrength' is out of range and was not written");
+		return false;
+	}
 	if (definition.fur.has_value())
 	{
 		if (const std::optional<std::string_view> invalidField = FindInvalidFurMaterialField(*definition.fur))
@@ -503,6 +520,7 @@ bool WriteMaterialFileDefinition(const std::filesystem::path& absolutePath, cons
 	addString("normalTexture", definition.normalTexturePath);
 	addString("ormTexture", definition.ormTexturePath);
 	addString("emissiveTexture", definition.emissiveTexturePath);
+	addFloat("emissiveStrength", definition.emissiveStrength);
 	addString("pixelShader", definition.pixelShaderPath);
 	if (definition.baseColor.has_value())
 	{

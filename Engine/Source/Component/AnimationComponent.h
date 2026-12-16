@@ -13,7 +13,7 @@ class TransformComponent;
 
 /**
  * 클립 하나의 재생 시각을 재고, 매 프레임 트랙 값을 노드 객체의 TransformComponent에 넣는다.
- * 무엇을 재생할지는 사용하는 쪽이 Play로 정하며, 부착만으로는 재생하지 않는다.
+ * 무엇을 재생할지는 사용하는 쪽이 Play나 SampleClip으로 정하며, 부착만으로는 재생하지 않는다.
  */
 class AnimationComponent : public Component
 {
@@ -81,16 +81,33 @@ private:
 public:
 	/**
 	 * newClip을 처음부터 재생하며, 모든 노드를 원래 값으로 되돌린 뒤 시작한다. nullptr면 지금 자세로 멈추고 true를 반환한다.
-	 * 클립이 이 컴포넌트 모델의 클립 목록(Model::animations)에 없으면 아무것도 바꾸지 않고 false를 반환한다.
+	 * 트랙은 노드 이름으로 이 모델에 연결하며, 맞는 노드가 없는 트랙은 건너뛰고 경고한다. 맞는 트랙이 하나도 없으면 바꾸지 않고 false를 반환한다.
 	 */
 	bool Play(std::shared_ptr<const AnimationClip> newClip, bool newLooping);
 
+	/**
+	 * newClip의 clipTime초 자세를 바로 적용하고, 다음 Play 전까지 스스로 시각을 진행하지 않는다. 시퀀서처럼 시각을 바깥에서 정하는 쪽이 매 프레임 부른다.
+	 * 직전과 다른 클립이면 모든 노드를 원래 값으로 되돌린 뒤 적용한다. Play와 같은 조건으로 쓸 수 없는 클립이거나 nullptr면 아무것도 바꾸지 않고 false를 반환한다.
+	 */
+	bool SampleClip(std::shared_ptr<const AnimationClip> newClip, float clipTime);
+
 private:
+	/** newClip의 트랙 순서대로 이 모델의 노드 번호를 outNodes에 채운다. 맞는 노드가 없는 트랙은 NoNode다. 맞는 트랙이 없으면 false다. */
+	bool FindClipNodes(const AnimationClip& newClip, std::vector<std::size_t>& outNodes) const;
+	/** clip의 currentTime 값을 트랙 노드의 포즈와 노드 객체에 넣는다. */
+	void ApplyClipPose();
+
 	std::shared_ptr<const AnimationClip> clip;
+	// clip 트랙 순서의 이 모델 노드 번호. 클립이 바뀔 때 FindClipNodes가 한 번 채우며, 매 프레임 이름을 찾지 않는다.
+	std::vector<std::size_t> clipNodes;
+	// clipNodes에서 이 모델에 맞는 노드가 없는 트랙의 값이다.
+	static constexpr std::size_t NoNode = static_cast<std::size_t>(-1);
 	// 재생 시각(초). 0부터 clip의 duration까지다.
 	float currentTime = 0.0f;
 	// true면 duration을 넘을 때 처음으로 돌아가고, false면 마지막 키에서 멈춘다.
 	bool looping = false;
+	// true면 SampleClip이 시각을 정하므로 Tick이 진행하지 않는다. Play가 false로 되돌린다.
+	bool isTimeExternal = false;
 
 	// 갱신
 public:

@@ -51,7 +51,7 @@ struct PlayerUi {
   bool rearCam = false;
   // 스티치 앞의 빨간 불(정면 조명 + 보조 조명). 기본은 꺼짐.
   bool stitchRedLight = false;
-  // 플레이어와 스티치의 털(Characters.json materials의 털 재질). 끄면 모델 원래 재질로 그린다. 기본은 켜짐.
+  // 플레이어와 스티치의 털(각 Art 프리팹이 덮어쓴 재질). 끄면 모델 원래 재질로 그린다. 기본은 켜짐.
   bool playerFur = true, stitchFur = true;
   // 스티치가 테이블·라디오·오리·문을 내려칠 때의 화면 흔들림. 기본은 켜짐.
   bool smashShake = true;
@@ -76,6 +76,8 @@ struct PlayerUi {
   // 창 모드 해상도(가로, 세로 클라이언트 실제 픽셀). 0 × 0은 창 크기를 바꾸지 않는다.
   // 메뉴는 엔진이 알려 주는 모니터 지원 해상도에서 고른다(SettingsMenu::WindowSizes).
   std::array<int, 2> windowSize{0, 0};
+  // 화면 밝기 감마. 1이면 그대로, 클수록 어두운 부분이 밝아진다. 엔진 DisplaySettings::SetDisplayGamma로 넘긴다.
+  float brightness = 1;
   // 예전 설정 파일의 "resolution" 번호가 가리키던 크기다. 읽을 때만 쓴다.
   static constexpr std::array<std::array<int, 2>, 5> LegacyResolutions{
       {{0, 0}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}}};

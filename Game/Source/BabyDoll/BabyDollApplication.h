@@ -39,6 +39,7 @@ class HearingComponent;
 class StitchBrainComponent;
 class OrbitCameraComponent;
 class PoseAnimatorComponent;
+class SequencePlayerComponent;
 class RearCameraComponent;
 class ProximityLightComponent;
 struct ImDrawList;
@@ -70,6 +71,13 @@ struct LureTuning;
 class LurePathPreview;
 class ObjectSoundRings;
 struct ScenarioStitchActors;
+
+// 겉모습 Art 프리팹의 메시 객체 하나와, 만들 때 그 객체에 덮어써 있던 재질 목록(슬롯 순서, 덮어쓰지 않은 슬롯은 비어 있음).
+struct ArtMaterialRecord
+{
+	ObjectID object;
+	std::vector<std::shared_ptr<const Material>> materials;
+};
 
 struct ContentGameplaySnapshot
 {
@@ -193,6 +201,12 @@ private:
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
+	/**
+	 * parent 아래 partName 부품을 character.artPath의 Art 프리팹 인스턴스로 맞추고(없거나 다른 프리팹이면 새로 만듦) 그 루트를 반환한다.
+	 * Art 안에는 모델이 있는 AnimationComponent가 하나 있어야 하며, 모델 객체는 Art 루트 기준 원점, 회전 0, 크기 1이라고 본다(크기 맞추기가 모델 경계를 씀).
+	 * Art가 덮어쓴 재질은 records에 더한다. 실패하면 로그를 남기고 nullptr를 반환한다.
+	 */
+	GameObject* PlaceCharacterArt(GameObject& parent, std::string_view partName, const BabyDollCharacter& character, const std::string& name, std::vector<ArtMaterialRecord>& records);
 	void ApplyPlayerStartCharacter(const ContentItem& start);
 	void PresentPlayerCharacter(float deltaTime, float speed);
 	GameObject* GetPlayerHandAnchor(int hand);
@@ -390,6 +404,28 @@ private:
 	// first. Only Brain steps the AI; the others are scenario overrides.
 	enum class StitchControl { Hidden, Script, Knock, AlarmPursuit, BarrierWait, Brain };
 	StitchControl CurrentStitchControl() const;
+	// sequence|<시퀀스 이름>: 컷신이 게임 Stitch를 직접 움직이고, 끝나면 게임이 그 자리에서 이어 간다(Unreal SetBinding).
+	/**
+	 * 시퀀스 이름(파일 이름에서 .sequence.json을 뺀 것)이 같은 재생기를 World에서 찾아 Stitch 슬롯과 플레이어 슬롯을 게임 Stitch와 플레이어로 바꿔 끼우고 Play한다.
+	 * 시퀀스에 없는 슬롯의 객체는 게임이 계속 맡는다. Stitch를 바꿔 끼웠으면 Stitch를 대본이 맡게 한다.
+	 * toEnd면 끝 값까지 적용하고 바로 넘겨받는다(건너뛰기). 재생기가 없거나 두 슬롯이 모두 없으면 경고를 남기고 false다.
+	 */
+	bool StartScenarioSequence(const std::string& name, bool toEnd);
+	bool ScenarioSequencePlaying();
+	/** 컷신이 끝까지 가게 한다(건너뛰기). 재생 중이 아니면 아무것도 하지 않는다. */
+	void SkipScenarioSequence();
+	/** 재시작과 체크포인트 복원: 재생 중인 컷신을 그 자리에서 멈추고(값은 되돌리지 않음) 덮어쓰기와 참조를 지운다. */
+	void StopScenarioSequence();
+	/** 바꿔 끼운 객체의 게임 상태(Stitch 판단 위치, 플레이어 이동 위치)와 방향을 컷신이 루트에 쓴 값으로 맞춘다. 재생이 끝났으면 덮어쓰기를 지우고 재생기 참조를 비운다. */
+	void FollowScenarioSequence();
+	// 대본이 튼 컷신 재생기의 객체. 재생 중일 때만 값이 있다. 저장하지 않는다.
+	std::optional<ObjectID> scenarioSequence;
+	// 대본이 튼 컷신이 그 객체를 움직이는 중이다(위치, 방향, 자세는 컷신이 정한다). 재생이 끝나거나 멈추면 false다.
+	bool sequenceDrivesMonster = false;
+	bool sequenceDrivesPlayer = false;
+	// 대본이 튼 컷신이 밝기를 정하는 맵 조명(ProximityLightComponent가 있는 연결 객체)이다. 재생 중에는 게임 근접 반응을 멈추고,
+	// 끝날 때 밝기가 0인 것은 lightoff 플래그로 넘겨받는다. 재생이 끝나거나 멈추면 비운다.
+	std::vector<ObjectID> sequenceLights;
 	// Stand-off in front of a barrier Stitch cannot pass while the player is
 	// beyond it: a never-opened keycard door, or a no-entry room (toilet).
 	void StepBarrierWait(float deltaTime);
@@ -607,7 +643,8 @@ private:
 	float footRadius = 0.0f;
 	float soundRadius = 0.0f;
 	float monsterScale = 1.0f;
-	float monsterFloorOffset = 0.0f;
+	// Stitch 겉모습의 실제 키(cm). Art 안 모델 원본 높이에 Art 루트까지의 크기를 곱한 값이며 BuildMonster가 정한다. 잡힘 카메라 구도에 쓴다.
+	float monsterHeight = 296.0f;
 	float visualYawOffset = 0.0f;
 	float toastTime = 0.0f;
 	std::string toast;
@@ -654,6 +691,8 @@ private:
 	// ...Shown은 지금 모델에 적용된 상태다. 모델을 새로 만들면 비워서 다음 프레임에 다시 적용한다.
 	bool playerFurEnabled = true, stitchFurEnabled = true;
 	std::optional<bool> playerFurShown, stitchFurShown;
+	// Player와 Stitch Art 프리팹의 메시 객체마다 만들 때 덮어써 있던 재질(털). 털을 끄면 모델 원래 재질로, 켜면 이 재질로 되돌린다. Initialize마다 비운다.
+	std::vector<ArtMaterialRecord> playerArtMaterials, stitchArtMaterials;
 	void ApplyFurSettings();
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;

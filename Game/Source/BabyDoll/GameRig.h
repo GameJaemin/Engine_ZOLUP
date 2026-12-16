@@ -41,6 +41,17 @@ inline GameObject* FindPart(GameObject* root, std::string_view name)
 	return nullptr;
 }
 
+// First component of type T on `root` or in its subtree (root first), or nullptr.
+template <class T>
+T* FindInSubtree(GameObject* root)
+{
+	if (!root || root->IsPendingDestroy()) return nullptr;
+	if (auto* found = root->GetComponent<T>()) return found;
+	for (auto* child : root->GetChildren())
+		if (auto* found = FindInSubtree<T>(child)) return found;
+	return nullptr;
+}
+
 // The placed actor with this role, or a new one when the map has none yet.
 // `created` tells the caller to apply code defaults (authored values win).
 inline GameObject* FindOrCreate(World& world, std::string_view role, const std::string& name, bool& created)

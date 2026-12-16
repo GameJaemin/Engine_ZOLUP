@@ -182,7 +182,7 @@ namespace ParticleRendering
 	 * peakSize(cm)는 스케일 1 기준의 이번 Pulse 최대 크기다. visible이 false면 크기 0이다.
 	 * emitter는 방출기의 월드 변환이며, 위치에 입자를 두고 크기에 월드 스케일 배율을 곱한다.
 	 */
-	Particle MakePulse(const ParticleSettings& settings, const Transform& emitter, float elapsedSeconds, float peakSize, bool visible);
+	Particle MakePulse(const ParticleSettings& settings, const Transform& emitter, float elapsedSeconds, double playbackSeconds, float peakSize, bool visible);
 
 	/** buffers(CreatePulseBuffer)의 칸을 particle로 덮어쓰고 이번 프레임에 반영되게 한다. 버퍼가 없거나 덮어쓰지 못하면 false다. */
 	bool WritePulse(const ParticleBuffers& buffers, const Particle& particle);

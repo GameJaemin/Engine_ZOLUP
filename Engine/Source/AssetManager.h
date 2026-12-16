@@ -24,6 +24,7 @@ class Font;
 class Material;
 class ParticleEffect;
 struct Prefab;
+class Sequence;
 struct Skin;
 class Sprite;
 class SpriteAtlas;
@@ -105,6 +106,12 @@ public:
 	 * 모델을 불러오지 못하거나, 경로 형식이 틀리거나, 그 하위 이름의 메시가 없으면 로그를 남기고 nullptr를 반환한다.
 	 */
 	[[nodiscard]] std::shared_ptr<const StaticMesh> LoadStaticMesh(std::string_view path);
+
+	/**
+	 * "모델경로|하위이름" 경로의 애니메이션 클립을 돌려준다. 모델을 아직 불러오지 않았으면 불러온다.
+	 * 모델을 불러오지 못하거나, 경로 형식이 틀리거나, 그 하위 이름의 클립이 없으면 로그를 남기고 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const AnimationClip> LoadAnimationClip(std::string_view path);
 
 	/**
 	 * "모델경로|하위이름" 또는 "모델경로|#default"(기본 재질) 경로의 모델 재질을 돌려준다.
@@ -239,6 +246,19 @@ private:
 	// 파티클 파일의 캐시 키에서 그 파일로 만든 효과로 가는 캐시다. ReloadParticleEffectFile이 값을 바꾸므로 const가 아니다.
 	std::unordered_map<std::string, std::shared_ptr<ParticleEffect>> particleEffects;
 
+	// 시퀀스
+public:
+	/**
+	 * 시퀀스 파일(.sequence.json)을 읽고 애니메이션 구간의 클립을 불러 둔다. 같은 파일은 처음 만든 객체를 돌려준다.
+	 * 클립을 불러오지 못한 구간은 경고를 남기고 clipAsset을 비워 둔다(시퀀스는 실패하지 않음).
+	 * 이름이 .sequence.json으로 끝나지 않거나, 경로를 해석하지 못하거나, 파일이 틀렸으면 로그를 남기고 nullptr를 반환한다.
+	 */
+	std::shared_ptr<const Sequence> LoadSequence(std::string_view relativePath);
+
+private:
+	// 시퀀스 파일의 캐시 키에서 그 파일로 만든 시퀀스로 가는 캐시다.
+	std::unordered_map<std::string, std::shared_ptr<const Sequence>> sequences;
+
 	// 스프라이트
 public:
 	/**
@@ -311,7 +331,7 @@ public:
 	/**
 	 * 저장 파일이 가리킨 에셋을 읽지 못했을 때 그 자리를 지킬 Missing 객체를 돌려준다. 내용은 비어 있고 경로만 보관한다.
 	 * 같은 타입과 경로(Texture2D는 형식까지)면 같은 객체이며, 이 매니저의 수명 동안 보관한다. 처음 만들 때 경고를 한 번 남긴다.
-	 * AssetType은 저장할 수 있는 10개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect, Font, WidgetTree, Sprite) 중 하나다.
+	 * AssetType은 저장할 수 있는 11개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect, Font, WidgetTree, Sprite, Sequence) 중 하나다.
 	 * textureFormat은 Texture2D만 쓰고 다른 타입은 무시한다. 경로를 정리하지 못하거나 Texture2D의 형식이 Unknown이면 nullptr를 반환한다.
 	 */
 	template <typename AssetType>

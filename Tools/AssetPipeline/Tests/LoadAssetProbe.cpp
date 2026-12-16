@@ -22,7 +22,7 @@ int wmain(int argumentCount, wchar_t** arguments)
 			if (clip.tracks.empty() || clip.duration <= 0.0f) { return 1; }
 			for (const AnimationNodeTrack& track : clip.tracks)
 			{
-				const Transform pose = track.Sample(clip.duration * 0.5f);
+				const Transform pose = track.curve.Sample(clip.duration * 0.5f);
 				if (!std::isfinite(pose.position.x) || !std::isfinite(pose.rotation.w)) { return 1; }
 			}
 			std::printf("CLIP %s tracks=%zu duration=%.3f\n", clip.GetName().c_str(), clip.tracks.size(), clip.duration);

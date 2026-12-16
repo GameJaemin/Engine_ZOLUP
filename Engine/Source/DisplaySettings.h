@@ -14,7 +14,7 @@ struct ScreenResolution
 };
 
 /**
- * 게임 코드가 원하는 화면 출력 설정(창 모드, 창 모드 해상도)이다. Engine이 소유하고 창에 적용하며, 파일 저장은 하지 않는다(저장은 게임이 한다).
+ * 게임 코드가 원하는 화면 출력 설정(창 모드, 창 모드 해상도, 밝기 감마)이다. Engine이 소유하고 창에 적용하며, 파일 저장은 하지 않는다(저장은 게임이 한다).
  * Engine이 있는 동안 Get은 항상 객체를 돌려주고 값은 언제나 저장된다. 실제 창에는 창을 가진 앱이 Engine::SetDisplaySettingsAllowed(true)로
  * 허용한 동안만 적용한다. 에디터는 허용하지 않으므로 에디터 Play에서는 값만 남고 에디터 창은 바뀌지 않는다.
  * 메인 스레드에서 사용한다.
@@ -60,6 +60,17 @@ public:
 	 */
 	bool GetSupportedResolutions(std::vector<ScreenResolution>& outResolutions) const;
 
+	/**
+	 * 화면 밝기 보정 감마를 정한다. 1이면 그대로이고 클수록 어두운 부분이 밝아진다. 검은색과 흰색은 바뀌지 않는다.
+	 * 창 적용 허용과 상관없이 게임 카메라 시점(SceneView::usesDisplayGamma)에 다음 프레임부터 적용한다.
+	 * MinDisplayGamma~MaxDisplayGamma 밖이거나 유한하지 않으면 false이며 값을 유지한다.
+	 */
+	bool SetDisplayGamma(float gamma);
+	float GetDisplayGamma() const { return displayGamma; }
+
+	static constexpr float MinDisplayGamma = 0.5f;
+	static constexpr float MaxDisplayGamma = 1.5f;
+
 private:
 	friend class Engine;
 
@@ -77,4 +88,6 @@ private:
 	// 0이면 정한 해상도가 없어 창 크기를 바꾸지 않는다.
 	int windowedWidth = 0;
 	int windowedHeight = 0;
+	// 톤맵 뒤 0~1 색에 pow(색, 1 / displayGamma)로 적용한다.
+	float displayGamma = 1.0f;
 };

@@ -10,5 +10,6 @@
   "roughness": 1,
   "metallic": 1,
   "alphaMode": "Opaque",
-  "emissiveTexture": "Game/Content/BabyDoll/LV01_CardReader_Large/Textures/BD_CardReader_Large_Emissive.png"
+  "emissiveTexture": "Game/Content/BabyDoll/LV01_CardReader_Large/Textures/BD_CardReader_Large_Emissive.png",
+  "emissiveStrength": 1
 }

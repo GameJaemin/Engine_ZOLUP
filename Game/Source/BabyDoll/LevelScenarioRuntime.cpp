@@ -41,12 +41,15 @@
 #include "StitchVisualComponent.h"
 
 #include "AssetManager.h"
+#include "Animation/Sequence.h"
 #include "Component/AnimationComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
 #include "Component/DirectionalLightComponent.h"
 #include "Component/ExponentialHeightFogComponent.h"
+#include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
+#include "Component/SequencePlayerComponent.h"
 #include "Component/SkyboxComponent.h"
 #include "Component/SkyLightComponent.h"
 #include "Component/SpotLightComponent.h"
@@ -960,6 +963,132 @@ bool BabyDollApplication::UseScenarioDoor(ContentGameplayBinding &b, float) {
                          levelScenario->Tune("doorOpenTimePatrol", 1.5f));
   return !b.door->IsPassable();
 }
+namespace {
+// 컷신이 직접 움직이는 게임 객체의 슬롯 이름. 시퀀스 변환기가 Unreal 바인딩 표시 이름으로 만든다.
+// 시퀀스에 그 슬롯이 없으면 그 객체는 그 컷신과 무관하다.
+constexpr std::string_view ScenarioSequenceStitchSlot = "Stitch (sequence)";
+constexpr std::string_view ScenarioSequencePlayerSlot = "Player doll (sequence)";
+// root의 앞(+z) 방향을 게임 yaw(도)로 바꾼다.
+float ScenarioSequenceYaw(const TransformComponent &root) {
+  const Vector3 forward = Matrix4x4::CreateFromQuaternion(root.GetRotationQuaternion()).TransformPoint({0.0f, 0.0f, 1.0f});
+  return std::atan2(forward.x, forward.z) * 57.2957795f;
+}
+}
+bool BabyDollApplication::StartScenarioSequence(const std::string &name, bool toEnd) {
+  SequencePlayerComponent *found = nullptr;
+  const std::string file = name + ".sequence.json";
+  for (const auto &object : world->GetGameObjects())
+    if (auto *candidate = object->GetComponent<SequencePlayerComponent>();
+        candidate && candidate->GetSequence() &&
+        std::filesystem::path(candidate->GetSequence()->GetPath()).filename().string() == file) {
+      found = candidate;
+      break;
+    }
+  if (!found) {
+    Log::Write(LogLevel::Warning, "LevelScenario", "sequence: no player in the map holds " + file);
+    return false;
+  }
+  // The player is stopped here, so a false return means the sequence has no
+  // such slot: that game object is not part of this cutscene.
+  sequenceDrivesMonster = found->SetBindingOverride(ScenarioSequenceStitchSlot, monsterObject->GetComponent<TransformComponent>());
+  sequenceDrivesPlayer = found->SetBindingOverride(ScenarioSequencePlayerSlot, playerObject->GetComponent<TransformComponent>());
+  for (const auto &[slot, bound] : {std::pair{ScenarioSequenceStitchSlot, sequenceDrivesMonster}, std::pair{ScenarioSequencePlayerSlot, sequenceDrivesPlayer}})
+    if (!bound)
+      Log::Write(LogLevel::Info, "LevelScenario", "sequence: " + file + " has no slot '" + std::string(slot) + "'; that object is left to the game");
+  if (!sequenceDrivesMonster && !sequenceDrivesPlayer) {
+    Log::Write(LogLevel::Warning, "LevelScenario", "sequence: " + file + " drives neither Stitch nor the player");
+    return false;
+  }
+  if (!found->Play()) {
+    found->ResetBindingOverrides();
+    sequenceDrivesMonster = sequenceDrivesPlayer = false;
+    return false;
+  }
+  scenarioSequence = found->GetGameObject()->GetObjectID();
+  sequenceLights.clear();
+  for (TransformComponent *bound : found->GetBindings())
+    if (bound && bound->GetGameObject()->GetComponent<ProximityLightComponent>())
+      sequenceLights.push_back(bound->GetGameObject()->GetObjectID());
+  if (sequenceDrivesMonster) {
+    // The cutscene brings Stitch in, and he stays the script's until a later
+    // line hands him back.
+    auto &s = *levelScenario;
+    s.visible = true;
+    s.flags["monster.active"] = true;
+    s.scriptMonster = true;
+  }
+  if (toEnd)
+    found->GoToEndAndStop();
+  // Play applied the first (or, skipping, the last) values: take the bound
+  // objects from there now, not from where the game left them.
+  FollowScenarioSequence();
+  return true;
+}
+bool BabyDollApplication::ScenarioSequencePlaying() {
+  if (!scenarioSequence)
+    return false;
+  GameObject *object = world->FindGameObject(*scenarioSequence);
+  auto *player = object ? object->GetComponent<SequencePlayerComponent>() : nullptr;
+  return player && player->IsPlaying();
+}
+void BabyDollApplication::SkipScenarioSequence() {
+  if (!scenarioSequence)
+    return;
+  if (GameObject *object = world->FindGameObject(*scenarioSequence))
+    if (auto *player = object->GetComponent<SequencePlayerComponent>())
+      player->GoToEndAndStop();
+  FollowScenarioSequence();
+}
+void BabyDollApplication::StopScenarioSequence() {
+  if (!scenarioSequence)
+    return;
+  if (GameObject *object = world->FindGameObject(*scenarioSequence))
+    if (auto *player = object->GetComponent<SequencePlayerComponent>()) {
+      player->Stop();
+      player->ResetBindingOverrides();
+    }
+  scenarioSequence.reset();
+  sequenceDrivesMonster = sequenceDrivesPlayer = false;
+  // The restored flags decide which lights are off.
+  sequenceLights.clear();
+}
+void BabyDollApplication::FollowScenarioSequence() {
+  if (!scenarioSequence)
+    return;
+  // The cutscene wrote the bound roots; the game state follows them so
+  // sounds, distances and lights use where they are seen, and the game goes
+  // on from the last value without a jump (no interpolation from old values).
+  if (sequenceDrivesMonster) {
+    const TransformComponent *root = monsterObject->GetComponent<TransformComponent>();
+    auto snap = brain->Capture();
+    snap.movement.Reset(root->GetPosition(), ScenarioSequenceYaw(*root) - visualYawOffset);
+    brain->Restore(snap);
+    previousMonsterPosition = brain->GetPosition();
+    previousMonsterYaw = brain->GetYaw();
+  }
+  if (sequenceDrivesPlayer) {
+    // The player root has no yaw offset (Present writes player->GetYaw() as is).
+    const TransformComponent *root = playerObject->GetComponent<TransformComponent>();
+    player->Teleport(root->GetPosition());
+    player->SetYaw(ScenarioSequenceYaw(*root));
+    previousPlayerPosition = player->GetPosition();
+    previousPlayerYaw = player->GetYaw();
+  }
+  GameObject *object = world->FindGameObject(*scenarioSequence);
+  auto *sequencePlayer = object ? object->GetComponent<SequencePlayerComponent>() : nullptr;
+  if (sequencePlayer && sequencePlayer->IsPlaying())
+    return;
+  if (sequencePlayer)
+    sequencePlayer->ResetBindingOverrides();
+  // 컷신이 끝 값으로 끈 조명은 게임이 꺼진 채로 넘겨받는다(Keep State). 켜진 조명은 게임 근접 반응으로 돌아간다.
+  for (const ObjectID &id : sequenceLights)
+    if (GameObject *lightObject = world->FindGameObject(id))
+      if (const auto *light = lightObject->GetComponent<LightComponent>(); light && light->GetIntensity() <= 0.0f)
+        levelScenario->flags["lightoff:" + id.ToString()] = true;
+  sequenceLights.clear();
+  scenarioSequence.reset();
+  sequenceDrivesMonster = sequenceDrivesPlayer = false;
+}
 BabyDollApplication::StitchControl BabyDollApplication::CurrentStitchControl() const {
   const auto &s = *levelScenario;
   if (!s.visible)
@@ -1522,9 +1651,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     snap.movement.RestoreMotion(motion);
     brain->Restore(snap);
   };
-  if (command.skip && (s.cut > 0 || (s.moving && s.moveID == "radio.target"))) {
+  if (command.skip && (s.cut > 0 || (s.moving && s.moveID == "radio.target") || ScenarioSequencePlaying())) {
     command.pulse = command.interact = false; // Space must not also make noise
     s.cut = 0;
+    SkipScenarioSequence();
     if (s.moving && s.knockID.empty()) {
       placeMonster(s.moveToGoal ? s.moveGoal : point(s.moveID));
       s.moving = false;
@@ -1532,7 +1662,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
     for (auto &run : s.runs) {
       const bool cinematic = std::any_of(run.lines.begin(), run.lines.end(), [](const std::string &line) {
-        return line.starts_with("shot|") || (line.starts_with("move|") && LevelDesign::Split(line).size() > 2);
+        return line.starts_with("shot|") || line.starts_with("sequence|") || (line.starts_with("move|") && LevelDesign::Split(line).size() > 2);
       });
       if (cinematic) {
         run.skipping = true;
@@ -1544,6 +1674,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   }
   // Runs own their sequence cursor, so interrupted one-shot events resume after
   // save/load.
+  FollowScenarioSequence();
   if (s.cut > 0)
     s.cut = std::max(0.f, s.cut - dt);
   if (s.moving && s.knockID.empty()) {
@@ -1670,7 +1801,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // Timed shots run in parallel with movement, rather than starting their
     // countdown after arrival and adding a second delay to the cinematic.
     run.wait -= dt;
-    if (run.arrive && s.moving)
+    if (run.arrive && (s.moving || ScenarioSequencePlaying()))
       continue;
     run.arrive = false;
     int budget = 32;
@@ -1780,6 +1911,17 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.cut = num(2, 2);
         if (a(1) == "player.start" && playerUi && playerUi->transition > 0) { s.cut = playerUi->transitionDuration; }
         run.wait = s.cut;
+        break;
+      } else if (op == "sequence") {
+        // sequence|<sequence name>: the cutscene moves the game Stitch itself
+        // (his slot is bound to him) and the run waits for its end; skipping
+        // applies its last values at once. Stitch stays the script's until a
+        // later line hands him back.
+        if (!StartScenarioSequence(a(1), run.skipping))
+          continue;
+        if (run.skipping)
+          continue;
+        run.arrive = true;
         break;
       } else if (op == "spawn") {
         // spawn|point|ifInactive : only bring Stitch in if no earlier step did
@@ -2573,7 +2715,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
   // designer changes the cinematic route or speed beyond its nominal shot.
-  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || (s.ride > 0 && s.ride != 1 && s.ride != 2) ||
+  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || ScenarioSequencePlaying() || (s.ride > 0 && s.ride != 1 && s.ride != 2) ||
          progress.stage == EscapeStage::Cleared;
 }
 // LV02 down belt (design doc 2.3, C1). The player walks on the belt himself.

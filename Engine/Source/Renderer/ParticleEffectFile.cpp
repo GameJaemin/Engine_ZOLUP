@@ -246,6 +246,7 @@ bool ReadParticleEffectFile(const std::filesystem::path& absolutePath, ParticleS
 		else if (name == "pulseIdleSize") { assigned = Assign(settings.pulseIdleSize, ReadFloat(value)); }
 		else if (name == "pulseIdleBrightness") { assigned = Assign(settings.pulseIdleBrightness, ReadFloat(value)); }
 		else if (name == "pulseStrongSize") { assigned = Assign(settings.pulseStrongSize, ReadFloat(value)); }
+		else if (name == "pulseAtlasFramesPerSecond") { assigned = Assign(settings.pulseAtlasFramesPerSecond, ReadFloat(value)); }
 		else if (name == "flashColor") { assigned = Assign(settings.flashColor, ReadVector3(value)); }
 		else if (name == "flashIntensity") { assigned = Assign(settings.flashIntensity, ReadFloat(value)); }
 		else if (name == "flashRange") { assigned = Assign(settings.flashRange, ReadFloat(value)); }
@@ -362,6 +363,7 @@ bool WriteParticleEffectFile(const std::filesystem::path& absolutePath, const Pa
 	if (settings.pulseIdleSize != defaults.pulseIdleSize) { addFloat("pulseIdleSize", settings.pulseIdleSize); }
 	if (settings.pulseIdleBrightness != defaults.pulseIdleBrightness) { addFloat("pulseIdleBrightness", settings.pulseIdleBrightness); }
 	if (settings.pulseStrongSize != defaults.pulseStrongSize) { addFloat("pulseStrongSize", settings.pulseStrongSize); }
+	if (settings.pulseAtlasFramesPerSecond != defaults.pulseAtlasFramesPerSecond) { addFloat("pulseAtlasFramesPerSecond", settings.pulseAtlasFramesPerSecond); }
 	addVector3("flashColor", settings.flashColor);
 	addFloat("flashIntensity", settings.flashIntensity);
 	addFloat("flashRange", settings.flashRange);

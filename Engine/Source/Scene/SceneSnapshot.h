@@ -150,8 +150,8 @@ struct SceneSnapshot
 {
 	// World 등록 순서다. 부모가 자식보다 뒤에 나올 수 있다.
 	std::vector<GameObjectSnapshot> objects;
-	// 활성 카메라를 가진 객체다. 무효면 활성 카메라가 없다.
-	ObjectID activeCameraObjectID;
+	// 기본 카메라(World::SetDefaultCamera)를 가진 객체다. 무효면 기본 카메라가 없다. Level 파일 키는 activeCamera다.
+	ObjectID defaultCameraObjectID;
 	// World의 Hierarchy 폴더 목록이다. 객체가 없는 빈 폴더도 담긴다.
 	std::vector<std::string> folderPaths;
 };

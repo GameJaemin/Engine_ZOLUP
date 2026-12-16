@@ -1,0 +1,30 @@
+{
+	"spawn": {
+		"SH010_ElevatorFront": "Game/Content/BabyDoll/Cinematic/Spawn/CIN_SH010_Camera.prefab.json",
+		"Stitch red close fill (follows Stitch)": "Game/Content/BabyDoll/Cinematic/Spawn/CIN_StitchRedCloseFill.prefab.json",
+		"Stitch red front light (follows Stitch)": "Game/Content/BabyDoll/Cinematic/Spawn/CIN_StitchRedFront.prefab.json",
+		"Stitch red under light (follows Stitch)": "Game/Content/BabyDoll/Cinematic/Spawn/CIN_StitchRedUnder.prefab.json",
+		"Stitch cold rim light (follows Stitch)": "Game/Content/BabyDoll/Cinematic/Spawn/CIN_StitchColdRim.prefab.json",
+		"Stitch (sequence)": "Game/Content/Prefabs/Characters/Stitch_Art.prefab.json",
+		"Player doll (sequence)": "Game/Content/Prefabs/Characters/Player_Art.prefab.json"
+	},
+	"clips": {
+		"Creature_CinematicListen": "Game/Content/Characters/Creature/Creature.gltf|Listen",
+		"Creature_CinematicScream_Writhe": "Game/Content/Characters/Creature/Animations/CreatureCinematic.gltf|Scream_Writhe",
+		"Creature_CinematicRun_TentacleOut_Writhe": "Game/Content/Characters/Creature/Animations/CreatureCinematic.gltf|Run_TentacleOut_Writhe"
+	},
+	"makePrefabs": [
+		"SH010_ElevatorFront",
+		"Stitch red close fill (follows Stitch)",
+		"Stitch red front light (follows Stitch)",
+		"Stitch red under light (follows Stitch)",
+		"Stitch cold rim light (follows Stitch)"
+	],
+	"removeSlots": ["Elevator band *", "Elevator glass panel *", "Elevator cab floor*", "LV01 Final | Warm lantern | Gallery north 3", "LV01 Final | Restroom entrance | amber wall pool.001"],
+	"relativeSlots": [
+		{ "slot": "LV01 | Exhibition elevator", "source": "Elevator cab floor (parked high).001", "use": "position", "reference": "last" },
+		{ "slot": "SM_LV01_ExhibitionElevator_Door_L", "source": "Elevator glass panel 06", "use": "rotation", "reference": "first" },
+		{ "slot": "SM_LV01_ExhibitionElevator_Door_R", "source": "Elevator glass panel 09", "use": "rotation", "reference": "first" }
+	],
+	"ignoreScaleSlots": ["Stitch (sequence)"]
+}

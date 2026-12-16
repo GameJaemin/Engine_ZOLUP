@@ -368,23 +368,58 @@ void World::NotifyGameObjectsDestroying() noexcept
 	}
 }
 
-bool World::SetActiveCamera(CameraComponent* camera)
+bool World::SetDefaultCamera(CameraComponent* camera)
 {
 	if (camera == nullptr)
 	{
-		activeCamera = nullptr;
+		defaultCamera = nullptr;
 		return true;
 	}
+	if (!IsCameraInThisWorld(*camera)) { return false; }
 
-	const GameObject* owner = camera->GetGameObject();
+	defaultCamera = camera;
+	return true;
+}
+
+bool World::PushCamera(const void* owner, CameraComponent* camera)
+{
+	if (camera == nullptr || !IsCameraInThisWorld(*camera)) { return false; }
+
+	cameraRequests.push_back({ owner, camera });
+	return true;
+}
+
+void World::RemoveCameras(const void* owner)
+{
+	std::erase_if(cameraRequests, [owner](const CameraRequest& request) { return request.owner == owner; });
+}
+
+CameraComponent* World::GetActiveCamera()
+{
+	for (auto request = cameraRequests.rbegin(); request != cameraRequests.rend(); ++request)
+	{
+		if (CameraComponent* camera = request->camera.Get()) { return camera; }
+	}
+	return defaultCamera;
+}
+
+const CameraComponent* World::GetActiveCamera() const
+{
+	for (auto request = cameraRequests.rbegin(); request != cameraRequests.rend(); ++request)
+	{
+		if (const CameraComponent* camera = request->camera.Get()) { return camera; }
+	}
+	return defaultCamera;
+}
+
+bool World::IsCameraInThisWorld(const CameraComponent& camera) const
+{
+	const GameObject* owner = camera.GetGameObject();
 	if (owner == nullptr) { return false; }
 	if (&owner->GetWorld() != this) { return false; }
 
 	// 월드가 소유한 객체인지 확인한다. 등록 전 객체는 월드보다 먼저 사라질 수 있다.
-	if (!ContainsGameObject(owner)) { return false; }
-
-	activeCamera = camera;
-	return true;
+	return ContainsGameObject(owner);
 }
 
 void World::RegisterAudioListener(AudioListenerComponent* listener)
@@ -507,6 +542,8 @@ void World::BeginPlaySubtree(GameObject& root)
 
 void World::Update(float deltaTime)
 {
+	deltaTime = std::min(deltaTime, MaxDeltaTime);
+
 #ifndef NDEBUG
 	for (const std::unique_ptr<GameObject>& gameObject : gameObjects)
 	{

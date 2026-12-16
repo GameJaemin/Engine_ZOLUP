@@ -1,14 +1,12 @@
 #include "FloatCurveComponent.h"
 
-#include "Reflection/TypeRegistry.h"
+#include "ComponentFloatField.h"
 #include "Core/Log.h"
 #include "GameObject.h"
 
 #include <algorithm>
 #include <cmath>
-#include <memory>
 #include <utility>
-#include <variant>
 
 FloatCurveComponent::FloatCurveComponent()
 {
@@ -56,27 +54,17 @@ const FieldInfo<Component>* FloatCurveComponent::FindTargetField(Component*& out
 	GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return nullptr; }
 
-	const TypeInfo<Component>* type = TypeRegistry<Component>::Get().FindByName(targetComponent);
-	if (type == nullptr) { ReportProblem("Target Component에 적은 이름의 컴포넌트 타입이 등록되어 있지 않다."); return nullptr; }
-
-	const FieldInfo<Component>* field = TypeRegistry<Component>::FindField(*type, targetField);
-	if (field == nullptr || !std::holds_alternative<float>(field->valuePrototype))
+	ComponentFloatField target;
+	switch (FindComponentFloatField(targetComponent, targetField, target))
 	{
-		ReportProblem("Target Component 타입에 Target Field 이름의 실수 필드가 없다.");
-		return nullptr;
+	case ComponentFloatFieldError::None: break;
+	case ComponentFloatFieldError::UnknownComponentType: ReportProblem("Target Component에 적은 이름의 컴포넌트 타입이 등록되어 있지 않다."); return nullptr;
+	case ComponentFloatFieldError::NoFloatField: ReportProblem("Target Component 타입에 Target Field 이름의 실수 필드가 없다."); return nullptr;
 	}
 
-	for (const std::unique_ptr<Component>& component : owner->GetComponents())
-	{
-		if (component.get() != this && type->isInstance(*component))
-		{
-			outTarget = component.get();
-			return field;
-		}
-	}
-
-	ReportProblem("같은 객체에 Target Component 타입의 컴포넌트가 없다.");
-	return nullptr;
+	outTarget = FindComponentOfType(*owner, *target.type, this);
+	if (outTarget == nullptr) { ReportProblem("같은 객체에 Target Component 타입의 컴포넌트가 없다."); return nullptr; }
+	return target.field;
 }
 
 void FloatCurveComponent::Tick(float deltaTime)
@@ -94,9 +82,7 @@ void FloatCurveComponent::Tick(float deltaTime)
 	const FieldInfo<Component>* field = FindTargetField(target);
 	if (field == nullptr) { return; }
 
-	// float로 정확히 담기게 대안 타입을 지정한다. 지정하지 않으면 bool이나 int 대안과 변환 후보가 겹칠 수 있다.
-	const FieldValue value(std::in_place_type<float>, curve.Sample(currentTime));
-	if (!field->set(*target, value))
+	if (!SetComponentFloatField(*target, *field, curve.Sample(currentTime)))
 	{
 		ReportProblem("대상 필드가 커브 값을 거부했다. 값의 허용 범위를 확인한다.");
 	}

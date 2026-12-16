@@ -1,5 +1,6 @@
 #include "EditorAssetPicker.h"
 
+#include "Animation/Sequence.h"
 #include "AssetManager.h"
 #include "AssetReference.h"
 #include "Audio/AudioClip.h"
@@ -459,6 +460,7 @@ bool PickAsset(AssetReference& edited)
 	if (edited.GetType() == typeid(Texture2D)) { return PickAssetFile(edited, { ".png" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTexture2D(path, TextureFormat::RGBA8SRGB)); }); }
 	if (edited.GetType() == typeid(Font)) { return PickAssetFile(edited, { ".ttf", ".otf" }, FontFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadFont(path)); }); }
 	if (edited.GetType() == typeid(WidgetTree)) { return PickAssetFile(edited, { ".widget.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadWidgetTree(path)); }); }
+	if (edited.GetType() == typeid(Sequence)) { return PickAssetFile(edited, { ".sequence.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadSequence(path)); }); }
 	if (edited.GetType() == typeid(Material)) { return PickMaterial(edited); }
 	if (edited.GetType() == typeid(Sprite)) { return PickSprite(edited); }
 
