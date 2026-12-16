@@ -2,7 +2,7 @@
 발전기   Generator/WBP_MG_Generator_A_Tracking 또는 B_Tracking
 컨베이어   Conveyor/WBP_MG_CV_Main
 취소   Shared/WBP_MG_Cancel
-각 화면의 Close 버튼은 왼쪽 56, 하단 38에 고정했습니다. Esc와 취소 문구는 분리된 텍스트입니다.
+각 화면의 Close 버튼은 오른쪽 56, 하단 38에 고정했습니다. Esc와 취소 문구는 분리된 텍스트입니다.
 
 발전기 위쪽의 Cell01~05가 초록색으로 채워집니다. ProgressCount와 LockRing은 사용하지 않습니다.
 아래쪽 TimingNeedle은 파란 이동 바이며, TimingWindow_Wide와 TimingWindow_Narrow는 파란 판정 구간입니다.

@@ -1288,21 +1288,21 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "anchorMinimum": [
-                  0,
+                  1,
                   1
                 ],
                 "anchorMaximum": [
-                  0,
+                  1,
                   1
                 ],
                 "offsets": [
-                  56,
+                  -56,
                   -38,
                   186,
                   62
                 ],
                 "alignment": [
-                  0,
+                  1,
                   1
                 ],
                 "sizeToContent": false
