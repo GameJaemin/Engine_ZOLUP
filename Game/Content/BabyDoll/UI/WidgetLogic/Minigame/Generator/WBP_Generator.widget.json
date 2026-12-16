@@ -279,49 +279,6 @@
               },
               {
                 "type": "ImageWidget",
-                "name": "LockRing",
-                "fields": {
-                  "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/TrackingLock_Ring.png"
-                  },
-                  "imageSize": [
-                    79.2,
-                    79.2
-                  ],
-                  "color": [
-                    1.0,
-                    1.0,
-                    1.0
-                  ],
-                  "alpha": 1.0
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0.0,
-                      0.0
-                    ],
-                    "anchorMaximum": [
-                      0.0,
-                      0.0
-                    ],
-                    "offsets": [
-                      278.4,
-                      196.8,
-                      79.2,
-                      79.2
-                    ],
-                    "alignment": [
-                      0.0,
-                      0.0
-                    ],
-                    "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "ImageWidget",
                 "name": "Cursor",
                 "fields": {
                   "sprite": {
@@ -368,7 +325,7 @@
                 "name": "Completed",
                 "fields": {
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Complete_Check.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Complete_Green.png"
                   },
                   "imageSize": [
                     132.0,
@@ -424,9 +381,9 @@
                   0.0
                 ],
                 "offsets": [
-                  667.2,
+                  669,
                   145.2,
-                  709.2,
+                  582,
                   106.8
                 ],
                 "alignment": [
@@ -485,7 +442,7 @@
                 "name": "Cell1",
                 "fields": {
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Integrated_Cell_On.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Integrated_Cell_Green.png"
                   },
                   "imageSize": [
                     97.2,
@@ -528,7 +485,7 @@
                 "name": "Cell2",
                 "fields": {
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Integrated_Cell_On.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Integrated_Cell_Green.png"
                   },
                   "imageSize": [
                     97.2,
@@ -571,7 +528,7 @@
                 "name": "Cell3",
                 "fields": {
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Integrated_Cell_On.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Integrated_Cell_Green.png"
                   },
                   "imageSize": [
                     97.2,
@@ -692,47 +649,6 @@
                       0.0
                     ],
                     "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "TextBlock",
-                "name": "ProgressCount",
-                "fields": {
-                  "text": "3 / 5",
-                  "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
-                  },
-                  "fontSize": 61.2,
-                  "color": [
-                    0.846873,
-                    0.887923,
-                    0.973445
-                  ],
-                  "alpha": 1
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0,
-                      0
-                    ],
-                    "anchorMaximum": [
-                      0,
-                      0
-                    ],
-                    "offsets": [
-                      643.2,
-                      13.3,
-                      0,
-                      0
-                    ],
-                    "alignment": [
-                      0.5,
-                      0
-                    ],
-                    "sizeToContent": true
                   }
                 }
               }
@@ -858,7 +774,7 @@
                 "name": "TimingWindow",
                 "fields": {
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/TimingWindow_Wide.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/TimingWindow_Blue_Wide.png"
                   },
                   "imageSize": [
                     181.2,
@@ -944,7 +860,7 @@
                 "name": "TimingNeedle",
                 "fields": {
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/TimingNeedle.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/TimingNeedle_Blue.png"
                   },
                   "imageSize": [
                     27.6,
@@ -1026,7 +942,7 @@
                       ],
                       "alpha": 1.0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/BlueKey.png"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P1_Default.png"
                       }
                     },
                     "slot": {
@@ -1055,61 +971,59 @@
                     }
                   },
                   {
-                    "type": "ImageWidget",
-                    "name": "TimingKey_Legend",
+                    "type": "TextBlock",
+                    "name": "TimingKey_Key",
                     "fields": {
-                      "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/KeyLabel_S.png"
+                      "text": "S",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                       },
-                      "imageSize": [
-                        57.6,
-                        62.4
-                      ],
+                      "fontSize": 61.42,
                       "color": [
-                        1.0,
-                        1.0,
-                        1.0
+                        0.005182,
+                        0.015209,
+                        0.024158
                       ],
-                      "alpha": 1.0
+                      "alpha": 1
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
                       "fields": {
                         "anchorMinimum": [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         "anchorMaximum": [
-                          0.0,
-                          0.0
+                          0,
+                          0
                         ],
                         "offsets": [
-                          18.0,
-                          14.4,
-                          57.6,
-                          62.4
+                          46.8,
+                          3.96,
+                          0,
+                          0
                         ],
                         "alignment": [
-                          0.0,
-                          0.0
+                          0.5,
+                          0
                         ],
-                        "sizeToContent": false
+                        "sizeToContent": true
                       }
                     }
                   },
                   {
                     "type": "TextBlock",
-                    "name": "TimingKey_Text",
+                    "name": "TimingKey_KeyDot",
                     "fields": {
-                      "text": "S",
+                      "text": ".",
                       "font": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                       },
-                      "fontSize": 56,
+                      "fontSize": 118.45,
                       "color": [
-                        0.001821,
-                        0.012983,
-                        0.031896
+                        0.005182,
+                        0.015209,
+                        0.024158
                       ],
                       "alpha": 0
                     },
@@ -1126,7 +1040,7 @@
                         ],
                         "offsets": [
                           46.8,
-                          12,
+                          -70.4,
                           0,
                           0
                         ],
@@ -1135,6 +1049,90 @@
                           0
                         ],
                         "sizeToContent": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "TimingKey_KeyWide",
+                    "fields": {
+                      "text": "좌클릭",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 32.8,
+                      "color": [
+                        0.005182,
+                        0.015209,
+                        0.024158
+                      ],
+                      "alpha": 0
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          46.8,
+                          19.9,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0.5,
+                          0
+                        ],
+                        "sizeToContent": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "ImageWidget",
+                    "name": "TimingKey_KeyIcon",
+                    "fields": {
+                      "imageSize": [
+                        64.4,
+                        64.4
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 0,
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          14.6,
+                          14.6,
+                          64.4,
+                          64.4
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
                       }
                     }
                   }
@@ -1147,11 +1145,11 @@
             "name": "WarningLamp",
             "fields": {
               "sprite": {
-                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Warning_On.png"
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Siren_On.png"
               },
               "imageSize": [
-                76.8,
-                76.8
+                360,
+                360
               ],
               "color": [
                 1.0,
@@ -1172,10 +1170,10 @@
                   0.0
                 ],
                 "offsets": [
-                  1467.6,
-                  135.6,
-                  76.8,
-                  76.8
+                  1248,
+                  300,
+                  360,
+                  360
                 ],
                 "alignment": [
                   0.0,
@@ -1295,8 +1293,8 @@
                   0
                 ],
                 "offsets": [
-                  1506,
-                  218,
+                  1428,
+                  622,
                   0,
                   0
                 ],
@@ -1353,7 +1351,7 @@
             "type": "TextBlock",
             "name": "TimingGuide",
             "fields": {
-              "text": "바늘이 초록 칸에 들어오면 발 버튼",
+              "text": "바늘이 파란 칸에 들어오면 발 버튼",
               "font": {
                 "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
               },
@@ -1393,47 +1391,160 @@
         ]
       },
       {
-        "type": "ImageWidget",
+        "type": "CanvasPanel",
         "name": "Close",
-        "fields": {
-          "imageSize": [
-            166.8,
-            55.2
-          ],
-          "color": [
-            1,
-            1,
-            1
-          ],
-          "alpha": 1.0,
-          "sprite": {
-            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/Textures/Close_Esc.png"
-          }
-        },
+        "fields": {},
         "slot": {
           "type": "CanvasPanelSlot",
           "fields": {
             "anchorMinimum": [
-              1.0,
-              1.0
+              1,
+              1
             ],
             "anchorMaximum": [
-              1.0,
-              1.0
+              1,
+              1
             ],
             "offsets": [
-              -229.2,
-              -68.4,
-              166.8,
-              55.2
+              -56,
+              -38,
+              186,
+              62
             ],
             "alignment": [
-              0.0,
-              0.0
+              1,
+              1
             ],
             "sizeToContent": false
           }
-        }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Close_Plate",
+            "fields": {
+              "imageSize": [
+                186,
+                62
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Cancel_Plate.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  1,
+                  1
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Close_Esc",
+            "fields": {
+              "text": "Esc",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.88,
+                0.93,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  43,
+                  30,
+                  62,
+                  42
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Close_Caption",
+            "fields": {
+              "text": "취소",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.88,
+                0.93,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  128,
+                  30,
+                  62,
+                  42
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": true
+              }
+            }
+          }
+        ]
       }
     ]
   }

@@ -2,7 +2,6 @@
 #include "../../LevelScenario.h"
 #include "ConveyorPuzzle.h"
 #include "Core/Log.h"
-#include "UI/CanvasPanelSlot.h"
 #include "UI/ImageWidget.h"
 #include "UI/TextBlock.h"
 #include <algorithm>
@@ -21,13 +20,14 @@ constexpr const char *WirePaths[] = {
     CONVEYOR_DIR "Textures/Wires/T_CV_Wiring04.png",
     CONVEYOR_DIR "Textures/Wires/T_CV_Wiring05.png"};
 constexpr const char
-    *InputIdlePath = CONVEYOR_DIR "Textures/Left/T_CV_L_Blank_Idle.png",
-    *InputCorrectPath = CONVEYOR_DIR "Textures/Left/T_CV_L_Blank_Correct.png",
-    *InputWrongPath = CONVEYOR_DIR "Textures/Left/T_CV_L_Blank_Wrong.png",
+    *InputIdlePath = CONVEYOR_DIR "Textures/Left/T_CV_L_Idle.png",
+    *InputCorrectPath = CONVEYOR_DIR "Textures/Left/T_CV_L_Correct.png",
+    *InputWrongPath = CONVEYOR_DIR "Textures/Left/T_CV_L_Wrong.png",
     *LampBluePath = CONVEYOR_DIR "Textures/Right/T_CV_LED_Blue.png",
     *LampPinkPath = CONVEYOR_DIR "Textures/Right/T_CV_LED_Pink.png",
-    *OutputBluePath = CONVEYOR_DIR "Textures/Right/T_CV_R_Blue_Blank.png",
-    *OutputPinkPath = CONVEYOR_DIR "Textures/Right/T_CV_R_Pink_Blank.png";
+    // 오른쪽 키캡 바탕. 발전기와 같이 쓰는 플랫 키캡이다.
+    *OutputBluePath = "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P1_Default.png",
+    *OutputPinkPath = "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P2_Default.png";
 // 경고등 왼쪽·가운데·오른쪽의 회전 시트(4×4).
 constexpr const char *AlarmAtlasPaths[] = {
     CONVEYOR_DIR "Textures/Alarm/T_CV_Alarm_01_Left_4x4.spriteatlas.json",
@@ -36,8 +36,8 @@ constexpr const char *AlarmAtlasPaths[] = {
 #undef CONVEYOR_DIR
 // 원본 WarningLights.json: 16칸을 초당 14칸으로 되풀이한다.
 constexpr float AlarmFramesPerSecond = 14;
-// 원본 README: 눌린 판(Correct·Wrong)의 글자 중심은 기본보다 약 4px 아래.
-constexpr float PressedNumberDrop = 4;
+// 키 이름이 80 판에서 이 폭을 넘으면 이 크기까지 줄인다.
+constexpr float MaxGlyphWidth = 64, MinGlyphSize = 16;
 // 틀렸을 때 지금 차례 판이 Wrong 그림으로 보이는 시간(초).
 constexpr float WrongFlashSeconds = .45f;
 
@@ -77,17 +77,12 @@ bool ConveyorView::Bind() {
     auto &r = rows[i];
     const int n = i + 1;
     r.inputPlate = screen.Find<ImageWidget>(Numbered("Input", n, "_Plate"));
-    r.number = screen.Find<TextBlock>(Numbered("Input", n, "_Number"));
     r.lamp = screen.Find<ImageWidget>(Numbered("Lamp", n));
     r.outputPlate = screen.Find<ImageWidget>(Numbered("Output", n, "_Plate"));
-    r.key = screen.Find<TextBlock>(Numbered("Output", n, "_Key"));
-    r.keyDot = screen.Find<TextBlock>(Numbered("Output", n, "_KeyDot"));
-    r.numberSlot = r.number ? dynamic_cast<CanvasPanelSlot *>(r.number->GetSlot()) : nullptr;
-    if (r.numberSlot)
-      r.numberTop = r.numberSlot->GetOffsets().top;
-    found = found && r.inputPlate && r.numberSlot && r.lamp && r.outputPlate &&
-            r.key && r.keyDot;
+    const bool keyFound = r.key.Bind(screen, Numbered("Output", n, "_Key"));
+    found = found && r.inputPlate && r.lamp && r.outputPlate && keyFound;
   }
+  found = cancel.Bind(screen) && found;
   for (int i = 0; i < Alarms; ++i) {
     alarms[i] = screen.Find<ImageWidget>(Numbered("Alarm", i + 1));
     found = found && alarms[i];
@@ -169,22 +164,15 @@ bool ConveyorView::Show(World *world, const ConveyorFrame &f) {
     const bool wrong = !done && m.running && i == m.index && wrongFlash;
     r.inputPlate->SetSprite(done ? inputCorrect : wrong ? inputWrong : inputIdle);
     r.inputPlate->SetAlpha(alpha);
-    r.number->SetAlpha(alpha);
-    auto offsets = r.numberSlot->GetOffsets();
-    offsets.top = r.numberTop + (done || wrong ? PressedNumberDrop : 0);
-    r.numberSlot->SetOffsets(offsets);
     // 오른쪽 i번 줄: 불 색과 그 색을 누를 사람의 키.
     const bool pink = shown && m.colors[i] != 0;
     r.lamp->SetSprite(pink ? lampPink : lampBlue);
     r.lamp->SetAlpha(alpha);
     r.outputPlate->SetSprite(pink ? outputPink : outputBlue);
     r.outputPlate->SetAlpha(alpha);
-    const std::string &key = pink ? f.pinkKey : f.blueKey;
-    const bool dot = key == ".";
-    if (!dot)
-      r.key->SetText(key);
-    r.key->SetAlpha(shown && !dot ? 1.f : 0.f);
-    r.keyDot->SetAlpha(shown && dot ? 1.f : 0.f);
+    // 키 이름에 맞는 칸(영문, 마침표, 한글, 마우스 그림)만 보인다.
+    r.key.Set(pink ? f.pinkKey : f.blueKey, MaxGlyphWidth, MinGlyphSize);
+    r.key.SetAlpha(alpha);
   }
 
   // 경고등: 실수 수만큼 왼쪽부터 켠다. 경보 중에는 셋 다. 켜진 등은 돈다.
@@ -196,6 +184,7 @@ bool ConveyorView::Show(World *world, const ConveyorFrame &f) {
         alarms[i]->SetSprite(frame);
     alarms[i]->SetAlpha(on ? 1.f : 0.f);
   }
+  cancel.Update(f.mouse, f.mouseDown);
   return true;
 }
 
@@ -203,5 +192,9 @@ void ConveyorView::Hide() {
   screen.Hide();
   shownSource.clear();
   wrongUntil = -1;
+}
+
+bool ConveyorView::CloseAt(const Vector2 &absolute) const {
+  return bound && screen.Shown() && cancel.At(absolute);
 }
 } // namespace BabyDoll::WidgetLogic

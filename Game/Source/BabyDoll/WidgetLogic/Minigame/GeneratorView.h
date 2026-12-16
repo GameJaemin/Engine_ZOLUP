@@ -1,5 +1,7 @@
 #pragma once
 #include "../Common/WidgetScreen.h"
+#include "../Hud/KeyGlyph.h"
+#include "CancelButton.h"
 #include "Core/Math/Margin.h"
 #include "Core/Math/Vector2.h"
 #include <array>
@@ -9,7 +11,6 @@
 class CanvasPanelSlot;
 class ImageWidget;
 class Sprite;
-class TextBlock;
 class World;
 namespace LevelDesign {
 struct MiniGame;
@@ -26,8 +27,13 @@ struct GeneratorFrame {
   // 커서를 그림으로도 그릴지. 한 PC에서는 OS 커서가 보이므로 끄고, 온라인에서
   // 상대 커서를 보여 줄 때만 켠다.
   bool drawCursor = false;
-  // 판정 키(P1 왼발) 이름. S면 아트 그림, 아니면 글자로 보인다.
+  // 판정 키(P1 왼발) 이름.
   std::string pressKey;
+  // 지난 프레임부터 흐른 시간(초). 비상등 회전에 쓴다.
+  float elapsed = 0;
+  // 마우스 위치(뷰포트 픽셀)와 왼쪽 버튼을 누르고 있는지. 취소 버튼 색에 쓴다.
+  std::optional<Vector2> mouse;
+  bool mouseDown = false;
 };
 
 // 발전기 위젯(WBP_Generator)에 규칙 상태를 옮긴다. 게임 규칙은 바꾸지 않는다.
@@ -46,6 +52,10 @@ public:
   // 뷰포트 픽셀 위치를 추적 칸 안 0~1 좌표로 바꾼다. 칸 밖이면 가장자리 값이다.
   // 화면이 떠 있지 않거나 아직 배치 전이면 nullopt.
   std::optional<Vector2> TrackingPoint(const Vector2 &absolute) const;
+  // 화면이 떠 있고 absolute(뷰포트 픽셀)가 취소 버튼 안이면 true.
+  bool CloseAt(const Vector2 &absolute) const;
+  // 비상등이 도는 중인가(화면이 떠 있고 발전이 끝나기 전). 경고음을 같이 켠다.
+  bool SirenOn() const { return sirenOn; }
 
 private:
   bool Bind();
@@ -59,13 +69,21 @@ private:
   static constexpr int Cells = 5;
   WidgetScreen screen;
   bool bound = false, bindFailed = false;
-  Placed target, lockRing, cursor, window, needle;
+  Placed target, cursor, window, needle;
   // 추적 칸(TrackingGrid)과 타이밍 홈(TimingTrack)의 자리.
   ImageWidget *grid = nullptr;
   Margin gridRect, trackRect;
   std::array<ImageWidget *, Cells> cells{};
-  TextBlock *progress = nullptr, *keyText = nullptr;
-  ImageWidget *completed = nullptr, *keyLegend = nullptr;
+  ImageWidget *completed = nullptr;
+  // 판정 키캡 글자(TimingKey_Key, …Dot, …Wide, …Icon).
+  KeyGlyph key;
   std::shared_ptr<const Sprite> cellOn, cellOff, windowWide, windowNarrow;
+  // 원형 비상등(WarningLamp): 도는 시트, 꺼진 그림, 시트를 못 읽었을 때 쓰는 위젯 파일 그림.
+  ImageWidget *siren = nullptr;
+  Flipbook sirenFlipbook;
+  std::shared_ptr<const Sprite> sirenOff, sirenStill;
+  float clock = 0;
+  bool sirenOn = false;
+  CancelButton cancel;
 };
 } // namespace BabyDoll::WidgetLogic

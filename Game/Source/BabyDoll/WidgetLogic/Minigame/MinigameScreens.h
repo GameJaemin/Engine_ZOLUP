@@ -28,6 +28,10 @@ public:
   std::optional<Vector2> GeneratorTrackingPoint(const Vector2 &absolute) const {
     return generator.TrackingPoint(absolute);
   }
+  // 떠 있는 화면의 취소 버튼 안이면 true(absolute는 뷰포트 픽셀).
+  bool CloseAt(const Vector2 &absolute) const;
+  // 발전기 비상등이 도는 중인가. 경고음 루프를 같이 켠다.
+  bool GeneratorSirenOn() const { return generator.SirenOn(); }
 
 private:
   ConveyorView conveyor;

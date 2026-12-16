@@ -709,6 +709,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\CancelButton.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\CancelButton.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp" />

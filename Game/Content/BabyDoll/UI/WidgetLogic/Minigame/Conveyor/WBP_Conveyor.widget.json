@@ -245,7 +245,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Blank_Idle.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Idle.png"
                   }
                 },
                 "slot": {
@@ -264,47 +264,6 @@
                       0,
                       176,
                       100
-                    ],
-                    "alignment": [
-                      0,
-                      0
-                    ],
-                    "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "TextBlock",
-                "name": "Input1_Number",
-                "fields": {
-                  "text": "01",
-                  "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
-                  },
-                  "fontSize": 60,
-                  "color": [
-                    0.921582,
-                    0.955973,
-                    1.0
-                  ],
-                  "alpha": 1
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0,
-                      0
-                    ],
-                    "anchorMaximum": [
-                      0,
-                      0
-                    ],
-                    "offsets": [
-                      66.5,
-                      9.7,
-                      48,
-                      72
                     ],
                     "alignment": [
                       0,
@@ -403,7 +362,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Right/T_CV_R_Blue_Blank.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P1_Default.png"
                   }
                 },
                 "slot": {
@@ -437,13 +396,13 @@
                 "fields": {
                   "text": "S",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 56,
+                  "fontSize": 52.5,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 1
                 },
@@ -459,8 +418,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      1.5,
+                      40,
+                      3.375,
                       0,
                       0
                     ],
@@ -478,13 +437,13 @@
                 "fields": {
                   "text": ".",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 90,
+                  "fontSize": 101.25,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 0
                 },
@@ -500,8 +459,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      -45.0,
+                      40,
+                      -60.19,
                       0,
                       0
                     ],
@@ -510,6 +469,90 @@
                       0
                     ],
                     "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Output1_KeyWide",
+                "fields": {
+                  "text": "좌클릭",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 28,
+                  "color": [
+                    0.005182,
+                    0.015209,
+                    0.024158
+                  ],
+                  "alpha": 0
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      40,
+                      17,
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Output1_KeyIcon",
+                "fields": {
+                  "imageSize": [
+                    55,
+                    55
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0,
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png"
+                  }
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      12.5,
+                      12.5,
+                      55,
+                      55
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
                   }
                 }
               }
@@ -559,7 +602,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Blank_Idle.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Idle.png"
                   }
                 },
                 "slot": {
@@ -578,47 +621,6 @@
                       0,
                       176,
                       100
-                    ],
-                    "alignment": [
-                      0,
-                      0
-                    ],
-                    "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "TextBlock",
-                "name": "Input2_Number",
-                "fields": {
-                  "text": "02",
-                  "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
-                  },
-                  "fontSize": 60,
-                  "color": [
-                    0.921582,
-                    0.955973,
-                    1.0
-                  ],
-                  "alpha": 1
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0,
-                      0
-                    ],
-                    "anchorMaximum": [
-                      0,
-                      0
-                    ],
-                    "offsets": [
-                      61.5,
-                      9.7,
-                      58,
-                      72
                     ],
                     "alignment": [
                       0,
@@ -717,7 +719,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Right/T_CV_R_Blue_Blank.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P1_Default.png"
                   }
                 },
                 "slot": {
@@ -751,13 +753,13 @@
                 "fields": {
                   "text": "S",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 56,
+                  "fontSize": 52.5,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 1
                 },
@@ -773,8 +775,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      1.5,
+                      40,
+                      3.375,
                       0,
                       0
                     ],
@@ -792,13 +794,13 @@
                 "fields": {
                   "text": ".",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 90,
+                  "fontSize": 101.25,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 0
                 },
@@ -814,8 +816,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      -45.0,
+                      40,
+                      -60.19,
                       0,
                       0
                     ],
@@ -824,6 +826,90 @@
                       0
                     ],
                     "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Output2_KeyWide",
+                "fields": {
+                  "text": "좌클릭",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 28,
+                  "color": [
+                    0.005182,
+                    0.015209,
+                    0.024158
+                  ],
+                  "alpha": 0
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      40,
+                      17,
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Output2_KeyIcon",
+                "fields": {
+                  "imageSize": [
+                    55,
+                    55
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0,
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png"
+                  }
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      12.5,
+                      12.5,
+                      55,
+                      55
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
                   }
                 }
               }
@@ -873,7 +959,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Blank_Idle.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Idle.png"
                   }
                 },
                 "slot": {
@@ -892,47 +978,6 @@
                       0,
                       176,
                       100
-                    ],
-                    "alignment": [
-                      0,
-                      0
-                    ],
-                    "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "TextBlock",
-                "name": "Input3_Number",
-                "fields": {
-                  "text": "03",
-                  "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
-                  },
-                  "fontSize": 60,
-                  "color": [
-                    0.921582,
-                    0.955973,
-                    1.0
-                  ],
-                  "alpha": 1
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0,
-                      0
-                    ],
-                    "anchorMaximum": [
-                      0,
-                      0
-                    ],
-                    "offsets": [
-                      61.5,
-                      9.7,
-                      58,
-                      72
                     ],
                     "alignment": [
                       0,
@@ -1031,7 +1076,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Right/T_CV_R_Pink_Blank.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P2_Default.png"
                   }
                 },
                 "slot": {
@@ -1065,13 +1110,13 @@
                 "fields": {
                   "text": "S",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 56,
+                  "fontSize": 52.5,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 0
                 },
@@ -1087,8 +1132,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      1.5,
+                      40,
+                      3.375,
                       0,
                       0
                     ],
@@ -1106,13 +1151,13 @@
                 "fields": {
                   "text": ".",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 90,
+                  "fontSize": 101.25,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 1
                 },
@@ -1128,8 +1173,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      -45.0,
+                      40,
+                      -60.19,
                       0,
                       0
                     ],
@@ -1138,6 +1183,90 @@
                       0
                     ],
                     "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Output3_KeyWide",
+                "fields": {
+                  "text": "좌클릭",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 28,
+                  "color": [
+                    0.005182,
+                    0.015209,
+                    0.024158
+                  ],
+                  "alpha": 0
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      40,
+                      17,
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Output3_KeyIcon",
+                "fields": {
+                  "imageSize": [
+                    55,
+                    55
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0,
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png"
+                  }
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      12.5,
+                      12.5,
+                      55,
+                      55
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
                   }
                 }
               }
@@ -1187,7 +1316,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Blank_Idle.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Idle.png"
                   }
                 },
                 "slot": {
@@ -1206,47 +1335,6 @@
                       0,
                       176,
                       100
-                    ],
-                    "alignment": [
-                      0,
-                      0
-                    ],
-                    "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "TextBlock",
-                "name": "Input4_Number",
-                "fields": {
-                  "text": "04",
-                  "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
-                  },
-                  "fontSize": 60,
-                  "color": [
-                    0.921582,
-                    0.955973,
-                    1.0
-                  ],
-                  "alpha": 1
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0,
-                      0
-                    ],
-                    "anchorMaximum": [
-                      0,
-                      0
-                    ],
-                    "offsets": [
-                      60.5,
-                      9.7,
-                      60,
-                      72
                     ],
                     "alignment": [
                       0,
@@ -1345,7 +1433,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Right/T_CV_R_Blue_Blank.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P1_Default.png"
                   }
                 },
                 "slot": {
@@ -1379,13 +1467,13 @@
                 "fields": {
                   "text": "S",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 56,
+                  "fontSize": 52.5,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 1
                 },
@@ -1401,8 +1489,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      1.5,
+                      40,
+                      3.375,
                       0,
                       0
                     ],
@@ -1420,13 +1508,13 @@
                 "fields": {
                   "text": ".",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 90,
+                  "fontSize": 101.25,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 0
                 },
@@ -1442,8 +1530,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      -45.0,
+                      40,
+                      -60.19,
                       0,
                       0
                     ],
@@ -1452,6 +1540,90 @@
                       0
                     ],
                     "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Output4_KeyWide",
+                "fields": {
+                  "text": "좌클릭",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 28,
+                  "color": [
+                    0.005182,
+                    0.015209,
+                    0.024158
+                  ],
+                  "alpha": 0
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      40,
+                      17,
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Output4_KeyIcon",
+                "fields": {
+                  "imageSize": [
+                    55,
+                    55
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0,
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png"
+                  }
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      12.5,
+                      12.5,
+                      55,
+                      55
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
                   }
                 }
               }
@@ -1501,7 +1673,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Blank_Idle.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Left/T_CV_L_Idle.png"
                   }
                 },
                 "slot": {
@@ -1520,47 +1692,6 @@
                       0,
                       176,
                       100
-                    ],
-                    "alignment": [
-                      0,
-                      0
-                    ],
-                    "sizeToContent": false
-                  }
-                }
-              },
-              {
-                "type": "TextBlock",
-                "name": "Input5_Number",
-                "fields": {
-                  "text": "05",
-                  "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
-                  },
-                  "fontSize": 60,
-                  "color": [
-                    0.921582,
-                    0.955973,
-                    1.0
-                  ],
-                  "alpha": 1
-                },
-                "slot": {
-                  "type": "CanvasPanelSlot",
-                  "fields": {
-                    "anchorMinimum": [
-                      0,
-                      0
-                    ],
-                    "anchorMaximum": [
-                      0,
-                      0
-                    ],
-                    "offsets": [
-                      61.5,
-                      9.7,
-                      58,
-                      72
                     ],
                     "alignment": [
                       0,
@@ -1659,7 +1790,7 @@
                   ],
                   "alpha": 1,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Right/T_CV_R_Pink_Blank.png"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Key_P2_Default.png"
                   }
                 },
                 "slot": {
@@ -1693,13 +1824,13 @@
                 "fields": {
                   "text": "S",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 56,
+                  "fontSize": 52.5,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 0
                 },
@@ -1715,8 +1846,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      1.5,
+                      40,
+                      3.375,
                       0,
                       0
                     ],
@@ -1734,13 +1865,13 @@
                 "fields": {
                   "text": ".",
                   "font": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
                   },
-                  "fontSize": 90,
+                  "fontSize": 101.25,
                   "color": [
-                    0.003347,
-                    0.008568,
-                    0.026241
+                    0.005182,
+                    0.015209,
+                    0.024158
                   ],
                   "alpha": 1
                 },
@@ -1756,8 +1887,8 @@
                       0
                     ],
                     "offsets": [
-                      42.5,
-                      -45.0,
+                      40,
+                      -60.19,
                       0,
                       0
                     ],
@@ -1766,6 +1897,90 @@
                       0
                     ],
                     "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Output5_KeyWide",
+                "fields": {
+                  "text": "좌클릭",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 28,
+                  "color": [
+                    0.005182,
+                    0.015209,
+                    0.024158
+                  ],
+                  "alpha": 0
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      40,
+                      17,
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Output5_KeyIcon",
+                "fields": {
+                  "imageSize": [
+                    55,
+                    55
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0,
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png"
+                  }
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      12.5,
+                      12.5,
+                      55,
+                      55
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
                   }
                 }
               }
@@ -2149,47 +2364,160 @@
         ]
       },
       {
-        "type": "ImageWidget",
+        "type": "CanvasPanel",
         "name": "Close",
-        "fields": {
-          "imageSize": [
-            166.8,
-            55.2
-          ],
-          "color": [
-            1,
-            1,
-            1
-          ],
-          "alpha": 1.0,
-          "sprite": {
-            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Conveyor/Textures/Close_Esc.png"
-          }
-        },
+        "fields": {},
         "slot": {
           "type": "CanvasPanelSlot",
           "fields": {
             "anchorMinimum": [
-              1.0,
-              1.0
+              1,
+              1
             ],
             "anchorMaximum": [
-              1.0,
-              1.0
+              1,
+              1
             ],
             "offsets": [
-              -229.2,
-              -68.4,
-              166.8,
-              55.2
+              -56,
+              -38,
+              186,
+              62
             ],
             "alignment": [
-              0.0,
-              0.0
+              1,
+              1
             ],
             "sizeToContent": false
           }
-        }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Close_Plate",
+            "fields": {
+              "imageSize": [
+                186,
+                62
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Shared/Textures/Cancel_Plate.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  1,
+                  1
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Close_Esc",
+            "fields": {
+              "text": "Esc",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/IBMPlexSansCondensed-Regular.ttf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.88,
+                0.93,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  43,
+                  30,
+                  62,
+                  42
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": true
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Close_Caption",
+            "fields": {
+              "text": "취소",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 26,
+              "color": [
+                0.88,
+                0.93,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  128,
+                  30,
+                  62,
+                  42
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": true
+              }
+            }
+          }
+        ]
       }
     ]
   }

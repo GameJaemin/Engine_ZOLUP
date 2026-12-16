@@ -2217,9 +2217,12 @@ void BabyDollApplication::UpdateInteractionPrompt()
 	InteractionPromptState state;
 	std::optional<ObjectID> highlightRoot;
 	InteractionHighlightStyle highlightStyle = InteractionHighlightStyle::Active;
-	const Key useKey = inputAdapter.Use(soloControls && !OnlineActive());
+	const bool soloUse = soloControls && !OnlineActive();
+	const Key useKey = inputAdapter.Use(soloUse);
 	state.interactKey = useKey;
 	state.useItemKey = useKey;
+	// 키를 고른 규칙과 같다: 혼자 하기 키면 Solo, 아니면 협동 P1 키(T).
+	state.actor = soloUse ? InteractionPromptState::Actor::Solo : InteractionPromptState::Actor::P1;
 	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.
 	// 연출 중 HUD 숨김(시작 연출·라디오 접근 연출 포함, 맵 수치로 끌 수 있음)도 따른다.
 	const bool scenarioOverlay = (levelScenario &&

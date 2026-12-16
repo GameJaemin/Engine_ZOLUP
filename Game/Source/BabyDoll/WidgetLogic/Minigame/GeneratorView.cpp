@@ -4,7 +4,6 @@
 #include "UI/CanvasPanelSlot.h"
 #include "UI/Geometry.h"
 #include "UI/ImageWidget.h"
-#include "UI/TextBlock.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -13,14 +12,19 @@ namespace {
 #define GENERATOR_DIR "Game/Content/BabyDoll/UI/WidgetLogic/Minigame/Generator/"
 constexpr const char *WidgetPath = GENERATOR_DIR "WBP_Generator.widget.json";
 constexpr const char
-    *CellOnPath = GENERATOR_DIR "Textures/Integrated_Cell_On.png",
+    *CellOnPath = GENERATOR_DIR "Textures/Integrated_Cell_Green.png",
     *CellOffPath = GENERATOR_DIR "Textures/Integrated_Cell_Off.png",
     // 아트 시안: 점을 따라가는 중(Tracking)은 넓은 칸, 놓친 때(Lost)는 좁은 칸.
-    *WindowWidePath = GENERATOR_DIR "Textures/TimingWindow_Wide.png",
-    *WindowNarrowPath = GENERATOR_DIR "Textures/TimingWindow_Narrow.png";
+    *WindowWidePath = GENERATOR_DIR "Textures/TimingWindow_Blue_Wide.png",
+    *WindowNarrowPath = GENERATOR_DIR "Textures/TimingWindow_Blue_Narrow.png",
+    *SirenOffPath = GENERATOR_DIR "Textures/Siren_Off.png",
+    // 비상등 회전 시트(6×4, 아트 Siren.json).
+    *SirenAtlasPath = GENERATOR_DIR "Textures/Siren/Siren_6x4.spriteatlas.json";
 #undef GENERATOR_DIR
-// 판정 키 그림(KeyLabel_S)이 그리는 글자. 다른 키면 글자 칸으로 보인다.
-constexpr const char *LegendKey = "S";
+// 아트 Siren.json: 24칸을 초당 24칸, 한 바퀴 1초.
+constexpr float SirenFramesPerSecond = 24;
+// 키 이름이 93.6 판에서 이 폭을 넘으면 이 크기까지 줄인다(컨베이어 80 판의 64와 같은 비율).
+constexpr float MaxGlyphWidth = 75, MinGlyphSize = 16;
 
 // 칸의 가운데를 (x, y)에 둔다. 크기는 위젯 파일 값 그대로다.
 void PlaceCenter(CanvasPanelSlot &slot, const Margin &art, float x, float y) {
@@ -48,7 +52,6 @@ bool GeneratorView::Bind() {
   }
   // 빠진 칸을 한 번에 모두 로그로 보이도록 끝까지 찾는다.
   bool found = Find(target, "Target");
-  found = Find(lockRing, "LockRing") && found;
   found = Find(cursor, "Cursor") && found;
   found = Find(window, "TimingWindow") && found;
   found = Find(needle, "TimingNeedle") && found;
@@ -65,11 +68,11 @@ bool GeneratorView::Bind() {
     cells[i] = screen.Find<ImageWidget>("Cell" + std::to_string(i + 1));
     found = found && cells[i];
   }
-  progress = screen.Find<TextBlock>("ProgressCount");
   completed = screen.Find<ImageWidget>("Completed");
-  keyLegend = screen.Find<ImageWidget>("TimingKey_Legend");
-  keyText = screen.Find<TextBlock>("TimingKey_Text");
-  found = found && progress && completed && keyLegend && keyText;
+  siren = screen.Find<ImageWidget>("WarningLamp");
+  found = key.Bind(screen, "TimingKey_Key") && found;
+  found = cancel.Bind(screen) && found;
+  found = found && completed && siren;
   if (!found) {
     // 빠진 칸 이름은 FindWidget이 경고로 남겼다.
     Log::Write(LogLevel::Error, "BabyDoll", std::string("Generator widget is missing named elements: ") + WidgetPath);
@@ -80,8 +83,12 @@ bool GeneratorView::Bind() {
   cellOff = LoadSprite(CellOffPath);
   windowWide = LoadSprite(WindowWidePath);
   windowNarrow = LoadSprite(WindowNarrowPath);
+  sirenOff = LoadSprite(SirenOffPath);
+  sirenStill = siren->GetSprite();
+  // 시트를 못 읽으면 위젯 파일의 켜진 그림을 그대로 둔다(돌지 않을 뿐).
+  sirenFlipbook.Load(SirenAtlasPath, SirenFramesPerSecond);
   // 빈 스프라이트는 흰 사각형으로 그려지므로, 그림이 하나라도 없으면 옛 화면을 쓴다.
-  if (!cellOn || !cellOff || !windowWide || !windowNarrow) {
+  if (!cellOn || !cellOff || !windowWide || !windowNarrow || !sirenOff || !sirenStill) {
     Log::Write(LogLevel::Error, "BabyDoll", "Generator textures could not be loaded");
     bindFailed = true;
     return false;
@@ -97,15 +104,14 @@ bool GeneratorView::Show(World *world, const GeneratorFrame &f) {
   }
   screen.Show(world);
   const auto &m = *f.mini;
+  clock += f.elapsed;
 
-  // 추적 칸: 점(Target)이 공 자리에 있고, 커서가 점 위면 잠금 고리를 띄운다.
-  // 규칙과 같은 거리로 본다(StepScenario의 tracking).
+  // 추적 칸: 점(Target)이 공 자리에 있다. 커서가 점 위인지는 규칙과 같은
+  // 거리로 본다(StepScenario의 tracking). 새 아트에는 잠금 고리가 없다.
   const bool onDot = std::hypot(f.cursor.x - m.ballX, f.cursor.y - m.ballY) < f.trackRadius;
   const float ballX = gridRect.left + m.ballX * gridRect.right,
               ballY = gridRect.top + m.ballY * gridRect.bottom;
   PlaceCenter(*target.slot, target.art, ballX, ballY);
-  PlaceCenter(*lockRing.slot, lockRing.art, ballX, ballY);
-  lockRing.view->SetAlpha(onDot ? 1.f : 0.f);
   // 커서 그림은 화살표 끝(왼쪽 위)을 커서 자리에 둔다.
   cursor.slot->SetOffsets({gridRect.left + f.cursor.x * gridRect.right,
                            gridRect.top + f.cursor.y * gridRect.bottom, cursor.art.right,
@@ -120,9 +126,13 @@ bool GeneratorView::Show(World *world, const GeneratorFrame &f) {
     cells[i]->SetSprite(i < charged ? cellOn : cellOff);
     cells[i]->SetAlpha(i < required ? 1.f : 0.f);
   }
-  progress->SetText(std::to_string(charged) + " / " + std::to_string(required));
 
-  // 타이밍: 바늘은 0→1→0으로 오가고, 초록 칸 폭은 추적한 만큼 넓다
+  // 비상등: 발전이 끝나기 전에는 돌고, 끝나면 꺼진 그림(아트: 완료 화면은 소등).
+  sirenOn = charged < required;
+  const auto sirenFrame = sirenFlipbook.At(clock);
+  siren->SetSprite(!sirenOn ? sirenOff : sirenFrame ? sirenFrame : sirenStill);
+
+  // 타이밍: 바늘은 0→1→0으로 오가고, 파란 칸 폭은 추적한 만큼 넓다
   // (LevelDesign::MiniGame::Press와 같은 식).
   const float phase = m.marker > 1 ? 2 - m.marker : m.marker;
   PlaceCenter(*needle.slot, needle.art, trackRect.left + phase * trackRect.right,
@@ -134,16 +144,21 @@ bool GeneratorView::Show(World *world, const GeneratorFrame &f) {
                            (zoneRight - zoneLeft) * trackRect.right, window.art.bottom});
   window.view->SetSprite(onDot ? windowWide : windowNarrow);
 
-  // 판정 키: 아트 그림은 S뿐이라 다른 키로 바꿨으면 글자로 보인다.
-  const bool legend = f.pressKey == LegendKey;
-  keyLegend->SetAlpha(legend ? 1.f : 0.f);
-  if (!legend)
-    keyText->SetText(f.pressKey);
-  keyText->SetAlpha(legend ? 0.f : 1.f);
+  // 판정 키: 키 이름에 맞는 칸(영문, 마침표, 한글, 마우스 그림)만 보인다.
+  key.Set(f.pressKey, MaxGlyphWidth, MinGlyphSize);
+  key.SetAlpha(1);
+  cancel.Update(f.mouse, f.mouseDown);
   return true;
 }
 
-void GeneratorView::Hide() { screen.Hide(); }
+void GeneratorView::Hide() {
+  screen.Hide();
+  sirenOn = false;
+}
+
+bool GeneratorView::CloseAt(const Vector2 &absolute) const {
+  return bound && screen.Shown() && cancel.At(absolute);
+}
 
 std::optional<Vector2> GeneratorView::TrackingPoint(const Vector2 &absolute) const {
   if (!bound || !screen.Shown())

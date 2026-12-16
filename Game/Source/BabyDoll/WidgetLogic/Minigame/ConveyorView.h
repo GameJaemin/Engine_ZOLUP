@@ -1,9 +1,12 @@
 #pragma once
 #include "../Common/WidgetScreen.h"
+#include "../Hud/KeyGlyph.h"
+#include "CancelButton.h"
+#include "Core/Math/Vector2.h"
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
-class CanvasPanelSlot;
 class ImageWidget;
 class Sprite;
 class TextBlock;
@@ -23,6 +26,9 @@ struct ConveyorFrame {
   std::string blueKey, pinkKey;
   // 지난 프레임부터 흐른 시간(초). 경고등 넘기기와 오답 깜빡임에 쓴다.
   float elapsed = 0;
+  // 마우스 위치(뷰포트 픽셀)와 왼쪽 버튼을 누르고 있는지. 취소 버튼 색에 쓴다.
+  std::optional<Vector2> mouse;
+  bool mouseDown = false;
 };
 
 // 컨베이어 제어판 위젯(WBP_Conveyor)에 규칙 상태를 옮긴다. 게임 규칙은
@@ -39,17 +45,17 @@ public:
   bool Show(World *world, const ConveyorFrame &frame);
   // 화면을 내린다. 붙인 World가 살아 있을 때 부른다.
   void Hide();
+  // 화면이 떠 있고 absolute(뷰포트 픽셀)가 취소 버튼 안이면 true.
+  bool CloseAt(const Vector2 &absolute) const;
 
 private:
   bool Bind();
   struct Row {
     ImageWidget *inputPlate = nullptr;
-    TextBlock *number = nullptr;
-    CanvasPanelSlot *numberSlot = nullptr;
-    float numberTop = 0;
     ImageWidget *lamp = nullptr;
     ImageWidget *outputPlate = nullptr;
-    TextBlock *key = nullptr, *keyDot = nullptr;
+    // 오른쪽 키캡 글자(OutputN_Key, …Dot, …Wide, …Icon).
+    KeyGlyph key;
   };
   static constexpr int Rows = 5, Alarms = 3;
   WidgetScreen screen;
@@ -65,6 +71,7 @@ private:
   std::shared_ptr<const Sprite> inputIdle, inputCorrect, inputWrong, lampBlue,
       lampPink, outputBlue, outputPink;
   std::array<Flipbook, Alarms> alarmFlipbooks;
+  CancelButton cancel;
   // 오답 깜빡임: 지금 보이는 판과 그 실수 수, 깜빡임이 끝나는 시각.
   std::string shownSource;
   int shownMisses = 0;

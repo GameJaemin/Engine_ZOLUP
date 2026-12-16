@@ -471,6 +471,9 @@ private:
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
+	// 미니게임 화면이 이번 프레임에 쓰는 마우스(UpdateMinigameScreens가 진짜 입력에서만 갱신).
+	std::optional<Vector2> minigameMouse;
+	bool minigameMouseDown = false;
 	BabyDoll::WidgetLogic::MapPlan mapPlan;
 	BabyDoll::WidgetLogic::MapView mapView;
 	BabyDoll::WidgetLogic::MenuScreens menuScreens;

@@ -1207,5 +1207,20 @@
     ],
     "volumeMin": 0.8,
     "volumeMax": 0.8
+  },
+  "generator_siren": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/UI/Generator_Siren_Loop.wav"
+    ],
+    "volumeMin": 1,
+    "volumeMax": 1,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "player",
+    "priority": 2,
+    "maxInstances": 1,
+    "looping": true
   }
 }

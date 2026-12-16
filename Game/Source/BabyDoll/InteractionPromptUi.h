@@ -18,6 +18,11 @@ class World;
 /** 이번 프레임에 보여 줄 상호작용 안내다. 키는 PrototypeInputAdapter의 실제
  * 바인딩을 넣는다. */
 struct InteractionPromptState {
+  // 상호작용 키를 누르는 사람. 혼자 하기는 Solo, 한 PC 협동은 P1(T, P1 키)이다.
+  // 아트 Interaction_PlayerColors_20261215의 P1·P2 배지(Prompt_PlayerBadge)에 쓸 값이며
+  // 아직 화면에는 그리지 않는다. P2는 지금 규칙에서 쓰이지 않는다.
+  enum class Actor { Solo, P1, P2 };
+  Actor actor = Actor::Solo;
   bool interact = false;
   bool useItem = false;
   Key interactKey = Key::Unknown;
