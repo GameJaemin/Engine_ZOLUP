@@ -8,6 +8,7 @@
 #include "ImGuiSystem.h"
 #include "Physics/CollisionProfile.h"
 #include "Physics/JoltRuntime.h"
+#include "Renderer/PostProcessPasses.h"
 #include "Renderer/SceneShadowAtlases.h"
 #include "Renderer/WidgetRenderer.h"
 #include "UI/GlyphCache.h"
@@ -172,6 +173,9 @@ private:
 
 	// DataHub가 소유하는 그림자 깊이 텍스처다. 창 크기와 무관하게 모든 장면이 재사용한다.
 	SceneShadowAtlases shadowAtlases;
+
+	// 레이어 후처리 칸을 매 프레임 설정한다. 다룰 DataHub 자원은 DataHub 종료에서 정리되므로 소멸 순서 제약이 없다.
+	PostProcessPasses postProcessPasses;
 
 	// 위젯 그리기 요소를 렌더러에 보낸다. DataBox는 DataHub 종료에서 정리되므로 소멸 순서 제약이 없다.
 	WidgetRenderer widgetRenderer;

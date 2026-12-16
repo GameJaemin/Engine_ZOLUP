@@ -133,6 +133,13 @@ bool DisplaySettings::GetSupportedResolutions(std::vector<ScreenResolution>& out
 	return true;
 }
 
+bool DisplaySettings::SetDisplayGamma(float gamma)
+{
+	if (!std::isfinite(gamma) || gamma < MinDisplayGamma || gamma > MaxDisplayGamma) { return false; }
+	displayGamma = gamma;
+	return true;
+}
+
 void DisplaySettings::SetAllowed(bool allowed)
 {
 	isAllowed = allowed;

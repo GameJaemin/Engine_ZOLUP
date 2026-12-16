@@ -76,6 +76,8 @@ struct PlayerUi {
   // 창 모드 해상도(가로, 세로 클라이언트 실제 픽셀). 0 × 0은 창 크기를 바꾸지 않는다.
   // 메뉴는 엔진이 알려 주는 모니터 지원 해상도에서 고른다(SettingsMenu::WindowSizes).
   std::array<int, 2> windowSize{0, 0};
+  // 화면 밝기 감마. 1이면 그대로, 클수록 어두운 부분이 밝아진다. 엔진 DisplaySettings::SetDisplayGamma로 넘긴다.
+  float brightness = 1;
   // 예전 설정 파일의 "resolution" 번호가 가리키던 크기다. 읽을 때만 쓴다.
   static constexpr std::array<std::array<int, 2>, 5> LegacyResolutions{
       {{0, 0}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}}};

@@ -1,5 +1,6 @@
 #include "PlayerUi.h"
 #include "Core/FileHelper.h"
+#include "DisplaySettings.h"
 #include "Paths.h"
 #include <algorithm>
 #include <cmath>
@@ -53,6 +54,12 @@ void PlayerUi::Load() {
   for (auto [key, value] : {std::pair{"musicVolume", &musicVolume}, std::pair{"effectsVolume", &effectsVolume}})
     if (d.HasMember(key) && d[key].IsNumber() && std::isfinite(d[key].GetFloat()))
       *value = std::clamp(d[key].GetFloat(), 0.f, 2.f);
+  if (d.HasMember("brightness") && d["brightness"].IsNumber()) {
+    const float v = d["brightness"].GetFloat();
+    if (std::isfinite(v))
+      brightness = std::clamp(v, DisplaySettings::MinDisplayGamma,
+                              DisplaySettings::MaxDisplayGamma);
+  }
   if (d.HasMember("sensitivity") && d["sensitivity"].IsNumber()) {
     float v = d["sensitivity"].GetFloat();
     if (std::isfinite(v))
@@ -149,7 +156,8 @@ bool PlayerUi::Save() const {
     << ",\"soundRingOcclusion\":" << soundRingOcclusion
     << ",\"borderlessWindow\":" << (borderlessWindow ? "true" : "false")
     << ",\"windowSize\":[" << windowSize[0] << ',' << windowSize[1]
-    << "],\"keyBindings\":[";
+    << "],\"brightness\":" << brightness
+    << ",\"keyBindings\":[";
   for (int i = 0; i < GameKeyBindings::Count; ++i) {
     if (i)
       f << ',';

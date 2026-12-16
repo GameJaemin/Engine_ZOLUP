@@ -37,32 +37,7 @@ namespace
 	// 에디터와 게임이 함께 쓰는 ImGui 기본 글꼴이다. ImGui 내장 글꼴에는 한글이 없다.
 	constexpr const char* DefaultGuiFontPath = "Engine/Content/Fonts/NotoSansCJKkr-Regular.otf";
 
-	// 후처리 슬롯 0에 톤매핑을 설정한다. saturation은 0이면 흑백, 1이면 기본 채도다.
-	void ConfigureTonemap(std::uint8_t layer, Hakko::DataHub::Tonemap_Mode mode, float saturation)
-	{
-		Hakko::DataHub::RTB_SetTonemap tonemap{};
-		tonemap.ppSlot = 0;
-		tonemap.mode = mode;
-		tonemap.saturation = saturation;
-		Hakko::DataHub::SendRTB(tonemap, layer);
-	}
-
-	// 요청의 뷰 모드에 맞춰 톤맵과 사용자 후처리를 설정한다.
-	// 언릿은 톤맵 곡선과 색 보정 없이 0~1로 자르기만 하고 사용자 후처리를 건너뛴다. FXAA(슬롯 1)는 그대로 둔다.
-	void ConfigureViewPostProcess(std::uint8_t layer, const SceneView& view)
-	{
-		if (view.viewMode == SceneViewMode::Unlit)
-		{
-			ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_None, 1.0f);
-			PostProcessPasses::Configure(layer, {});
-			return;
-		}
-
-		ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_ACES, view.saturation);
-		PostProcessPasses::Configure(layer, view.postProcessPasses);
-	}
-
-	// 후처리 설정은 레이어마다 따로 저장되므로 새로 만든 레이어에도 같은 설정을 보낸다.
+	// 레이어 설정은 레이어마다 따로 저장되므로 새로 만든 레이어에도 같은 설정을 보낸다. 후처리 칸은 PostProcessPasses가 매 프레임 설정한다.
 	void ConfigureDefaultRenderPasses(std::uint8_t layer)
 	{
 		// 털 셸이 그리기 데이터 칸에서 털 값을 읽도록 칸 타입을 정한다. 털을 그리지 않는 요청은 이 칸이 비어 있다.
@@ -82,13 +57,6 @@ namespace
 		Hakko::DataHub::RTB_SetAOBlur ambientOcclusionBlur{};
 		ambientOcclusionBlur.depthThresholdScale = 16.0f;
 		Hakko::DataHub::SendRTB(ambientOcclusionBlur, layer);
-
-		// 슬롯 순서에 따라 톤매핑 결과에 FXAA를 적용한다.
-		ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_ACES, 1.0f);
-
-		Hakko::DataHub::RTB_SetFXAA antialiasing{};
-		antialiasing.ppSlot = 1;
-		Hakko::DataHub::SendRTB(antialiasing, layer);
 	}
 
 	// 레이어 0은 메인 화면이라 항상 유지한다. 새로 생긴 레이어에는 0번과 같은 기본 패스를 설정한다.
@@ -102,7 +70,8 @@ namespace
 		}
 	}
 
-	FramePreparationResult PrepareRenderRequest(const SceneRenderRequest& request, const ViewportRect& renderArea, const SceneShadowAtlases& shadowAtlases, std::uint8_t layer, float elapsedSeconds)
+	// displayGamma는 DisplaySettings의 밝기 감마이며 요청 시점이 쓰겠다고 한 경우에만 적용된다.
+	FramePreparationResult PrepareRenderRequest(const SceneRenderRequest& request, const ViewportRect& renderArea, const SceneShadowAtlases& shadowAtlases, PostProcessPasses& postProcessPasses, float displayGamma, std::uint8_t layer, float elapsedSeconds)
 	{
 		float projectionAspectRatio = renderArea.width / renderArea.height;
 		Hakko::DataHub::ViewTarget output{};
@@ -137,7 +106,7 @@ namespace
 			Hakko::DataHub::SendRTB(time, layer);
 
 			// 요청마다 뷰 모드, 채도와 후처리 목록이 다를 수 있어 매 프레임 그 요청이 쓰는 레이어에 보낸다.
-			ConfigureViewPostProcess(layer, request.view);
+			postProcessPasses.Configure(layer, request.view, displayGamma, static_cast<std::uint32_t>(renderArea.width), static_cast<std::uint32_t>(renderArea.height));
 		}
 
 		return result;
@@ -575,7 +544,7 @@ int Engine::RunFrameLoop(IApplication& application)
 			}
 
 			ResizeRenderLayers(nextLayer + 1U);
-			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, shadowAtlases, nextLayer, static_cast<float>(elapsedSeconds));
+			const FramePreparationResult result = PrepareRenderRequest(*request, renderArea, shadowAtlases, postProcessPasses, displaySettings.GetDisplayGamma(), nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result != FramePreparationResult::Ready) { continue; }
 			renderedViewports.push_back({ viewport.get(), nextLayer, request->view.camera });
@@ -605,7 +574,7 @@ int Engine::RunFrameLoop(IApplication& application)
 			}
 
 			ResizeRenderLayers(nextLayer + 1U);
-			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, shadowAtlases, nextLayer, static_cast<float>(elapsedSeconds));
+			const FramePreparationResult result = PrepareRenderRequest(capture, renderArea, shadowAtlases, postProcessPasses, displaySettings.GetDisplayGamma(), nextLayer, static_cast<float>(elapsedSeconds));
 			if (result == FramePreparationResult::Failed) { return 1; }
 			if (result == FramePreparationResult::Ready)
 			{

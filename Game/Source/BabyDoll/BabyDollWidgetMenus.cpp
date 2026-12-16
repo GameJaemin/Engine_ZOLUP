@@ -449,6 +449,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                  {TabWidth - 50, 3}, {}, fade * (ui.selected == 0 ? 1.f : .55f),
                  ui.selected == 0 ? Common : White);
       const auto &items = Items(ui.settingsTab);
+      // 슬라이더 그림 칸은 이 탭에서 몇 번째 슬라이더인지로 고른다. 탭마다 sliderTracks 개수까지 둘 수 있다.
       std::size_t sliderSlot = 0;
       for (size_t i = 0; i < items.size() && i < ui.rows.size(); ++i) {
         const bool chosen = int(i) + 1 == ui.selected;
