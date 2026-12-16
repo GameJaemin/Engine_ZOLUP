@@ -702,6 +702,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\FootTurnView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\RearCamView.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\RearCamView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.cpp" />

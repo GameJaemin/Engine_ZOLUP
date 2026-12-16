@@ -7,6 +7,7 @@
 |---|---|---|
 | `WBP_FootTurn.widget.json` | 발 차례 버튼 (화면 아래 가운데) | `InGameReview/WBP_BD_FootTurn_*` 7장 |
 | `WBP_Tutorial.widget.json` | 초반 조작 안내 (발 버튼 위 판) | `InGameReview/WBP_BD_Tutorial_*` 3장 |
+| `WBP_RearCam.widget.json` | 후방 CCTV (오른쪽 위, 추격 중) | `CCTV/` 그림 3장만 (위젯 원본 없음) |
 | (위젯 파일 없음) | 상호작용 안내 (대상 옆) | `InGameReview/WBP_BD_Interaction_*` 9장 + `Interaction_PlayerColors_20261215` 숨기 키캡 2장 |
 
 ## 가져온 곳
@@ -108,3 +109,24 @@
 | 누름 | 행동이 실제로 실행된 순간 바로 전에 그린 안내를 붙잡아 눌린 모양으로 `interactPressSeconds`(기본 0.1)초 보인다. 그 시간 동안 `interactPressGrow`(기본 0.18 = 18%)만큼 커졌다 돌아온다(UI 기획서 v2 15장). 커질 때 키 가운데는 제자리(옛 모양은 왼쪽 끝 고정). 잠김·숨기에는 없다 |
 | 마우스 키 | 좌클릭·우클릭은 키캡(`Key_P1_Idle` 등) 위에 마우스 그림 27px(`HudStyle::PromptMouseIcon`)을 키 글자 대신 그린다. 그림은 `Mouse_Left/Right_Dark`(평소, 밝은 키캡) / `_Light`(누름·누르고 있기, 어두운 키캡). 휠 클릭은 아트 그림이 없어 지금처럼 `[ 휠 클릭 ]` 글자로 둔다 |
 | 옛 모습 | 개발자 도구 "옛 HUD 화면"을 켜면 Kenney 키 그림과 옛 글자색으로 그린다 |
+
+## WBP_RearCam
+
+아트(`CCTV/`, d8abb1d, 2026-12-15)는 그림 3장뿐이라 칸 배치는 우리가 정했다. 그림은 `Textures/`에 같은 이름으로 복사했다. 코드는 `Game/Source/BabyDoll/WidgetLogic/Hud/RearCamView.cpp`.
+
+| 칸 | 그림 · 값 | 출처 |
+|---|---|---|
+| `Frame` | 520×296, 오른쪽 위에서 48·48 | 위치·크기: 기획서 v5 5.3, UI 기획서 v2(설계 문서 3.9) |
+| `Border` | 그림 없는 칸, 빨강 `0.85, 0.10, 0.12` 알파 0.8 (옛 화면 판과 같은 색). 영상보다 4px 크게 깔아 테두리 4px | 테두리 4px: UI 기획서 v2 |
+| `Backdrop` | 검정 512×288. 영상이 없을 때(일시정지) 보인다 | 우리가 정함 |
+| `Video` | 512×288. 코드가 후방 카메라 영상을 넣고 알파를 켠다 (파일 알파 0) | 찍는 크기 `rearWidth/Height` 512×288과 같음 |
+| `Noise` | `CCTV_Screen.png` 1280×720 → 512×288 (0.4배) | 아트 |
+| `Title` · `TitleShadow` | "REAR CAM", `BarlowCondensed-SemiBold` 20px, 글자색은 상호작용 안내 행동 이름 색, 그림자 검정 (+1, +1) 알파 0.8 | 글자: 기획서 v5·UI 기획서 v2. 글꼴·크기·위치는 우리가 정함(아트 없음) |
+| `RecPlate` · `RecDot` | `CCTV_REC.png` · `CCTV_Recording.png` 180×135 → 72×54 (덮개와 같은 0.4배). 같은 자리에 겹치면 점이 판 왼쪽 빈자리에 들어간다. 오른쪽 위 | 아트. 위치는 우리가 정함 |
+
+| 동작 | 값 |
+|---|---|
+| 녹화 점 | 1초에 0.6초 켜짐 (`RearCamView::DotOn`, 옛 화면 "● 녹화"와 같음). 판과 "REC" 글자는 그대로 |
+| 켜고 끄기 | 그대로: 추격 중 + `rearHold`(5초), 설정 화면 탭 "추격 CCTV 화면"(기본 꺼짐, 4453859), 연출 중 HUD 숨김. 개발자 도구 "CCTV 미리 보기"로 추격 없이 띄울 수 있다(설정이 켜져 있어야 함) |
+| 거리 글자 | 없앰 (UI 기획서 v2). 옛 화면에만 있다 |
+| 옛 모습 | 개발자 도구 "옛 HUD 화면"을 켜면 옛 판·"후방 카메라 ● 녹화"·거리 글자로 그린다 |

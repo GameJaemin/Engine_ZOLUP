@@ -1532,6 +1532,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\RearCamView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\RearCamView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>

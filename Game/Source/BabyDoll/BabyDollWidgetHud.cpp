@@ -39,6 +39,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     // 위젯 파일 발 버튼·초반 조작 안내는 이 루트 밖에 있으므로 따로 숨긴다.
     UpdateFootTurnScreen(elapsed, 0, false);
     UpdateTutorialScreen(elapsed, 0, false);
+    UpdateRearCamScreen(0);
     return;
   }
   // 설정 "심장 시각 효과"를 켰을 때만 가슴 위 심장을 그린다.
@@ -175,7 +176,10 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   if (toastTime > 0)
     h.root.Set(h.toast, BabyDoll::HudRoot::Wrap(*h.toast.view, toast, 1000, 2),
                {0, -340}, {.5f, 1}, {.5f, 1}, .8f);
-  if (rearView->IsVisible()) {
+  // 후방 CCTV는 위젯 파일 화면(WidgetLogic/Hud/RearCamView)이 그린다. 그 화면을 못 쓰거나
+  // 개발자 도구 '옛 HUD 화면'이 켜져 있으면 아래 옛 화면을 그린다.
+  const bool widgetRear = UpdateRearCamScreen(hudFade);
+  if (!widgetRear && rearView->IsVisible()) {
     // 오른쪽 위 모서리 앵커 기준.
     h.root.Set(h.rear, {-436, 48}, {388, 258}, .8f, Red, {1, 0});
     // The video stops while paused; the frame and captions stay.
