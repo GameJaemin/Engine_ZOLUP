@@ -64,10 +64,8 @@ bool GeneratorView::Bind() {
   if (trackSlot)
     trackRect = trackSlot->GetOffsets();
   found = found && gridSlot && trackSlot;
-  for (int i = 0; i < Cells; ++i) {
-    cells[i] = screen.Find<ImageWidget>("Cell" + std::to_string(i + 1));
-    found = found && cells[i];
-  }
+  for (int i = 0; i < Cells; ++i)
+    found = Find(cells[i], ("Cell" + std::to_string(i + 1)).c_str()) && found;
   completed = screen.Find<ImageWidget>("Completed");
   siren = screen.Find<ImageWidget>("WarningLamp");
   found = key.Bind(screen, "TimingKey_Key") && found;
@@ -119,12 +117,14 @@ bool GeneratorView::Show(World *world, const GeneratorFrame &f) {
   cursor.view->SetAlpha(f.drawCursor && !onDot ? 1.f : 0.f);
   completed->SetAlpha(0);
 
-  // 배터리: 판정 성공마다 한 칸. 필요 수가 칸 수보다 적으면 남는 칸은 숨긴다.
+  // 배터리: 판정 성공마다 한 칸. 필요 수가 칸 수보다 적으면 남는 칸은 숨기고,
+  // 보이는 칸을 넓혀 틀을 채운다(아트는 5칸 배치뿐이라 정한 모양, SOURCE.md).
   const int required = std::clamp(f.required, 1, 99);
   const int charged = std::clamp(m.successes, 0, required);
+  LayOutCells((std::min)(required, Cells));
   for (int i = 0; i < Cells; ++i) {
-    cells[i]->SetSprite(i < charged ? cellOn : cellOff);
-    cells[i]->SetAlpha(i < required ? 1.f : 0.f);
+    cells[i].view->SetSprite(i < charged ? cellOn : cellOff);
+    cells[i].view->SetAlpha(i < required ? 1.f : 0.f);
   }
 
   // 비상등: 발전이 끝나기 전에는 돌고, 끝나면 꺼진 그림(아트: 완료 화면은 소등).
@@ -149,6 +149,25 @@ bool GeneratorView::Show(World *world, const GeneratorFrame &f) {
   key.SetAlpha(1);
   cancel.Update(f.mouse, f.mouseDown);
   return true;
+}
+
+void GeneratorView::LayOutCells(int count) {
+  if (count == laidOutCells)
+    return;
+  laidOutCells = count;
+  // 5칸이면 위젯 파일 자리 그대로다.
+  if (count >= Cells) {
+    for (auto &cell : cells)
+      cell.slot->SetOffsets(cell.art);
+    return;
+  }
+  // 첫 칸 왼쪽부터 끝 칸 오른쪽까지를 count칸으로 나눈다. 칸 사이 틈은 1·2번 칸 사이 그대로.
+  const Margin &first = cells[0].art, &last = cells[Cells - 1].art;
+  const float left = first.left, span = last.left + last.right - left;
+  const float gap = (std::max)(0.f, cells[1].art.left - (first.left + first.right));
+  const float width = (span - gap * float(count - 1)) / float(count);
+  for (int i = 0; i < Cells; ++i)
+    cells[i].slot->SetOffsets({left + float(i) * (width + gap), first.top, width, first.bottom});
 }
 
 void GeneratorView::Hide() {

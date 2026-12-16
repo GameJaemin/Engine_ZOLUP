@@ -67,6 +67,8 @@ void PlayerUi::Load() {
   }
   if (d.HasMember("disableAssist") && d["disableAssist"].IsBool())
     disableAssist = d["disableAssist"].GetBool();
+  if (d.HasMember("easyMinigame") && d["easyMinigame"].IsBool())
+    easyMinigame = d["easyMinigame"].GetBool();
   if (d.HasMember("soloControls") && d["soloControls"].IsBool())
     soloControls = d["soloControls"].GetBool();
   if (d.HasMember("soloWasd") && d["soloWasd"].IsBool())
@@ -140,6 +142,7 @@ bool PlayerUi::Save() const {
   f << "{\"volume\":" << volume << ",\"musicVolume\":" << musicVolume
     << ",\"effectsVolume\":" << effectsVolume << ",\"sensitivity\":" << sensitivity
     << ",\"disableAssist\":" << (disableAssist ? "true" : "false")
+    << ",\"easyMinigame\":" << (easyMinigame ? "true" : "false")
     << ",\"soloControls\":" << (soloControls ? "true" : "false")
     << ",\"soloWasd\":" << (soloWasd ? "true" : "false")
     << ",\"heartMonitor\":" << (heartMonitor ? "true" : "false")

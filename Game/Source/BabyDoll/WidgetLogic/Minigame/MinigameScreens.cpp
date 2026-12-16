@@ -1,6 +1,8 @@
 #include "MinigameScreens.h"
 #include "../../BabyDollApplication.h"
 #include "../../GameKeyBindings.h"
+#include "../../MinigameDifficulty.h"
+#include "../../PlayerUi.h"
 #include "Input/InputState.h"
 #include "Input/Key.h"
 #include <algorithm>
@@ -56,10 +58,12 @@ bool BabyDollApplication::UpdateMinigameScreens(const InputState &input, float e
         s.intents.push_back("close");
         break;
       }
+  // 설정 '미니게임 난이도'를 반영한 값. 규칙(StepScenario)과 같은 함수다.
+  const bool easy = playerUi && playerUi->easyMinigame;
   if (frame.mode == "convpanel") {
     auto &c = frame.conveyor;
     c.mini = &m;
-    c.secondsLeft = m.running ? (std::max)(0.f, m.time) : item->mechanismSeconds;
+    c.secondsLeft = m.running ? (std::max)(0.f, m.time) : LevelDesign::TuneMiniGame(*item, easy).conveyorSeconds;
     // 컨베이어 경보는 발전기 경보와 같은 시계를 쓴다. 이 장치가 울린 것만 본다.
     c.alarm = s.alarmTime > 0 && s.alarmSource == m.source && !s.Flag("alarm.generator");
     c.blueKey = GameKeyBindings::Name(inputAdapter.keys[GameKeyBindings::LeftFoot]);
@@ -77,9 +81,10 @@ bool BabyDollApplication::UpdateMinigameScreens(const InputState &input, float e
     g.mini = &m;
     g.cursor = s.cursor;
     g.trackRadius = item->puzzleTrackRadius;
-    g.windowBase = item->puzzleWindow;
-    g.windowBonus = item->puzzleWindowBonus;
-    g.required = item->puzzleCount;
+    const auto tuning = LevelDesign::TuneMiniGame(*item, easy);
+    g.windowBase = tuning.window;
+    g.windowBonus = tuning.windowBonus;
+    g.required = tuning.generatorCount;
     g.drawCursor = OnlineActive();
     g.pressKey = GameKeyBindings::Name(inputAdapter.keys[GameKeyBindings::LeftFoot]);
     g.elapsed = elapsed;

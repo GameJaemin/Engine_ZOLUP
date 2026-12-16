@@ -1,6 +1,7 @@
 #include "BabyDollApplication.h"
 #include "ContentSceneState.h"
 #include "HudStyle.h"
+#include "MinigameDifficulty.h"
 #include "PlayerMoveComponent.h"
 #include "PlayerUi.h"
 #include "UI/TextBlock.h"
@@ -48,6 +49,8 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
   const auto *item = s.Find(s.readID);
   if (!item)
     return;
+  // 설정 '미니게임 난이도'를 반영한 성공 수·판정 폭·컨베이어 시간(규칙과 같은 함수).
+  const auto tuning = LevelDesign::TuneMiniGame(*item, playerUi && playerUi->easyMinigame);
   const bool map =
       m.mode == "map" || m.mode == "pamphlet" || m.mode == "secpanel";
   const std::string use = GameKeyBindings::Name(inputAdapter.Use(soloControls));
@@ -265,7 +268,7 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
                {32, 32}, {}, 1, Stamp);
 
     // 배터리: 어두운 몸통, 칸, + 단자. 판정 성공마다 한 칸.
-    const int need = std::clamp(item->puzzleCount, 1, 12);
+    const int need = std::clamp(tuning.generatorCount, 1, 12);
     const int charged = std::clamp(m.successes, 0, need);
     constexpr float BatX = 900, BatY = 384, BatW = 560, BatH = 140, CellGap = 8;
     const float cellW = (BatW - 24 - CellGap * (need - 1)) / float(need);
@@ -290,7 +293,7 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
     under({GaugeX - 10, GaugeY - 10}, {GaugeW + 20, GaugeH + 20}, Recess, 1);
     h.root.Set(h.gauge, "", {GaugeX, GaugeY}, {GaugeW, GaugeH}, {}, 1, Cell);
     const float phase = m.marker > 1 ? 2 - m.marker : m.marker,
-                w = std::clamp(item->puzzleWindow + m.track * item->puzzleWindowBonus, 0.f, 1.f);
+                w = std::clamp(tuning.window + m.track * tuning.windowBonus, 0.f, 1.f);
     const float zoneLeft = std::clamp(m.target - w * .5f, 0.f, 1.f),
                 zoneRight = std::clamp(m.target + w * .5f, 0.f, 1.f);
     const bool inside = phase >= zoneLeft && phase <= zoneRight;
@@ -320,7 +323,7 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
         Dim{.12f, .115f, .13f}, Blue{.08f, .32f, 1}, Pink{1, .16f, .42f},
         Off{.03f, .028f, .03f};
     const int count = (std::min)(int(m.permutation.size()), 12);
-    const float seconds = (std::max)(.001f, item->mechanismSeconds),
+    const float seconds = (std::max)(.001f, tuning.conveyorSeconds),
                 left = m.running ? (std::max)(0.f, m.time) : seconds;
     // 남은 시간: 홈에 박힌 숫자 창과 막대.
     under({1400, 160}, {172, 56}, Recess, 1);

@@ -38,6 +38,8 @@ struct PlayerUi {
   // 배경음(음악 버스: 드론 · 추격 음악 · 타이틀)과 그 밖의 효과음 배율. 0~2(200%), 전체 볼륨 아래에서 곱한다.
   float musicVolume = 1, effectsVolume = 1;
   bool disableAssist = false, loaded = false;
+  // 미니게임 난이도 쉬움(설정 '게임' 탭). 발전기 3칸·판정 폭 넓게·바늘 느리게, 컨베이어 시간 두 배(MinigameDifficulty). 기본은 보통.
+  bool easyMinigame = false;
   bool soloControls = false, soloWasd = false;
   // 화면 오른쪽 아래 심박 표시(숫자 · 심전도). 기본은 켜짐.
   bool heartMonitor = true;

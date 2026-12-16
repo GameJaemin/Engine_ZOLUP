@@ -10,6 +10,7 @@
 #include "ScreenVideoComponent.h"
 #include "CameraCeilingComponent.h"
 #include "LureMotion.h"
+#include "MinigameDifficulty.h"
 #include "PlayerUi.h"
 #include "Paths.h"
 #include <filesystem>
@@ -1322,6 +1323,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   const ContentItem defaultDevice;
   const auto* sourceDevice=s.Find(M.source);
   const auto& device=sourceDevice?*sourceDevice:defaultDevice;
+  // 설정 '미니게임 난이도'를 반영한 성공 수·판정 폭·컨베이어 시간. 화면(UpdateMinigameScreens)도 같은 값을 쓴다.
+  const auto tuning=LevelDesign::TuneMiniGame(device,playerUi&&playerUi->easyMinigame);
   std::vector<std::pair<std::string,std::string>> emittedEvents;
   config.catchDistance = s.Tune(s.chapter == 1 ? "catchDistance1" : "catchDistance2",130.f);
   config.patrolSpeed = s.Tune(s.chapter == 1 ? "patrol1" : "patrol2",
@@ -1502,10 +1505,10 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
       }
     } else if (op == "press" && M.mode == "generator") {
-      if (M.Press(device.puzzleWindow,device.puzzleWindowBonus)) {
+      if (M.Press(tuning.window,tuning.windowBonus)) {
         PlayReplicatedCue("puzzle_input_l", player->GetPosition());
         s.deviceProgress[M.source] = M.successes;
-        if (M.successes >= device.puzzleCount) {
+        if (M.successes >= tuning.generatorCount) {
           // 엑셀 G5 완료 철컥 → 약 0.3초 뒤 발전기 시동(큐 지연). 가동 루프는 PresentScenarioDeviceSounds.
           PlayReplicatedCue("puzzle_complete", player->GetPosition());
           PlayReplicatedCue("generator_start", device.transform.position);
@@ -1521,7 +1524,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     } else if (op == "color" && parts.size() > 1 && M.mode == "convpanel") {
       auto *src = s.Find(M.source);
       int result =
-          M.Input(parts[1] == "B" ? 0 : 1, src ? src->mechanismSeconds : 10,device.puzzleCount,device.puzzleMistakes);
+          M.Input(parts[1] == "B" ? 0 : 1, src ? tuning.conveyorSeconds : 10,device.puzzleCount,device.puzzleMistakes);
       if(device.reusableDevice)s.deviceMisses[M.source]=M.misses;
       // 엑셀 G5: 왼쪽(B)·오른쪽(P) 입력음, 틀리면 부저, 완료 철컥 → 제어판 가동(G6, 큐 지연)
       if (result == 0)
@@ -1560,7 +1563,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         s.intents.push_back(foot == 0 ? "color|B" : "color|P");
     command = {};
     if (M.mode == "generator") {
-      M.marker = std::fmod(M.marker + dt * device.puzzleMarkerSpeed, 2.f);
+      M.marker = std::fmod(M.marker + dt * tuning.markerSpeed, 2.f);
       float triangle = M.marker > 1 ? 2 - M.marker : M.marker;
       M.ballX += M.vx * dt;
       M.ballY += M.vy * dt;
@@ -1579,12 +1582,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     }
     // UI 기획 '미니게임 화면 ② 컨베이어 제어판': 열면 바로 시작한다.
     if (M.mode == "convpanel" && !M.running)
-      M.Start(device.mechanismSeconds, device.puzzleCount);
+      M.Start(tuning.conveyorSeconds, device.puzzleCount);
     if (M.mode == "convpanel" && M.running) {
       M.time -= dt;
       if (M.time <= 0) {
         // 시간 초과는 실수 1칸 (판과 차례는 그대로, 시간만 다시 채운다).
-        M.time = device.mechanismSeconds;
+        M.time = tuning.conveyorSeconds;
         int result = M.Fail(device.puzzleMistakes);
         if(device.reusableDevice)s.deviceMisses[M.source]=M.misses;
         PlayReplicatedCue("puzzle_wrong", player->GetPosition());

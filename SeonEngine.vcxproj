@@ -25,6 +25,7 @@
     <ClCompile Include="Game\Source\BabyDoll\ContentScene.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LureMotion.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\MinigameDifficulty.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LurePathPreview.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ObjectSoundRings.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LureRuntime.cpp" />
@@ -656,6 +657,7 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
     <ClInclude Include="Game\Source\BabyDoll\LureMotion.h" />
+    <ClInclude Include="Game\Source\BabyDoll\MinigameDifficulty.h" />
     <ClInclude Include="Game\Source\BabyDoll\LurePathPreview.h" />
     <ClInclude Include="Game\Source\BabyDoll\ObjectSoundRings.h" />
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h" />
