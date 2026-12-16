@@ -24,7 +24,7 @@ const std::vector<Item> &Items(int tab) {
       std::vector<Item>{Item::WindowMode, Item::Resolution, Item::HeartMonitor, Item::HeartVisual,
                         Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
-      std::vector<Item>{Item::Volume, Item::HeartSound},
+      std::vector<Item>{Item::Volume, Item::MusicVolume, Item::EffectsVolume, Item::HeartSound},
       std::vector<Item>{Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
   return tabs[std::clamp(tab, 0, TabCount - 1)];
 }
@@ -67,6 +67,8 @@ std::string Label(Item item) {
   case Item::SmashShake: return "내려치기 화면 흔들림";
   case Item::SoundRingOcclusion: return "벽 뒤 사운드링";
   case Item::Volume: return "전체 볼륨";
+  case Item::MusicVolume: return "배경음 볼륨";
+  case Item::EffectsVolume: return "효과음 볼륨";
   case Item::Assist: return "시연용 도움 기능";
   case Item::GodMode: return "무적 모드 (개발자)";
   }
@@ -84,6 +86,11 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
     return text;
   case Item::Volume:
     std::snprintf(text, sizeof(text), "%d%%", int(ui.volume * 100 + .5f));
+    return text;
+  case Item::MusicVolume:
+  case Item::EffectsVolume:
+    std::snprintf(text, sizeof(text), "%d%%",
+                  int((item == Item::MusicVolume ? ui.musicVolume : ui.effectsVolume) * 100 + .5f));
     return text;
   case Item::InvertY: return OnOff(ui.invertY);
   case Item::FootHint: return OnOff(ui.footHint);
@@ -115,15 +122,23 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
   return "";
 }
 bool IsSlider(Item item) {
-  return item == Item::Sensitivity || item == Item::Volume;
+  return item == Item::Sensitivity || item == Item::Volume ||
+         item == Item::MusicVolume || item == Item::EffectsVolume;
 }
 float SliderValue(const PlayerUi &ui, Item item) {
+  // 배경음 · 효과음은 0~200%라 슬라이더 가운데가 100%다.
+  if (item == Item::MusicVolume) return ui.musicVolume / 2;
+  if (item == Item::EffectsVolume) return ui.effectsVolume / 2;
   return item == Item::Volume ? ui.volume : (ui.sensitivity - .01f) / .99f;
 }
 void SetSlider(PlayerUi &ui, Item item, float t) {
   t = std::clamp(t, 0.f, 1.f);
   if (item == Item::Volume)
     ui.volume = std::round(t * 20) / 20;
+  else if (item == Item::MusicVolume)
+    ui.musicVolume = std::round(t * 40) / 20;
+  else if (item == Item::EffectsVolume)
+    ui.effectsVolume = std::round(t * 40) / 20;
   else if (item == Item::Sensitivity)
     ui.sensitivity = std::clamp(std::round((.01f + t * .99f) * 100) / 100,
                                 .01f, 1.f);
@@ -135,6 +150,12 @@ bool Step(PlayerUi &ui, Item item, int sign) {
     return true;
   case Item::Volume:
     ui.volume = std::clamp(ui.volume + sign * .05f, 0.f, 1.f);
+    return true;
+  case Item::MusicVolume:
+    ui.musicVolume = std::clamp(std::round((ui.musicVolume + sign * .05f) * 20) / 20, 0.f, 2.f);
+    return true;
+  case Item::EffectsVolume:
+    ui.effectsVolume = std::clamp(std::round((ui.effectsVolume + sign * .05f) * 20) / 20, 0.f, 2.f);
     return true;
   case Item::InvertY: ui.invertY = !ui.invertY; return true;
   case Item::FootHint: ui.footHint = !ui.footHint; return true;
@@ -208,6 +229,8 @@ void ResetDefaults(PlayerUi &ui) {
   ui.invertY = defaults.invertY;
   ui.footHint = defaults.footHint;
   ui.volume = defaults.volume;
+  ui.musicVolume = defaults.musicVolume;
+  ui.effectsVolume = defaults.effectsVolume;
   ui.windowSize = defaults.windowSize;
   ui.borderlessWindow = defaults.borderlessWindow;
   ui.heartMonitor = defaults.heartMonitor;

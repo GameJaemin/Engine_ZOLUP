@@ -115,7 +115,9 @@ void ConditionGlowComponent::BeginPlay() {
   resolved = false;
   on = false;
   reverse = false;
-  level = 0.0f;
+  wasWanted = false;
+  settled = false;
+  front = 0.0f;
   travel = 0.0f;
   // 플레이 시작 직후 게임이 월드를 직렬화하므로 재질은 그 뒤에 바꾼다(ScreenVideoComponent와 같다).
   startDelay = 0.5f;
@@ -247,10 +249,10 @@ void ConditionGlowComponent::Tick(float deltaTime) {
     return;
   }
   const bool wanted = condition.empty() || on;
-  const float fade = wanted ? deltaTime / (std::max)(fadeInSeconds, 0.001f)
-                            : -deltaTime / (std::max)(fadeOutSeconds, 0.001f);
-  level = std::clamp(level + fade, 0.0f, 1.0f);
-  if (level <= 0.0f) {
+  const bool anyLit = std::any_of(found.begin(), found.end(), [](const Target &t) { return t.lit > 0.0f; });
+  if (!wanted && !anyLit) {
+    wasWanted = false;
+    settled = true;
     Restore();
     return;
   }
@@ -266,7 +268,34 @@ void ConditionGlowComponent::Tick(float deltaTime) {
     levelsColor = color;
   }
 
-  travel += (reverse ? -pulseSpeedCm : pulseSpeedCm) * deltaTime;
+  // 켜지기 시작하면 흐름 방향 앞쪽 조각부터 차례로 불을 붙인다.
+  // 플레이 시작 뒤 첫 판정에서 이미 켜져 있으면(체크포인트 불러오기) 차례 없이 바로 켠다.
+  const float flow = reverse ? -pulseSpeedCm : pulseSpeedCm;
+  if (wanted && !wasWanted) {
+    revealForward = flow >= 0.0f;
+    front = settled ? 0.0f : 1e30f;
+    if (!settled)
+      for (Target &target : found)
+        target.lit = 1.0f;
+  }
+  wasWanted = wanted;
+  settled = true;
+  if (wanted)
+    front = revealSpeedCm > 0.0f ? (std::min)(front + revealSpeedCm * deltaTime, 1e30f) : 1e30f;
+  float nearest = 1e30f, farthest = -1e30f;
+  for (const Target &target : found) {
+    nearest = (std::min)(nearest, target.distanceCm);
+    farthest = (std::max)(farthest, target.distanceCm);
+  }
+  const float fadeIn = deltaTime / (std::max)(fadeInSeconds, 0.001f);
+  const float fadeOut = deltaTime / (std::max)(fadeOutSeconds, 0.001f);
+  for (Target &target : found) {
+    const float reached = revealForward ? target.distanceCm - nearest : farthest - target.distanceCm;
+    const bool lightUp = wanted && reached <= front;
+    target.lit = std::clamp(target.lit + (lightUp ? fadeIn : -fadeOut), 0.0f, 1.0f);
+  }
+
+  travel += flow * deltaTime;
   const float depth = std::clamp(pulseAmount, 0.0f, 1.0f);
   const float length = (std::max)(pulseLengthCm, 1.0f);
   const float strength = std::clamp(intensity, 0.0f, 1.0f);
@@ -274,7 +303,7 @@ void ConditionGlowComponent::Tick(float deltaTime) {
   for (Target &target : found) {
     // 경로 앞쪽에서 뒤쪽으로(또는 이 오브젝트에서 바깥으로) 흐르는 물결. 마루에서 1, 골에서 1 - depth.
     const float wave = 0.5f + 0.5f * std::sin(tau * (target.distanceCm - travel) / length);
-    const float brightness = level * strength * (1.0f - depth + depth * wave);
+    const float brightness = target.lit * strength * (1.0f - depth + depth * wave);
     Show(target, static_cast<int>(std::lround(brightness * static_cast<float>(levelsSteps))));
   }
 }
@@ -325,6 +354,7 @@ bool ConditionGlowComponent::Register(TypeRegistry<Component> &registry) {
          number("pulseAmount", &C::pulseAmount, "맥동 깊이 (0 = 일정, 1 = 사이가 꺼짐)", 0.0f, 1.0f, 0.01f) &&
          number("pulseLengthCm", &C::pulseLengthCm, "맥동 길이 (cm)", 10.0f, 10000.0f, 1.0f) &&
          number("pulseSpeedCm", &C::pulseSpeedCm, "맥동 흐름 속도 (cm/s, 음수면 반대로)", -10000.0f, 10000.0f, 1.0f) &&
+         number("revealSpeedCm", &C::revealSpeedCm, "켜질 때 조각마다 차례로 번지는 속도 (cm/s, 0 = 한꺼번에)", 0.0f, 10000.0f, 1.0f) &&
          registry.AddField<C>(
              "steps", [](const C &c) { return c.steps; },
              [](C &c, int v) {

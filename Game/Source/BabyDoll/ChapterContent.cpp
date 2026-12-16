@@ -114,6 +114,8 @@ std::string BabyDollApplication::InteractionActionLabel(const InteractionTarget&
 		if (item.reusableDevice && (role == "generator" || role == "convpanel"))
 		{
 			if (!item.completionFlag.empty() && s->Flag(item.completionFlag)) { return hide(); }
+			if (DeviceAwaitsCard(item) && ScenarioConditionWithoutCards(item.activationCondition))
+				return ScenarioCondition(item.activationCondition) ? std::string("카드키 대기") : deny(LockedCardLabel());
 			if (!ScenarioCondition(item.activationCondition)) { return deny("아직 쓸 수 없다"); }
 			return role == "generator" ? "발전기 열기" : "제어판 열기";
 		}

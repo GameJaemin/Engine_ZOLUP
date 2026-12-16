@@ -39,6 +39,7 @@
 #include "Component/AudioListenerComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
+#include "Component/LightComponent.h"
 #include "Component/PointLightComponent.h"
 #include "Component/SkyboxComponent.h"
 #include "Component/SpotLightComponent.h"
@@ -996,18 +997,10 @@ void BabyDollApplication::RestoreCheckpoint()
 	if (animator) { animator->StopLayer(0.0f); }
 	ApplyTableVisuals();
 	ApplyProgressVisuals();
-	// Stitch stays where he is after a death.
+	// 체크포인트는 플레이어가 그곳에 도착한 순간 그대로다. 스티치도 저장할 때의 자리·상태·동작으로 되돌린다.
+	// 죽은 순간의 스티치를 남기면 되돌린 문 앞에서 계속 부수거나, 다시 세운 장면과 어긋났다.
+	if (levelScenario && !checkpoint.scenarioState.empty()) { brain->Restore(checkpoint.monster); }
 	Vector3 monsterKept = brain->GetPosition();
-	// A death on another floor than the respawn (e.g. up the ascending belt)
-	// rolls the scenario back before that climb. Keeping Stitch up there left him
-	// in view until the replayed belt script snapped him back onto the belt, so
-	// he restarts where he was when the checkpoint was saved.
-	if (levelScenario && std::abs(monsterKept.y - checkpoint.playerPosition.y) > 300.0f &&
-		std::abs(checkpoint.monsterPosition.y - checkpoint.playerPosition.y) <= 300.0f)
-	{
-		monsterKept = checkpoint.monsterPosition;
-		brain->Reset(monsterKept);
-	}
 	if(levelScenario&&!checkpoint.scenarioState.empty()){int sectionDeaths=levelScenario->sectionDeaths;levelScenario->Decode(checkpoint.scenarioState);levelScenario->sectionDeaths=sectionDeaths;levelScenario->assist=sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));
 		const Vector3 freed=FreeStrandedShutters(monsterKept);
 		if(PrototypeMath::Distance(freed,monsterKept)>1){brain->Reset(freed);}
@@ -1015,11 +1008,16 @@ void BabyDollApplication::RestoreCheckpoint()
 		// A checkpoint saved where Stitch caught the player (B1 master card) put
 		// him right beside the respawn, still chasing: every restart was another
 		// death. Restart him in patrol, away from the respawn when too close.
-		if(monsterPlaced)brain->Reset(SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition));
+		monsterPlaced=levelScenario->visible;
+		if(monsterPlaced){const Vector3 safe=SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition);if(PrototypeMath::Distance(safe,brain->GetPosition())>1)brain->Reset(safe);}
 		// "restart" triggers replay what the save was taken after (e.g. repair + knock the B1 doll-room door).
 		const std::size_t restartRuns = levelScenario->runs.size();
 		ScenarioEvent("restart");
 		ApplyRestartPrelude(restartRuns);
+		// 리스폰 대기 화면에서는 시나리오가 돌지 않는다. 문 부서짐 같은 조건 애니메이션을 지금 맞춰야
+		// 되돌린 문이 부서진 모습으로 남은 채 스티치가 그 앞에서 두드리지 않는다.
+		FollowScenarioProps();
+		FollowLightStages();
 		RefreshScenarioVisuals();}
 	previousMonsterPosition = brain->GetPosition();
 	previousMonsterYaw = brain->GetYaw();
@@ -1488,7 +1486,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 			&& brain->GetActionTime() >= (std::min)(config.smashStrikeTime, config.smashTime))
 		{
 			tables[occupiedTable]->Strike();
-			PlayReplicatedCue("table_break", tables[occupiedTable]->center, 0.6f);
+			PlayReplicatedCue("table_hit", tables[occupiedTable]->center); // 첫 타격: 금이 가는 타격음, 두 번째에 부서짐(table_break)
 			StitchImpactShake(tables[occupiedTable]->center, 0.75f);
 		}
 		if (brain->DidBreakTable() && occupiedTable >= 0)
@@ -1524,6 +1522,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	soundFrame.ladderStepCm = config.ladderStep;
 	soundFrame.maxSpeed = config.maxSpeed;
 	soundFrame.monsterEnabled = aiEnabled&&monsterPlaced;
+	// 상행 벨트에서 벽을 짚으며 따라 올라오는 대본 구간도 추격이다(추격 음악·숨소리). 이때는 AI가 꺼져 있어 따로 켠다.
+	if (levelScenario && levelScenario->monsterBelt >= 0.0f && monsterPlaced) { soundFrame.monsterEnabled = true; soundFrame.monsterState = StitchState::Chase; }
 	soundFrame.hidden = hidden;
 	soundFrame.sameFloor = playerFloor == config.FloorAt(brain->GetPosition().y);
 	audioObstructionTimer -= deltaTime;
@@ -1671,7 +1671,7 @@ void BabyDollApplication::Present(float deltaTime)
 	const Vector3 monsterPosition = Vector3::Lerp(previousMonsterPosition, brain->GetPosition(), interpolation);
 	audio.UpdateMonsterPosition(monsterPosition);
 	if (inspect || player->GetMode() == PlayerMode::Caught || !rearCamEnabled) { rearView->Clear(); }
-	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && levelScenario->Flag("chase")), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
+	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && (levelScenario->Flag("chase") || levelScenario->monsterBelt >= 0.0f)), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}
@@ -1691,13 +1691,18 @@ void BabyDollApplication::Present(float deltaTime)
 			// Lights flicker while Stitch is near. Only lights a scenario named
 			// with lightoff|<id> go dark, and stay dark (no flicker near Stitch).
 			const bool switchedOff = levelScenario && levelScenario->Flag("lightoff:" + lamp->GetGameObject()->GetObjectID().ToString());
-			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lampEnabled && !switchedOff, config, monsterRoom, switchedOff);
+			// 꺼진 조명(조명 단계 등)은 스티치가 와도 깜빡이거나 스파크를 튀기지 않는다.
+			const LightComponent* bulb = lamp->GetGameObject()->GetComponent<LightComponent>();
+			const bool bulbOn = !bulb || bulb->IsEnabled();
+			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lampEnabled && !switchedOff && bulbOn, config, monsterRoom, switchedOff);
 		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
 		const bool audible = !paused && !inspect && OnlineAudioLive() && progress.stage != EscapeStage::Cleared;
 		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible,
 			lamp->GetNoiseVolume(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
 		audio.UpdateLampNoise(index, source, gain, lamp->GetNoiseWav(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
+		// 깜빡이던 조명이 다시 켜지며 스파크를 튀기는 순간 "탁" (엑셀 A3). 조명 깜빡임은 각자 화면에서 돌므로 로컬로만 낸다.
+		if (lamp->TakeSparkFired() && audible) { audio.Play("spark", source); }
 	}
 	playerObject->GetComponent<TransformComponent>()->SetPosition(playerPosition);
 	const float playerYaw = player->GetMode()==PlayerMode::Ladder ? player->GetYaw() : PrototypeMath::ApproachAngle(previousPlayerYaw, player->GetYaw(), interpolation);

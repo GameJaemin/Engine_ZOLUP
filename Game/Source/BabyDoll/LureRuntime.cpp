@@ -19,12 +19,14 @@ LureTuning BabyDollApplication::ResolveLure(const ContentItem& item) const
 		defaults.duration = levelScenario->Tune("lureDuration", 10);
 		defaults.speed = levelScenario->Tune("lureSpeed", 50);
 		defaults.radius = levelScenario->Tune("lureRadius", 4500);
+		defaults.distance = levelScenario->Tune("lureDistance", defaults.speed * defaults.duration);
 	}
 	else
 	{
 		defaults.duration = config.lureDuration;
 		defaults.speed = config.lureDistance / (std::max)(config.lureDuration, 0.001f);
 		defaults.radius = item.mechanismRadius;
+		defaults.distance = config.lureDistance;
 	}
 	if (levelScenario && item.role == "radio")
 	{

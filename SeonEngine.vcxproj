@@ -637,6 +637,7 @@
     <ClInclude Include="Game\Source\BabyDoll\BabyDollAudio.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
     <ClInclude Include="Game\Source\BabyDoll\ConditionGlowComponent.h" />
+    <ClInclude Include="Game\Source\BabyDoll\LightStageComponent.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h" />
@@ -742,6 +743,7 @@
     <ClCompile Include="Game\Source\BabyDoll\PropAnimationComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ScreenVideoComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ConditionGlowComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\LightStageComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\SceneryCollision.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp" />

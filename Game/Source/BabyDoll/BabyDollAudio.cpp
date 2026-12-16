@@ -422,7 +422,8 @@ void BabyDollAudio::UpdateMix()
 float BabyDollAudio::VoiceVolume(const BabyDollSoundVoice& voice) const
 {
 	const float obstruction = voice.followsMonster && voice.cueID != "caught" ? obstructionGain : 1.0f;
-	return std::clamp(voice.baseVolume * SoundscapeBusGain(voice.bus, mix) * obstruction, 0.0f, 1.0f);
+	// 믹스 결과(0~1)에 설정의 배경음·효과음 배율(0~2)을 마지막에 곱한다.
+	return std::clamp(voice.baseVolume * SoundscapeBusGain(voice.bus, mix) * obstruction, 0.0f, 1.0f) * CategoryVolume(voice.bus);
 }
 
 
@@ -458,6 +459,7 @@ bool BabyDollAudio::UpdateLampNoise(std::size_t index, const Vector3& position, 
 		voice.gain = -1.0f;
 	}
 	audioSystem->SetSoundLocation(*voice.id, position);
+	gain *= effectsVolume;
 	if (std::abs(gain - voice.gain) > 0.0001f)
 	{
 		audioSystem->FadeSoundVolume(*voice.id, gain, LampNoiseFadeSeconds);
@@ -510,7 +512,7 @@ bool BabyDollAudio::PlayInterface(std::string_view cueID)
 	const std::optional<std::size_t> index = ChooseSoundVariant(cue.clips.size(), cue.lastVariant, random);
 	if (!index) { return false; }
 	std::uniform_real_distribution<float> volume(cue.volumeMin, cue.volumeMax);
-	const std::optional<SoundID> id = audioSystem->PlaySound2D(cue.clips[*index], { .volume = volume(random), .isLooping = false, .pitch = 1.0f, .group = soundGroup });
+	const std::optional<SoundID> id = audioSystem->PlaySound2D(cue.clips[*index], { .volume = volume(random) * CategoryVolume(cue.bus), .isLooping = false, .pitch = 1.0f, .group = soundGroup });
 	if (!id) { return false; }
 	cue.lastVariant = *index;
 	interfaceVoices.push_back(*id);
@@ -541,6 +543,28 @@ void BabyDollAudio::UpdateInterfaceLoop(std::string_view cueID, bool enabled)
 	const BabyDollSoundCue& cue = found->second;
 	interfaceLoop = audioSystem->PlaySound2D(cue.clips.front(), { .volume = 0.0f, .isLooping = true, .pitch = 1.0f, .group = soundGroup });
 	if (!interfaceLoop) { return; }
-	audioSystem->FadeSoundVolume(*interfaceLoop, cue.volumeMax, 1.2f);
+	interfaceLoopVolume = cue.volumeMax * CategoryVolume(cue.bus);
+	audioSystem->FadeSoundVolume(*interfaceLoop, interfaceLoopVolume, 1.2f);
 	interfaceLoopCue = cueID;
+}
+
+void BabyDollAudio::SetCategoryVolumes(float music, float effects)
+{
+	if (!std::isfinite(music) || !std::isfinite(effects)) { return; }
+	music = std::clamp(music, 0.0f, 2.0f);
+	effects = std::clamp(effects, 0.0f, 2.0f);
+	if (music == musicVolume && effects == effectsVolume) { return; }
+	musicVolume = music;
+	effectsVolume = effects;
+	if (!audioSystem) { return; }
+	UpdateMix();
+	// 메뉴의 타이틀 음악은 UpdateMix 밖에서 돈다. 슬라이더를 움직이는 동안 바로 따라가게 한다.
+	if (interfaceLoop)
+	{
+		if (const auto found = cues.find(interfaceLoopCue); found != cues.end())
+		{
+			interfaceLoopVolume = found->second.volumeMax * CategoryVolume(found->second.bus);
+			audioSystem->FadeSoundVolume(*interfaceLoop, interfaceLoopVolume, 0.1f);
+		}
+	}
 }
