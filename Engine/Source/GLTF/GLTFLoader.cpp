@@ -1271,9 +1271,9 @@ namespace
 	{
 		AnimationNodeTrack track;
 		track.node = node;
-		track.interpolation = rawTrack.interpolation;
-		track.times = rawTrack.times;
-		track.values.reserve(rawTrack.times.size());
+		track.curve.interpolation = rawTrack.interpolation;
+		track.curve.times = rawTrack.times;
+		track.curve.values.reserve(rawTrack.times.size());
 
 		const std::vector<float>& translations = rawTrack.translations;
 		const std::vector<float>& rotations = rawTrack.rotations;
@@ -1294,7 +1294,7 @@ namespace
 			if (rotations.empty()) { value.rotation = nodeLocalTransform.rotation; }
 			if (scales.empty()) { value.scale = nodeLocalTransform.scale; }
 
-			track.values.push_back(value);
+			track.curve.values.push_back(value);
 		}
 
 		return track;
@@ -1406,7 +1406,8 @@ namespace
 				continue;
 			}
 
-			tracks.push_back(ConvertAnimationNodeTrack(node, rawTrack, sceneNodes[node].localTransform));
+			AnimationNodeTrack& track = tracks.emplace_back(ConvertAnimationNodeTrack(node, rawTrack, sceneNodes[node].localTransform));
+			track.nodeName = sceneNodes[node].name;
 			duration = (std::max)(duration, rawTrack.times.back());
 		}
 

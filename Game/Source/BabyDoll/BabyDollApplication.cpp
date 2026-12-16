@@ -738,7 +738,7 @@ bool BabyDollApplication::Initialize()
 		caughtLight->SetColor({ 1.0f, 0.65f, 0.52f });
 		caughtLight->SetIntensity(0.0f);
 	}
-	if (!world->SetActiveCamera(camera)) { Log::Write(LogLevel::Error, "BabyDoll", "Active camera registration failed"); return false; }
+	if (!world->SetDefaultCamera(camera)) { Log::Write(LogLevel::Error, "BabyDoll", "Active camera registration failed"); return false; }
 	// "Player visual" in the Player prefab; older placed players named it "Voxel teddy visual".
 	playerVisual = GameRig::FindPart(playerObject, "Player visual");
 	if (!playerVisual) { playerVisual = GameRig::FindOrCreatePart(playerObject, "Voxel teddy visual", created); }

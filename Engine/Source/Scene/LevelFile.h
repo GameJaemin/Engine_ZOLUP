@@ -26,7 +26,7 @@ std::optional<SceneSnapshot> ReadLevelDocument(const rapidjson::Value& json, Ass
 
 /**
  * snapshot을 path(절대 경로)에 Level 파일로 저장한다. 맨 위 항목은 activeCamera, folders, objects이며 UTF-8, CRLF, 탭 들여쓰기로 쓴다.
- * 활성 카메라가 무효면 activeCamera는 null이다. 폴더 목록이 비어 있으면 folders는 쓰지 않는다. 에셋 참조를 저장할 수 없거나 파일을 쓰지 못하면 로그를 남기고 false를 반환하며, 기존 파일은 그대로다.
+ * activeCamera 키에는 기본 카메라(World::SetDefaultCamera) 객체를 쓰며, 무효면 null이다. 폴더 목록이 비어 있으면 folders는 쓰지 않는다. 에셋 참조를 저장할 수 없거나 파일을 쓰지 못하면 로그를 남기고 false를 반환하며, 기존 파일은 그대로다.
  */
 bool SaveLevelFile(const std::filesystem::path& path, const SceneSnapshot& snapshot, AssetManager& assets);
 

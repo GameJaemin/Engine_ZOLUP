@@ -196,6 +196,9 @@
     <ClCompile Include="Editor\Source\Panels\ParticleEditorPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\SequencePanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
@@ -218,6 +221,12 @@
       <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Animation\AnimationClip.cpp">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Animation\Sequence.cpp">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Animation\SequenceFile.cpp">
       <Filter>Engine\Source\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Mesh\StaticMesh.cpp">
@@ -436,6 +445,9 @@
     <ClCompile Include="Engine\Source\Component\Component.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Component\ComponentFloatField.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -464,6 +476,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SceneCapture2DComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\SequencePlayerComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SkinComponent.cpp">
@@ -515,6 +530,9 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\TransformCurve.cpp">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\ComponentReference.cpp">
@@ -718,6 +736,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\ParticleEditorPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\SequencePanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h">
@@ -999,6 +1020,9 @@
     <ClInclude Include="Engine\Source\Component\Component.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Component\ComponentFloatField.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
@@ -1027,6 +1051,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SceneCapture2DComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\SequencePlayerComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SkinComponent.h">
@@ -1080,6 +1107,9 @@
     <ClInclude Include="Engine\Source\Core\Math\FloatCurve.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\TransformCurve.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
@@ -1096,6 +1126,12 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Animation\Sequence.h">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Animation\SequenceFile.h">
       <Filter>Engine\Source\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h">

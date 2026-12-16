@@ -347,14 +347,14 @@ namespace
 		return true;
 	}
 
-	/** cameraObjectID 객체의 카메라를 활성 카메라로 정한다. 무효 ID면 정하지 않고 true다. 객체나 카메라가 없으면 로그를 남기고 false를 반환한다. */
-	bool RestoreActiveCamera(const ObjectID& cameraObjectID, World& world)
+	/** cameraObjectID 객체의 카메라를 기본 카메라로 정한다. 무효 ID면 정하지 않고 true다. 객체나 카메라가 없으면 로그를 남기고 false를 반환한다. */
+	bool RestoreDefaultCamera(const ObjectID& cameraObjectID, World& world)
 	{
 		if (!cameraObjectID.IsValid()) { return true; }
 
 		GameObject* owner = world.FindGameObject(cameraObjectID);
 		CameraComponent* camera = owner != nullptr ? owner->GetComponent<CameraComponent>() : nullptr;
-		if (camera == nullptr || !world.SetActiveCamera(camera))
+		if (camera == nullptr || !world.SetDefaultCamera(camera))
 		{
 			Log::Write(LogLevel::Error, "Snapshot", std::format("could not activate camera of {}", cameraObjectID.ToString()));
 			return false;
@@ -409,11 +409,12 @@ std::optional<SceneSnapshot> CaptureWorld(const World& world)
 	}
 	if (!ValidateSnapshotReferences(snapshot)) { return std::nullopt; }
 
-	if (const CameraComponent* camera = world.GetActiveCamera())
+	// 요청 카메라(Play 중 컷신 카메라 등)가 아니라 레벨의 기본 카메라를 담는다.
+	if (const CameraComponent* camera = world.GetDefaultCamera())
 	{
 		const GameObject* owner = camera->GetGameObject();
 		// 삭제 예정 객체는 담지 않으므로 그 카메라도 활성으로 담지 않는다.
-		if (!owner->IsPendingDestroy()) { snapshot.activeCameraObjectID = owner->GetObjectID(); }
+		if (!owner->IsPendingDestroy()) { snapshot.defaultCameraObjectID = owner->GetObjectID(); }
 	}
 	snapshot.folderPaths = world.GetFolderPaths();
 	return snapshot;
@@ -560,7 +561,7 @@ bool RestoreWorld(const SceneSnapshot& snapshot, World& world)
 	std::vector<GameObject*> created;
 	if (RestoreGameObjects(snapshot.objects, world, SnapshotReferenceScope::RestoredObjects, created))
 	{
-		if (RestoreActiveCamera(snapshot.activeCameraObjectID, world))
+		if (RestoreDefaultCamera(snapshot.defaultCameraObjectID, world))
 		{
 			// 부모가 없는 객체부터 끝내면 그 자손도 함께 끝난다.
 			for (GameObject* object : created)
@@ -571,7 +572,7 @@ bool RestoreWorld(const SceneSnapshot& snapshot, World& world)
 			return true;
 		}
 
-		// 객체는 만들었지만 카메라를 정하지 못했으면 만든 객체를 지운다. 활성 카메라는 정해지지 않은 상태다.
+		// 객체는 만들었지만 카메라를 정하지 못했으면 만든 객체를 지운다. 기본 카메라는 정해지지 않은 상태다.
 		for (GameObject* object : created)
 		{
 			world.DestroyGameObject(object);
