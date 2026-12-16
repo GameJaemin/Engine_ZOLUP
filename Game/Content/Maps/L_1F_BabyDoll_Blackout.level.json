@@ -20217,6 +20217,7 @@
 			"id": "26dd3af0-d43e-4c36-8dd4-ace75ce7d8a9",
 			"name": "SCISSORMAN",
 			"folder": "Actors",
+			"children": ["31c26505-03c7-5c6e-a72a-aa9f9418e71f"],
 			"prefab": "Game/Content/Prefabs/Characters/Stitch.prefab.json",
 			"transform": {
 				"position": [-1451.0, 0.0, 4148.0],
@@ -37391,5 +37392,47 @@
 						"castShadow": true
 					}
 				}]
+		}, {
+			"id": "31c26505-03c7-5c6e-a72a-aa9f9418e71f",
+			"name": "Stitch local fill",
+			"components": [{
+				"type": "TransformComponent",
+				"fields": {
+					"position": [0.0, 320.0, 65.0],
+					"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+					"scale": [1.0, 1.0, 1.0]
+				}
+			}, {
+				"type": "PointLightComponent",
+				"fields": {
+					"color": [0.82, 0.89, 1.0],
+					"intensity": 0.5,
+					"enabled": false,
+					"castShadow": false,
+					"rangeCm": 220.0
+				}
+			}, {
+				"type": "LightStageComponent",
+				"fields": {
+					"stage2Condition": "monster.active,!head.severed",
+					"stage2On": true,
+					"stage2Intensity": 0.5,
+					"stage2RangeCm": 220.0,
+					"stage2Color": [0.82, 0.89, 1.0],
+					"stage2OuterConeDegrees": 45.0,
+					"stage2Moves": false,
+					"stage2Position": [0.0, 0.0, 0.0],
+					"stage2Rotation": [0.0, 0.0, 0.0],
+					"stage3Condition": "",
+					"stage3On": false,
+					"stage3Intensity": 1.0,
+					"stage3RangeCm": 1000.0,
+					"stage3Color": [1.0, 1.0, 1.0],
+					"stage3OuterConeDegrees": 45.0,
+					"stage3Moves": false,
+					"stage3Position": [0.0, 0.0, 0.0],
+					"stage3Rotation": [0.0, 0.0, 0.0]
+				}
+			}]
 		}]
 }
