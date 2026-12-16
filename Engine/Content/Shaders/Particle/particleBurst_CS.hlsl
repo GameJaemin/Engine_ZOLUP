@@ -15,7 +15,7 @@ void CSMain(uint3 threadId : SV_DispatchThreadID)
 {
     Particle p = g_Particles[threadId.x];
 
-    if (StepParticle(p))
+    if (StepParticle(p, threadId.x))
     {
         g_Particles[threadId.x] = p;
         return;
@@ -40,6 +40,20 @@ void CSMain(uint3 threadId : SV_DispatchThreadID)
 
     uint seed = SpawnSeed(threadId.x);
     EmitParticle(p, seed, birth.position, birth.direction, birth.speedLifeT);
+    if (birth.horizontalSpeedMax > 0.0f)
+    {
+        const float extraSpeed = Rand(seed) * birth.horizontalSpeedMax;
+        const float horizontalSpeed = length(p.vel.xz);
+        if (horizontalSpeed > 1e-4f)
+        {
+            p.vel.xz += p.vel.xz * (extraSpeed / horizontalSpeed);
+        }
+        else
+        {
+            const float angle = Rand(seed) * 6.2831853f;
+            p.vel.xz += float2(cos(angle), sin(angle)) * extraSpeed;
+        }
+    }
     // CPU 가 섞어 정한 칸이 있으면 그 칸. 같은 프레임의 같은 설정으로 만들어 칸 수보다 작음
     if (birth.atlasCell >= 0)
         p.atlasCell = uint(birth.atlasCell);
@@ -49,6 +63,8 @@ void CSMain(uint3 threadId : SV_DispatchThreadID)
     {
         p.life += birth.delay;
         p.size = 0.0f;
+        if (sim_BurstFollowEmitterUntilBirth != 0)
+            p.pos -= sim_EmitPos;
     }
 
     g_Particles[threadId.x] = p;

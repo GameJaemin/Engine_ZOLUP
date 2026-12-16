@@ -1,0 +1,124 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_Key_Wide_P2_Default",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Keycap",
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "IMG_KeyBackground",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  0,
+                  0,
+                  128,
+                  64
+                ],
+                "anchorMinimum": [
+                  0.5,
+                  0.5
+                ],
+                "anchorMaximum": [
+                  0.5,
+                  0.5
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "imageSize": [
+                128,
+                64
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/KeyMapping_Flat_20261216/Textures/Wide/Key_Wide_P2_Default.png"
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "TXT_KeyLabel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  0.0,
+                  0.0,
+                  47.0,
+                  42
+                ],
+                "anchorMinimum": [
+                  0.5,
+                  0.5
+                ],
+                "anchorMaximum": [
+                  0.5,
+                  0.5
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": true
+              }
+            },
+            "fields": {
+              "text": "Ctrl",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215/Fonts/IBMPlexSansCondensed-Regular.ttf"
+              },
+              "fontSize": 32,
+              "color": [
+                0.005182,
+                0.015209,
+                0.024158
+              ],
+              "alpha": 1
+            }
+          }
+        ],
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              128,
+              64
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        }
+      }
+    ]
+  }
+}

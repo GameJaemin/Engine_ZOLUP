@@ -1,0 +1,126 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_Key_MouseLeft_P1_Default",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Keycap",
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "IMG_KeyBackground",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  0,
+                  0,
+                  64,
+                  64
+                ],
+                "anchorMinimum": [
+                  0.5,
+                  0.5
+                ],
+                "anchorMaximum": [
+                  0.5,
+                  0.5
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "imageSize": [
+                64,
+                64
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/KeyMapping_Flat_20261216/Textures/Square/Key_P1_Default.png"
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "IMG_KeyIcon",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  0,
+                  0,
+                  44,
+                  44
+                ],
+                "anchorMinimum": [
+                  0.5,
+                  0.5
+                ],
+                "anchorMaximum": [
+                  0.5,
+                  0.5
+                ],
+                "alignment": [
+                  0.5,
+                  0.5
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "imageSize": [
+                44,
+                44
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/KeyMapping_Flat_20261216/Textures/Mouse/Mouse_Left_Dark.png"
+              }
+            }
+          }
+        ],
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              64,
+              64
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        }
+      }
+    ]
+  }
+}
