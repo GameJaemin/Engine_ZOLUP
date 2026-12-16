@@ -53,10 +53,11 @@
 | 우리 | 원본 | 바꾼 점 |
 |---|---|---|
 | `Title` / `Esc` | `WBP_BD_Title_Saved` / `WBP_BD_ESC` | |
-| `Ui` | `Ui` | Title은 `Notice`까지 들어가게 높이만 늘림 |
+| `Ui` | `Ui` | Title은 `Notice`까지 들어가게 높이만 늘림. 2026-12-16 Title은 5줄이 되면서 `Ui`를 한 줄(81) 위로 올리고(223 → 142) 높이를 81 늘림. 5줄일 때 `Notice`가 원래 자리(화면 y 855)에 오고 아래 키 줄과 안 겹친다. 원본 위치는 아트에 없는 5줄 배치라 우리가 정함 |
 | `Logo` | `BabyDollTitle` | |
-| `MenuList` | `MenuList` | |
-| `Row1~4` | Title: `Menu_Continue` · `Menu_StartGame` · `Menu_Settings` · `Menu_Quit` / Esc: `Menu_Resume` · `Menu_Guide` · `Menu_Settings` · `Menu_MainTitle` (Button) | 패널로 바꿈. 줄 내용은 코드가 채운다. 저장이 없으면 Title은 3줄(코드가 `Row4`를 숨기고 위에서부터 채운다) |
+| `MenuList` | `MenuList` | Title은 `Row5`만큼 높이를 81 늘림 |
+| `Row1~4` | Title: `Menu_Continue` · `Menu_StartGame` · `Menu_Settings` · `Menu_Quit` / Esc: `Menu_Resume` · `Menu_Guide` · `Menu_Settings` · `Menu_MainTitle` (Button) | 패널로 바꿈. 줄 내용은 코드가 채운다. Title 견본 글자는 5줄 순서(계속하기 · 게임 시작 · 저장 지우기 · 설정 · 끝내기)로 바꿈. 저장이 없으면 Title은 3줄(코드가 뒤 줄을 숨기고 위에서부터 채운다, `Notice`도 빈 줄만큼 올림) |
+| `Row5` (Title만) | 없음 | 2026-12-16 main의 "저장 지우기" 줄(저장이 있을 때)로 시작 메뉴가 5줄이 되어 `Row4`를 복사해 81 아래에 둠. 두 번 눌러 지우는 확인 문구는 줄이 아니라 `Notice`에 나온다(`MenuScreens.cpp`) |
 | `RowN_Highlight` | 각 Button의 sprite(`T_BD_MenuHover_Mint`), 알파 0 | 마우스 올림·고름일 때 알파 1 |
 | `RowN_Text` | `Menu_*_Text` | |
 | `Notice` (Esc) | `Status_line` | |

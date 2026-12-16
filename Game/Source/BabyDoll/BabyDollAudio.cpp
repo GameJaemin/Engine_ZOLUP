@@ -259,7 +259,8 @@ void BabyDollAudio::Step(float deltaTime, const BabyDollAudioFrame& frame)
 	UpdateLoop(frame.basement ? "music_drone_b1f" : "music_drone_1f", {}, !chaseMusic && frame.mode != PlayerMode::Caught, 1.0f, {}, "music.drone");
 	UpdateLoop("music_chase", {}, chaseMusic, 1.0f, {}, "music.chase");
 	const bool wasChasing = previousMonsterState == StitchState::Chase;
-	if (chaseMusic && !wasChasing) { Play("music_chase_start"); }
+	// 추격 시작: 엑셀 M5 심장 스팅거 + 02_Player/06_ChaseStinger 쾅(쿨다운은 큐에 있음)
+	if (chaseMusic && !wasChasing) { Play("music_chase_start"); Play("chase_stinger"); }
 	else if (!chaseMusic && wasChasing && frame.mode != PlayerMode::Caught) { Play("music_chase_end"); }
 	// 숨기 B안: 숨는 순간·나오는 순간 천 스윽
 	if (frame.mode == PlayerMode::Hidden && previousMode != PlayerMode::Hidden) { Play("hide_in"); }

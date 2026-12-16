@@ -64,9 +64,9 @@
             ],
             "offsets": [
               112,
-              223,
+              142,
               855,
-              664.938
+              745.938
             ],
             "alignment": [
               0,
@@ -138,7 +138,7 @@
                   0,
                   287.938,
                   547,
-                  316
+                  397
                 ],
                 "alignment": [
                   0,
@@ -454,7 +454,7 @@
                     "type": "TextBlock",
                     "name": "Row3_Text",
                     "fields": {
-                      "text": "설정",
+                      "text": "저장 지우기",
                       "font": {
                         "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
                       },
@@ -569,6 +569,121 @@
                     "type": "TextBlock",
                     "name": "Row4_Text",
                     "fields": {
+                      "text": "설정",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 33,
+                      "color": [
+                        0.838799,
+                        0.799103,
+                        0.693872
+                      ],
+                      "alpha": 1
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          43,
+                          10.563,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": true
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "Row5",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      324,
+                      547,
+                      73
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "Row5_Highlight",
+                    "fields": {
+                      "imageSize": [
+                        547,
+                        73
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 0,
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Menu_Hover.png"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          1,
+                          1
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Row5_Text",
+                    "fields": {
                       "text": "끝내기",
                       "font": {
                         "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
@@ -627,7 +742,7 @@
                 ],
                 "offsets": [
                   0,
-                  631.938,
+                  712.938,
                   818.453,
                   33
                 ],

@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow", "Audio", "B1F_Screens"],
+	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_Props/상자 충돌", "B1F_PowerFlow", "Audio", "B1F_Screens"],
 	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
@@ -2589,6 +2589,306 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
+		}, {
+			"id": "162ede1d-d6ff-4b67-9c99-b7ccc79b747a",
+			"name": "충돌 · 대형 화물 · Cargo_N_01",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1221.9338, 0.0, -2100.0],
+						"rotationQuaternion": [0.0, -0.7208, 0.0, 0.6931],
+						"scale": [2.2, 2.0, 2.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "22808b1b-ed14-45ef-8b16-7f2690a94f75",
+			"name": "충돌 · 대형 화물 · Cargo_N_02",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1150.6759, 0.0, -1901.9091],
+						"rotationQuaternion": [0.0, -0.6706, 0.0, 0.7418],
+						"scale": [1.4, 1.3, 1.5]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "3893b652-29cb-4c73-a9a4-f42079133f8d",
+			"name": "충돌 · 대형 화물 · Cargo_N_02.001",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [547.0031, 0.0, -1287.2665],
+						"rotationQuaternion": [0.0, -0.6706, 0.0, 0.7418],
+						"scale": [1.8705, 1.7369, 2.0041]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "0ce112cd-c6dc-45fb-89db-55ca9ebf6524",
+			"name": "충돌 · 대형 화물 · Cargo_N_03",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1206.9338, 200.0, -2104.9999],
+						"rotationQuaternion": [0.0, -0.8046, 0.0, 0.5938],
+						"scale": [1.1, 0.8, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "22782daa-41ef-40f4-9c58-83cfa8df10f5",
+			"name": "충돌 · 대형 화물 · Cargo_SE_01",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1185.0, 0.0, -35.0],
+						"rotationQuaternion": [0.0, -0.015, 0.0, 0.9999],
+						"scale": [2.4, 2.2, 2.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "69dd0cbd-3977-496e-ad4f-ec8bc183ff07",
+			"name": "충돌 · 대형 화물 · Cargo_SE_02",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1160.0, 0.0, -275.0],
+						"rotationQuaternion": [0.0, 0.03, 0.0, 0.9996],
+						"scale": [2.0, 1.4, 1.6]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "b7ad61d8-65a9-40b0-a409-34ddcc6da25d",
+			"name": "충돌 · 대형 화물 · Cargo_SE_03",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-957.8638, 1.7364, -150.0556],
+						"rotationQuaternion": [0.0, -0.1098, 0.0, 0.994],
+						"scale": [1.3, 0.9, 1.1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "63428fa9-6b39-4c1a-b0b2-c2a05624b617",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_01",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1178.1474, 0.0, -881.8977],
+						"rotationQuaternion": [0.0, -0.7246, 0.0, 0.6891],
+						"scale": [1.1, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "16de67c2-24b2-4986-9048-4fc17d466a35",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_02",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1181.5838, 100.0, -876.8579],
+						"rotationQuaternion": [0.0, -0.7844, 0.0, 0.6202],
+						"scale": [0.8, 0.6, 0.75]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "5fe74bc0-6b8e-4f4e-9553-441a4c87d683",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_03",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1180.6969, 0.0, -1001.8764],
+						"rotationQuaternion": [0.0, -0.7345, 0.0, 0.6786],
+						"scale": [1.15, 0.9, 1.1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "9440e6d7-f573-4aad-991a-4bf7951cfc53",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_04",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1188.4698, 90.0, -1016.788],
+						"rotationQuaternion": [0.0, -0.6051, 0.0, 0.7962],
+						"scale": [0.6, 0.5, 0.6]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "c615ae17-f4ea-4e24-9516-7e5810d4055d",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_05",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1179.3338, 0.0, -1139.1686],
+						"rotationQuaternion": [0.0, -0.8749, 0.0, 0.4843],
+						"scale": [1.05, 1.25, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "25a82864-ca02-44e3-9677-bd931505f4d2",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_06",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1182.4317, 0.0, -1266.2567],
+						"rotationQuaternion": [0.0, -0.7333, 0.0, 0.6799],
+						"scale": [1.0, 1.0, 1.1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "cae51512-b36d-4fc4-9c51-e7b871420a14",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_07",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1177.0743, 100.0, -1266.3183],
+						"rotationQuaternion": [0.0, -0.7079, 0.0, 0.7063],
+						"scale": [0.9, 0.9, 0.9]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "facb520c-7884-4ad1-8dcc-c43181ab992a",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_08",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1191.8612, 0.0, -1356.5257],
+						"rotationQuaternion": [0.0, -0.6746, 0.0, 0.7382],
+						"scale": [0.55, 0.7, 0.7]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
 		}, {
 			"id": "be565066-6200-52e9-b187-5fd9a51e2a06",
 			"name": "대형 화물",
@@ -7320,8 +7620,8 @@
 						"chase1": 400.0,
 						"investigate1": 600.0,
 						"patrol2": 170.0,
-						"chase2": 400.0,
-						"investigate2": 600.0,
+						"chase2": 360.0,
+						"investigate2": 300.0,
 						"monsterRadius": 28.0,
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
@@ -20380,6 +20680,180 @@
 						"replay": false,
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "13425f35-ca86-4f11-a382-4949fa9f96fa",
+			"name": "배관 발광 1 · 빨강 · 상층 배터리 → 상층 발전기 (upper.power, 발전기 후 반대로)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-545.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "upper.power",
+						"reverseCondition": "upper.generator.on",
+						"targets": "배관A_빨강_끝_02, 배관A_빨강_직선_03, 배관A_빨강_직선_03.001, 배관A_빨강_직선_03.002, 배관A_빨강_직선_03.003, 배관A_빨강_꺾임_02, 배관A_빨강_직선_03.004",
+						"materialFilter": "Red",
+						"path": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+						"color": [1.0, 0.3, 0.15],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "3786eb4b-2ff7-44c5-9a8b-c2f97055c4f1",
+			"name": "배관 발광 2 · 파랑 · 상층 발전기 → 상층 연결부 (upper.generator.on)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "upper.generator.on",
+						"reverseCondition": "",
+						"targets": "배관A_파랑_끝_02, 배관A_파랑_직선_03, 배관A_파랑_직선_03.001, 배관A_파랑_직선_03.002, 배관A_파랑_직선_03.003, 배관A_파랑_꺾임_02, 배관A_파랑_직선_03.004",
+						"materialFilter": "Blue",
+						"path": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+						"color": [0.25, 0.55, 1.0],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": -500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "3dffee03-65a2-463e-9728-4d64d33bf5d4",
+			"name": "배관 발광 3 · 빨강 · 상층 연결부 → 하층 연결부 (upper.generator.on)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "upper.generator.on",
+						"reverseCondition": "",
+						"targets": "배관A_빨강_*, 배관B_빨강_*, !배관A_빨강_끝_02, !배관A_빨강_직선_03, !배관A_빨강_직선_03.001, !배관A_빨강_직선_03.002, !배관A_빨강_직선_03.003, !배관A_빨강_꺾임_02, !배관A_빨강_직선_03.004",
+						"materialFilter": "Red",
+						"path": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"color": [1.0, 0.3, 0.15],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "b56a8183-bb81-44bf-8360-48da97d196a8",
+			"name": "배관 발광 4 · 빨강 · 하층 연결부 → 동력 발전기 (power)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "power",
+						"reverseCondition": "",
+						"targets": "배관C_빨강_*",
+						"materialFilter": "Red",
+						"path": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"color": [1.0, 0.3, 0.15],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "645a000b-7250-45ea-bf89-1b9b72485fb0",
+			"name": "배관 발광 5 · 파랑 · 상층·후방 배관 (elevator.power)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-586.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "elevator.power",
+						"reverseCondition": "",
+						"targets": "배관A_파랑_*, 배관B_파랑_*, !배관A_파랑_끝_02, !배관A_파랑_직선_03, !배관A_파랑_직선_03.001, !배관A_파랑_직선_03.002, !배관A_파랑_직선_03.003, !배관A_파랑_꺾임_02, !배관A_파랑_직선_03.004",
+						"materialFilter": "Blue",
+						"path": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"color": [0.25, 0.55, 1.0],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": -500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "6c8a21f5-c70b-4ce5-9df4-f76bd5b19010",
+			"name": "배관 발광 6 · 파랑 · 동력 발전기 → 컨베이어 → 엘리베이터 (elevator.power)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "elevator.power",
+						"reverseCondition": "",
+						"targets": "배관C_파랑_*",
+						"materialFilter": "Blue",
+						"path": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"color": [0.25, 0.55, 1.0],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
 					}
 				}]
 		}, {

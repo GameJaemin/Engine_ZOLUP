@@ -12,7 +12,8 @@ namespace BabyDoll::WidgetLogic {
 namespace {
 #define MENU_DIR "Game/Content/BabyDoll/UI/WidgetLogic/Menu/"
 // 줄 수는 위젯 파일의 Row1~N이다.
-constexpr int TitleRows = 4, EscRows = 4, ClearRows = 2;
+// 시작 메뉴는 저장이 있으면 5줄(계속하기 · 게임 시작 · 저장 지우기 · 설정 · 끝내기), 없으면 3줄.
+constexpr int TitleRows = 5, EscRows = 4, ClearRows = 2;
 } // namespace
 
 MenuScreens::MenuScreens()
@@ -142,6 +143,11 @@ bool BabyDollApplication::UpdateMenuScreens(const InputState &input, bool menu, 
       for (int i = 0; i < 6; ++i)
         f.controlKeys[i] = {name(icons[i]), i == 3 ? BabyDollHudStyle::MouseLookIcon() : nullptr,
                             input.IsKeyDown(icons[i])};
+      // "저장 지우기"는 두 번 눌러야 지운다. 한 번 누른 뒤에는 안내 줄에 알린다
+      // (옛 메뉴는 줄 글자 뒤에 붙였지만 위젯 줄 폭 547에는 안 들어간다).
+      if (ui.resetArmed && ui.selected >= 0 && ui.selected < int(rows.size()) &&
+          rows[ui.selected] == "저장 지우기")
+        f.notice = "한 번 더 누르면 저장된 진행을 지웁니다";
     } else if (f.page == MenuPage::Clear) {
       char text[120];
       std::snprintf(text, sizeof(text), "클리어 시간 %02d:%02d · 잡힌 횟수 %d",
