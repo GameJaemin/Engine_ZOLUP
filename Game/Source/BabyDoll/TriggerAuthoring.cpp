@@ -210,6 +210,7 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
         {"stage", "진행 단계 변경"},
         {"flag", "상태 값 설정"},
         {"shot", "카메라 연출"},
+        {"sequence", "컷신 재생 (시퀀스 이름, 스티치를 직접 움직임)"},
         {"checkpoint", "체크포인트 저장"},
         {"spawn", "크리처 등장"},
         {"move", "크리처 이동"},

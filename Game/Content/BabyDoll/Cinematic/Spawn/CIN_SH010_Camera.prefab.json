@@ -1,0 +1,25 @@
+{
+	"rootObject": "8f5c6703-8de1-55e2-9038-1d155d1292b2",
+	"objects": [
+		{
+			"id": "8f5c6703-8de1-55e2-9038-1d155d1292b2",
+			"name": "SH010_ElevatorFront",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 35.3036
+					}
+				}
+			]
+		}
+	]
+}

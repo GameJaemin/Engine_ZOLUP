@@ -1,0 +1,29 @@
+{
+	"rootObject": "138acfc4-2836-541d-ab54-065abc65b768",
+	"objects": [
+		{
+			"id": "138acfc4-2836-541d-ab54-065abc65b768",
+			"name": "Stitch red under light (follows Stitch)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.1608, 0.102],
+						"intensity": 0.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 489.4
+					}
+				}
+			]
+		}
+	]
+}

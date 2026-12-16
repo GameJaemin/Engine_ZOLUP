@@ -1,0 +1,29 @@
+{
+	"rootObject": "dcb0328b-db1e-51b2-933a-2a3e708a793b",
+	"objects": [
+		{
+			"id": "dcb0328b-db1e-51b2-933a-2a3e708a793b",
+			"name": "Stitch red close fill (follows Stitch)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [1.0, 0.1412, 0.0902],
+						"intensity": 0.65,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 235.0
+					}
+				}
+			]
+		}
+	]
+}

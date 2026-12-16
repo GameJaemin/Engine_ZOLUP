@@ -377,6 +377,8 @@ void BabyDollApplication::PresentPlayerCharacter(float deltaTime, float speed)
 	const bool crawlCarry=crawlPassage||mode==PlayerMode::Crawling;
 	const bool headCarry=inventory->Get(1)>0&&(crawlCarry||HeldItemOnHead());
 	const auto updateCarryAnchor=[&]{if(!playerHandAnchor)return;Vector3 anchor;Matrix4x4 inv;const bool head=headCarry;const auto& node=head?playerCharacter.headAnchorNode:playerCharacter.anchorNode;bool found=!node.empty()&&playerAnimator->TryGetNodeWorldPosition(node,anchor);if(head&&!found){anchor=player->GetPosition()+Vector3{0,config.playerHeight,0};found=true;}else if(head&&!crawlCarry){anchor.y+=playerCharacter.headCarryOffset;}if(found&&playerObject->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inv))playerHandAnchor->GetComponent<TransformComponent>()->SetPosition(inv.TransformPoint(anchor));};
+	// 대본이 튼 컷신이 플레이어를 움직이는 동안 자세는 컷신이 정한다. 들고 있는 물건만 손 위치에 맞춘다.
+	if (sequenceDrivesPlayer) { updateCarryAnchor(); return; }
 	// v5 7.3: standing still with Stitch within ScaredIdleRadius (horizontal, same
 	// floor) plays Idle_Scared. It is a distance rule, not a heart-rate one.
 	bool scared = false;
@@ -889,6 +891,8 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	previousMonsterYaw = brain->GetYaw();
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
+	// 컷신이 Stitch를 움직이고 있었으면 여기서 놓는다. 아래 Stitch 위치는 재시작, 복원 값이다.
+	if (levelScenario) { StopScenarioSequence(); }
 	creatureAnimation.Reset();
 	if (animator) { animator->StopLayer(0.0f); }
 	for (HideTableComponent* table : tables) { table->Restore({table->initialUses,false}); }
@@ -981,6 +985,8 @@ void BabyDollApplication::RestoreCheckpoint()
 	playerWakeRemaining = playerAnimator && playerCharacter.clips.contains("wake") ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake")) : 0.0f; wakeLockRemaining = playerWakeRemaining;
 	monsterAnimationSpeed = 0.0f;
 	monsterLocomoting = false;
+	// 컷신이 Stitch를 움직이고 있었으면 여기서 놓는다. 아래 Stitch 위치는 재시작, 복원 값이다.
+	if (levelScenario) { StopScenarioSequence(); }
 	creatureAnimation.Reset();
 	if (animator) { animator->StopLayer(0.0f); }
 	ApplyTableVisuals();
@@ -1673,7 +1679,9 @@ void BabyDollApplication::Present(float deltaTime)
 		if (index < deletedLamps.size() && deletedLamps[index]) { continue; }
 		Vector3 lampMonster = monsterPosition;
 		bool lampCreature = monsterPlaced;
-		if (!(levelScenario && OnlineGuest() && online->hasRemoteCamera))
+		// 대본이 튼 컷신이 밝기를 정하는 조명은 재생 중 근접 반응(밝기, 불꽃, 재질)과 지직거림을 멈춘다.
+		const bool sequenceLamp = std::ranges::find(sequenceLights, lamp->GetGameObject()->GetObjectID()) != sequenceLights.end();
+		if (!sequenceLamp && !(levelScenario && OnlineGuest() && online->hasRemoteCamera))
 		{
 			const int monsterRoom = stitchRoom;
 			const bool lampEnabled = lightsEnabled && !inspect && lampCreature;
@@ -1686,7 +1694,7 @@ void BabyDollApplication::Present(float deltaTime)
 			lamp->Step(lampMonster, paused ? 0.0f : deltaTime, lampEnabled && !switchedOff && bulbOn, config, monsterRoom, switchedOff);
 		}
 		const Vector3 source = lamp->GetGameObject()->GetComponent<TransformComponent>()->GetWorldTransform().position;
-		const bool audible = !paused && !inspect && OnlineAudioLive() && progress.stage != EscapeStage::Cleared;
+		const bool audible = !paused && !inspect && OnlineAudioLive() && progress.stage != EscapeStage::Cleared && !sequenceLamp;
 		const float gain = CalculateLampNoiseGain(lamp->GetOutputIntensity(), lamp->GetBaseIntensity(), source, playerPosition, audible,
 			lamp->GetNoiseVolume(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
 		audio.UpdateLampNoise(index, source, gain, lamp->GetNoiseWav(), lamp->GetNoiseMinDistance(), lamp->GetNoiseMaxDistance());
@@ -1743,7 +1751,8 @@ void BabyDollApplication::Present(float deltaTime)
 	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect)));
 	monsterObject->GetComponent<TransformComponent>()->SetRotation({ 0.0f, presentedMonsterYaw + visualYawOffset, 0.0f });
 	float playbackRate = 1.0f;
-	if (!inspect && mode != PlayerMode::Caught)
+	// 대본이 튼 컷신이 Stitch를 움직이는 동안 자세는 컷신이 정한다(StartScenarioSequence).
+	if (!inspect && mode != PlayerMode::Caught && !sequenceDrivesMonster)
 	{
 		monsterAnimationSpeed += (brain->GetSpeed() - monsterAnimationSpeed) * PrototypeMath::Response(10.0f, paused ? 0.0f : deltaTime);
 		if (monsterAnimationSpeed > 35.0f) { monsterLocomoting = true; }
@@ -1797,7 +1806,7 @@ void BabyDollApplication::Present(float deltaTime)
 		if (locomotion) { playbackRate = std::clamp(monsterAnimationSpeed / (role == "walk" ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f); }
 		}
 	}
-	animator->Step(paused && !inspect ? 0.0f : deltaTime, playbackRate);
+	if (!sequenceDrivesMonster) { animator->Step(paused && !inspect ? 0.0f : deltaTime, playbackRate); }
 	const bool voxelMonster=useVoxelStitch&&!inspect&&!stitchCharacter.IsCustom();
 	const float importedScale=voxelMonster?0.001f:monsterScale;
 	monsterVisual->GetComponent<TransformComponent>()->SetScale({importedScale,importedScale,importedScale});
@@ -2183,8 +2192,16 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	ApplyFurSettings();
 	UpdateWidgetLevelFade(elapsed);
 	UpdateInteractionPrompt();
+	// 화면 카메라가 리그 카메라가 아니면(시퀀스 카메라 컷 같은 World::PushCamera 요청) 화면과 소리가 맞게 그 카메라 위치와 방향에서 듣는다.
+	// 꺼진 객체의 카메라는 게임 뷰포트가 그리지 않으므로 리그 카메라일 때처럼 듣는다.
+	const CameraComponent* viewCamera = world->GetActiveCamera();
 	CameraViewInfo audioView;
-	if (camera->GetCameraViewInfo(audioView))
+	if (viewCamera != nullptr && viewCamera != camera && viewCamera->IsOwnerActive() && viewCamera->GetCameraViewInfo(audioView))
+	{
+		listenerTransform->SetPosition(audioView.position);
+		listenerTransform->SetRotationQuaternion(audioView.rotation);
+	}
+	else if (camera->GetCameraViewInfo(audioView))
 	{
 		// 듣는 위치는 플레이어 귀, 방향은 카메라다. 엔진이 World 갱신 뒤 이 객체로 World 소리의 청취자를 정한다.
 		const bool lowListener = player->GetMode() == PlayerMode::Hidden || player->GetMode() == PlayerMode::Crawling;
@@ -2213,7 +2230,7 @@ void BabyDollApplication::UpdateInteractionPrompt()
 	state.useItemKey = useKey;
 	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.
 	const bool scenarioOverlay = levelScenario &&
-		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f);
+		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f || ScenarioSequencePlaying());
 	const bool gameplay = player && inventory && traversal && !paused && !inspect && !scenarioOverlay &&
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
 	if (gameplay)

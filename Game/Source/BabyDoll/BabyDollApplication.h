@@ -39,6 +39,7 @@ class HearingComponent;
 class StitchBrainComponent;
 class OrbitCameraComponent;
 class PoseAnimatorComponent;
+class SequencePlayerComponent;
 class RearCameraComponent;
 class ProximityLightComponent;
 struct ImDrawList;
@@ -395,6 +396,28 @@ private:
 	// first. Only Brain steps the AI; the others are scenario overrides.
 	enum class StitchControl { Hidden, Script, Knock, AlarmPursuit, BarrierWait, Brain };
 	StitchControl CurrentStitchControl() const;
+	// sequence|<시퀀스 이름>: 컷신이 게임 Stitch를 직접 움직이고, 끝나면 게임이 그 자리에서 이어 간다(Unreal SetBinding).
+	/**
+	 * 시퀀스 이름(파일 이름에서 .sequence.json을 뺀 것)이 같은 재생기를 World에서 찾아 Stitch 슬롯과 플레이어 슬롯을 게임 Stitch와 플레이어로 바꿔 끼우고 Play한다.
+	 * 시퀀스에 없는 슬롯의 객체는 게임이 계속 맡는다. Stitch를 바꿔 끼웠으면 Stitch를 대본이 맡게 한다.
+	 * toEnd면 끝 값까지 적용하고 바로 넘겨받는다(건너뛰기). 재생기가 없거나 두 슬롯이 모두 없으면 경고를 남기고 false다.
+	 */
+	bool StartScenarioSequence(const std::string& name, bool toEnd);
+	bool ScenarioSequencePlaying();
+	/** 컷신이 끝까지 가게 한다(건너뛰기). 재생 중이 아니면 아무것도 하지 않는다. */
+	void SkipScenarioSequence();
+	/** 재시작과 체크포인트 복원: 재생 중인 컷신을 그 자리에서 멈추고(값은 되돌리지 않음) 덮어쓰기와 참조를 지운다. */
+	void StopScenarioSequence();
+	/** 바꿔 끼운 객체의 게임 상태(Stitch 판단 위치, 플레이어 이동 위치)와 방향을 컷신이 루트에 쓴 값으로 맞춘다. 재생이 끝났으면 덮어쓰기를 지우고 재생기 참조를 비운다. */
+	void FollowScenarioSequence();
+	// 대본이 튼 컷신 재생기의 객체. 재생 중일 때만 값이 있다. 저장하지 않는다.
+	std::optional<ObjectID> scenarioSequence;
+	// 대본이 튼 컷신이 그 객체를 움직이는 중이다(위치, 방향, 자세는 컷신이 정한다). 재생이 끝나거나 멈추면 false다.
+	bool sequenceDrivesMonster = false;
+	bool sequenceDrivesPlayer = false;
+	// 대본이 튼 컷신이 밝기를 정하는 맵 조명(ProximityLightComponent가 있는 연결 객체)이다. 재생 중에는 게임 근접 반응을 멈추고,
+	// 끝날 때 밝기가 0인 것은 lightoff 플래그로 넘겨받는다. 재생이 끝나거나 멈추면 비운다.
+	std::vector<ObjectID> sequenceLights;
 	// Stand-off in front of a barrier Stitch cannot pass while the player is
 	// beyond it: a never-opened keycard door, or a no-entry room (toilet).
 	void StepBarrierWait(float deltaTime);

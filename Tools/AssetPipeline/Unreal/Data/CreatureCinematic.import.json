@@ -1,0 +1,12 @@
+{
+  "skeletonModel": "Game/Content/Characters/Creature/Creature.gltf",
+  "output": "Game/Content/Characters/Creature/Animations/CreatureCinematic.gltf",
+  "clips": {
+    "Creature_CinematicScream_Writhe": "Scream_Writhe",
+    "Creature_CinematicRun_TentacleOut_Writhe": "Run_TentacleOut_Writhe"
+  },
+  "check": {
+    "Creature_CinematicRun": "Run",
+    "Creature_CinematicTentacle_Out": "Tentacle_Out"
+  }
+}
