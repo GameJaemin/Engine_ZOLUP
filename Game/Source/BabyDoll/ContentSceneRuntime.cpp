@@ -1390,13 +1390,15 @@ void BabyDollApplication::UpdateContentAudio()
 				if (found->second)
 				{
 					system->SetSoundLocation(*found->second, i.transform.position);
+					// 설정의 효과음 볼륨을 재생 중에도 따른다.
+					system->SetSoundVolume(*found->second, i.volume * audio.GetEffectsVolume());
 				}
 				continue;
 			}
 			if (auto clip = AssetManager::Get().LoadAudioClip(i.asset))
 			{
 				contentScene->sounds[i.id] = system->PlaySoundAtLocation(clip, i.transform.position,
-					{ .volume = i.volume, .isLooping = i.looping, .group = world->GetSoundGroup() },
+					{ .volume = i.volume * audio.GetEffectsVolume(), .isLooping = i.looping, .group = world->GetSoundGroup() },
 					{ .minDistanceCm = i.minDistance, .maxDistanceCm = i.maxDistance });
 			}
 		}
@@ -1550,7 +1552,10 @@ Vector3 ContentInteractionPoint(const ContentGameplayBinding& binding, const Vec
 }
 bool ContentInteractionDelegated(const ContentSceneState& scene, const ContentGameplayBinding& binding)
 {
-	if (!binding.door || binding.item.openedBy.empty()) { return false; }
+	if (!binding.door) { return false; }
+	// 배치된 상태(열림/닫힘) 그대로 두는 문. 플레이어가 열고 닫을 수 없고 상호작용 문구도 뜨지 않는다(벨트 하차장).
+	if (binding.item.role == "fixedDoor") { return true; }
+	if (binding.item.openedBy.empty()) { return false; }
 	for (const auto& other : scene.gameplay)
 	{
 		if (&other != &binding && other.item.enabled && !other.destroyed && other.item.designID == binding.item.openedBy) { return true; }

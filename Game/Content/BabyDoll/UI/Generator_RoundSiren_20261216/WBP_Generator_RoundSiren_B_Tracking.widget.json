@@ -1,0 +1,1184 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_Generator_RoundSiren_B_Tracking",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "MainConsole",
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "FactoryBackground",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Background.png"
+              },
+              "imageSize": [
+                1920.0,
+                1080.0
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0.0,
+                  0.0,
+                  1920.0,
+                  1080.0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "ControlPlate",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Plate.png"
+              },
+              "imageSize": [
+                1356.0,
+                885.6
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  282.0,
+                  99.6,
+                  1356.0,
+                  885.6
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Tracking",
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "TrackingBezel",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Screen.png"
+                  },
+                  "imageSize": [
+                    530.4,
+                    530.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0.0,
+                      0.0,
+                      530.4,
+                      530.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TrackingGrid",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/TrackingGrid.png"
+                  },
+                  "imageSize": [
+                    482.4,
+                    482.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      24.0,
+                      24.0,
+                      482.4,
+                      482.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Target",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/TrackingTarget_Pink.png"
+                  },
+                  "imageSize": [
+                    122.39999999999999,
+                    122.39999999999999
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      256.8,
+                      175.2,
+                      122.4,
+                      122.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "MouseCursor",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Cursor_White.png"
+                  },
+                  "imageSize": [
+                    34.8,
+                    39.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      325.2,
+                      238.8,
+                      34.8,
+                      39.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              }
+            ],
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  481.2,
+                  244.8,
+                  530.4,
+                  530.4
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Power",
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "BatteryBezel",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Progress.png"
+                  },
+                  "imageSize": [
+                    358.8,
+                    117.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0.0,
+                      73.2,
+                      358.8,
+                      117.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell01",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Cell_Green.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      34.8,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell02",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Cell_Green.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      94.8,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell03",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Cell_Green.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      153.6,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell04",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Cell_Off.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      213.6,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "Cell05",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Split_Cell_Off.png"
+                  },
+                  "imageSize": [
+                    52.8,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      272.4,
+                      106.8,
+                      52.8,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              }
+            ],
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1160.4,
+                  250.8,
+                  358.8,
+                  190.8
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Timing",
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "TimingBezel",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Gauge.png"
+                  },
+                  "imageSize": [
+                    999.5999999999999,
+                    98.39999999999999
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0.0,
+                      0.0,
+                      999.6,
+                      98.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingTrack",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/TimingTrack.png"
+                  },
+                  "imageSize": [
+                    951.5999999999999,
+                    50.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      24.0,
+                      24.0,
+                      951.6,
+                      50.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingWindow_Wide",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/TimingWindow_Blue_Wide.png"
+                  },
+                  "imageSize": [
+                    181.2,
+                    32.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      508.8,
+                      33.6,
+                      181.2,
+                      32.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingTicks",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/TimingTicks.png"
+                  },
+                  "imageSize": [
+                    951.5999999999999,
+                    50.4
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      24.0,
+                      24.0,
+                      951.6,
+                      50.4
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "TimingNeedle",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/TimingNeedle_Blue.png"
+                  },
+                  "imageSize": [
+                    27.599999999999998,
+                    51.6
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      590.4,
+                      16.8,
+                      27.6,
+                      51.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                }
+              },
+              {
+                "type": "Button",
+                "name": "TimingKey",
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Key_P1_Default.png"
+                  },
+                  "enabled": true,
+                  "alpha": 1,
+                  "normalColor": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "hoveredColor": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "pressedColor": [
+                    0.85,
+                    0.85,
+                    0.85
+                  ],
+                  "disabledColor": [
+                    0.6,
+                    0.6,
+                    0.6
+                  ]
+                },
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      997.2,
+                      0.0,
+                      93.6,
+                      93.6
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "CanvasPanel",
+                    "name": "TimingKey_Content",
+                    "fields": {},
+                    "children": [
+                      {
+                        "type": "TextBlock",
+                        "name": "KeyLegend",
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "offsets": [
+                              0.0,
+                              -2.92,
+                              32.17,
+                              80.44
+                            ],
+                            "anchorMinimum": [
+                              0.5,
+                              0.5
+                            ],
+                            "anchorMaximum": [
+                              0.5,
+                              0.5
+                            ],
+                            "alignment": [
+                              0.5,
+                              0.5
+                            ],
+                            "sizeToContent": true
+                          }
+                        },
+                        "fields": {
+                          "text": "S",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Fonts/IBMPlexSansCondensed-Regular.ttf"
+                          },
+                          "fontSize": 61.42,
+                          "color": [
+                            0.005182,
+                            0.015209,
+                            0.024158
+                          ],
+                          "alpha": 1
+                        }
+                      }
+                    ],
+                    "slot": {
+                      "type": "ButtonSlot",
+                      "fields": {
+                        "padding": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "horizontalAlignment": 0,
+                        "verticalAlignment": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  452.4,
+                  830.4,
+                  1090.8,
+                  98.4
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WarningLamp",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Siren_On.png"
+              },
+              "imageSize": [
+                360,
+                360
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1160,
+                  415,
+                  360,
+                  360
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Close",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  1,
+                  1
+                ],
+                "anchorMaximum": [
+                  1,
+                  1
+                ],
+                "offsets": [
+                  -56,
+                  -38,
+                  186,
+                  62
+                ],
+                "alignment": [
+                  1,
+                  1
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Textures/Cancel_Plate.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.3,
+                1.3,
+                1.3
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "CancelContent",
+                "fields": {},
+                "children": [
+                  {
+                    "name": "Cancel_Esc",
+                    "type": "TextBlock",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          43,
+                          30,
+                          62,
+                          42
+                        ],
+                        "alignment": [
+                          0.5,
+                          0.5
+                        ],
+                        "sizeToContent": true
+                      }
+                    },
+                    "fields": {
+                      "text": "Esc",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/Generator_RoundSiren_20261216/Fonts/IBMPlexSansCondensed-Regular.ttf"
+                      },
+                      "fontSize": 26,
+                      "color": [
+                        0.88,
+                        0.93,
+                        1
+                      ],
+                      "alpha": 1
+                    }
+                  },
+                  {
+                    "name": "Cancel_Caption",
+                    "type": "TextBlock",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          128,
+                          30,
+                          62,
+                          42
+                        ],
+                        "alignment": [
+                          0.5,
+                          0.5
+                        ],
+                        "sizeToContent": true
+                      }
+                    },
+                    "fields": {
+                      "text": "취소",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 26,
+                      "color": [
+                        0.88,
+                        0.93,
+                        1
+                      ],
+                      "alpha": 1
+                    }
+                  }
+                ],
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        }
+      }
+    ]
+  }
+}

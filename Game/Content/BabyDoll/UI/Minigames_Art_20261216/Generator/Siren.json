@@ -1,0 +1,32 @@
+{
+  "design": [
+    1920,
+    1080
+  ],
+  "widget": "WarningLamp",
+  "rect": [
+    768,
+    1,
+    384,
+    160
+  ],
+  "texture": "Flipbooks/Siren_6x4.png",
+  "frames": 24,
+  "columns": 6,
+  "rows": 4,
+  "cell": [
+    384,
+    160
+  ],
+  "order": "row-major",
+  "fps": 24,
+  "loop": true,
+  "audio": "Audio/Generator_Siren_Loop.wav",
+  "sampleRate": 48000,
+  "channels": 1,
+  "seconds": 1,
+  "stop": [
+    "Complete",
+    "Close"
+  ]
+}

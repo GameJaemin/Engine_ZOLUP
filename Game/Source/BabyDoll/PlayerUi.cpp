@@ -5,6 +5,7 @@
 #include <cmath>
 #include <fstream>
 #include <locale>
+#include <utility>
 #include <rapidjson/document.h>
 #include <sstream>
 PlayerUi::PlayerUi() {
@@ -49,6 +50,9 @@ void PlayerUi::Load() {
     return;
   if (d.HasMember("volume") && d["volume"].IsNumber())
     volume = std::clamp(d["volume"].GetFloat(), 0.f, 1.f);
+  for (auto [key, value] : {std::pair{"musicVolume", &musicVolume}, std::pair{"effectsVolume", &effectsVolume}})
+    if (d.HasMember(key) && d[key].IsNumber() && std::isfinite(d[key].GetFloat()))
+      *value = std::clamp(d[key].GetFloat(), 0.f, 2.f);
   if (d.HasMember("sensitivity") && d["sensitivity"].IsNumber()) {
     float v = d["sensitivity"].GetFloat();
     if (std::isfinite(v))
@@ -112,6 +116,9 @@ void PlayerUi::Load() {
   }
 }
 bool PlayerUi::Save() const {
+  if (!std::isfinite(musicVolume) || !std::isfinite(effectsVolume) || musicVolume < 0 ||
+      musicVolume > 2 || effectsVolume < 0 || effectsVolume > 2)
+    return false;
   if (!std::isfinite(volume) || !std::isfinite(sensitivity) ||
       !bindings.Valid() || volume < 0 || volume > 1 || sensitivity < .01f ||
       sensitivity > 1 || windowSize[0] < 0 ||
@@ -123,7 +130,8 @@ bool PlayerUi::Save() const {
     return false;
   std::ostringstream f;
   f.imbue(std::locale::classic());
-  f << "{\"volume\":" << volume << ",\"sensitivity\":" << sensitivity
+  f << "{\"volume\":" << volume << ",\"musicVolume\":" << musicVolume
+    << ",\"effectsVolume\":" << effectsVolume << ",\"sensitivity\":" << sensitivity
     << ",\"disableAssist\":" << (disableAssist ? "true" : "false")
     << ",\"soloControls\":" << (soloControls ? "true" : "false")
     << ",\"soloWasd\":" << (soloWasd ? "true" : "false")

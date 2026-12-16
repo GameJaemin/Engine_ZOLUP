@@ -110,6 +110,9 @@ public:
 	bool UpdateLampNoise(std::size_t index, const Vector3& position, float gain, std::string_view wav = {},
 		float minDistanceCm = LampNoiseNearDistanceCm, float maxDistanceCm = LampNoiseFarDistanceCm);
 	std::size_t GetCueCount() const { return cues.size(); }
+	/** 설정의 배경음(Music 버스)·효과음(그 밖) 배율, 0~2. 재생 중인 소리에도 바로 반영한다. */
+	void SetCategoryVolumes(float music, float effects);
+	float GetEffectsVolume() const { return effectsVolume; }
 
 private:
 	bool StartCue(std::string_view cueID, const Vector3& position, float volumeScale, std::string_view wav, bool fromQueue, std::string_view loopSource = {});
@@ -117,6 +120,7 @@ private:
 	void RetireCue(std::string_view cueID);
 	void UpdateMix();
 	float VoiceVolume(const BabyDollSoundVoice& voice) const;
+	float CategoryVolume(BabyDollSoundBus bus) const { return bus == BabyDollSoundBus::Music ? musicVolume : effectsVolume; }
 
 private:
 	struct LampNoiseVoice
@@ -141,6 +145,9 @@ private:
 	std::optional<SoundID> interfaceLoop;
 	std::vector<std::pair<SoundID, std::chrono::steady_clock::time_point>> retiringInterfaceLoops;
 	std::string interfaceLoopCue;
+	float interfaceLoopVolume = 0.0f;
+	float musicVolume = 1.0f;
+	float effectsVolume = 1.0f;
 	bool leftFoot = true;
 	std::mt19937 random{ std::random_device{}() };
 	FootstepSoundClock playerSteps;

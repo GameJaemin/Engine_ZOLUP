@@ -437,11 +437,22 @@ private:
 	void ScenarioBreak(const std::string& id);
 	void ScenarioRepair(const std::string& id);
 	void ApplyRestartPrelude(std::size_t firstRun);
+	void FollowScenarioProps();
+	void FollowLightStages();
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();
+	/** 발전기 가동·벨트·경보 반복음을 장치 역할로 찾아 켜고 끈다(층 공통). */
+	void PresentScenarioDeviceSounds(bool live);
+	/** 작동 조건에 카드(card1·card2)가 든 재사용 제어판은 카드를 리더기에 먼저 대야 열린다.
+	 *  아직 대지 않았으면 true. 대면 "<designID>.card" 플래그가 남는다. */
+	bool DeviceAwaitsCard(const ContentItem& item) const;
+	/** 조건 글에서 card1·card2를 뺀 나머지 조건이 참인지. */
+	bool ScenarioConditionWithoutCards(const std::string& expression) const;
 	// 시작할 때의 엔진 전체 볼륨이다. 설정 메뉴가 바꾼 값을 종료할 때 이 값으로 되돌린다.
 	float masterVolumeBeforePlay = 1.0f;
+	// 벨트 신호탑 belt.tower.N이 지난 갱신에 켜져 있었는지 (켜지는 순간 소리용, 1부터 쓴다).
+	std::array<bool, 8> beltTowerLit{};
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
@@ -461,6 +472,8 @@ private:
 	bool StartScreenOpen() const;
 	/** A saved run for this map exists on disk (start screen Continue). */
 	bool HasSavedRun() const;
+	// 메뉴의 "저장 지우기" 뒤: 파일은 쓰기 스레드가 지우므로 그동안 저장이 없는 것으로 본다.
+	bool savedRunCleared = false;
 	GameplaySpace space;
 	PhysicsProps physicsProps;
 	std::shared_ptr<const Model> boxModel;

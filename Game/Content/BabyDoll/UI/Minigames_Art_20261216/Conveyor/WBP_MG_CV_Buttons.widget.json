@@ -1,0 +1,1864 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "WBP_MG_CV_Buttons",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Panel_1920x1080",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "Back",
+            "fields": {
+              "imageSize": [
+                1920,
+                1080
+              ],
+              "color": [
+                0.005182,
+                0.01033,
+                0.021219
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  1920,
+                  1080
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Title",
+            "fields": {
+              "text": "CONVEYOR   /   BUTTONS",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 58,
+              "color": [
+                0.871367,
+                0.913099,
+                1.0
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  108,
+                  56.0,
+                  502,
+                  70
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Rule",
+            "fields": {
+              "imageSize": [
+                1704,
+                2
+              ],
+              "color": [
+                0.031896,
+                0.059511,
+                0.104616
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  108,
+                  159,
+                  1704,
+                  2
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Title_Idle",
+            "fields": {
+              "text": "기본",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 34,
+              "color": [
+                0.603827,
+                0.686685,
+                0.863157
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  217.0,
+                  198.5,
+                  67,
+                  50
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_01_Idle",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  156.0,
+                  289.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_02_Idle",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  156.0,
+                  409.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_03_Idle",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  156.0,
+                  529.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_04_Idle",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  156.0,
+                  649.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_05_Idle",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Idle.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  156.0,
+                  769.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Title_Correct",
+            "fields": {
+              "text": "정답",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 34,
+              "color": [
+                0.287441,
+                0.846873,
+                0.401978
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  521.0,
+                  199.0,
+                  67,
+                  50
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_01_Correct",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Correct.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  460.0,
+                  289.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_02_Correct",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Correct.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  460.0,
+                  409.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_03_Correct",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Correct.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  460.0,
+                  529.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_04_Correct",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Correct.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  460.0,
+                  649.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_05_Correct",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Correct.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  460.0,
+                  769.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Title_Wrong",
+            "fields": {
+              "text": "오답",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 34,
+              "color": [
+                1.0,
+                0.258183,
+                0.215861
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  825.0,
+                  199.0,
+                  67,
+                  50
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_01_Wrong",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Wrong.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  764.0,
+                  289.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_02_Wrong",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Wrong.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  764.0,
+                  409.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_03_Wrong",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Wrong.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  764.0,
+                  529.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_04_Wrong",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Wrong.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  764.0,
+                  649.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Input_05_Wrong",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Wrong.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  764.0,
+                  769.0,
+                  184,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Player_Blue",
+            "fields": {
+              "text": "P1  테디",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 34,
+              "color": [
+                0.23074,
+                0.715694,
+                1.0
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1258.5,
+                  198.5,
+                  124,
+                  50
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Key_Blue",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Textures/Key_P1_Default.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1264.0,
+                  289.0,
+                  108,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Key_Blue_Content",
+                "fields": {},
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "Key_Blue_Glyph",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "offsets": [
+                          0.0,
+                          -3.38,
+                          37.12,
+                          92.81
+                        ],
+                        "anchorMinimum": [
+                          0.5,
+                          0.5
+                        ],
+                        "anchorMaximum": [
+                          0.5,
+                          0.5
+                        ],
+                        "alignment": [
+                          0.5,
+                          0.5
+                        ],
+                        "sizeToContent": true
+                      }
+                    },
+                    "fields": {
+                      "text": "S",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Fonts/IBMPlexSansCondensed-Regular.ttf"
+                      },
+                      "fontSize": 70.88,
+                      "color": [
+                        0.005182,
+                        0.015209,
+                        0.024158
+                      ],
+                      "alpha": 1
+                    }
+                  }
+                ],
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Empty_Blue",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Textures/Key_P1_Default.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1264.0,
+                  438.0,
+                  108,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Led_Blue",
+            "fields": {
+              "imageSize": [
+                44,
+                44
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Right/T_CV_LED_Blue.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1296,
+                  620,
+                  44,
+                  44
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Player_Pink",
+            "fields": {
+              "text": "P2  웬디",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 34,
+              "color": [
+                1.0,
+                0.3564,
+                0.617207
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1578.5,
+                  198.5,
+                  124,
+                  50
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Key_Pink",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Textures/Key_P2_Default.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1584.0,
+                  289.0,
+                  108,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "Key_Pink_Content",
+                "fields": {},
+                "children": [
+                  {
+                    "type": "TextBlock",
+                    "name": "Key_Pink_Glyph",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "offsets": [
+                          0.0,
+                          -46.41,
+                          33.75,
+                          177.19
+                        ],
+                        "anchorMinimum": [
+                          0.5,
+                          0.5
+                        ],
+                        "anchorMaximum": [
+                          0.5,
+                          0.5
+                        ],
+                        "alignment": [
+                          0.5,
+                          0.5
+                        ],
+                        "sizeToContent": true
+                      }
+                    },
+                    "fields": {
+                      "text": ".",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Fonts/IBMPlexSansCondensed-Regular.ttf"
+                      },
+                      "fontSize": 136.69,
+                      "color": [
+                        0.005182,
+                        0.015209,
+                        0.024158
+                      ],
+                      "alpha": 1
+                    }
+                  }
+                ],
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "Button",
+            "name": "Empty_Pink",
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Textures/Key_P2_Default.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.14,
+                1.14,
+                1.14
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1584.0,
+                  438.0,
+                  108,
+                  108
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Led_Pink",
+            "fields": {
+              "imageSize": [
+                44,
+                44
+              ],
+              "color": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "alpha": 1,
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Right/T_CV_LED_Pink.png"
+              }
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1616,
+                  620,
+                  44,
+                  44
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Timer_Demo",
+            "fields": {
+              "text": "08.6",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Fonts/BDConveyorDigits-Regular.ttf"
+              },
+              "fontSize": 113,
+              "color": [
+                0.921582,
+                0.955973,
+                1.0
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1364.0,
+                  776.5,
+                  233,
+                  114
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Timer_Label",
+            "fields": {
+              "text": "BD Conveyor Digits",
+              "font": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Fonts/BarlowCondensed-SemiBold.ttf"
+              },
+              "fontSize": 36,
+              "color": [
+                0.366253,
+                0.450786,
+                0.57758
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "offsets": [
+                  1357.5,
+                  920.0,
+                  246,
+                  44
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "Button",
+            "name": "Close",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  1,
+                  1
+                ],
+                "anchorMaximum": [
+                  1,
+                  1
+                ],
+                "offsets": [
+                  -56,
+                  -38,
+                  186,
+                  62
+                ],
+                "alignment": [
+                  1,
+                  1
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Textures/Cancel_Plate.png"
+              },
+              "normalColor": [
+                1,
+                1,
+                1
+              ],
+              "hoveredColor": [
+                1.3,
+                1.3,
+                1.3
+              ],
+              "pressedColor": [
+                0.68,
+                0.68,
+                0.68
+              ],
+              "disabledColor": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "enabled": true,
+              "alpha": 1
+            },
+            "children": [
+              {
+                "type": "CanvasPanel",
+                "name": "CancelContent",
+                "fields": {},
+                "children": [
+                  {
+                    "name": "Cancel_Esc",
+                    "type": "TextBlock",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          43,
+                          30,
+                          62,
+                          42
+                        ],
+                        "alignment": [
+                          0.5,
+                          0.5
+                        ],
+                        "sizeToContent": true
+                      }
+                    },
+                    "fields": {
+                      "text": "Esc",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Shared/Fonts/IBMPlexSansCondensed-Regular.ttf"
+                      },
+                      "fontSize": 26,
+                      "color": [
+                        0.88,
+                        0.93,
+                        1
+                      ],
+                      "alpha": 1
+                    }
+                  },
+                  {
+                    "name": "Cancel_Caption",
+                    "type": "TextBlock",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          128,
+                          30,
+                          62,
+                          42
+                        ],
+                        "alignment": [
+                          0.5,
+                          0.5
+                        ],
+                        "sizeToContent": true
+                      }
+                    },
+                    "fields": {
+                      "text": "취소",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 26,
+                      "color": [
+                        0.88,
+                        0.93,
+                        1
+                      ],
+                      "alpha": 1
+                    }
+                  }
+                ],
+                "slot": {
+                  "type": "ButtonSlot",
+                  "fields": {
+                    "padding": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "horizontalAlignment": 0,
+                    "verticalAlignment": 0
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

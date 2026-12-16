@@ -294,6 +294,7 @@ void ProximityLightComponent::ApplyOutput()
 		const bool lit = !driving || outputIntensity >= baseIntensity * 0.5f;
 		const bool fire = driving && lit && !sparkLit;
 		sparkLit = lit;
+		sparkFired = sparkFired || fire;
 		if (GameObject* object = GetGameObject()->GetWorld().FindGameObject(spark))
 		{
 			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>())

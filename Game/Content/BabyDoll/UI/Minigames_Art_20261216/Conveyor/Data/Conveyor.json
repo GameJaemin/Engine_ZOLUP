@@ -1,0 +1,159 @@
+{
+  "size": [
+    1920,
+    1080
+  ],
+  "background": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Background/T_CV_Cabinet.png",
+  "timer": {
+    "center": [
+      950,
+      374
+    ],
+    "size": 100,
+    "font": "BDConveyorDigits-Regular.ttf",
+    "example": "08.6"
+  },
+  "left": {
+    "size": [
+      176,
+      100
+    ],
+    "centerX": 556,
+    "labels": false,
+    "states": {
+      "Idle": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Idle.png",
+      "Correct": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Correct.png",
+      "Wrong": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Left/T_CV_L_Wrong.png"
+    }
+  },
+  "right": {
+    "size": [
+      80,
+      80
+    ],
+    "centerX": 1360,
+    "ledSize": [
+      28,
+      28
+    ],
+    "ledCenterX": 1275,
+    "key": {
+      "Blue": "S",
+      "Pink": "."
+    }
+  },
+  "rows": [
+    {
+      "y": 490,
+      "color": "Blue"
+    },
+    {
+      "y": 591,
+      "color": "Blue"
+    },
+    {
+      "y": 693,
+      "color": "Pink"
+    },
+    {
+      "y": 795,
+      "color": "Blue"
+    },
+    {
+      "y": 897,
+      "color": "Pink"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "Wiring01",
+      "texture": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Wires/T_CV_Wiring01.png",
+      "outputRows": [
+        1,
+        5,
+        2,
+        4,
+        3
+      ],
+      "keys": [
+        "S",
+        ".",
+        "S",
+        "S",
+        "."
+      ]
+    },
+    {
+      "id": "Wiring02",
+      "texture": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Wires/T_CV_Wiring02.png",
+      "outputRows": [
+        3,
+        1,
+        2,
+        5,
+        4
+      ],
+      "keys": [
+        ".",
+        "S",
+        "S",
+        ".",
+        "S"
+      ]
+    },
+    {
+      "id": "Wiring03",
+      "texture": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Wires/T_CV_Wiring03.png",
+      "outputRows": [
+        3,
+        5,
+        2,
+        1,
+        4
+      ],
+      "keys": [
+        ".",
+        ".",
+        "S",
+        "S",
+        "S"
+      ]
+    },
+    {
+      "id": "Wiring04",
+      "texture": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Wires/T_CV_Wiring04.png",
+      "outputRows": [
+        3,
+        4,
+        2,
+        1,
+        5
+      ],
+      "keys": [
+        ".",
+        "S",
+        "S",
+        "S",
+        "."
+      ]
+    },
+    {
+      "id": "Wiring05",
+      "texture": "Game/Content/BabyDoll/UI/Minigames_Art_20261216/Conveyor/Textures/Wires/T_CV_Wiring05.png",
+      "outputRows": [
+        2,
+        4,
+        1,
+        5,
+        3
+      ],
+      "keys": [
+        "S",
+        "S",
+        "S",
+        ".",
+        "."
+      ]
+    }
+  ]
+}

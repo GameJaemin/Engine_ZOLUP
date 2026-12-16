@@ -11,14 +11,14 @@
 // Reusable maps (ContentMapComponent, generic mode) do not need any of them.
 namespace StoryIDs {
 inline const std::vector<std::string_view> &Required() {
-  static const std::vector<std::string_view> ids = {"L1:e7l2ooiqoed2e", "L1:hnqevqhjodvz4", "L1:io8wadezodu9y", "L1:lv4qmw2wxfogo", "L1:lv6spsc3lkr2a", "L1:lv7ns26lrwbqc", "L1:lvab69m64p2g1", "L1:nkdmkvfuzi481", "L1:ul10we2moal6m", "L2:0vjzctb9mrbl8", "L2:4ekb8zeopjwyt", "L2:cardkey", "L2:connector", "L2:datzrwb2mqkru", "L2:eve67czrnqrla", "L2:j0gc3o2vmr954", "L2:k32b7y9emqtde", "L2:radio_shelf", "TRG01_02", "TRG01_04", "TRG01_05", "TRG01_08", "TRG01_09", "TRG01_10", "TRG01_12", "b1.hall", "b1.landing", "b1.start", "b1.top", "barricade.approach", "belt.bottom", "belt.finish", "belt.panel", "belt.start", "belt.top", "cargo.reader", "connector.slot", "control.room", "doll.bait", "doll.room", "doll.shutter", "generator", "monster.1", "monster.2", "pamphlet", "player.start", "radio.target", "shutter.panel", "staff.door", "staff.lever", "staff.room", "stairs.approach", "stairs.door", "toilet.f", "toilet.m", };
+  static const std::vector<std::string_view> ids = {"L1:e7l2ooiqoed2e", "L1:hnqevqhjodvz4", "L1:io8wadezodu9y", "L1:lv4qmw2wxfogo", "L1:lv6spsc3lkr2a", "L1:lv7ns26lrwbqc", "L1:lvab69m64p2g1", "L1:nkdmkvfuzi481", "L1:ul10we2moal6m", "L2:0vjzctb9mrbl8", "L2:4ekb8zeopjwyt", "L2:cardkey", "L2:connector", "L2:datzrwb2mqkru", "L2:eve67czrnqrla", "L2:j0gc3o2vmr954", "L2:radio_shelf", "TRG01_02", "TRG01_04", "TRG01_05", "TRG01_08", "TRG01_09", "TRG01_10", "TRG01_12", "b1.hall", "b1.landing", "b1.start", "b1.top", "barricade.approach", "belt.bottom", "belt.finish", "belt.panel", "belt.start", "belt.top", "cargo.reader", "connector.slot", "control.room", "doll.bait", "doll.room", "doll.shutter", "generator", "monster.1", "monster.2", "pamphlet", "player.start", "radio.target", "staff.door", "staff.lever", "staff.room", "stairs.approach", "stairs.door", "toilet.f", "toilet.m", };
   return ids;
 }
 // IDs used only on B1F (chapter 2). The rest belong to 1F (chapter 1).
 inline bool Basement(std::string_view id) {
   for (std::string_view prefix : {"L2:", "b1.", "belt.", "doll."})
     if (id.starts_with(prefix)) return true;
-  for (std::string_view name : {"cargo.reader", "connector.slot", "control.room", "generator", "monster.2", "shutter.panel"})
+  for (std::string_view name : {"cargo.reader", "connector.slot", "control.room", "generator", "monster.2"})
     if (id == name) return true;
   return false;
 }

@@ -24,7 +24,12 @@ std::vector<std::string> MenuRows(bool fresh, bool clear, bool saved) {
     std::vector<std::string> r;
     if (saved)
       r.push_back("계속하기");
-    r.insert(r.end(), {"게임 시작", "설정", "끝내기"});
+    r.push_back("게임 시작");
+    // 저장된 진행(이 맵의 체크포인트)을 지운다. 계속하기가 기본 선택이라 지난
+    // 판의 문·스티치 상태가 매번 돌아오는 것을 끊는다.
+    if (saved)
+      r.push_back("저장 지우기");
+    r.insert(r.end(), {"설정", "끝내기"});
     return r;
   }
   return {"계속하기", "조작 가이드", "설정", "메인으로 나가기"};
@@ -127,6 +132,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   config.invertMouseY = ui.invertY;
   if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
     worldAudio->SetMasterVolume(ui.volume);
+  audio.SetCategoryVolumes(ui.musicVolume, ui.effectsVolume);
   const bool fresh = StartScreenOpen(),
              clear = progress.stage == EscapeStage::Cleared;
   const bool menu = (paused || scenarioEscMenu || clear) && !captured &&
@@ -176,6 +182,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     config.invertMouseY = ui.invertY;
     if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
       worldAudio->SetMasterVolume(ui.volume);
+    audio.SetCategoryVolumes(ui.musicVolume, ui.effectsVolume);
     inputAdapter.keys = ui.bindings;
     SettingsMenu::ApplyDisplay(ui, false);
     if (!ui.Save()) {
@@ -270,8 +277,10 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
                                      : int(rows.size());
   const int hoveredMenu =
       ui.screen == 0 && cursor ? MenuRowAt(*cursor, count) : -1;
-  if (moved && hoveredMenu >= 0)
+  if (moved && hoveredMenu >= 0 && ui.selected != hoveredMenu) {
     ui.selected = hoveredMenu;
+    ui.resetArmed = false;
+  }
   for (const auto &e : input.GetFrameEvents())
     if (e.type == KeyEventType::Pressed) {
       auto key = e.key;
@@ -323,9 +332,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
         ui.selected = (ui.selected + count - 1) % count;
       if (key == Key::Down || key == Key::S)
         ui.selected = (ui.selected + 1) % count;
-      if ((key == Key::Up || key == Key::W || key == Key::Down ||
-           key == Key::S) &&
-          ui.screen == 1)
+      if (key == Key::Up || key == Key::W || key == Key::Down ||
+          key == Key::S)
         ui.resetArmed = false;
       if (ui.screen == 1 && (key == Key::Left || key == Key::Right ||
                              key == Key::T || key == Key::Enter)) {
@@ -364,6 +372,19 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
             RequestLevel(mapFirstLevel, {});
           else
             BeginWidgetRun(false);
+        }
+        else if (action == "저장 지우기") {
+          // 한 번 더 눌러야 지운다(설정의 기본값 되돌리기와 같다).
+          if (!ui.resetArmed) {
+            ui.resetArmed = true;
+            continue;
+          }
+          ui.resetArmed = false;
+          ClearCheckpointFile();
+          savedRunCleared = true;
+          ui.selected = 0;
+          toast = "저장된 진행을 지웠다";
+          toastTime = 2;
         }
         else if (action == "계속하기") {
           if (fresh)
@@ -428,6 +449,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                  {TabWidth - 50, 3}, {}, fade * (ui.selected == 0 ? 1.f : .55f),
                  ui.selected == 0 ? Common : White);
       const auto &items = Items(ui.settingsTab);
+      std::size_t sliderSlot = 0;
       for (size_t i = 0; i < items.size() && i < ui.rows.size(); ++i) {
         const bool chosen = int(i) + 1 == ui.selected;
         const float y = RowY + float(i) * RowStep, alpha = fade * (chosen ? 1.f : .52f);
@@ -435,10 +457,10 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
                    {RowX, y}, {}, {}, alpha);
         std::string value = Value(ui, items[i], godMode, inputAdapter.keys.Feet(true));
         float valueX = ValueX;
-        if (IsSlider(items[i])) {
+        if (IsSlider(items[i]) && sliderSlot < ui.sliderTracks.size()) {
           const float t = SliderValue(ui, items[i]);
           valueX = ValueX + SliderWidth + 32;
-          const int slot = items[i] == Item::Volume ? 1 : 0;
+          const std::size_t slot = sliderSlot++;
           ui.hud.Set(ui.sliderTracks[slot], SliderTrack(), {ValueX, y + 22},
                      {SliderWidth, 8}, {}, fade * .55f);
           ui.hud.Set(ui.sliderHandles[slot], SliderHandle(),
@@ -502,7 +524,9 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
     for (size_t i = 0; i < rows.size() && i < ui.rows.size(); ++i)
       ui.hud.Set(ui.rows[i],
                  (ui.screen != 2 && int(i) == ui.selected ? "›  " : "    ") +
-                     rows[i],
+                     (ui.screen == 0 && ui.resetArmed && rows[i] == "저장 지우기"
+                          ? std::string("저장 지우기 · 한 번 더 누르면 지웁니다")
+                          : rows[i]),
                  {MenuRowX, MenuRowY + float(i) * MenuRowStep}, {}, {},
                  fade * (int(i) == ui.selected ? 1.f : .52f));
     std::string notice =

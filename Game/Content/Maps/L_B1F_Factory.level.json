@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow", "Audio", "B1F_Screens"],
+	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_Props/상자 충돌", "B1F_PowerFlow", "Audio", "B1F_Screens"],
 	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
@@ -1526,7 +1526,7 @@
 				}]
 		}, {
 			"id": "0056fd5c-2025-50ad-4de7-eb4d938c2463",
-			"name": "경비실 조명 (지하홀 발전기 후 켜짐 · elevator.power)",
+			"name": "경비실 조명",
 			"folder": "B1F_Lighting_RenderMap",
 			"children": ["d42f1a26-a402-5f59-97a3-93c97915554e", "9c2b067f-00a6-59eb-8791-1c4932e46602", "4a217cf2-c888-5d28-b77a-773c621f2c3b"],
 			"components": [{
@@ -1536,22 +1536,10 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 2,
-						"condition": "elevator.power",
-						"hiddenUntil": true,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 400.0,
-						"verticalCm": 300.0
-					}
 				}]
 		}, {
 			"id": "1fbaeaaa-5c39-32ad-c0d4-5de9f5f3e941",
-			"name": "하층 조명 (상층 발전기 후 켜짐 · upper.generator.on)",
+			"name": "하층 조명",
 			"folder": "B1F_Lighting_RenderMap",
 			"children": ["1f3e2dc1-15ef-4394-89a3-c51711986c07", "2918311e-43ef-4041-94d5-ec27045443f5", "66e60fd9-4104-4c9e-846d-5d5a562b6448", "4f326590-115e-4ea7-a68a-5bd950230c70", "e693376b-79c3-5f43-9877-11ede14a00b2", "351b7aea-9feb-5450-ba89-c31c257650df", "a5fccc24-7a2e-5375-9a93-d65bddc929a5", "875d0e51-8230-532e-abfa-c1bfb43e6e84", "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce", "54d98b54-d299-5ddb-b0a4-45e9c8631a46", "7344deae-1b53-5bc1-8b95-50d3fc232520", "32a9f652-14cc-58cf-bd84-63094a5357bc", "29f34249-2bda-5295-a885-8d860e902eba", "a4c941bf-786e-51c1-b735-58eeb762a524", "20e6a190-e1d3-567c-afec-6d1b605ae228", "5e315d35-bf0e-589d-8643-34ca03effd71", "06cb9bf6-0acb-5d8b-99f2-90f3966e8b97", "80f17cea-2c66-5bc0-8e98-a44fb6102978", "06fc442a-445e-5886-a7b0-15185e9c456e", "0db4fe87-7c3d-45b1-84d1-0332de47f075", "c6deee7a-6d65-47e5-9e3b-c838bd85a26b", "c1d3a040-986c-4617-ae82-d817cf2efe73", "f6865bb9-680e-4f6d-ab2e-bbc928bb9fb4", "36ece640-a9a6-41d1-a630-34ee51248374", "57b85756-c2ab-4164-8dae-5f466f81336a", "3ea0c975-d373-45a4-865c-55bc4552b447", "ca812738-d196-45e8-b404-ee289b3af6d4", "21468d39-3da1-4317-be81-1206937ec369", "28f73dc7-0c7c-4df6-806c-406b8c291acc", "cfe651f1-b26b-404c-8190-c258b48e411c"],
 			"components": [{
@@ -1561,18 +1549,6 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "",
-						"trigger": 2,
-						"condition": "upper.generator.on",
-						"hiddenUntil": true,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 400.0,
-						"verticalCm": 300.0
-					}
 				}]
 		}, {
 			"id": "1f3e2dc1-15ef-4394-89a3-c51711986c07",
@@ -1581,7 +1557,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [506.02173, 1068.0696, -969.35004],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -1609,6 +1585,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 2655.0,
+						"stage2Color": [1.0, 0.71, 0.45],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.01,
+						"stage3RangeCm": 2655.0,
+						"stage3Color": [1.0, 0.71, 0.45],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "a1933812-dbe5-4fb3-a828-d85aa7d081ef",
@@ -1616,19 +1610,19 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [125.016884, 1065.2366, 1132.4735],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"position": [175.62463, 1080.3387, 1333.1204],
+						"rotationQuaternion": [-0.811574, 5e-06, -6e-06, -0.58425],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
-						"intensity": 0.31,
+						"color": [0.270588, 0.835294, 1.0],
+						"intensity": 1.91,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 995.0,
-						"outerConeAngleDegrees": 90.0
+						"rangeCm": 641.0,
+						"outerConeAngleDegrees": 32.5
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -1645,6 +1639,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 995.0,
+						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": true,
+						"stage2Position": [125.016884, 1065.2366, 1132.4735],
+						"stage2Rotation": [90.0, 0.0, 0.0],
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.31,
+						"stage3RangeCm": 995.0,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": true,
+						"stage3Position": [125.016884, 1065.2366, 1132.4735],
+						"stage3Rotation": [90.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "2918311e-43ef-4041-94d5-ec27045443f5",
@@ -1653,13 +1669,13 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [1282.9098, 692.5341, -2997.1067],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.70980394, 0.4509804],
+						"color": [1.0, 0.709804, 0.45098],
 						"intensity": 0.1,
 						"enabled": true,
 						"castShadow": true,
@@ -1681,6 +1697,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.25,
+						"stage2RangeCm": 1295.0,
+						"stage2Color": [1.0, 0.709804, 0.45098],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.1,
+						"stage3RangeCm": 1295.0,
+						"stage3Color": [1.0, 0.709804, 0.45098],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "66e60fd9-4104-4c9e-846d-5d5a562b6448",
@@ -1689,13 +1723,13 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-430.76532, 674.2167, -2997.1067],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [1.0, 0.70980394, 0.4509804],
+						"color": [1.0, 0.709804, 0.45098],
 						"intensity": 0.01,
 						"enabled": true,
 						"castShadow": true,
@@ -1717,6 +1751,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.25,
+						"stage2RangeCm": 1295.0,
+						"stage2Color": [1.0, 0.709804, 0.45098],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.01,
+						"stage3RangeCm": 1295.0,
+						"stage3Color": [1.0, 0.709804, 0.45098],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "4f326590-115e-4ea7-a68a-5bd950230c70",
@@ -1725,7 +1777,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [2443.8774, 863.995, -2997.1067],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -1752,6 +1804,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1295.0,
+						"stage2Color": [1.0, 0.71, 0.45],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.01,
+						"stage3RangeCm": 1295.0,
+						"stage3Color": [1.0, 0.71, 0.45],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -1886,13 +1956,13 @@
 					"type": "CardReaderComponent",
 					"fields": {
 						"linkedID": "belt.panel",
-						"redOffMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Red_Off.material.json",
-						"redOnMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Red_On.material.json",
-						"greenOffMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Green_Off.material.json",
-						"greenOnMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Green_On.material.json",
+						"redOffMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Red_Off.material.json",
+						"redOnMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Red_On.material.json",
+						"greenOffMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Green_Off.material.json",
+						"greenOnMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Green_On.material.json",
 						"redName": "LED_Red",
 						"greenName": "LED_Green",
-						"greenCondition": "belt.up",
+						"greenCondition": "belt.panel.card",
 						"showSeconds": 1.5
 					}
 				}, {
@@ -2589,6 +2659,306 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
+		}, {
+			"id": "162ede1d-d6ff-4b67-9c99-b7ccc79b747a",
+			"name": "충돌 · 대형 화물 · Cargo_N_01",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1221.9338, 0.0, -2100.0],
+						"rotationQuaternion": [0.0, -0.7208, 0.0, 0.6931],
+						"scale": [2.2, 2.0, 2.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "22808b1b-ed14-45ef-8b16-7f2690a94f75",
+			"name": "충돌 · 대형 화물 · Cargo_N_02",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1150.6759, 0.0, -1901.9091],
+						"rotationQuaternion": [0.0, -0.6706, 0.0, 0.7418],
+						"scale": [1.4, 1.3, 1.5]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "3893b652-29cb-4c73-a9a4-f42079133f8d",
+			"name": "충돌 · 대형 화물 · Cargo_N_02.001",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [547.0031, 0.0, -1287.2665],
+						"rotationQuaternion": [0.0, -0.6706, 0.0, 0.7418],
+						"scale": [1.8705, 1.7369, 2.0041]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "0ce112cd-c6dc-45fb-89db-55ca9ebf6524",
+			"name": "충돌 · 대형 화물 · Cargo_N_03",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1206.9338, 200.0, -2104.9999],
+						"rotationQuaternion": [0.0, -0.8046, 0.0, 0.5938],
+						"scale": [1.1, 0.8, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "22782daa-41ef-40f4-9c58-83cfa8df10f5",
+			"name": "충돌 · 대형 화물 · Cargo_SE_01",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1185.0, 0.0, -35.0],
+						"rotationQuaternion": [0.0, -0.015, 0.0, 0.9999],
+						"scale": [2.4, 2.2, 2.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "69dd0cbd-3977-496e-ad4f-ec8bc183ff07",
+			"name": "충돌 · 대형 화물 · Cargo_SE_02",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1160.0, 0.0, -275.0],
+						"rotationQuaternion": [0.0, 0.03, 0.0, 0.9996],
+						"scale": [2.0, 1.4, 1.6]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "b7ad61d8-65a9-40b0-a409-34ddcc6da25d",
+			"name": "충돌 · 대형 화물 · Cargo_SE_03",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-957.8638, 1.7364, -150.0556],
+						"rotationQuaternion": [0.0, -0.1098, 0.0, 0.994],
+						"scale": [1.3, 0.9, 1.1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "63428fa9-6b39-4c1a-b0b2-c2a05624b617",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_01",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1178.1474, 0.0, -881.8977],
+						"rotationQuaternion": [0.0, -0.7246, 0.0, 0.6891],
+						"scale": [1.1, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "16de67c2-24b2-4986-9048-4fc17d466a35",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_02",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1181.5838, 100.0, -876.8579],
+						"rotationQuaternion": [0.0, -0.7844, 0.0, 0.6202],
+						"scale": [0.8, 0.6, 0.75]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "5fe74bc0-6b8e-4f4e-9553-441a4c87d683",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_03",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1180.6969, 0.0, -1001.8764],
+						"rotationQuaternion": [0.0, -0.7345, 0.0, 0.6786],
+						"scale": [1.15, 0.9, 1.1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "9440e6d7-f573-4aad-991a-4bf7951cfc53",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_04",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1188.4698, 90.0, -1016.788],
+						"rotationQuaternion": [0.0, -0.6051, 0.0, 0.7962],
+						"scale": [0.6, 0.5, 0.6]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "c615ae17-f4ea-4e24-9516-7e5810d4055d",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_05",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1179.3338, 0.0, -1139.1686],
+						"rotationQuaternion": [0.0, -0.8749, 0.0, 0.4843],
+						"scale": [1.05, 1.25, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "25a82864-ca02-44e3-9677-bd931505f4d2",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_06",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1182.4317, 0.0, -1266.2567],
+						"rotationQuaternion": [0.0, -0.7333, 0.0, 0.6799],
+						"scale": [1.0, 1.0, 1.1]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "cae51512-b36d-4fc4-9c51-e7b871420a14",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_07",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1177.0743, 100.0, -1266.3183],
+						"rotationQuaternion": [0.0, -0.7079, 0.0, 0.7063],
+						"scale": [0.9, 0.9, 0.9]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
+		}, {
+			"id": "facb520c-7884-4ad1-8dcc-c43181ab992a",
+			"name": "충돌 · 바리케이드 상자 · Barricade_Crate_08",
+			"folder": "B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1191.8612, 0.0, -1356.5257],
+						"rotationQuaternion": [0.0, -0.6746, 0.0, 0.7382],
+						"scale": [0.55, 0.7, 0.7]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 50.0, 0.0],
+						"localHalfExtents": [50.0, 50.0, 50.0]
+					}
+				}]
 		}, {
 			"id": "be565066-6200-52e9-b187-5fd9a51e2a06",
 			"name": "대형 화물",
@@ -4395,7 +4765,7 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
+						"color": [0.270588, 0.835294, 1.0],
 						"intensity": 0.15,
 						"enabled": true,
 						"castShadow": true,
@@ -4416,6 +4786,22 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.15,
+						"stage2RangeCm": 945.5,
+						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.15,
+						"stage3RangeCm": 945.5,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "875d0e51-8230-532e-abfa-c1bfb43e6e84",
@@ -4430,9 +4816,9 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.26999998, 0.5364233, 1.0],
+						"color": [0.27, 0.536423, 1.0],
 						"intensity": 0.25,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 960.5
 					}
@@ -4451,6 +4837,22 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 960.5,
+						"stage2Color": [0.27, 0.536423, 1.0],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.25,
+						"stage3RangeCm": 960.5,
+						"stage3Color": [0.27, 0.536423, 1.0],
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce",
@@ -4467,7 +4869,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.6,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 750.0,
 						"outerConeAngleDegrees": 18.0
@@ -4487,6 +4889,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.6,
+						"stage2RangeCm": 750.0,
+						"stage2Color": [1.0, 0.71, 0.45],
+						"stage2OuterConeDegrees": 18.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.6,
+						"stage3RangeCm": 750.0,
+						"stage3Color": [1.0, 0.71, 0.45],
+						"stage3OuterConeDegrees": 18.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "54d98b54-d299-5ddb-b0a4-45e9c8631a46",
@@ -4495,15 +4915,15 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [1363.4288, 694.01733, -3468.7854],
-						"rotationQuaternion": [0.0, 0.84515595, -0.53452, 0.0],
+						"rotationQuaternion": [0.0, 0.845156, -0.53452, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
-						"intensity": 0.52,
-						"enabled": true,
+						"intensity": 1.52,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 812.7,
 						"outerConeAngleDegrees": 25.5
@@ -4522,6 +4942,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 812.7,
+						"stage2Color": [1.0, 0.71, 0.45],
+						"stage2OuterConeDegrees": 25.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.52,
+						"stage3RangeCm": 812.7,
+						"stage3Color": [1.0, 0.71, 0.45],
+						"stage3OuterConeDegrees": 25.5,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -4568,18 +5006,18 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-1076.856, 1070.0, 550.0],
-						"rotationQuaternion": [0.67555654, -0.20888649, -0.20888254, 0.6755427],
+						"rotationQuaternion": [0.707107, -2e-06, 2e-06, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7764706, 0.62352943, 0.42352942],
-						"intensity": 1.1,
+						"color": [0.776471, 0.623529, 0.423529],
+						"intensity": 0.75,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 490.0,
-						"outerConeAngleDegrees": 41.5
+						"rangeCm": 2500.0,
+						"outerConeAngleDegrees": 90.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -4596,6 +5034,26 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.05,
+						"stage2RangeCm": 750.0,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 1.1,
+						"stage3RangeCm": 490.0,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 41.5,
+						"stage3Moves": true,
+						"stage3Position": [-1076.856, 1070.0, 550.0],
+						"stage3Rotation": [55.6361, -90.0021, -90.0017]
+					}
 				}]
 		}, {
 			"id": "23041e85-7b2e-5f04-8aa1-edd971f8ab6c",
@@ -4610,8 +5068,8 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7764706, 0.62352943, 0.42352942],
-						"intensity": 0.4,
+						"color": [0.776471, 0.623529, 0.423529],
+						"intensity": 1.7,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 383.3,
@@ -4632,6 +5090,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.7,
+						"stage2RangeCm": 383.3,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 32.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.4,
+						"stage3RangeCm": 383.3,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 32.5,
+						"stage3Moves": false
+					}
 				}],
 			"folder": "B1F_Lighting_RenderMap"
 		}, {
@@ -4647,11 +5123,11 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7764706, 0.62352943, 0.42352942],
+						"color": [0.776471, 0.623529, 0.423529],
 						"intensity": 0.3,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
-						"rangeCm": 324.6,
+						"rangeCm": 314.6,
 						"outerConeAngleDegrees": 26.5
 					}
 				}, {
@@ -4669,6 +5145,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 324.6,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 26.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 324.6,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 26.5,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "32a9f652-14cc-58cf-bd84-63094a5357bc",
@@ -4683,9 +5177,9 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7764706, 0.62352943, 0.42352942],
+						"color": [0.776471, 0.623529, 0.423529],
 						"intensity": 0.7,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 635.0,
 						"outerConeAngleDegrees": 31.0
@@ -4704,6 +5198,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.7,
+						"stage2RangeCm": 635.0,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 31.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.7,
+						"stage3RangeCm": 635.0,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 31.0,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -4785,13 +5297,13 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [332.55338, 579.23584, -3469.139],
-						"rotationQuaternion": [0.6999813, 0.1001857, 0.100183785, 0.69996595],
+						"rotationQuaternion": [0.699981, 0.100186, 0.100184, 0.699966],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7761557, 0.62407285, 0.4230143],
+						"color": [0.776156, 0.624073, 0.423014],
 						"intensity": 0.7,
 						"enabled": true,
 						"castShadow": true,
@@ -4813,6 +5325,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 650.0,
+						"stage2Color": [0.776156, 0.624073, 0.423014],
+						"stage2OuterConeDegrees": 27.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.7,
+						"stage3RangeCm": 650.0,
+						"stage3Color": [0.776156, 0.624073, 0.423014],
+						"stage3OuterConeDegrees": 27.5,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "9c2b067f-00a6-59eb-8791-1c4932e46602",
@@ -4829,7 +5359,7 @@
 					"fields": {
 						"color": [0.46, 0.63, 0.7],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 580.0,
 						"outerConeAngleDegrees": 28.0
@@ -4849,6 +5379,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.2,
+						"stage2RangeCm": 580.0,
+						"stage2Color": [0.46, 0.63, 0.7],
+						"stage2OuterConeDegrees": 28.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.2,
+						"stage3RangeCm": 580.0,
+						"stage3Color": [0.46, 0.63, 0.7],
+						"stage3OuterConeDegrees": 28.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "5a9df721-e1f4-58e8-a486-fdbce4d07f23",
@@ -4857,7 +5405,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [1921.3195, 1067.613, 560.0],
-						"rotationQuaternion": [0.21217766, -6.135377e-7, 1.332116e-7, 0.9772311],
+						"rotationQuaternion": [0.212178, -1e-06, 0.0, 0.977231],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -4884,6 +5432,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 530.0,
+						"stage2Color": [0.46, 0.63, 0.7],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.4,
+						"stage3RangeCm": 530.0,
+						"stage3Color": [0.46, 0.63, 0.7],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -4974,7 +5540,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4992,6 +5558,22 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": false,
+						"stage2Intensity": 0.4,
+						"stage2RangeCm": 200.0,
+						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 0.4,
+						"stage3RangeCm": 200.0,
+						"stage3Color": [0.97, 0.2, 0.2],
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -5010,7 +5592,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -5028,6 +5610,22 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": false,
+						"stage2Intensity": 0.4,
+						"stage2RangeCm": 200.0,
+						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 0.4,
+						"stage3RangeCm": 200.0,
+						"stage3Color": [0.97, 0.2, 0.2],
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -5046,7 +5644,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -5064,6 +5662,22 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": false,
+						"stage2Intensity": 0.4,
+						"stage2RangeCm": 200.0,
+						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 0.4,
+						"stage3RangeCm": 200.0,
+						"stage3Color": [0.97, 0.2, 0.2],
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -5082,7 +5696,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -5100,6 +5714,22 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": false,
+						"stage2Intensity": 0.4,
+						"stage2RangeCm": 200.0,
+						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 0.4,
+						"stage3RangeCm": 200.0,
+						"stage3Color": [0.97, 0.2, 0.2],
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -5152,13 +5782,23 @@
 				}, {
 					"type": "ExponentialHeightFogComponent",
 					"fields": {
-						"enabled": true,
+						"enabled": false,
 						"color": [0.105, 0.164, 0.16337],
 						"density": 0.112,
 						"heightFalloff": 0.75,
 						"startDistance": 135.0,
 						"cutoffDistance": 0.0,
 						"maxOpacity": 0.17
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -5174,9 +5814,9 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
+						"color": [0.270588, 0.835294, 1.0],
 						"intensity": 0.25,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 771.0
 					}
@@ -5195,6 +5835,22 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 771.0,
+						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.25,
+						"stage3RangeCm": 771.0,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "06cb9bf6-0acb-5d8b-99f2-90f3966e8b97",
@@ -5209,9 +5865,9 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
+						"color": [0.270588, 0.835294, 1.0],
 						"intensity": 0.2,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 975.5
 					}
@@ -5230,6 +5886,22 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 975.5,
+						"stage2Color": [1.0, 0.785497, 0.518248],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.2,
+						"stage3RangeCm": 975.5,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "4a217cf2-c888-5d28-b77a-773c621f2c3b",
@@ -5244,9 +5916,9 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
+						"color": [0.270588, 0.835294, 1.0],
 						"intensity": 0.3,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 752.2
 					}
@@ -5264,6 +5936,22 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 752.2,
+						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 752.2,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -6625,16 +7313,16 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1350.049, 645.5, -2730.5],
-						"rotationQuaternion": [0.0, -0.3428995, 0.0, 0.9393721],
+						"position": [1350.049, 645.5001, -2730.5],
+						"rotationQuaternion": [0.0, -0.3429, 0.0, 0.939372],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [0.26999998, 0.8348177, 1.0],
+						"color": [0.27, 0.834818, 1.0],
 						"intensity": 0.3,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 945.5
 					}
@@ -6653,6 +7341,22 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 945.5,
+						"stage2Color": [0.27, 0.834818, 1.0],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 945.5,
+						"stage3Color": [0.27, 0.834818, 1.0],
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "0db4fe87-7c3d-45b1-84d1-0332de47f075",
@@ -6667,7 +7371,7 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.19436304, 0.21416429, 0.5547445],
+						"color": [0.194363, 0.214164, 0.554744],
 						"intensity": 2.45,
 						"enabled": false,
 						"castShadow": true,
@@ -6688,6 +7392,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 2.45,
+						"stage2RangeCm": 730.0,
+						"stage2Color": [0.194363, 0.214164, 0.554744],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 2.45,
+						"stage3RangeCm": 730.0,
+						"stage3Color": [0.194363, 0.214164, 0.554744],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -6923,9 +7645,9 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
+						"color": [0.270588, 0.835294, 1.0],
 						"intensity": 0.5,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 970.0,
 						"outerConeAngleDegrees": 47.0
@@ -6945,6 +7667,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.5,
+						"stage2RangeCm": 970.0,
+						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2OuterConeDegrees": 47.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.5,
+						"stage3RangeCm": 970.0,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3OuterConeDegrees": 47.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "ca812738-d196-45e8-b404-ee289b3af6d4",
@@ -6959,9 +7699,9 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
+						"color": [0.270588, 0.835294, 1.0],
 						"intensity": 0.45,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 850.0,
 						"outerConeAngleDegrees": 42.5
@@ -6981,6 +7721,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.45,
+						"stage2RangeCm": 850.0,
+						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2OuterConeDegrees": 42.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.45,
+						"stage3RangeCm": 850.0,
+						"stage3Color": [0.270588, 0.835294, 1.0],
+						"stage3OuterConeDegrees": 42.5,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "4451b4f6-67fe-43ba-be54-9a66e1a164ed",
@@ -6995,7 +7753,7 @@
 				}, {
 					"type": "PointLightComponent",
 					"fields": {
-						"color": [1.0, 0.75606936, 0.18491483],
+						"color": [1.0, 0.756069, 0.184915],
 						"intensity": 0.3,
 						"enabled": true,
 						"castShadow": true,
@@ -7015,6 +7773,22 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 0.55,
+						"stage2RangeCm": 692.2,
+						"stage2Color": [1.0, 0.756069, 0.184915],
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 692.2,
+						"stage3Color": [1.0, 0.756069, 0.184915],
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -7066,9 +7840,9 @@
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7764706, 0.62352943, 0.42352942],
+						"color": [0.776471, 0.623529, 0.423529],
 						"intensity": 0.3,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 560.0,
 						"outerConeAngleDegrees": 29.0
@@ -7087,6 +7861,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 560.0,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 29.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 560.0,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 29.0,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -7124,6 +7916,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 520.0,
+						"stage2Color": [0.46, 0.63, 0.7],
+						"stage2OuterConeDegrees": 41.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.2,
+						"stage3RangeCm": 520.0,
+						"stage3Color": [0.46, 0.63, 0.7],
+						"stage3OuterConeDegrees": 41.5,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "ab116271-31f5-4b28-92b4-5e68b1a79e38",
@@ -7132,14 +7942,14 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-705.04584, 1010.00006, 355.4105],
-						"rotationQuaternion": [4.2684803e-8, 0.70710677, -0.70710677, 4.2684803e-8],
+						"rotationQuaternion": [0.0, 0.707107, -0.707107, 0.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [0.7764706, 0.62352943, 0.42352942],
-						"intensity": 0.44,
+						"color": [0.776471, 0.623529, 0.423529],
+						"intensity": 1.49,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 403.3,
@@ -7159,6 +7969,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.49,
+						"stage2RangeCm": 403.3,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 38.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.44,
+						"stage3RangeCm": 403.3,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 38.0,
+						"stage3Moves": false
 					}
 				}],
 			"folder": "B1F_Lighting_RenderMap"
@@ -7237,6 +8065,24 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 740.0,
+						"stage2Color": [0.47, 0.7, 0.6],
+						"stage2OuterConeDegrees": 28.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 740.0,
+						"stage3Color": [0.47, 0.7, 0.6],
+						"stage3OuterConeDegrees": 28.0,
+						"stage3Moves": false
+					}
 				}]
 		}, {
 			"id": "7e0f50c7-f973-4a3a-a3ed-6e116954c168",
@@ -7272,6 +8118,24 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.8,
+						"stage2RangeCm": 500.0,
+						"stage2Color": [1.0, 0.909354, 0.571776],
+						"stage2OuterConeDegrees": 76.5,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": true,
+						"stage3Intensity": 0.3,
+						"stage3RangeCm": 610.0,
+						"stage3Color": [0.47, 0.7, 0.6],
+						"stage3OuterConeDegrees": 31.5,
+						"stage3Moves": false
 					}
 				}]
 		}, {
@@ -7320,8 +8184,8 @@
 						"chase1": 400.0,
 						"investigate1": 600.0,
 						"patrol2": 170.0,
-						"chase2": 400.0,
-						"investigate2": 600.0,
+						"chase2": 360.0,
+						"investigate2": 300.0,
 						"monsterRadius": 28.0,
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
@@ -7785,6 +8649,12 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
+					"field": "role",
+					"value": "fixedDoor"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
 					"field": "identityOwner",
 					"value": "e016af7b-140a-ee6e-50ab-5c2a4d6207b2"
 				}, {
@@ -8231,74 +9101,6 @@
 					"component": "BoxColliderComponent",
 					"field": "localCenter",
 					"value": [-57.0, -100.0, 0.0]
-				}]
-		}, {
-			"id": "8067ee6f-0b74-4854-92fb-3bf1fe6f0d4a",
-			"name": "제어실 문",
-			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
-			"transform": {
-				"position": [286.949, 0.0, -2771.071],
-				"rotation": [0.0, -0.9835423, 0.0, -0.1806781],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [0.0, 160.0, 0.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "entryPoint",
-					"value": [0.0, -10.0, 0.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "hidePoint",
-					"value": [0.0, -10.0, 0.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "exitPoint",
-					"value": [0.0, -10.0, -302.558]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "openOffset",
-					"value": [-105.0, 0.0, -92.08293]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "halfExtents",
-					"value": [105.0, 160.0, 12.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "identityOwner",
-					"value": "35262692-2181-b4ea-f72f-fcc371c807c1"
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "triggerTarget",
-					"value": "control.room"
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "ownerRoom",
-					"value": "control.room"
-				}],
-			"removedObjects": [{
-					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
-					"targetName": "Art B1 readable prototype (replaceable)"
 				}]
 		}, {
 			"id": "5f529013-b3a1-4572-9086-866fd9a113db",
@@ -9734,6 +10536,12 @@
 					"component": "DoorContentComponent",
 					"field": "triggerCondition",
 					"value": "열림"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "role",
+					"value": "fixedDoor"
 				}],
 			"removedObjects": [{
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
@@ -10096,98 +10904,6 @@
 			"removedObjects": [{
 					"target": "97ba66ce-489b-4bc2-b721-82e50a9555e1",
 					"targetName": "Art (replaceable)"
-				}]
-		}, {
-			"id": "8acbf5f7-103d-4d78-9704-1057929617f4",
-			"name": "보안문 제어판",
-			"prefab": "Game/Content/Prefabs/Kit/Security Panel.prefab.json",
-			"transform": {
-				"position": [444.019, 0.0, -3855.595],
-				"rotation": [0.0, 0.7071067, 0.0, 0.7071069],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [0.0, 30.0, 0.0]
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "entryPoint",
-					"value": [0.0, 58.0, 30.0]
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "hidePoint",
-					"value": [0.0, -30.0, 0.0]
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "exitPoint",
-					"value": [0.0, -30.0, 72.0]
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "interactionRadius",
-					"value": 90.0
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "keyID",
-					"value": 101
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "breakable",
-					"value": false
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "color",
-					"value": [0.4, 0.43, 0.48]
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "halfExtents",
-					"value": [22.0, 30.0, 25.0]
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "designID",
-					"value": "shutter.panel"
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "identityOwner",
-					"value": "36f71f6d-a21f-8ae4-9811-017786bf1b62"
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "mechanismSeconds",
-					"value": 13.2
-				}, {
-					"target": "0c60db78-8e31-4a3c-ad26-a8a286945e73",
-					"targetName": "Security Panel · 기능",
-					"component": "SecurityPanelContentComponent",
-					"field": "mechanismRadius",
-					"value": 1900.0
-				}],
-			"removedObjects": [{
-					"target": "07a95c08-7a02-42d8-bea8-4274378b3433",
-					"targetName": "Art readable blockout (replaceable)"
 				}]
 		}, {
 			"id": "72b2782e-5192-471c-8298-a571c8181fa0",
@@ -11979,22 +12695,6 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "6b3749b5-73cc-4a65-bdaa-8fa1740372ad"
-				}]
-		}, {
-			"id": "d9babdb8-5d8d-4fb8-b130-3227473f2ea5",
-			"name": "facility.indicator",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
-			"transform": {
-				"position": [-1197.321, 140.0, -3049.722],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "d9babdb8-5d8d-4fb8-b130-3227473f2ea5"
 				}]
 		}, {
 			"id": "d695c9cf-b9d7-41f0-a761-93d3b352e04e",
@@ -14757,7 +15457,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "objective|복도 끝 불빛이 있는 발전기로 가자\nshutter|doll.shutter|close\nenable|shutter.panel|0\nsay|왼쪽 복도는 캄캄하다. 붉은 불빛만 보인다"
+					"value": "objective|복도 끝 불빛이 있는 발전기로 가자\nshutter|doll.shutter|close\nsay|왼쪽 복도는 캄캄하다. 붉은 불빛만 보인다"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -15255,7 +15955,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "spawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+					"value": "flag|doll.alarm|1\nspawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -15318,7 +16018,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "repair|doll.shutter\nspawn|doll.door.front\nsay|무언가가 강화문을 쾅쾅 두드리고 있다\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+					"value": "flag|doll.alarm|1\nrepair|doll.shutter\nspawn|doll.door.front\nsay|무언가가 강화문을 쾅쾅 두드리고 있다\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20359,7 +21059,7 @@
 			}
 		}, {
 			"id": "a7040319-edb7-4288-820e-c21a2444bad6",
-			"name": "상층 조명 (상층 발전기 후 켜짐 · upper.generator.on)",
+			"name": "상층 조명",
 			"folder": "B1F_Lighting_RenderMap",
 			"children": ["736bcaf9-8804-5173-8ffa-bb6c1d4292a4", "5a9df721-e1f4-58e8-a486-fdbce4d07f23", "a1933812-dbe5-4fb3-a828-d85aa7d081ef", "4451b4f6-67fe-43ba-be54-9a66e1a164ed", "22581dc9-d040-42f1-9c9b-7f0b95032abb", "7e0f50c7-f973-4a3a-a3ed-6e116954c168"],
 			"components": [{
@@ -20369,24 +21069,186 @@
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
-				}, {
-					"type": "PropAnimationComponent",
+				}]
+		}, {
+			"id": "13425f35-ca86-4f11-a382-4949fa9f96fa",
+			"name": "배관 발광 1 · 빨강 · 상층 배터리 → 상층 발전기 (upper.power, 발전기 후 반대로)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
 					"fields": {
-						"clip": "",
-						"trigger": 2,
+						"position": [-545.0, 812.0, 855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "upper.power",
+						"reverseCondition": "upper.generator.on",
+						"targets": "배관A_빨강_끝_02, 배관A_빨강_직선_03, 배관A_빨강_직선_03.001, 배관A_빨강_직선_03.002, 배관A_빨강_직선_03.003, 배관A_빨강_꺾임_02, 배관A_빨강_직선_03.004",
+						"materialFilter": "Red",
+						"path": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+						"color": [1.0, 0.3, 0.15],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "3786eb4b-2ff7-44c5-9a8b-c2f97055c4f1",
+			"name": "배관 발광 2 · 파랑 · 상층 발전기 → 상층 연결부 (upper.generator.on)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
 						"condition": "upper.generator.on",
-						"hiddenUntil": true,
-						"loop": false,
-						"replay": false,
-						"radiusCm": 400.0,
-						"verticalCm": 300.0
+						"reverseCondition": "",
+						"targets": "배관A_파랑_끝_02, 배관A_파랑_직선_03, 배관A_파랑_직선_03.001, 배관A_파랑_직선_03.002, 배관A_파랑_직선_03.003, 배관A_파랑_꺾임_02, 배관A_파랑_직선_03.004",
+						"materialFilter": "Blue",
+						"path": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
+						"color": [0.25, 0.55, 1.0],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": -500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "3dffee03-65a2-463e-9728-4d64d33bf5d4",
+			"name": "배관 발광 3 · 빨강 · 상층 연결부 → 하층 연결부 (upper.generator.on)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1347.0, 812.0, 650.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "upper.generator.on",
+						"reverseCondition": "",
+						"targets": "배관A_빨강_*, 배관B_빨강_*, !배관A_빨강_끝_02, !배관A_빨강_직선_03, !배관A_빨강_직선_03.001, !배관A_빨강_직선_03.002, !배관A_빨강_직선_03.003, !배관A_빨강_꺾임_02, !배관A_빨강_직선_03.004",
+						"materialFilter": "Red",
+						"path": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"color": [1.0, 0.3, 0.15],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "b56a8183-bb81-44bf-8360-48da97d196a8",
+			"name": "배관 발광 4 · 빨강 · 하층 연결부 → 동력 발전기 (power)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-830.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "power",
+						"reverseCondition": "",
+						"targets": "배관C_빨강_*",
+						"materialFilter": "Red",
+						"path": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
+						"color": [1.0, 0.3, 0.15],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "645a000b-7250-45ea-bf89-1b9b72485fb0",
+			"name": "배관 발광 5 · 파랑 · 상층·후방 배관 (elevator.power)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-586.0, 112.0, -3855.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "elevator.power",
+						"reverseCondition": "",
+						"targets": "배관A_파랑_*, 배관B_파랑_*, !배관A_파랑_끝_02, !배관A_파랑_직선_03, !배관A_파랑_직선_03.001, !배관A_파랑_직선_03.002, !배관A_파랑_직선_03.003, !배관A_파랑_꺾임_02, !배관A_파랑_직선_03.004",
+						"materialFilter": "Blue",
+						"path": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
+						"color": [0.25, 0.55, 1.0],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": -500.0,
+						"steps": 12
+					}
+				}]
+		}, {
+			"id": "6c8a21f5-c70b-4ce5-9df4-f76bd5b19010",
+			"name": "배관 발광 6 · 파랑 · 동력 발전기 → 컨베이어 → 엘리베이터 (elevator.power)",
+			"folder": "B1F_PowerFlow",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [470.0, 32.0, 155.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ConditionGlowComponent",
+					"fields": {
+						"condition": "elevator.power",
+						"reverseCondition": "",
+						"targets": "배관C_파랑_*",
+						"materialFilter": "Blue",
+						"path": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
+						"color": [0.25, 0.55, 1.0],
+						"intensity": 1.0,
+						"fadeInSeconds": 0.8,
+						"fadeOutSeconds": 0.5,
+						"pulseAmount": 0.45,
+						"pulseLengthCm": 250.0,
+						"pulseSpeedCm": 500.0,
+						"steps": 12
 					}
 				}]
 		}, {
 			"id": "3ab8cff1-f5a6-5fb2-9813-9e8137eaf3e6",
 			"name": "전류 흐름 · 상층 배터리 → 상층 발전기 (upper.power)",
 			"folder": "B1F_PowerFlow",
-			"children": ["8c57f4ba-522d-5a3a-863c-ed9f76f3c186", "0600da49-db1a-5d01-933a-72b3e30e7c4d", "19a490cb-cf59-5587-bbfc-ba8e83ada859"],
+			"children": ["8c57f4ba-522d-5a3a-863c-ed9f76f3c186", "fff106d6-2889-4641-a4dd-24515aa2d5c2", "0600da49-db1a-5d01-933a-72b3e30e7c4d"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20406,6 +21268,56 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
+				}]
+		}, {
+			"id": "fff106d6-2889-4641-a4dd-24515aa2d5c2",
+			"name": "전류 1 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [-545.0, 812.0, 855.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 700.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 700.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.99519
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
 				}]
 		}, {
 			"id": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
@@ -20635,8 +21547,7 @@
 				}]
 		}, {
 			"id": "0600da49-db1a-5d01-933a-72b3e30e7c4d",
-			"name": "전류 1",
-			"children": ["a8a65fd5-1749-5403-a838-9a93c2f59687", "8cc2d9c7-a24b-5efa-8ccd-a5292c14b74e", "e5969388-0aff-573b-afe7-2d3d217fb95a"],
+			"name": "전류 소리",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20674,169 +21585,10 @@
 					}
 				}]
 		}, {
-			"id": "a8a65fd5-1749-5403-a838-9a93c2f59687",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "8cc2d9c7-a24b-5efa-8ccd-a5292c14b74e",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "e5969388-0aff-573b-afe7-2d3d217fb95a",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "19a490cb-cf59-5587-bbfc-ba8e83ada859",
-			"name": "전류 2",
-			"children": ["5cb903ca-d989-5f1c-a4aa-58f9c4427a65", "4b1bcea4-413a-5e56-88f8-2a1614ad93d2", "c8565f5a-40c1-536f-a2b2-872a37cb578a"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-545.0, 812.0, 855.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "8c57f4ba-522d-5a3a-863c-ed9f76f3c186",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 700.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.5,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "5cb903ca-d989-5f1c-a4aa-58f9c4427a65",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "4b1bcea4-413a-5e56-88f8-2a1614ad93d2",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "c8565f5a-40c1-536f-a2b2-872a37cb578a",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
 			"id": "f7c53011-6c50-5e0f-8676-8491b3a72326",
 			"name": "전류 흐름 · 상층 발전기 → 후방 → 하층 연결부 (upper.generator.on)",
 			"folder": "B1F_PowerFlow",
-			"children": ["04bfe7ae-a84c-5263-9966-7f7a6a3eea61", "ecf8c6d7-a592-5670-bbd4-3b65bcdda464", "ff1e83d6-3c70-5561-8cff-22c81bc38c0c", "edf8826c-dc80-50cf-8bf9-269c892a1977", "2bd0cb11-9c18-5eb8-af32-4602d251288c", "c1154338-e451-5b2f-a498-6068d66f9071", "f0bde177-fc94-5adc-bf3e-548fe78a00db", "aa7f7729-b10b-5d5d-97dd-6a2b89023b8f", "dcb17bad-660f-568e-a0d1-08ee5a18fd7b", "63bdb021-060a-53ff-a529-e92dda63c98b", "23faf20b-dd42-53ff-b88d-170f1ab85e26", "3deb7ddf-7dad-5934-9c0f-72c739c0be5b", "1bc0a7b5-1a32-598f-93de-86a509e00f0f"],
+			"children": ["04bfe7ae-a84c-5263-9966-7f7a6a3eea61", "5dfe269d-1f58-42ae-8a41-aa76283d958c", "9f26d854-25d8-4f8e-b04e-31f18feb0f01", "c42d8544-3e7d-4fee-b320-a221dafc2038", "ecf8c6d7-a592-5670-bbd4-3b65bcdda464"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -20856,6 +21608,156 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
+				}]
+		}, {
+			"id": "5dfe269d-1f58-42ae-8a41-aa76283d958c",
+			"name": "전류 1 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [-1347.0, 812.0, 650.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.99963
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
+				}]
+		}, {
+			"id": "9f26d854-25d8-4f8e-b04e-31f18feb0f01",
+			"name": "전류 2 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [-1347.0, 812.0, 650.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.3333
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.33297
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
+				}]
+		}, {
+			"id": "c42d8544-3e7d-4fee-b320-a221dafc2038",
+			"name": "전류 3 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [-1347.0, 812.0, 650.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.6667
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.6663
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
 				}]
 		}, {
 			"id": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
@@ -22306,8 +23208,7 @@
 				}]
 		}, {
 			"id": "ecf8c6d7-a592-5670-bbd4-3b65bcdda464",
-			"name": "전류 1",
-			"children": ["dd8b27e9-86e1-51f2-85f9-a80adad1f8ab", "c84a61a3-3aec-5c5a-a096-72ec9fde38bb", "ef38d128-a2fc-533e-a6a6-55cba1c08e23"],
+			"name": "전류 소리",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -22345,1099 +23246,10 @@
 					}
 				}]
 		}, {
-			"id": "dd8b27e9-86e1-51f2-85f9-a80adad1f8ab",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "c84a61a3-3aec-5c5a-a096-72ec9fde38bb",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "ef38d128-a2fc-533e-a6a6-55cba1c08e23",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "ff1e83d6-3c70-5561-8cff-22c81bc38c0c",
-			"name": "전류 2",
-			"children": ["2ba668bd-a165-52f4-9b7b-639f41c26ebd", "c5c4e083-53fe-5091-b52e-d2942346cf7a", "d6c211cd-04dc-55d2-8237-ad619e43d774"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.0833,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "2ba668bd-a165-52f4-9b7b-639f41c26ebd",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "c5c4e083-53fe-5091-b52e-d2942346cf7a",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "d6c211cd-04dc-55d2-8237-ad619e43d774",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "edf8826c-dc80-50cf-8bf9-269c892a1977",
-			"name": "전류 3",
-			"children": ["8ff7c296-e418-5057-8041-e4f4d40bc8d3", "ed46a243-9755-5f33-97e3-b839a20a7822", "b5322dad-b6ae-5be0-b291-c2f1f888dd28"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.1667,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "8ff7c296-e418-5057-8041-e4f4d40bc8d3",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "ed46a243-9755-5f33-97e3-b839a20a7822",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "b5322dad-b6ae-5be0-b291-c2f1f888dd28",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "2bd0cb11-9c18-5eb8-af32-4602d251288c",
-			"name": "전류 4",
-			"children": ["d7e17b10-6f32-5457-97bb-93a413017edf", "3357fcfc-4aea-5b01-b233-2856eadf3f22", "658dad2f-33ea-5a5d-80c0-502760944f5d"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.25,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "d7e17b10-6f32-5457-97bb-93a413017edf",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "3357fcfc-4aea-5b01-b233-2856eadf3f22",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "658dad2f-33ea-5a5d-80c0-502760944f5d",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "c1154338-e451-5b2f-a498-6068d66f9071",
-			"name": "전류 5",
-			"children": ["afb05271-20f3-5510-9611-884cbc3ce764", "9725d986-2f44-5ccb-9247-7ac203860467", "1d3b7715-4d89-526c-a3fe-aeae26b8c7b8"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.3333,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "afb05271-20f3-5510-9611-884cbc3ce764",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "9725d986-2f44-5ccb-9247-7ac203860467",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "1d3b7715-4d89-526c-a3fe-aeae26b8c7b8",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "f0bde177-fc94-5adc-bf3e-548fe78a00db",
-			"name": "전류 6",
-			"children": ["5baea360-aabb-57e2-97c9-856662c42bb2", "f8fb5de8-176b-508a-afc0-8ce8ab1ea4ff", "8f5dbeba-4ea6-5501-8879-1a7eebd1ec49"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.4167,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "5baea360-aabb-57e2-97c9-856662c42bb2",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "f8fb5de8-176b-508a-afc0-8ce8ab1ea4ff",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "8f5dbeba-4ea6-5501-8879-1a7eebd1ec49",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "aa7f7729-b10b-5d5d-97dd-6a2b89023b8f",
-			"name": "전류 7",
-			"children": ["d604359f-010f-5adb-87d0-9551e6ae4b43", "aa056153-2f95-5388-9e79-7752ac0fb05d", "927d4856-9427-5dcd-ad8c-c80e45326fa0"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.5,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "d604359f-010f-5adb-87d0-9551e6ae4b43",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "aa056153-2f95-5388-9e79-7752ac0fb05d",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "927d4856-9427-5dcd-ad8c-c80e45326fa0",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "dcb17bad-660f-568e-a0d1-08ee5a18fd7b",
-			"name": "전류 8",
-			"children": ["e27c303d-42cb-52ab-b478-941416bd3438", "4329576a-4f34-5b0b-b63e-eb9f03f9779e", "17526178-bf51-5703-8453-ee806a07342f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.5833,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "e27c303d-42cb-52ab-b478-941416bd3438",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "4329576a-4f34-5b0b-b63e-eb9f03f9779e",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "17526178-bf51-5703-8453-ee806a07342f",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "63bdb021-060a-53ff-a529-e92dda63c98b",
-			"name": "전류 9",
-			"children": ["2a3e4749-036a-5599-b822-2624dcede0ad", "16127cac-4bf8-5e5d-b2b0-00bf4bce7f63", "3f3d7b1f-0f20-5eca-8a5a-aa81a1e5088f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.6667,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "2a3e4749-036a-5599-b822-2624dcede0ad",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "16127cac-4bf8-5e5d-b2b0-00bf4bce7f63",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "3f3d7b1f-0f20-5eca-8a5a-aa81a1e5088f",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "23faf20b-dd42-53ff-b88d-170f1ab85e26",
-			"name": "전류 10",
-			"children": ["7d0cb671-1ead-540c-a8d4-baa444c5157a", "9de813d4-e91c-5afb-99c4-30a2dcf2006b", "e26da2d0-27ec-51a0-abc9-ab2f90c8b45f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.75,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "7d0cb671-1ead-540c-a8d4-baa444c5157a",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "9de813d4-e91c-5afb-99c4-30a2dcf2006b",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "e26da2d0-27ec-51a0-abc9-ab2f90c8b45f",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "3deb7ddf-7dad-5934-9c0f-72c739c0be5b",
-			"name": "전류 11",
-			"children": ["a69d0302-0100-52ef-9315-749de9528e1c", "30dd1103-5b7e-5c29-8088-cfaf6039b4e0", "6f1880e2-82ba-54bf-b852-523d996d95ca"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.8333,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "a69d0302-0100-52ef-9315-749de9528e1c",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "30dd1103-5b7e-5c29-8088-cfaf6039b4e0",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "6f1880e2-82ba-54bf-b852-523d996d95ca",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "1bc0a7b5-1a32-598f-93de-86a509e00f0f",
-			"name": "전류 12",
-			"children": ["42395690-2be5-5f3b-aa1c-08ba179f5b13", "ba587d75-6613-5e47-874e-f411fb77a50d", "a7823bde-d908-52fb-9f74-df96238361fd"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1347.0, 812.0, 650.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "04bfe7ae-a84c-5263-9966-7f7a6a3eea61",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.9167,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "42395690-2be5-5f3b-aa1c-08ba179f5b13",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "ba587d75-6613-5e47-874e-f411fb77a50d",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "a7823bde-d908-52fb-9f74-df96238361fd",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
 			"id": "d9e1754f-bd76-5582-a9c7-91546af07697",
 			"name": "전류 흐름 · 동력 발전기 → 파란 배관 (elevator.power)",
 			"folder": "B1F_PowerFlow",
-			"children": ["5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba", "fe885b3c-c995-523e-9401-ace4ec6fd118", "cd672c2e-9930-5652-9c63-37d68703203b", "e53438bb-c906-53aa-8711-a89d711e2917", "d0e95b62-7489-5944-909f-b457b7e29657", "81df30ef-40d3-5867-a472-129c14072627", "ab28de43-28d3-5c4b-b824-14f54d9f6cb3"],
+			"children": ["5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba", "81d7b76c-74a6-4895-8066-4bd0cc73fcb5", "26df9858-eaf6-4ead-a8ad-85c76289de97", "fe885b3c-c995-523e-9401-ace4ec6fd118"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23457,6 +23269,106 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
+				}]
+		}, {
+			"id": "81d7b76c-74a6-4895-8066-4bd0cc73fcb5",
+			"name": "전류 1 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [470.0, 32.0, 155.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.99924
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
+				}]
+		}, {
+			"id": "26df9858-eaf6-4ead-a8ad-85c76289de97",
+			"name": "전류 2 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [470.0, 32.0, 155.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.5
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.49924
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
 				}]
 		}, {
 			"id": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
@@ -23906,8 +23818,7 @@
 				}]
 		}, {
 			"id": "fe885b3c-c995-523e-9401-ace4ec6fd118",
-			"name": "전류 1",
-			"children": ["1ee8655b-0c5d-5d18-a664-be2a70dddedc", "c84b8d64-a8fc-59ed-91af-0a7ee3dc2b7f", "57026f74-f493-5c8c-9430-77a7a9747811"],
+			"name": "전류 소리",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23945,8 +23856,22 @@
 					}
 				}]
 		}, {
-			"id": "1ee8655b-0c5d-5d18-a664-be2a70dddedc",
-			"name": "Head",
+			"id": "08ca73eb-8885-4a1d-a1cc-9193a250cf6b",
+			"name": "연결부 스파크 · 하층 연결부 (반복)",
+			"folder": "B1F_PowerFlow",
+			"children": ["f0606c36-ec6a-4dd9-bb5a-67ac41e7326b", "954c8f83-3c8a-4b8e-9908-1fb08dee50da"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}]
+		}, {
+			"id": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b",
+			"name": "연결부 스파크 경로 (배관 표면)",
+			"children": ["a316524d-4b5f-4c4a-b59f-101f170e3bfc", "275a48c7-1103-4194-ac7f-b49eab559a74", "227cbc2a-c28c-4016-b8f2-79e57cfda959", "540ee5e0-5d11-4482-9350-562a42265191", "a481f7a2-ab87-4a47-99c2-f1b3ec013ae9"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23955,531 +23880,129 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
-					"type": "ParticleSystemComponent",
+					"type": "SplineComponent",
 					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
+						"points": ["a316524d-4b5f-4c4a-b59f-101f170e3bfc", "275a48c7-1103-4194-ac7f-b49eab559a74", "227cbc2a-c28c-4016-b8f2-79e57cfda959", "540ee5e0-5d11-4482-9350-562a42265191", "a481f7a2-ab87-4a47-99c2-f1b3ec013ae9"]
 					}
 				}]
 		}, {
-			"id": "c84b8d64-a8fc-59ed-91af-0a7ee3dc2b7f",
-			"name": "Trail",
+			"id": "a316524d-4b5f-4c4a-b59f-101f170e3bfc",
+			"name": "경로 점 01",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
+						"position": [-586.0, 112.0, -3855.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
 					}
 				}]
 		}, {
-			"id": "57026f74-f493-5c8c-9430-77a7a9747811",
-			"name": "Arc",
+			"id": "275a48c7-1103-4194-ac7f-b49eab559a74",
+			"name": "경로 점 02",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
+						"position": [-688.0, 112.0, -3855.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
 					}
 				}]
 		}, {
-			"id": "cd672c2e-9930-5652-9c63-37d68703203b",
-			"name": "전류 2",
-			"children": ["f2a65b6d-a33e-5927-9daf-b8297fa6ea16", "69b46a0b-44a9-5996-9017-04bf12a17f9a", "19e0df3e-c49b-5610-801b-d51831ff7579"],
+			"id": "227cbc2a-c28c-4016-b8f2-79e57cfda959",
+			"name": "경로 점 03",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [470.0, 32.0, 155.0],
+						"position": [-759.0, 112.0, -3855.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.1667,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
 					}
 				}]
 		}, {
-			"id": "f2a65b6d-a33e-5927-9daf-b8297fa6ea16",
-			"name": "Head",
+			"id": "540ee5e0-5d11-4482-9350-562a42265191",
+			"name": "경로 점 04",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
+						"position": [-830.0, 112.0, -3855.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
 					}
 				}]
 		}, {
-			"id": "69b46a0b-44a9-5996-9017-04bf12a17f9a",
-			"name": "Trail",
+			"id": "a481f7a2-ab87-4a47-99c2-f1b3ec013ae9",
+			"name": "경로 점 05",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 0.0, 0.0],
+						"position": [-932.0, 112.0, -3855.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
 					}
 				}]
 		}, {
-			"id": "19e0df3e-c49b-5610-801b-d51831ff7579",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+			"id": "954c8f83-3c8a-4b8e-9908-1fb08dee50da",
+			"name": "Cable Electric with Traveling Sparks",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectricWithTravelingSparks.prefab.json",
+			"transform": {
+				"position": [-586.0, 112.0, -3855.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "f0ef35d9-aba4-404d-8bf2-5c925a955485",
+					"targetName": "Arc",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableArc.particle.json"
 					}
 				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "e53438bb-c906-53aa-8711-a89d711e2917",
-			"name": "전류 3",
-			"children": ["bf2ef40b-b5a3-5148-b7a7-592daa71443d", "a772e7ee-6bec-539c-9d6d-382a60ef607b", "53cad65a-f90d-5e2f-9ddf-8bfc3af6f435"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [470.0, 32.0, 155.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableTailArc.particle.json"
 					}
 				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.3333,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "bf2ef40b-b5a3-5148-b7a7-592daa71443d",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+					"target": "09f74c05-386a-5071-8921-9d41181f2780",
+					"targetName": "Long Tail Arc",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableLongTailArc.particle.json"
 					}
 				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "a772e7ee-6bec-539c-9d6d-382a60ef607b",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+					"target": "0e6fc5f1-ee1d-4d36-8bdf-e79fea0a10ec",
+					"targetName": "Scattered Sparks",
+					"component": "ParticleSystemComponent",
+					"field": "effect",
+					"value": {
+						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/ScatteredSparks.particle.json"
 					}
 				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "53cad65a-f90d-5e2f-9ddf-8bfc3af6f435",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b"
 				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "d0e95b62-7489-5944-909f-b457b7e29657",
-			"name": "전류 4",
-			"children": ["990a6772-9701-5275-adfb-500e18958b20", "4005f5a1-e295-5d58-b0e2-bf316fce16c0", "2bdefb4a-add8-5dc0-a12e-7ea909d4b081"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [470.0, 32.0, 155.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.5,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "990a6772-9701-5275-adfb-500e18958b20",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "4005f5a1-e295-5d58-b0e2-bf316fce16c0",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "2bdefb4a-add8-5dc0-a12e-7ea909d4b081",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "81df30ef-40d3-5867-a472-129c14072627",
-			"name": "전류 5",
-			"children": ["62a086a4-f0f7-5bb1-8dbb-c8850aa81f1d", "38433457-ecf8-5bea-b6d9-48c8fe3b7c64", "929de37b-08a6-5864-ad01-9ce197bd418c"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [470.0, 32.0, 155.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.6667,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "62a086a4-f0f7-5bb1-8dbb-c8850aa81f1d",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "38433457-ecf8-5bea-b6d9-48c8fe3b7c64",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "929de37b-08a6-5864-ad01-9ce197bd418c",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "ab28de43-28d3-5c4b-b824-14f54d9f6cb3",
-			"name": "전류 6",
-			"children": ["ed74282b-8660-5686-a42b-4b37f29ad868", "a2e62c67-ae50-5f35-9205-9db8a06363c9", "3368cbf3-097a-5349-89c4-92cf319418a0"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [470.0, 32.0, 155.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "5bc0ddf5-6f77-5bea-83a6-e6e12a8d82ba",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.8333,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "ed74282b-8660-5686-a42b-4b37f29ad868",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "a2e62c67-ae50-5f35-9205-9db8a06363c9",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "3368cbf3-097a-5349-89c4-92cf319418a0",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b"
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
 				}]
 		}, {
 			"id": "a1c1a606-0bd8-5a4b-904f-3b19952a4046",
 			"name": "전류 흐름 · 하층 연결부 → 동력 발전기 (power)",
 			"folder": "B1F_PowerFlow",
-			"children": ["3c21afec-1b88-578a-a8f0-ff7d0830f824", "28ea2375-f734-527b-a6d7-694da80363b7", "3bf75136-e190-5e91-b72c-6c0a972252dc", "a3def96f-226a-5d98-81de-119a449aa5ad", "713aee3c-38ae-5b18-b6f8-9681cf68808e", "0184a9fd-a348-5e07-94d1-c9c8075087a0", "5764bec1-708c-5075-a70c-f6117fec04d9"],
+			"children": ["3c21afec-1b88-578a-a8f0-ff7d0830f824", "2c54bd58-3718-478d-bc4a-846439119af6", "e427d014-6433-4ebd-bedf-fb228ffeb434", "28ea2375-f734-527b-a6d7-694da80363b7"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24499,6 +24022,106 @@
 						"radiusCm": 400.0,
 						"verticalCm": 300.0
 					}
+				}]
+		}, {
+			"id": "2c54bd58-3718-478d-bc4a-846439119af6",
+			"name": "전류 1 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [-830.0, 112.0, -3855.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "3c21afec-1b88-578a-a8f0-ff7d0830f824"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "3c21afec-1b88-578a-a8f0-ff7d0830f824"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.99925
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
+				}]
+		}, {
+			"id": "e427d014-6433-4ebd-bedf-fb228ffeb434",
+			"name": "전류 2 · CableElectric",
+			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
+			"transform": {
+				"position": [-830.0, 112.0, -3855.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "3c21afec-1b88-578a-a8f0-ff7d0830f824"
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.5
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "3c21afec-1b88-578a-a8f0-ff7d0830f824"
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "maxSpeed",
+					"value": 900.0
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "startOffset",
+					"value": 0.49925
+				}],
+			"removedObjects": [{
+					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
+					"targetName": "Pipe Surface Path"
 				}]
 		}, {
 			"id": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
@@ -24959,8 +24582,7 @@
 				}]
 		}, {
 			"id": "28ea2375-f734-527b-a6d7-694da80363b7",
-			"name": "전류 1",
-			"children": ["a3cd516a-1865-5756-823b-cbfc2b892dc3", "174423e9-0178-5d3f-91e5-e73c6671b7d1", "fbb07346-b943-53d8-b8f9-c6dbd50a17f4"],
+			"name": "전류 소리",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24995,537 +24617,6 @@
 						"autoPlay": true,
 						"attenuationDistances": [80.0, 700.0],
 						"volumeAtMaxDistance": 0.0
-					}
-				}]
-		}, {
-			"id": "a3cd516a-1865-5756-823b-cbfc2b892dc3",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "174423e9-0178-5d3f-91e5-e73c6671b7d1",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "fbb07346-b943-53d8-b8f9-c6dbd50a17f4",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "3bf75136-e190-5e91-b72c-6c0a972252dc",
-			"name": "전류 2",
-			"children": ["c574b16e-13f5-5b55-9e45-a4c4f9799972", "aab5d3b0-2278-5f6b-b072-ec6af7adf94a", "15fe0e86-03ef-5a16-8c6e-7e1dbf175c2f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-830.0, 112.0, -3855.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.1667,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "c574b16e-13f5-5b55-9e45-a4c4f9799972",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "aab5d3b0-2278-5f6b-b072-ec6af7adf94a",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "15fe0e86-03ef-5a16-8c6e-7e1dbf175c2f",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "a3def96f-226a-5d98-81de-119a449aa5ad",
-			"name": "전류 3",
-			"children": ["e341c841-13a7-54b1-b7e7-f894145b67a1", "0d2a89b5-c009-5633-8f91-77e9258721b9", "86d50452-da20-58bc-9a5f-5ba8b13e82e3"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-830.0, 112.0, -3855.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.3333,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "e341c841-13a7-54b1-b7e7-f894145b67a1",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "0d2a89b5-c009-5633-8f91-77e9258721b9",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "86d50452-da20-58bc-9a5f-5ba8b13e82e3",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "713aee3c-38ae-5b18-b6f8-9681cf68808e",
-			"name": "전류 4",
-			"children": ["3737a459-1290-5a27-bc9f-f7c205d764f2", "dd033e92-4967-5e74-9d41-cf914a81d763", "c900cd9a-0f1b-57ed-9266-90893c05277c"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-830.0, 112.0, -3855.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.5,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "3737a459-1290-5a27-bc9f-f7c205d764f2",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "dd033e92-4967-5e74-9d41-cf914a81d763",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "c900cd9a-0f1b-57ed-9266-90893c05277c",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "0184a9fd-a348-5e07-94d1-c9c8075087a0",
-			"name": "전류 5",
-			"children": ["3e03fdc2-2bda-5be3-91f3-325201d3430f", "f0b0688f-6a9d-5395-b907-3cb9d304274c", "356b2182-3d36-59c1-a0d8-c0a605ca0ab6"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-830.0, 112.0, -3855.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.6667,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "3e03fdc2-2bda-5be3-91f3-325201d3430f",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "f0b0688f-6a9d-5395-b907-3cb9d304274c",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "356b2182-3d36-59c1-a0d8-c0a605ca0ab6",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "5764bec1-708c-5075-a70c-f6117fec04d9",
-			"name": "전류 6",
-			"children": ["c43f6279-67a2-5f3d-bfb6-89e92c329473", "cc82f9b0-770c-5ac1-ba41-f90320f69517", "7161ee2d-d3a3-56d8-aec3-d895c6a318ed"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-830.0, 112.0, -3855.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SplineAnimateComponent",
-					"fields": {
-						"spline": "3c21afec-1b88-578a-a8f0-ff7d0830f824",
-						"animationMethod": 1,
-						"duration": 1.0,
-						"maxSpeed": 900.0,
-						"easing": 0,
-						"loop": 1,
-						"startOffset": 0.8333,
-						"autoPlay": true,
-						"alignment": 1,
-						"objectForwardAxis": 2,
-						"objectUpAxis": 1
-					}
-				}]
-		}, {
-			"id": "c43f6279-67a2-5f3d-bfb6-89e92c329473",
-			"name": "Head",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowHead.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "cc82f9b0-770c-5ac1-ba41-f90320f69517",
-			"name": "Trail",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/PowerFlow/PowerFlowTrail.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "7161ee2d-d3a3-56d8-aec3-d895c6a318ed",
-			"name": "Arc",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"playAudioOnBurst": false
 					}
 				}]
 		}, {
@@ -25979,6 +25070,166 @@
 						"replay": false,
 						"radiusCm": 300.0,
 						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "36466134-f2cf-409a-8f62-e6c7103d84a1",
+			"name": "Lighting040",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1693.3905, 1065.2366, 612.2477],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.811604, 0.493917],
+						"intensity": 1.0,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 995.0,
+						"outerConeAngleDegrees": 90.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 995.0,
+						"stage2Color": [1.0, 0.811604, 0.493917],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 995.0,
+						"stage3Color": [1.0, 0.811604, 0.493917],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
+					}
+				}]
+		}, {
+			"id": "43443f7e-1af9-4840-a314-6f03d6924c7c",
+			"name": "Lighting027",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-544.3898, 1070.0, 550.0],
+						"rotationQuaternion": [0.707107, -2e-06, 2e-06, 0.707107],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.776471, 0.623529, 0.423529],
+						"intensity": 1.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 560.0,
+						"outerConeAngleDegrees": 90.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": false,
+						"stage2Intensity": 1.45,
+						"stage2RangeCm": 560.0,
+						"stage2Color": [0.776471, 0.623529, 0.423529],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 1.45,
+						"stage3RangeCm": 560.0,
+						"stage3Color": [0.776471, 0.623529, 0.423529],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
+					}
+				}]
+		}, {
+			"id": "9734af52-2afd-4a69-9057-f5904351d4a3",
+			"name": "Lighting041",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [890.9739, 1065.2366, 612.2477],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.811604, 0.493917],
+						"intensity": 1.0,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 995.0,
+						"outerConeAngleDegrees": 90.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 995.0,
+						"stage2Color": [1.0, 0.811604, 0.493917],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 995.0,
+						"stage3Color": [1.0, 0.811604, 0.493917],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
+					}
+				}]
+		}, {
+			"id": "9d797f9b-67cb-4629-a654-9b6a4ba13171",
+			"name": "Lighting042",
+			"folder": "B1F_Lighting_RenderMap",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [87.10475, 1065.2366, 612.2477],
+						"rotationQuaternion": [0.707107, 0.0, 0.0, 0.707107],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.811604, 0.493917],
+						"intensity": 1.0,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 995.0,
+						"outerConeAngleDegrees": 90.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "upper.generator.on",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 995.0,
+						"stage2Color": [1.0, 0.811604, 0.493917],
+						"stage2OuterConeDegrees": 90.0,
+						"stage2Moves": false,
+						"stage3Condition": "doll.alarm",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 995.0,
+						"stage3Color": [1.0, 0.811604, 0.493917],
+						"stage3OuterConeDegrees": 90.0,
+						"stage3Moves": false
 					}
 				}]
 		}]

@@ -524,6 +524,6 @@ bool BabyDollApplication::StartScreenOpen() const {
 
 bool BabyDollApplication::HasSavedRun() const {
   std::filesystem::path path;
-  return contentScene && Paths::GetAbsolutePath(CheckpointPath(), path) &&
+  return !savedRunCleared && contentScene && Paths::GetAbsolutePath(CheckpointPath(), path) &&
          std::filesystem::exists(path);
 }
