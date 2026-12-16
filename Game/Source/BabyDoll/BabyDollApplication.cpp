@@ -2216,6 +2216,12 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		cinematicHide.Hiding();
 	const bool gameplay = player && inventory && traversal && !paused && !inspect && !scenarioOverlay &&
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
+	// 아트 모양(2026-12-16): 누른 순간 붙잡아 보이는 초는 맵 수치, 커지는 초는 활성 때와 같은 interactPopTime.
+	state.gameplay = gameplay;
+	state.legacyLook = legacyHudUi;
+	state.time = gameTime;
+	state.pressSeconds = levelScenario ? levelScenario->Tune("interactPressSeconds", 0.1f) : 0.1f;
+	state.pressPopSeconds = levelScenario ? levelScenario->Tune("interactPopTime", 0.1f) : 0.1f;
 	if (gameplay)
 	{
 		InteractionTarget target = SelectInteraction();

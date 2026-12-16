@@ -12,6 +12,12 @@ const char *SliderHandle() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyU
 const char *KeycardImage() { return "Game/Content/BabyDoll/UI/keycard.png"; }
 const char *HideVignetteImage() { return "Game/Content/BabyDoll/UI/hide_vignette.png"; }
 const char *InteractDotImage() { return "Game/Content/BabyDoll/UI/interact_dot.png"; }
+const char *PromptKeyImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Key_P1_Active.png"; }
+const char *PromptKeyPressedImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Key_P1_Pressed.png"; }
+const char *PromptKeyHoldReadyImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Key_P1_HoldReady.png"; }
+const char *PromptKeyHoldingImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Key_P1_Holding.png"; }
+const char *PromptNearbyDotImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/NearbyDot.png"; }
+const char *KeyGlyphFont() { return "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"; }
 const char *MouseLookImage() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyInput/mouse_move.png"; }
 const char *MistakeImage(int foot) {
   return foot == 0 ? "Game/Content/BabyDoll/UI/error_left.png"

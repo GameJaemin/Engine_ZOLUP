@@ -4,11 +4,26 @@
 #include <array>
 #include <memory>
 #include <string>
+class CanvasPanelSlot;
 class ImageWidget;
 class Sprite;
 class TextBlock;
 class World;
 namespace BabyDoll::WidgetLogic {
+// 맞게 누름 · 틀림 표시 시간과 흔들림. 맵 공통 수치(GameRulesComponent)
+// footPressSeconds · footCorrectFlashSeconds · footMistakeFlashSeconds · footMistakeShake로
+// 맵마다 바꾼다(UI 기획서 v2 31장: 코드에서 조절할 수 있게 변수로 둔다).
+struct FootTurnTiming {
+  // 맞게 눌렀을 때 누름 키캡을 보이는 시간(초). UI 기획서 v2 13장 "0.1초 눌리고".
+  float press = .1f;
+  // 맞게 눌렀을 때 흰 테두리 시간(초). 13·31장 CorrectFlashTime 0.15초(제안).
+  float correct = .15f;
+  // 틀렸을 때 빨간 테두리와 흔들림 시간(초). 기획서에 시간이 없어 아트 시안 뷰어 값.
+  float mistake = .26f;
+  // 틀렸을 때 버튼이 좌우로 흔들리는 폭(px, 1080p 기준). 0이면 흔들지 않는다(13장).
+  float shake = 6;
+};
+
 // 이번 프레임에 발 차례 버튼에 보일 값. 발 판정은 PlayerMoveComponent가 하고
 // 여기서는 읽기만 한다.
 struct FootTurnFrame {
@@ -30,6 +45,7 @@ struct FootTurnFrame {
   bool solo = false;
   // 지난 프레임부터 흐른 시간(초). 깜빡임에 쓴다.
   float elapsed = 0;
+  FootTurnTiming timing;
 };
 
 // 발 차례 버튼 위젯(WBP_FootTurn)에 발 상태를 옮긴다. 칸 이름과 바꾸는 값은
@@ -59,6 +75,9 @@ public:
 private:
   struct Key {
     ImageWidget *keycap = nullptr, *feedback = nullptr;
+    // 흔들림: 키캡·테두리 칸과 위젯 파일의 가로 위치.
+    CanvasPanelSlot *keycapSlot = nullptr, *feedbackSlot = nullptr;
+    float keycapLeft = 0, feedbackLeft = 0, shift = 0;
     // 키 글자 칸 세 개(PNGlyph · PNGlyphDot · PNGlyphWide).
     KeyGlyph glyph;
     TextBlock *label = nullptr;
@@ -67,12 +86,14 @@ private:
     std::shared_ptr<const Sprite> idle, active, pressed;
   };
   bool Bind();
+  // 버튼(키캡 · 테두리 · 키 글자)을 위젯 파일 위치에서 가로로 dx만큼 옮긴다. 이름표는 그대로.
+  static void Shift(Key &key, float dx);
   WidgetScreen screen;
   bool bound = false, bindFailed = false, justShown = false;
   std::array<Key, 2> keys;
   std::shared_ptr<const Sprite> correctRim, mistakeRim;
   // 깜빡임: 지난 프레임 값과 비교해 정답·오답 순간을 잡는다.
-  float clock = 0, correctUntil = -1, mistakeUntil = -1;
+  float clock = 0, pressUntil = -1, correctUntil = -1, mistakeStart = -1, mistakeUntil = -1;
   int correctFoot = -1, mistakeFoot = -1, shownSteps = -1;
   std::array<float, 2> shownMistakeTime{};
 };

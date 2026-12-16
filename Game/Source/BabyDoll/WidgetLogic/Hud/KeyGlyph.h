@@ -24,18 +24,21 @@ public:
   void SetAlpha(float alpha);
   // 지금 쓰는 칸의 글자 색. 부르지 않으면 위젯 파일 색 그대로다.
   void SetColor(const Vector3 &color);
+  // 칸 세 개를 위젯 파일 위치에서 가로로 dx만큼 옮긴다(키캡이 흔들릴 때 같이 움직인다).
+  void SetShift(float dx);
 
 private:
   enum Kind { Letter, Dot, Wide, Kinds };
   struct Slot {
     TextBlock *text = nullptr;
     CanvasPanelSlot *slot = nullptr;
-    float top = 0, size = 0;
+    float left = 0, top = 0, size = 0;
   };
   std::array<Slot, Kinds> slots;
   // 지금 칸에 쓴 키 이름. 바뀔 때만 글자 크기를 다시 맞춘다.
   std::string shownName;
   Kind shownKind = Letter;
   bool hasName = false;
+  float shift = 0;
 };
 } // namespace BabyDoll::WidgetLogic

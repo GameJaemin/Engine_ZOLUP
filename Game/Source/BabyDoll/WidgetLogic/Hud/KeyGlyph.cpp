@@ -29,10 +29,12 @@ bool KeyGlyph::Bind(WidgetScreen &screen, const std::string &name) {
       found = false;
       continue;
     }
+    s.left = s.slot->GetOffsets().left;
     s.top = s.slot->GetOffsets().top;
     s.size = s.text->GetFontSize();
   }
   hasName = false;
+  shift = 0;
   return found;
 }
 
@@ -63,4 +65,15 @@ void KeyGlyph::SetAlpha(float alpha) {
 }
 
 void KeyGlyph::SetColor(const Vector3 &color) { slots[shownKind].text->SetColor(color); }
+
+void KeyGlyph::SetShift(float dx) {
+  if (dx == shift)
+    return;
+  shift = dx;
+  for (Slot &s : slots) {
+    auto offsets = s.slot->GetOffsets();
+    offsets.left = s.left + dx;
+    s.slot->SetOffsets(offsets);
+  }
+}
 } // namespace BabyDoll::WidgetLogic

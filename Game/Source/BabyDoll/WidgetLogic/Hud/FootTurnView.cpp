@@ -1,13 +1,16 @@
 #include "FootTurnView.h"
 #include "../../BabyDollApplication.h"
 #include "../../GameKeyBindings.h"
+#include "../../LevelScenario.h"
 #include "../../PlayerMoveComponent.h"
 #include "../../PlayerUi.h"
 #include "Core/Log.h"
 #include "Core/Math/Vector3.h"
+#include "UI/CanvasPanelSlot.h"
 #include "UI/ImageWidget.h"
 #include "UI/TextBlock.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 namespace BabyDoll::WidgetLogic {
 namespace {
@@ -22,8 +25,8 @@ constexpr const char *KeycapPaths[2][3] = {
 constexpr const char *CorrectRimPath = HUD_DIR "Textures/Key_Correct_Rim.png",
                      *MistakeRimPath = HUD_DIR "Textures/Key_Mistake_Rim.png";
 #undef HUD_DIR
-// 시안 뷰어(BabyDoll__UI__.html) 동작: 정답 150ms · 오답 260ms 동안 테두리를 보인다.
-constexpr float CorrectFlashSeconds = .15f, MistakeFlashSeconds = .26f;
+// 틀렸을 때 흔들림: 표시 시간 동안 좌우로 이만큼 왕복하며 점점 작아진다(기획서에 없어 정한 값).
+constexpr float ShakeCycles = 3;
 // 위젯 기본값에 없는 상태 색(선형). 아트 FootTurn 7장(Blue·Reset·Correct·Mistake)의 값이다.
 // 키 글자: 차례 버튼 위는 어둡게, 차례 아님·누름 버튼 위는 밝게.
 const Vector3 GlyphDark{0.006049f, 0.01096f, 0.014444f};
@@ -59,9 +62,16 @@ bool FootTurnView::Bind() {
     k.keycap = screen.Find<ImageWidget>(Prefixed(i, "Keycap"));
     k.feedback = screen.Find<ImageWidget>(Prefixed(i, "Feedback"));
     k.label = screen.Find<TextBlock>(Prefixed(i, "Label"));
-    found = k.glyph.Bind(screen, Prefixed(i, "Glyph")) && found && k.keycap && k.feedback && k.label;
+    k.keycapSlot = k.keycap ? dynamic_cast<CanvasPanelSlot *>(k.keycap->GetSlot()) : nullptr;
+    k.feedbackSlot = k.feedback ? dynamic_cast<CanvasPanelSlot *>(k.feedback->GetSlot()) : nullptr;
+    found = k.glyph.Bind(screen, Prefixed(i, "Glyph")) && found && k.keycapSlot && k.feedbackSlot && k.label;
     if (k.label)
       k.coopLabel = k.label->GetText();
+    if (k.keycapSlot && k.feedbackSlot) {
+      k.keycapLeft = k.keycapSlot->GetOffsets().left;
+      k.feedbackLeft = k.feedbackSlot->GetOffsets().left;
+      k.shift = 0;
+    }
   }
   if (!found) {
     // 빠진 칸 이름은 FindWidget이 경고로 남겼다.
@@ -101,14 +111,16 @@ bool FootTurnView::Show(World *world, const FootTurnFrame &f) {
   // 때(다시 시작)는 깜빡이지 않는다.
   if (shownSteps >= 0 && f.stepCount > shownSteps && (f.lastFoot == 0 || f.lastFoot == 1)) {
     correctFoot = f.lastFoot;
-    correctUntil = clock + CorrectFlashSeconds;
+    pressUntil = clock + f.timing.press;
+    correctUntil = clock + f.timing.correct;
   }
   shownSteps = f.stepCount;
   // 오답: 같은 발을 두 번 누르면 게임이 그 발의 실수 표시 시간을 다시 채운다.
   for (int i = 0; i < 2; ++i) {
     if (f.mistakeTime[i] > shownMistakeTime[i]) {
       mistakeFoot = i;
-      mistakeUntil = clock + MistakeFlashSeconds;
+      mistakeStart = clock;
+      mistakeUntil = clock + f.timing.mistake;
     }
     shownMistakeTime[i] = f.mistakeTime[i];
   }
@@ -124,12 +136,21 @@ bool FootTurnView::Show(World *world, const FootTurnFrame &f) {
     // 안내를 끄면 차례 강조 없이 두 버튼 모두 차례 그림(아트 Reset)이다.
     const bool turn = !f.turnHint || f.nextFoot < 0 || f.nextFoot == i;
     const bool mistake = clock < mistakeUntil && mistakeFoot == i;
-    const bool pressed = !mistake && clock < correctUntil && correctFoot == i;
+    // 맞게 누름: 누름 키캡(press초)과 흰 테두리(correct초)를 따로 센다.
+    const bool flash = !mistake && clock < correctUntil && correctFoot == i;
+    const bool pressed = !mistake && clock < pressUntil && correctFoot == i;
     k.keycap->SetSprite(pressed ? k.pressed : turn ? k.active : k.idle);
     k.keycap->SetAlpha(fade);
     // 정답·오답 테두리는 누른 결과라 안내를 꺼도 보인다.
     k.feedback->SetSprite(mistake ? mistakeRim : correctRim);
-    k.feedback->SetAlpha(mistake || pressed ? fade : 0.f);
+    k.feedback->SetAlpha(mistake || flash ? fade : 0.f);
+    // 틀림: 버튼이 좌우로 흔들리며 점점 멈춘다(UI 기획서 v2 13장).
+    float dx = 0;
+    if (mistake && f.timing.mistake > 0) {
+      const float t = std::clamp((clock - mistakeStart) / f.timing.mistake, 0.f, 1.f);
+      dx = f.timing.shake * std::sin(t * ShakeCycles * 6.2831853f) * (1 - t);
+    }
+    Shift(k, dx);
     k.glyph.Set(f.keys[i], MaxGlyphWidth, MinGlyphSize);
     k.glyph.SetAlpha(fade);
     k.glyph.SetColor(turn && !pressed ? GlyphDark : GlyphLight);
@@ -147,9 +168,22 @@ void FootTurnView::Clear() {
     screen.ResetAlpha(0);
 }
 
+void FootTurnView::Shift(Key &k, float dx) {
+  if (dx == k.shift)
+    return;
+  k.shift = dx;
+  auto offsets = k.keycapSlot->GetOffsets();
+  offsets.left = k.keycapLeft + dx;
+  k.keycapSlot->SetOffsets(offsets);
+  offsets = k.feedbackSlot->GetOffsets();
+  offsets.left = k.feedbackLeft + dx;
+  k.feedbackSlot->SetOffsets(offsets);
+  k.glyph.SetShift(dx);
+}
+
 void FootTurnView::Hide() {
   screen.Hide();
-  correctUntil = mistakeUntil = -1;
+  pressUntil = correctUntil = mistakeStart = mistakeUntil = -1;
   correctFoot = mistakeFoot = shownSteps = -1;
   shownMistakeTime = {};
 }
@@ -175,6 +209,12 @@ bool BabyDollApplication::UpdateFootTurnScreen(float elapsed, float fade, bool s
             GameKeyBindings::Name(inputAdapter.keys.RightFoot(soloControls))};
   f.solo = soloControls && !OnlineActive();
   f.elapsed = elapsed;
+  if (levelScenario) {
+    f.timing.press = levelScenario->Tune("footPressSeconds", f.timing.press);
+    f.timing.correct = levelScenario->Tune("footCorrectFlashSeconds", f.timing.correct);
+    f.timing.mistake = levelScenario->Tune("footMistakeFlashSeconds", f.timing.mistake);
+    f.timing.shake = levelScenario->Tune("footMistakeShake", f.timing.shake);
+  }
   const bool drawn = footTurnScreen.Show(GetWidgetWorld(), f);
   if (footTurnScreen.JustShown())
     RaiseLayersOverHud();

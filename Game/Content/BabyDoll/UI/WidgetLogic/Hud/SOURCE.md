@@ -7,6 +7,7 @@
 |---|---|---|
 | `WBP_FootTurn.widget.json` | 발 차례 버튼 (화면 아래 가운데) | `InGameReview/WBP_BD_FootTurn_*` 7장 |
 | `WBP_Tutorial.widget.json` | 초반 조작 안내 (발 버튼 위 판) | `InGameReview/WBP_BD_Tutorial_*` 3장 |
+| (위젯 파일 없음) | 상호작용 안내 (대상 옆) | `InGameReview/WBP_BD_Interaction_*` 9장 + `Interaction_PlayerColors_20261215` 숨기 키캡 2장 |
 
 ## 가져온 곳
 | 항목 | 값 |
@@ -14,7 +15,7 @@
 | 원본 폴더 | `Game/Content/BabyDoll/UI/InGameReview/` |
 | 가져온 커밋 | c5acbd9 (원본은 옛 `texture` 표기, 우리 파일은 `sprite` 표기) |
 | 바뀐 값 보기 | `git diff c5acbd9 -- Game/Content/BabyDoll/UI/InGameReview` |
-| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장을 같은 이름으로 복사) |
+| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장 + `NearbyDot`을 같은 이름으로 복사. 숨기 키캡 2장은 아래 상호작용 절) |
 | 글꼴 | 키 글자: `WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf` · 이름표·한글 키: 공용 `Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf` (둘 다 원본 `InGameReview/Fonts/`와 같은 파일) |
 
 ## WBP_FootTurn
@@ -25,8 +26,8 @@
 |---|---|---|
 | `Blue` / `Pink` | P1 / P2 차례 | 차례인 키 Active, 아닌 키 Idle |
 | `Reset` | 어느 발이든 됨 (멈추거나 행동한 뒤) | 두 키 Active. 설정 "발 차례 안내 표시"를 끈 때도 이 모양 (2026-12-16 결정) |
-| `Correct` / `CorrectP2` | 맞게 누름 | 누른 키 Pressed + `Key_Correct_Rim` 0.15초 |
-| `MistakeP1` / `MistakeP2` | 같은 발 두 번 | 그 키 `Key_Mistake_Rim` 0.26초 (키는 Idle 그대로) |
+| `Correct` / `CorrectP2` | 맞게 누름 | 누른 키 Pressed 0.1초 + `Key_Correct_Rim` 0.15초 |
+| `MistakeP1` / `MistakeP2` | 같은 발 두 번 | 그 키 `Key_Mistake_Rim` 0.26초 + 좌우 흔들림 (키는 Idle 그대로) |
 
 ### 이름 대응표 (우리 ← 원본)
 `PN`은 P1(왼발) · P2(오른발)이다.
@@ -49,7 +50,7 @@
 |---|---|
 | 키 글자 색 | Active 키 위 어둡게 `0.006049, 0.01096, 0.014444` · Idle·Pressed 키 위 밝게 `0.913099, 0.904661, 0.854993` |
 | 이름표 색 | 차례·누름이면 P1 `0.283149, 0.658375, 0.930111` / P2 `0.896269, 0.412543, 0.584078`, 차례 아님·실수면 회색 `0.491021, 0.552011, 0.552011` |
-| 깜빡임 | 정답 0.15초 · 오답 0.26초 (시안 뷰어 `BabyDoll__UI__.html` 동작) |
+| 깜빡임 · 흔들림 | 맵 공통 수치(GameRulesComponent)로 맵마다 바꾼다. `footPressSeconds` 0.1 (UI 기획서 v2 13장 "0.1초 눌리고") · `footCorrectFlashSeconds` 0.15 (13·31장 CorrectFlashTime, 제안) · `footMistakeFlashSeconds` 0.26 (기획서에 시간이 없어 시안 뷰어 `BabyDoll__UI__.html` 값) · `footMistakeShake` 6px (13장 "좌우로 흔들린다", 폭은 우리가 정함, 0이면 끔). 흔들림은 키캡·테두리·키 글자만 움직이고 이름표는 그대로, 표시 시간 동안 3번 왕복하며 줄어든다 |
 | 혼자 하기 이름표 | "왼발" / "오른발" (원본에 없음, 우리가 정함) |
 | 키 글자 줄이기 | 이름이 70px보다 넓으면(Shift, 휠 클릭 등) 70px에 맞게 줄임, 최소 16. 칸 위쪽을 내려 보이는 가운데를 지킴 |
 
@@ -82,3 +83,26 @@
 | 알파 바뀌는 시간 | 0.3초 (우리가 정함) |
 | 작은 키 글자 줄이기 | 이름이 22px보다 넓으면 줄임, 최소 8 (발 차례 버튼과 같은 비율) |
 | 안 뜨는 때 | 이어하기·체크포인트 재시작, 지하 도착(층 이동), 혼자 하기 WASD 자유 이동, 개발자 도구 "옛 HUD 화면" |
+
+## 상호작용 안내 (위젯 파일 없음, 코드)
+
+대상을 따라다니고 글자 길이로 폭이 바뀌어서 위젯 파일 없이 기존 코드(`Game/Source/BabyDoll/InteractionPromptUi.cpp`)가 그린다(2026-12-16 결정). 그림 경로·색·크기는 `Game/Source/BabyDoll/HudStyle.h/.cpp`의 `Prompt*` 상수에 있다. 아트가 바뀌면 이 상수를 손으로 고친다.
+원본: `InGameReview/WBP_BD_Interaction_*` 9장(배치·글자) + `Interaction_PlayerColors_20261215`(숨기 키캡 2장, A안).
+
+| 원본 상태 | 그림 (이 폴더 `Textures/`) | 원본 그림 |
+|---|---|---|
+| `Nearby` (4m 안, 사용 범위 밖) | `NearbyDot.png` 14px | `InGameReview/Textures/NearbyDot.png` |
+| `CloseDoor`·`Crawl`·`PutDown` (평소) | `Key_P1_Active.png` 40px + 키 글자 어둡게 | 발 차례와 같은 복사본 |
+| `*Pressed` (누름) | `Key_P1_Pressed.png` + 키 글자 밝게 | 발 차례와 같은 복사본 |
+| PlayerColors `A_Hide_HoldReady` (숨기 준비) | `Key_P1_HoldReady.png` 63px(그림 128px 중 키캡 81px → 키캡 40px, 점선 원 포함) | `Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_HoldReady.png` |
+| PlayerColors `A_Hide_Holding` (숨는 중) | `Key_P1_Holding.png` 63px + 키 글자 밝게 + 코드의 도는 점 | `Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Holding_Muted.png` |
+| `Locked`·`CardRequired` | 그림 없음, 회색 글자 | |
+
+| 값 | 내용 |
+|---|---|
+| 키 글자 | Barlow 24(`WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf`), 한글·화살표 이름은 Noto. 키캡 가운데, 위쪽 = 키캡 위쪽 + 2(원본 `InteractionKey`). 30px보다 넓으면 줄임, 최소 12 |
+| 글자 색 (원본 값) | 행동 이름 `0.913099, 0.904661, 0.854993` · 잠김 회색 `0.491021, 0.552011, 0.552011` · 둘째 줄("누르고 있기") `0.624, 0.694, 0.738`(PlayerColors) · 그림자 검정 (+1, +2) 알파 1 |
+| 위치 | 키 40px, 키와 글자 사이 12, 대상에서 오른쪽 40 (원본과 지금 코드가 같음). 글자 덩어리는 키 가운데보다 4.5px 위(원본 키 위쪽 498, 글자 위쪽 494) |
+| 누름 | 행동이 실제로 실행된 순간 바로 전에 그린 안내를 붙잡아 눌린 모양으로 `interactPressSeconds`(기본 0.1)초 보인다. 그동안 `interactPopTime`(0.1)초 커졌다 돌아온다(UI 기획서 v2 15장). 잠김·숨기에는 없다 |
+| 마우스 키 | 원본에 마우스 키캡이 없다. 우클릭은 Kenney `mouse_right`, 좌클릭·휠 클릭은 `[ 좌클릭 ]` 글자로 지금 그대로 둔다(2026-12-16 결정) |
+| 옛 모습 | 개발자 도구 "옛 HUD 화면"을 켜면 Kenney 키 그림과 옛 글자색으로 그린다 |
