@@ -1,0 +1,17 @@
+{
+	"spawn": {
+		"Stitch (sequence) [SkeletalMeshActor_7]": "Game/Content/Prefabs/Characters/Stitch_Art.prefab.json",
+		"Stitch severed head (sequence)": "Game/Content/Prefabs/Characters/Stitch_Head_Art.prefab.json",
+		"Stitch headless body (sequence)": "Game/Content/Prefabs/Characters/Stitch_Headless_Art.prefab.json"
+	},
+	"clips": {
+		"Creature_CinematicRun_TentacleOut": "Game/Content/Characters/Creature/Animations/CreatureElevatorHead.gltf|Run_TentacleOut",
+		"Creature_Cinematic_Head_Anim": "Game/Content/Characters/Creature/Animations/CreatureElevatorHead.gltf|Run_TentacleOut",
+		"Creature_Cinematic_Headless_Anim": "Game/Content/Characters/Creature/Animations/CreatureElevatorHead.gltf|Run_TentacleOut"
+	},
+	"ignoreScaleSlots": [
+		"Stitch (sequence) [SkeletalMeshActor_7]",
+		"Stitch severed head (sequence)",
+		"Stitch headless body (sequence)"
+	]
+}

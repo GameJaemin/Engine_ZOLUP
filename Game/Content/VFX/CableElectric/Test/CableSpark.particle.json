@@ -1,0 +1,57 @@
+{
+	"maxParticles": 64,
+	"shape": "Cone",
+	"coneAngle": 16,
+	"speedMin": 33.75,
+	"speedMax": 90,
+	"lifeMin": 0.36,
+	"lifeMax": 0.675,
+	"sizeMin": 7.2,
+	"sizeMax": 14.4,
+	"sizeEnd": 1,
+	"acceleration": [
+		0,
+		-110,
+		0
+	],
+	"drag": 2.4,
+	"startColor": [
+		1,
+		0.8,
+		0.4
+	],
+	"endColor": [
+		0,
+		0,
+		0
+	],
+	"brightness": 4.8,
+	"brightnessScaleMin": 0.55,
+	"brightnessScaleMax": 1.0,
+	"blendMode": "Additive",
+	"renderMode": "StretchedBillboard",
+	"streakSpeedScaleMin": 0.0525,
+	"streakSpeedScaleMax": 0.099,
+	"streakTaperStart": 0.2,
+	"emitMode": "Burst",
+	"burstCountMin": 8,
+	"burstCountMax": 16,
+	"burstIntervalMin": 0.3,
+	"burstIntervalMax": 2,
+	"burstPointSeparation": 4,
+	"burstWaveCount": 3,
+	"burstWaveIntervalMin": 0.065,
+	"burstWaveIntervalMax": 0.09,
+	"burstStratifySpeedLife": true,
+	"flashColor": [
+		1,
+		0.8,
+		0.5
+	],
+	"flashIntensity": 2.5,
+	"flashRange": 70,
+	"flashDuration": 0.05,
+	"texture": "Game/Content/VFX/Sparks/T_CableSparkShard.png",
+	"strongBurstCount": 16,
+	"strongFlashMultiplier": 1.5
+}

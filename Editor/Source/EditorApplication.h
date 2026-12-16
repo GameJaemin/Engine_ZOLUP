@@ -12,6 +12,7 @@
 #include "Panels/InspectorPanel.h"
 #include "Panels/MaterialEditorPanel.h"
 #include "Panels/ParticleEditorPanel.h"
+#include "Panels/SequencePanel.h"
 #include "Panels/StatsPanel.h"
 #include "Panels/ViewportPanel.h"
 #include "Panels/WidgetDesignerPanel.h"
@@ -185,6 +186,9 @@ private:
 	StatsPanel statsPanel;
 	// "창" 메뉴와 창의 X 버튼이 바꾼다. 저장하지 않아 에디터를 켜면 닫혀 있다.
 	bool isStatsOpen = false;
+	SequencePanel sequencePanel;
+	// "창" 메뉴와 창의 X 버튼이 바꾼다. 저장하지 않아 에디터를 켜면 닫혀 있다.
+	bool isSequenceOpen = false;
 	// 미리보기 칸과 뷰포트는 엔진이 소유하고 이 패널이 빌려 쓴다.
 	WidgetDesignerPanel widgetDesignerPanel;
 	MaterialEditorPanel materialEditorPanel;

@@ -5,6 +5,15 @@
 #include "HideTableComponent.h"
 #include "InteractionHighlight.h"
 #include "InteractionPromptUi.h"
+#include "WidgetLogic/Hud/CinematicHide.h"
+#include "WidgetLogic/Hud/FootTurnView.h"
+#include "WidgetLogic/Hud/RearCamView.h"
+#include "WidgetLogic/Hud/TutorialGuide.h"
+#include "WidgetLogic/Hud/TutorialView.h"
+#include "WidgetLogic/Map/MapPlan.h"
+#include "WidgetLogic/Map/MapView.h"
+#include "WidgetLogic/Menu/MenuScreens.h"
+#include "WidgetLogic/Minigame/MinigameScreens.h"
 #include "PrototypeInputAdapter.h"
 #include "PhysicsProps.h"
 #include "EscapeScenario.h"
@@ -39,6 +48,7 @@ class HearingComponent;
 class StitchBrainComponent;
 class OrbitCameraComponent;
 class PoseAnimatorComponent;
+class SequencePlayerComponent;
 class RearCameraComponent;
 class ProximityLightComponent;
 struct ImDrawList;
@@ -68,7 +78,15 @@ namespace ScenarioPresentation { struct Goal; }
 
 struct LureTuning;
 class LurePathPreview;
+class ObjectSoundRings;
 struct ScenarioStitchActors;
+
+// 겉모습 Art 프리팹의 메시 객체 하나와, 만들 때 그 객체에 덮어써 있던 재질 목록(슬롯 순서, 덮어쓰지 않은 슬롯은 비어 있음).
+struct ArtMaterialRecord
+{
+	ObjectID object;
+	std::vector<std::shared_ptr<const Material>> materials;
+};
 
 struct ContentGameplaySnapshot
 {
@@ -143,8 +161,26 @@ public:
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
+	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다. 새 화면으로 그렸으면 true다.
+	bool UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
 	void UpdateWidgetHud(float elapsed);
+	// 발 차례 버튼(WidgetLogic/Hud)을 HUD 페이드 fade로 맞춘다. shown이 false면 숨긴다. 새 화면이 맡았으면 true이고, false면 옛 버튼을 그린다.
+	bool UpdateFootTurnScreen(float elapsed, float fade, bool shown);
+	// 초반 조작 안내(WidgetLogic/Hud/TutorialView). Start를 부르면 맵 수치 tutorialDelay 뒤에 뜨고 걸음 수에 따라 사라진다.
+	void StartTutorialGuide();
+	void UpdateTutorialScreen(float elapsed, float fade, bool shown);
+	// 후방 CCTV(WidgetLogic/Hud/RearCamView)를 HUD 페이드 fade로 맞춘다. 새 화면이 맡았으면 true이고, false면 옛 화면을 그린다.
+	bool UpdateRearCamScreen(float fade);
+	// HUD 위젯을 새로 붙인 뒤, 원래 그 위에 있던 층(맵 이동 어둡게 칸, 상호작용 안내)을 다시 올린다.
+	void RaiseLayersOverHud();
+	// 연출 중 HUD 숨김(WidgetLogic/Hud/CinematicHide)을 갱신하고 HUD에 곱할 값(0~1)을 돌려준다.
+	// HUD를 고치거나 새로 더하면 기존 숨김 값에 이 값(cinematicHide.Alpha() / Hiding())을 함께 건다.
+	float UpdateCinematicHide(float elapsed);
 	void UpdateWidgetModals(const InputState& input, float elapsed);
+	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
+	bool UpdateMinigameScreens(const InputState& input, float elapsed);
+	// 지도 화면(WidgetLogic/Map, 안내판·팸플릿)을 띄운다. 새 화면으로 그렸으면 true다.
+	bool UpdateMapScreen(const InputState& input);
 	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
 	void UpdateWidgetLevelFade(float elapsed);
 	// 함정(파쇄기) 사망 화면 길이. 룰 튜닝 hazardDeathSeconds.
@@ -192,6 +228,12 @@ private:
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
+	/**
+	 * parent 아래 partName 부품을 character.artPath의 Art 프리팹 인스턴스로 맞추고(없거나 다른 프리팹이면 새로 만듦) 그 루트를 반환한다.
+	 * Art 안에는 모델이 있는 AnimationComponent가 하나 있어야 하며, 모델 객체는 Art 루트 기준 원점, 회전 0, 크기 1이라고 본다(크기 맞추기가 모델 경계를 씀).
+	 * Art가 덮어쓴 재질은 records에 더한다. 실패하면 로그를 남기고 nullptr를 반환한다.
+	 */
+	GameObject* PlaceCharacterArt(GameObject& parent, std::string_view partName, const BabyDollCharacter& character, const std::string& name, std::vector<ArtMaterialRecord>& records);
 	void ApplyPlayerStartCharacter(const ContentItem& start);
 	void PresentPlayerCharacter(float deltaTime, float speed);
 	GameObject* GetPlayerHandAnchor(int hand);
@@ -204,6 +246,13 @@ private:
 	/** Green path arrow for a held wind-up lure (LureMotion prediction). */
 	void PresentLurePath();
 	std::unique_ptr<LurePathPreview> lurePathPreview;
+	// 유리 밟음·오리·라디오 소리 범위 링(노랑).
+	std::unique_ptr<ObjectSoundRings> objectRings;
+	// 유리 위를 걸은 거리(걸음마다 소리)와 마지막 위치, 링에 그릴 마지막 반경.
+	float glassTravel = 0.0f, glassRingRadius = 0.0f;
+	Vector3 glassLastPosition;
+	bool wasOnGlass = false;
+	void StepGlassWalking(float dt);
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
 	mutable InteractionTarget interactionLatch;
@@ -382,6 +431,28 @@ private:
 	// first. Only Brain steps the AI; the others are scenario overrides.
 	enum class StitchControl { Hidden, Script, Knock, AlarmPursuit, BarrierWait, Brain };
 	StitchControl CurrentStitchControl() const;
+	// sequence|<시퀀스 이름>: 컷신이 게임 Stitch를 직접 움직이고, 끝나면 게임이 그 자리에서 이어 간다(Unreal SetBinding).
+	/**
+	 * 시퀀스 이름(파일 이름에서 .sequence.json을 뺀 것)이 같은 재생기를 World에서 찾아 Stitch 슬롯과 플레이어 슬롯을 게임 Stitch와 플레이어로 바꿔 끼우고 Play한다.
+	 * 시퀀스에 없는 슬롯의 객체는 게임이 계속 맡는다. Stitch를 바꿔 끼웠으면 Stitch를 대본이 맡게 한다.
+	 * toEnd면 끝 값까지 적용하고 바로 넘겨받는다(건너뛰기). 재생기가 없거나 두 슬롯이 모두 없으면 경고를 남기고 false다.
+	 */
+	bool StartScenarioSequence(const std::string& name, bool toEnd);
+	bool ScenarioSequencePlaying();
+	/** 컷신이 끝까지 가게 한다(건너뛰기). 재생 중이 아니면 아무것도 하지 않는다. */
+	void SkipScenarioSequence();
+	/** 재시작과 체크포인트 복원: 재생 중인 컷신을 그 자리에서 멈추고(값은 되돌리지 않음) 덮어쓰기와 참조를 지운다. */
+	void StopScenarioSequence();
+	/** 바꿔 끼운 객체의 게임 상태(Stitch 판단 위치, 플레이어 이동 위치)와 방향을 컷신이 루트에 쓴 값으로 맞춘다. 재생이 끝났으면 덮어쓰기를 지우고 재생기 참조를 비운다. */
+	void FollowScenarioSequence();
+	// 대본이 튼 컷신 재생기의 객체. 재생 중일 때만 값이 있다. 저장하지 않는다.
+	std::optional<ObjectID> scenarioSequence;
+	// 대본이 튼 컷신이 그 객체를 움직이는 중이다(위치, 방향, 자세는 컷신이 정한다). 재생이 끝나거나 멈추면 false다.
+	bool sequenceDrivesMonster = false;
+	bool sequenceDrivesPlayer = false;
+	// 대본이 튼 컷신이 밝기를 정하는 맵 조명(ProximityLightComponent가 있는 연결 객체)이다. 재생 중에는 게임 근접 반응을 멈추고,
+	// 끝날 때 밝기가 0인 것은 lightoff 플래그로 넘겨받는다. 재생이 끝나거나 멈추면 비운다.
+	std::vector<ObjectID> sequenceLights;
 	// Stand-off in front of a barrier Stitch cannot pass while the player is
 	// beyond it: a never-opened keycard door, or a no-entry room (toilet).
 	void StepBarrierWait(float deltaTime);
@@ -442,6 +513,12 @@ private:
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();
+	void UpdateB1Lighting();
+	void PresentB1Tour();
+	int b1LightPhase = -1;
+	float b1TourDuration = 0;
+	Vector3 b1TourStart{};
+	float b1TourYaw = 0, b1TourPitch = 0;
 	/** 발전기 가동·벨트·경보 반복음을 장치 역할로 찾아 켜고 끈다(층 공통). */
 	void PresentScenarioDeviceSounds(bool live);
 	/** 작동 조건에 카드(card1·card2)가 든 재사용 제어판은 카드를 리더기에 먼저 대야 열린다.
@@ -457,6 +534,18 @@ private:
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
+	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
+	// 미니게임 화면이 이번 프레임에 쓰는 마우스(UpdateMinigameScreens가 진짜 입력에서만 갱신).
+	std::optional<Vector2> minigameMouse;
+	bool minigameMouseDown = false;
+	BabyDoll::WidgetLogic::MapPlan mapPlan;
+	BabyDoll::WidgetLogic::MapView mapView;
+	BabyDoll::WidgetLogic::MenuScreens menuScreens;
+	BabyDoll::WidgetLogic::FootTurnView footTurnScreen;
+	BabyDoll::WidgetLogic::TutorialView tutorialScreen;
+	BabyDoll::WidgetLogic::RearCamView rearCamScreen;
+	BabyDoll::WidgetLogic::TutorialGuide tutorialGuide;
+	BabyDoll::WidgetLogic::CinematicHide cinematicHide;
 	// 대상 외곽선 요청이다. Apply가 World의 메시 컴포넌트 외곽선 값에 넣는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
 	InteractionHighlight interactionHighlight;
 	static constexpr const char* InteractionPromptHighlightOwner = "interaction";
@@ -599,7 +688,8 @@ private:
 	float footRadius = 0.0f;
 	float soundRadius = 0.0f;
 	float monsterScale = 1.0f;
-	float monsterFloorOffset = 0.0f;
+	// Stitch 겉모습의 실제 키(cm). Art 안 모델 원본 높이에 Art 루트까지의 크기를 곱한 값이며 BuildMonster가 정한다. 잡힘 카메라 구도에 쓴다.
+	float monsterHeight = 296.0f;
 	float visualYawOffset = 0.0f;
 	float toastTime = 0.0f;
 	std::string toast;
@@ -609,6 +699,14 @@ private:
 	bool captured = false;
 	bool justCaptured = false;
 	bool freeMove = false;
+	// 개발자 도구: 위젯 파일 미니게임 화면 대신 옛 코드 화면을 그린다. 새 화면 시험이 끝나면 옛 화면과 함께 지운다.
+	bool legacyMinigameUi = false;
+	// 개발자 도구: 위젯 파일 메뉴 화면(시작·Esc·클리어·설정·키 매핑·조작 가이드) 대신 옛 코드 화면을 그린다.
+	bool legacyMenuUi = false;
+	// 개발자 도구: 위젯 파일 HUD 화면(지금은 발 차례 버튼) 대신 옛 코드 화면을 그린다.
+	bool legacyHudUi = false;
+	// 개발자 도구: 위젯 파일 지도 화면(안내판·팸플릿) 대신 옛 코드 화면을 그린다.
+	bool legacyMapUi = false;
 	float footClipRate = 1.0f;
 	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
 	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;
@@ -646,6 +744,8 @@ private:
 	// ...Shown은 지금 모델에 적용된 상태다. 모델을 새로 만들면 비워서 다음 프레임에 다시 적용한다.
 	bool playerFurEnabled = true, stitchFurEnabled = true;
 	std::optional<bool> playerFurShown, stitchFurShown;
+	// Player와 Stitch Art 프리팹의 메시 객체마다 만들 때 덮어써 있던 재질(털). 털을 끄면 모델 원래 재질로, 켜면 이 재질로 되돌린다. Initialize마다 비운다.
+	std::vector<ArtMaterialRecord> playerArtMaterials, stitchArtMaterials;
 	void ApplyFurSettings();
 	bool resetRequested = false;
 	bool previewCaughtRequested = false;

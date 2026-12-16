@@ -68,10 +68,6 @@ public:
 			return false;
 		}
 		world = &targetWorld;
-		if (const CameraComponent* previous = world->GetActiveCamera())
-		{
-			previousCameraID = previous->GetGameObject()->GetObjectID();
-		}
 		GameObject* root = world->CreateGameObject("ThirdPersonCharacter", {});
 		if (root == nullptr) { return FailAttach(); }
 		rootID = root->GetObjectID();
@@ -108,7 +104,7 @@ public:
 		CameraComponent* camera = newCamera.get();
 		if (!camera->SetVerticalFovDegrees(config.cameraFov) || !camera->SetClipDistances(5.0f, 10000.0f)) { return FailAttach(); }
 		cameraObject->AddComponent(std::move(newCamera));
-		if (!world->SetActiveCamera(camera)) { return FailAttach(); }
+		if (!world->PushCamera(this, camera)) { return FailAttach(); }
 		motor = ThirdPersonMotor(config);
 		spawnYaw = initialYaw;
 		Reset();
@@ -120,12 +116,8 @@ public:
 	void Detach() noexcept
 	{
 		if (world == nullptr) { return; }
-		GameObject* camera = world->FindGameObject(cameraID);
-		if (camera != nullptr && world->GetActiveCamera() == camera->GetComponent<CameraComponent>())
-		{
-			GameObject* previous = world->FindGameObject(previousCameraID);
-			world->SetActiveCamera(previous != nullptr ? previous->GetComponent<CameraComponent>() : nullptr);
-		}
+		// 요청만 빼면 그 밑의 요청이나 기본 카메라로 돌아간다. 그사이 다른 기능이 넣은 요청은 그대로다.
+		world->RemoveCameras(this);
 		for (const ObjectID& id : { rootID, visualID, cameraID })
 		{
 			if (GameObject* object = world->FindGameObject(id))
@@ -134,7 +126,7 @@ public:
 			}
 		}
 		world = nullptr;
-		rootID = visualID = cameraID = previousCameraID = {};
+		rootID = visualID = cameraID = {};
 	}
 
 	/** GameApplication이 World::Tick 뒤에 한 번 호출하며 입력은 그 프레임만 빌린다. */
@@ -193,7 +185,7 @@ public:
 	void Abandon() noexcept
 	{
 		world = nullptr;
-		rootID = visualID = cameraID = previousCameraID = {};
+		rootID = visualID = cameraID = {};
 	}
 
 private:
@@ -259,7 +251,6 @@ private:
 	ObjectID rootID;
 	ObjectID visualID;
 	ObjectID cameraID;
-	ObjectID previousCameraID;
 	ThirdPersonConfig config;
 	ThirdPersonScene scene;
 	ThirdPersonMotor motor;

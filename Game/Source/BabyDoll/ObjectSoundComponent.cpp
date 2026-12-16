@@ -45,11 +45,12 @@ bool ObjectSoundComponent::Load()
 	return true;
 }
 
-void ObjectSoundComponent::Trigger(const std::string& instance, const std::string& kind, const std::string& event,
+float ObjectSoundComponent::Trigger(const std::string& instance, const std::string& kind, const std::string& event,
 	const Vector3& position, float impactSpeed, const ContentSoundSettings* settings)
 {
+	float heard = 0.0f;
 	const std::string key = instance + "/" + event;
-	for (const Cooldown& cooldown : cooldowns) { if (cooldown.key == key && cooldown.remaining > 0.0f) { return; } }
+	for (const Cooldown& cooldown : cooldowns) { if (cooldown.key == key && cooldown.remaining > 0.0f) { return heard; } }
 	// The object's own authored rows win over the shared JSON rule for this event.
 	const std::vector<ObjectSoundRule>* authored = nullptr;
 	if (const auto found = instanceRules.find(instance); found != instanceRules.end())
@@ -65,7 +66,7 @@ void ObjectSoundComponent::Trigger(const std::string& instance, const std::strin
 			effective.radius = *settings->hearingRadius;
 			effective.ignoreRadius = false;
 		}
-		if (!effective.ignore) { active.push_back({std::move(effective), position, (std::max)(rule.duration, 0.00001f)}); }
+		if (!effective.ignore) { heard = (std::max)(heard, effective.radius); active.push_back({std::move(effective), position, (std::max)(rule.duration, 0.00001f)}); }
 		const float volume = (settings ? settings->volume : 1.0f) * rule.volume;
 		if (!rule.sfxID.empty() && volume > 0.0f)
 		{
@@ -73,6 +74,7 @@ void ObjectSoundComponent::Trigger(const std::string& instance, const std::strin
 		}
 		cooldowns.push_back({ key, rule.cooldown });
 	}
+	return heard;
 }
 
 std::vector<ObjectAudioEvent> ObjectSoundComponent::DrainAudioEvents()

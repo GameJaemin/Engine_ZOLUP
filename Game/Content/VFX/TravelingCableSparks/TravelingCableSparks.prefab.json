@@ -14,35 +14,35 @@
 			"id": "abc0da9a-bd27-4ccf-83ee-ae4d71dd4091",
 			"name": "Surface Point 1",
 			"components": [
-				{ "type": "TransformComponent", "fields": { "position": [0, 17, -61], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
+				{ "type": "TransformComponent", "fields": { "position": [0.0, 16.5683, -12.2], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
 			]
 		},
 		{
 			"id": "a787a593-655b-4cba-bdfd-18a4077d3bb7",
 			"name": "Surface Point 2",
 			"components": [
-				{ "type": "TransformComponent", "fields": { "position": [54.5, 17, -52.83], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
+				{ "type": "TransformComponent", "fields": { "position": [21.8, 17.3047, -10.566], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
 			]
 		},
 		{
 			"id": "3b36ba0f-e0a0-4b68-a668-b3028add82bf",
 			"name": "Surface Point 3",
 			"components": [
-				{ "type": "TransformComponent", "fields": { "position": [94.4, 17, -30.5], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
+				{ "type": "TransformComponent", "fields": { "position": [37.76, 18.5692, -6.1], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
 			]
 		},
 		{
 			"id": "febdbfe2-7531-4842-bc40-f1015bb1fda6",
 			"name": "Surface Point 4",
 			"components": [
-				{ "type": "TransformComponent", "fields": { "position": [109, 17, 0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
+				{ "type": "TransformComponent", "fields": { "position": [43.6, 20.1813, 0.0], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
 			]
 		},
 		{
 			"id": "1580ebc2-9295-484e-82f4-b984862f236a",
 			"name": "Surface Point 5",
 			"components": [
-				{ "type": "TransformComponent", "fields": { "position": [94.4, 17, 30.5], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
+				{ "type": "TransformComponent", "fields": { "position": [37.76, 18.4099, 6.1], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } }
 			]
 		},
 		{
@@ -50,7 +50,7 @@
 			"name": "Spark Cluster",
 			"children": ["74b1b97a-d7d4-4780-8eaf-0271d6b204de"],
 			"components": [
-				{ "type": "TransformComponent", "fields": { "position": [0, 17, -61], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } },
+				{ "type": "TransformComponent", "fields": { "position": [0.0, 16.5683, -12.2], "rotationQuaternion": [0, 0, 0, 1], "scale": [1, 1, 1] } },
 				{
 					"type": "SplineAnimateComponent",
 					"fields": {

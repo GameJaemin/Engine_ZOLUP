@@ -171,6 +171,8 @@ struct GLTFMaterial
 	std::optional<GLTFTextureInfo> emissiveTexture;
 	// 선택. 선형 RGB 발광 계수다. 없으면 (0, 0, 0)이다.
 	std::array<double, 3> emissiveFactor{};
+	// 선택. KHR_materials_emissive_strength의 발광 배율이다. 없으면 1이다.
+	double emissiveStrength = 1.0;
 };
 
 struct GLTFMeshPrimitive;

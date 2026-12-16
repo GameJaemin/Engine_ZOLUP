@@ -22,7 +22,8 @@
 						"postProcessParameters": []
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "d10a6cd1-8348-5cbf-90fe-99eadd2854b9",
 			"name": "Backdrop",
 			"components": [{
@@ -42,7 +43,8 @@
 						"castShadow": true
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "0ca40e1d-a5ef-5ebb-82ee-b4b27083d5de",
 			"name": "Preview Lighting",
 			"components": [{
@@ -70,27 +72,30 @@
 						"castShadow": true
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "749cb727-55a8-5489-86b1-09dcdcbc59f4",
 			"name": "Preview Pipe",
+			"children": ["4aed34ff-b3a2-50fc-9285-12b26aceb93f"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-155.0, 0.0, 35.0],
+						"position": [-82.5, 0.0, 35.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+						"scale": [0.45, 0.45, 0.45]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/VFX/CableElectric/Test/CablePreviewPipe.gltf|Preview Pipe"
+							"path": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf|tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part0"
 						},
 						"materials": [],
 						"castShadow": true
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "1635d2db-f552-59d0-976a-c59468df73b6",
 			"name": "Product CableElectric",
 			"prefab": "Game/Content/VFX/CableElectric/CableElectric.prefab.json",
@@ -99,27 +104,30 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		}, {
+		},
+		{
 			"id": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10401",
 			"name": "Traveling Sparks Preview Pipe",
+			"children": ["404a4308-5f07-5125-897f-d38bdf9ea90a"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [155.0, 0.0, 35.0],
+						"position": [227.5, 0.0, 35.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+						"scale": [0.45, 0.45, 0.45]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/VFX/CableElectric/Test/CablePreviewPipe.gltf|Preview Pipe"
+							"path": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf|tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part0"
 						},
 						"materials": [],
 						"castShadow": true
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10402",
 			"name": "Traveling Cable Sparks",
 			"prefab": "Game/Content/VFX/TravelingCableSparks/TravelingCableSparks.prefab.json",
@@ -128,27 +136,30 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
-		}, {
+		},
+		{
 			"id": "15d53e0d-08f9-4d11-a082-588465b45c18",
 			"name": "Combined Sparks Preview Pipe",
+			"children": ["a04f8f9b-102e-5607-8894-6c88abbc31c8"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 135.0, 35.0],
+						"position": [72.5, 135.0, 35.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
+						"scale": [0.45, 0.45, 0.45]
 					}
 				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
-							"path": "Game/Content/VFX/CableElectric/Test/CablePreviewPipe.gltf|Preview Pipe"
+							"path": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf|tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part0"
 						},
 						"materials": [],
 						"castShadow": false
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "7f622016-5c35-4ea6-b6c9-949f6998df04",
 			"name": "Cable Electric with Traveling Sparks",
 			"prefab": "Game/Content/VFX/CableElectric/CableElectricWithTravelingSparks.prefab.json",
@@ -156,41 +167,9 @@
 				"position": [0.0, 135.0, 35.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "f0ef35d9-aba4-404d-8bf2-5c925a955485",
-					"targetName": "Arc",
-					"component": "ParticleSystemComponent",
-					"field": "effect",
-					"value": {
-						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableArc.particle.json"
-					}
-				}, {
-					"target": "20272222-763e-5d00-b46f-781d6661c08d",
-					"targetName": "Tail Arc",
-					"component": "ParticleSystemComponent",
-					"field": "effect",
-					"value": {
-						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableTailArc.particle.json"
-					}
-				}, {
-					"target": "09f74c05-386a-5071-8921-9d41181f2780",
-					"targetName": "Long Tail Arc",
-					"component": "ParticleSystemComponent",
-					"field": "effect",
-					"value": {
-						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableLongTailArc.particle.json"
-					}
-				}, {
-					"target": "0e6fc5f1-ee1d-4d36-8bdf-e79fea0a10ec",
-					"targetName": "Scattered Sparks",
-					"component": "ParticleSystemComponent",
-					"field": "effect",
-					"value": {
-						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/ScatteredSparks.particle.json"
-					}
-				}]
-		}, {
+			}
+		},
+		{
 			"id": "b2e9a07a-6040-4b12-a819-86ca5efec988",
 			"name": "Bulb Spark Bounce Floor",
 			"children": ["1d0c4cfb-370a-4f73-a038-7a4423da9e67"],
@@ -202,7 +181,8 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "1d0c4cfb-370a-4f73-a038-7a4423da9e67",
 			"name": "Bulb Spark Floor Mesh",
 			"components": [{
@@ -224,93 +204,34 @@
 						"castShadow": false
 					}
 				}]
-		}, {
+		},
+		{
 			"id": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10407",
 			"name": "Cable Spark",
-			"prefab": "Game/Content/VFX/Sparks/CableSpark.prefab.json",
-			"children": ["c9d246ec-c989-4259-a859-b0f867f98da3", "5b46d091-27f5-4534-82e4-734b7302acfa"],
+			"prefab": "Game/Content/VFX/Sparks/BulbSparkLoop.prefab.json",
 			"transform": {
 				"position": [0.0, 25.0, -135.0],
 				"rotation": [1.0, 0.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
-			"overrides": [{
+			"overrides": [
+				{
 					"target": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
-					"targetName": "Cable Spark",
-					"component": "ParticleSystemComponent",
-					"field": "effect",
-					"value": {
-						"path": "Game/Content/VFX/CableElectric/Test/BulbSparkLoop.particle.json"
-					}
-				}, {
-					"target": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
-					"targetName": "Cable Spark",
-					"component": "ParticleSystemComponent",
-					"field": "burstPoints",
-					"value": []
-				}, {
-					"target": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
-					"targetName": "Cable Spark",
+					"targetName": "Bulb Sparks",
 					"component": "ParticleSystemComponent",
 					"field": "floorBouncePlane",
 					"value": "b2e9a07a-6040-4b12-a819-86ca5efec988"
-				}, {
-					"target": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
-					"targetName": "Cable Spark",
+				},
+				{
+					"target": "c9d246ec-c989-4259-a859-b0f867f98da3",
+					"targetName": "Bulb Spark Scattered Sparks",
 					"component": "ParticleSystemComponent",
-					"field": "floorBounceRestitution",
-					"value": 0.3
-				}, {
-					"target": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
-					"targetName": "Cable Spark",
-					"component": "ParticleSystemComponent",
-					"field": "floorBounceFriction",
-					"value": 5.0
-				}]
-		}, {
-			"id": "c9d246ec-c989-4259-a859-b0f867f98da3",
-			"name": "Bulb Spark Scattered Sparks",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/Sparks/BulbSparkScattered.particle.json"
-						},
-						"burstSource": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10407",
-						"floorBouncePlane": "b2e9a07a-6040-4b12-a819-86ca5efec988",
-						"floorBounceRestitution": 0.3,
-						"floorBounceFriction": 5.0
-					}
-				}]
-		}, {
-			"id": "5b46d091-27f5-4534-82e4-734b7302acfa",
-			"name": "Bulb Spark Embers",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": true,
-						"effect": {
-							"path": "Game/Content/VFX/Sparks/BulbSparkEmber.particle.json"
-						},
-						"burstSource": "c7bcf4f2-dacd-4bdc-985c-85fdb3c10407"
-					}
-				}]
-		}, {
+					"field": "floorBouncePlane",
+					"value": "b2e9a07a-6040-4b12-a819-86ca5efec988"
+				}
+			]
+		},
+		{
 			"id": "938f9ea1-1348-4ae2-8146-b10a02dbd28a",
 			"name": "Spark Set",
 			"active": false,
@@ -320,5 +241,116 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
+		},
+		{
+			"id": "4aed34ff-b3a2-50fc-9285-12b26aceb93f",
+			"name": "Preview Pipe Fittings",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf|tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part1"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}
+			]
+		},
+		{
+			"id": "404a4308-5f07-5125-897f-d38bdf9ea90a",
+			"name": "Traveling Sparks Preview Pipe Fittings",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf|tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part1"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}
+			]
+		},
+		{
+			"id": "a04f8f9b-102e-5607-8894-6c88abbc31c8",
+			"name": "Combined Sparks Preview Pipe Fittings",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/B1F/Props/B1F_Pipes/B1F_Pipes.gltf|tripo_310db670_88ce_437d_96f2_b0345adc80b2.005_Part1"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}
+			]
 		}]
 }

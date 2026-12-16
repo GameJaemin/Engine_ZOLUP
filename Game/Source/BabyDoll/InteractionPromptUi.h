@@ -18,6 +18,11 @@ class World;
 /** 이번 프레임에 보여 줄 상호작용 안내다. 키는 PrototypeInputAdapter의 실제
  * 바인딩을 넣는다. */
 struct InteractionPromptState {
+  // 상호작용 키를 누르는 사람. 혼자 하기는 Solo, 한 PC 협동은 P1(T, P1 키)이다.
+  // 아트 Interaction_PlayerColors_20261215의 P1·P2 배지(Prompt_PlayerBadge)에 쓸 값이며
+  // 아직 화면에는 그리지 않는다. P2는 지금 규칙에서 쓰이지 않는다.
+  enum class Actor { Solo, P1, P2 };
+  Actor actor = Actor::Solo;
   bool interact = false;
   bool useItem = false;
   Key interactKey = Key::Unknown;
@@ -50,6 +55,16 @@ struct InteractionPromptState {
   bool holding = false;
   float holdTime = 0.0f;
   std::string interactSubAction;
+  // 게임 진행 중이라 안내를 띄울 수 있는 프레임이면 true다. 누른 모양(Press)은 이때만 그린다.
+  bool gameplay = false;
+  // 개발자 도구 '옛 HUD 화면': Kenney 키 그림과 옛 글자색으로 그리고 누른 모양은 없다.
+  bool legacyLook = false;
+  // 지금 게임 시각(초, 일시정지 동안 멈춘다). 누른 모양의 시간을 잰다.
+  float time = 0.0f;
+  // 누른 모양을 붙잡아 보이는 초(맵 수치 interactPressSeconds). 그 시간 동안 pressGrow만큼
+  // 커졌다 돌아온다(interactPressGrow, UI 기획서 v2 15장 "누르면 0.1초 커졌다 돌아오고 바로 실행").
+  float pressSeconds = 0.1f;
+  float pressGrow = 0.18f;
 };
 
 /**
@@ -69,6 +84,12 @@ public:
   /** world의 위젯 층에 안내를 맞춘다. 보일 줄이 없으면 층에서 뺀다. world가
    * nullptr이면 아무것도 하지 않는다. */
   void Update(World *world, const InteractionPromptState &state);
+
+  /** 상호작용 키로 한 행동이 실제로 실행된 순간 부른다(잠김·대기로 무시된 누름은 부르지 않는다).
+   * 바로 전 Update에서 그린 안내 한 줄을 pressSeconds 동안 눌린 키캡으로 붙잡아 그린다.
+   * 행동이 안내를 곧바로 바꾸거나(문 열기 → 문 닫기, 들기 → 내려놓기) 지워도(통로) 누른 안내가
+   * 제자리에 보인다. 잠김·숨기 안내, 옛 모양에는 없다. */
+  void Press(float now);
   // 안내를 놓는 화면 캔버스 크기(HudRoot::CanvasSize). interactAnchor 투영에 쓴다.
   Vector2 CanvasSize() const;
 

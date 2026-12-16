@@ -1,0 +1,42 @@
+{
+	"rootObject": "2d182eb4-cadf-4560-9b01-b837619cd8c2",
+	"objects": [{
+			"id": "2d182eb4-cadf-4560-9b01-b837619cd8c2",
+			"name": "Stitch_Headless_Art",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}],
+			"children": ["75e34059-1192-478a-9a24-58d8098d47c9"]
+		}, {
+			"id": "75e34059-1192-478a-9a24-58d8098d47c9",
+			"name": "Creature_Headless",
+			"prefab": "Game/Content/Characters/Creature/Creature_Headless.gltf",
+			"transform": {
+				"position": [0.0, -0.2625, -46.1261],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.001749, 1.001749, 1.001749]
+			},
+			"overrides": [{
+					"target": "a494715c-d4ee-8337-b3e8-555ff83f3df2",
+					"targetName": "Creature.001_L",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/Characters/Creature/Stitch_Body_Fur.material.json"
+						}]
+				}, {
+					"target": "dd039278-b039-ad69-5064-173ccc451fbb",
+					"targetName": "Creature.002_L",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/Characters/Creature/Stitch_Belly_Fur.material.json"
+						}]
+				}]
+		}]
+}

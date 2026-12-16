@@ -1,0 +1,34 @@
+{
+	"rootObject": "96eaa8db-eedb-427b-b12d-78c09d327a6b",
+	"objects": [{
+			"id": "96eaa8db-eedb-427b-b12d-78c09d327a6b",
+			"name": "Stitch_Head_Art",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}],
+			"children": ["0374acaf-4832-439f-ac9e-9054a1b12249"]
+		}, {
+			"id": "0374acaf-4832-439f-ac9e-9054a1b12249",
+			"name": "Creature_Head",
+			"prefab": "Game/Content/Characters/Creature/Creature_Head.gltf",
+			"transform": {
+				"position": [0.0, -0.2625, -46.1261],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.001749, 1.001749, 1.001749]
+			},
+			"overrides": [{
+					"target": "ba6dc6d4-2029-8f76-365a-51eab5f59f80",
+					"targetName": "Creature.001_L",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/Characters/Creature/Stitch_Body_Fur.material.json"
+						}]
+				}]
+		}]
+}

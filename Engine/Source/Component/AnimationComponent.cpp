@@ -4,10 +4,14 @@
 #include "AssetManager.h"
 #include "Component/TransformComponent.h"
 #include "GLTF/GLTFSceneNode.h"
+#include "Core/Log.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <format>
+#include <string_view>
+#include <unordered_map>
 #include <utility>
 
 AnimationComponent::AnimationComponent()
@@ -34,6 +38,7 @@ void AnimationComponent::SetModel(std::shared_ptr<const Model> newModel)
 	// 옛 모델의 노드 번호와 클립은 새 모델에서 뜻이 없으므로 비운다. 연결은 SetNodeTransforms로 다시 정한다.
 	nodeTransforms.assign(restPose.size(), nullptr);
 	clip = nullptr;
+	clipNodes.clear();
 	currentTime = 0.0f;
 }
 
@@ -72,15 +77,14 @@ void AnimationComponent::ApplyPoseToNodes()
 
 bool AnimationComponent::Play(std::shared_ptr<const AnimationClip> newClip, bool newLooping)
 {
-	// 트랙의 노드 번호는 그 클립을 가진 모델의 번호라, 같은 모델의 클립만 받는다.
-	if (newClip != nullptr)
-	{
-		const bool isModelClip = IsAssetUsable(model) && std::ranges::find(model->animations, newClip) != model->animations.end();
-		if (!isModelClip) { return false; }
-	}
+	// 쓸 수 없는 클립이면 아무것도 바꾸지 않는다.
+	std::vector<std::size_t> newClipNodes;
+	if (newClip != nullptr && !FindClipNodes(*newClip, newClipNodes)) { return false; }
 
 	clip = std::move(newClip);
+	clipNodes = std::move(newClipNodes);
 	looping = newLooping;
+	isTimeExternal = false;
 	currentTime = 0.0f;
 
 	// 새 클립은 원래 자세에서 시작한다. 멈춤(nullptr)은 지금 자세를 유지한다.
@@ -93,9 +97,64 @@ bool AnimationComponent::Play(std::shared_ptr<const AnimationClip> newClip, bool
 	return true;
 }
 
+bool AnimationComponent::SampleClip(std::shared_ptr<const AnimationClip> newClip, float clipTime)
+{
+	if (newClip == nullptr) { return false; }
+
+	// 다른 클립으로 바뀌면 Play처럼 원래 자세에서 시작해, 앞 클립만 움직이던 노드가 남지 않게 한다.
+	// 노드 번호는 클립이 바뀔 때만 찾는다. 쓸 수 없는 클립이면 아무것도 바꾸지 않는다.
+	if (newClip != clip)
+	{
+		std::vector<std::size_t> newClipNodes;
+		if (!FindClipNodes(*newClip, newClipNodes)) { return false; }
+		clip = std::move(newClip);
+		clipNodes = std::move(newClipNodes);
+		pose = restPose;
+		ApplyPoseToNodes();
+	}
+	isTimeExternal = true;
+	currentTime = std::clamp(clipTime, 0.0f, clip->duration);
+	ApplyClipPose();
+	return true;
+}
+
+bool AnimationComponent::FindClipNodes(const AnimationClip& newClip, std::vector<std::size_t>& outNodes) const
+{
+	if (!IsAssetUsable(model)) { return false; }
+	outNodes.clear();
+	outNodes.reserve(newClip.tracks.size());
+
+	// 어느 파일의 클립이든 트랙의 노드 이름으로 이 모델의 번호를 찾는다(Unreal의 Skeleton과 메시 대응표처럼 이름으로 한 번 연결).
+	// 이름이 이 모델에 둘 이상이면 어느 노드인지 알 수 없어 NoNode로 둔다.
+	std::unordered_map<std::string_view, std::size_t> nodesByName;
+	nodesByName.reserve(model->sceneNodes.size());
+	for (std::size_t node = 0; node < model->sceneNodes.size(); ++node)
+	{
+		const auto [entry, inserted] = nodesByName.try_emplace(model->sceneNodes[node].name, node);
+		if (!inserted) { entry->second = NoNode; }
+	}
+
+	// 맞는 노드가 없는 트랙은 NoNode로 두어 재생 때 건너뛰고, 문제가 묻히지 않게 개수를 경고로 남긴다.
+	std::size_t skippedTracks = 0;
+	for (const AnimationNodeTrack& track : newClip.tracks)
+	{
+		const auto found = nodesByName.find(track.nodeName);
+		const std::size_t node = found != nodesByName.end() ? found->second : NoNode;
+		if (node == NoNode) { ++skippedTracks; }
+		outNodes.push_back(node);
+	}
+	if (skippedTracks == newClip.tracks.size() && !newClip.tracks.empty()) { return false; }
+	if (skippedTracks > 0)
+	{
+		Log::Write(LogLevel::Warning, "Animation", std::format("Clip {}: {} of {} tracks have no matching node in model {} and are skipped", newClip.GetName(), skippedTracks, newClip.tracks.size(), model->GetName()));
+	}
+	return true;
+}
+
 void AnimationComponent::Tick(float deltaTime)
 {
-	if (clip == nullptr)
+	// 시각을 바깥에서 정하는 동안은 SampleClip이 이미 자세를 넣었다.
+	if (clip == nullptr || isTimeExternal)
 	{
 		return;
 	}
@@ -110,24 +169,29 @@ void AnimationComponent::Tick(float deltaTime)
 	{
 		currentTime = std::min(currentTime, clip->duration);
 	}
+	ApplyClipPose();
+}
 
-	// 1) 클립 값을 포즈에 채운다. Play가 같은 모델의 클립만 받으므로 보통은 범위 안이며, 범위 밖 트랙은 방어로 건너뛴다.
-	for (const AnimationNodeTrack& track : clip->tracks)
+void AnimationComponent::ApplyClipPose()
+{
+	// 1) 클립 값을 포즈에 채운다. 노드 번호는 clipNodes에서 읽으며, 맞는 노드가 없는 트랙(NoNode)은 범위 검사에서 건너뛴다.
+	for (std::size_t index = 0; index < clip->tracks.size() && index < clipNodes.size(); ++index)
 	{
-		if (track.node >= pose.size())
+		const std::size_t node = clipNodes[index];
+		if (node >= pose.size())
 		{
 			continue;
 		}
-		pose[track.node] = track.Sample(currentTime);
+		pose[node] = clip->tracks[index].curve.Sample(currentTime);
 	}
 
 	// 2) 트랙이 있는 노드만 노드 객체에 반영한다. 게임 코드가 다른 노드에 넣은 값은 덮어쓰지 않는다.
-	for (const AnimationNodeTrack& track : clip->tracks)
+	for (const std::size_t node : clipNodes)
 	{
-		if (track.node >= pose.size() || track.node >= nodeTransforms.size())
+		if (node >= pose.size() || node >= nodeTransforms.size())
 		{
 			continue;
 		}
-		if (TransformComponent* nodeTransform = nodeTransforms[track.node].Get()) { nodeTransform->SetTransform(pose[track.node]); }
+		if (TransformComponent* nodeTransform = nodeTransforms[node].Get()) { nodeTransform->SetTransform(pose[node]); }
 	}
 }

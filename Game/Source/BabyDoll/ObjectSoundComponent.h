@@ -41,7 +41,8 @@ public:
 	// Rows authored on placed objects, keyed by Trigger's instance (item id).
 	// A row replaces the JSON rule of the same event for that object only.
 	std::unordered_map<std::string, std::vector<ObjectSoundRule>> instanceRules;
-	void Trigger(const std::string& instance, const std::string& kind, const std::string& event, const Vector3& position,
+	/** Returns the radius Stitch hears it from (cm), 0 when nothing he can hear fired (cooldown, Ignore, no rule). */
+	float Trigger(const std::string& instance, const std::string& kind, const std::string& event, const Vector3& position,
 		float impactSpeed = 0.0f, const ContentSoundSettings* settings = nullptr);
 	void Step(float deltaTime, HearingComponent& hearing, const PrototypeConfig& config = {});
 	/** 재생 사건은 Trigger당 한 번만 전달한다. Duration은 AI 자극 수명이다. */

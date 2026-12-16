@@ -59,10 +59,21 @@ namespace
 	// 점광 그림자의 시작 칸이다. 셰이더가 시작 칸 + 면 번호로 읽으므로 6칸이 번호상 이어져야 한다(0~35).
 	constexpr std::array<std::uint16_t, 6> PointShadowFirstTiles = { 0, 6, 12, 18, 24, 30 };
 	constexpr std::size_t PointShadowFaceCount = 6;
-	// 스팟광 그림자가 쓰는 칸이다. 4칸씩 끊겨 점광의 연속 6칸으로 쓸 수 없는 칸이다.
-	constexpr std::array<std::uint16_t, 12> SpotShadowTiles = { 40, 41, 42, 43, 48, 49, 50, 51, 56, 57, 58, 59 };
+	// 스팟광 그림자가 쓰는 칸이다. 점광 칸(0~35) 바로 뒤에 붙여 털 몸통 전용 점광이 쓸 연속 6칸(48~53)을 남긴다.
+	constexpr std::array<std::uint16_t, 12> SpotShadowTiles = { 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47 };
 	// 한 프레임에 그릴 수 있는 로컬 그림자 칸 수다. 점광은 면마다 한 칸을 쓴다.
 	constexpr std::size_t LocalShadowViewMax = PointShadowFirstTiles.size() * PointShadowFaceCount + SpotShadowTiles.size();
+	// 털 몸통 전용 칸이다. 털 캐릭터를 비추는 로컬 조명을 같은 시야로 털 없이 한 번 더 그린다. 점광은 1개(48~53), 스팟광은 6개까지다.
+	constexpr std::uint16_t FurLocalPointShadowFirstTile = 48;
+	constexpr std::array<std::uint16_t, 6> FurLocalSpotShadowTiles = { 56, 57, 58, 59, 60, 61 };
+	constexpr std::size_t FurLocalShadowViewMax = PointShadowFaceCount + FurLocalSpotShadowTiles.size();
+	// 털 몸통 칸을 고를 때 털 컴포넌트 경계 상자에 털 길이와 함께 더하는 여유(cm)다. 스킨 애니메이션이 바인드 자세 상자 밖으로 나가는 만큼이다.
+	constexpr float FurReceiverMarginCm = 50.0f;
+	// 지난 프레임에 털 몸통 칸을 받은 조명의 점수에 곱하는 값이다. 새 조명은 이 배율보다 밝아야 자리를 가져가므로 1등이 매 프레임 바뀌어 얼룩이 깜빡이지 않는다.
+	// 게임의 근접 조명이 켜진 동안 세기를 0.8~1.3배로 흔들어 같은 조명 두 개의 점수 차가 약 1.6배까지 나므로 그보다 크게 둔다.
+	constexpr float FurLocalShadowKeepRatio = 2.0f;
+	// 짝이 되는 칸이 없음을 나타내는 칸 번호다. 0은 점광 칸이라 쓸 수 없다.
+	constexpr std::uint16_t NoShadowTile = std::numeric_limits<std::uint16_t>::max();
 	// 해 그림자 캐스케이드 수다. 렌더러가 받는 최대 수와 같다.
 	constexpr std::uint8_t DirectionalCascadeCount = RENDER_BUILTIN_CSM_MAX;
 }
@@ -76,15 +87,34 @@ struct FrameShadowPasses
 		std::uint16_t tile = 0;
 		// 조명 시점의 시야다. 그림자를 드리울 물체를 고를 때 쓴다. 점광은 면마다 하나씩 기록한다.
 		Frustum frustum;
+		// 같은 조명과 시야로 털을 빼고 한 번 더 그리는 털 몸통 칸이다. 없으면 NoShadowTile이다.
+		std::uint16_t furBodyTile = NoShadowTile;
+	};
+
+	// PrepareLocalShadows가 기본 프리셋에 칸을 준 조명이다. 털 몸통 칸은 이 요청을 복사해 프리셋 칸과 칸 번호만 바꾼다.
+	struct ShadowLight
+	{
+		// 기반 타입(RenderTransferBox)의 생성자가 protected라 빈 중괄호로 초기화할 수 없어 기본 생성자로 만든다.
+		Hakko::DataHub::RTB_SetShadowLocal request;
+		// 이 조명의 시야가 locals에서 시작하는 위치다. 스팟은 1개, 점광은 면마다 6개다.
+		std::size_t firstLocal = 0;
+		// localLightsByLayer[0].lights 안의 위치다. 털 위치에서의 밝기를 잴 때 쓴다.
+		std::size_t lightIndex = 0;
 	};
 
 	// 이번 프레임에 준비한 해 그림자 캐스케이드 수다. 0이면 해 그림자가 없다.
 	std::uint8_t cascadeCount = 0;
 	// 캐스케이드별 조명 시야다. 앞 cascadeCount개만 쓴다. 그림자를 드리울 물체를 고를 때 쓴다.
 	std::array<Frustum, DirectionalCascadeCount> cascadeFrustums{};
-	bool furBody = false;
+	// 해 시점 털 몸통 맵을 이번 프레임에 준비했는지다. 켜지면 그림자를 드리우는 물체가 그 맵에도 그려진다.
+	bool furBodySun = false;
+	// 털 프리셋(칸 1)을 켰는지다. 켜지면 몸통 자기 그림자를 고른 털 컴포넌트의 섹션이 이 프리셋을 읽는다.
+	bool furPreset = false;
 	std::array<Local, LocalShadowViewMax> locals{};
 	std::size_t localCount = 0;
+	// 앞 shadowLightCount개만 쓴다. 빈 중괄호를 쓰면 요청을 빈 중괄호로 만들게 되므로 기본 생성자로 둔다(ShadowLight 설명).
+	std::array<ShadowLight, RENDER_SHADOW_PRESET_LOCAL_MAX> shadowLights;
+	std::size_t shadowLightCount = 0;
 };
 
 /** 컴포넌트 하나가 그림자를 보낼 액션이다. 매 프레임 경로라 할당하지 않도록 고정 크기 배열을 쓴다. */
@@ -95,8 +125,11 @@ struct ShadowCasterTargets
 	std::size_t cascadeCount = 0;
 	std::array<std::uint16_t, LocalShadowViewMax> localTiles{};
 	std::size_t localCount = 0;
+	// 털 몸통 칸 번호다. 일반 메시는 localTiles와 같은 요청을, 털은 피부 겹만 보낸다.
+	std::array<std::uint16_t, FurLocalShadowViewMax> furBodyLocalTiles{};
+	std::size_t furBodyLocalCount = 0;
 
-	bool Any() const { return cascadeCount > 0 || localCount > 0; }
+	bool Any() const { return cascadeCount > 0 || localCount > 0 || furBodyLocalCount > 0; }
 };
 
 namespace
@@ -135,9 +168,12 @@ namespace
 	// 털 몸통 그림자가 쓰는 해 그림자 영역의 한 변(cm)이다. 캐스케이드와 별개로 그림자 거리 전체를 덮는다.
 	constexpr float FurBodyShadowViewSizeCm = 8000.0f;
 
-	// 로컬 그림자 아틀라스는 8 x 8 칸(칸 하나 1024 픽셀)이다. 털 몸통 그림자가 오른쪽 아래 2 x 2 칸을 쓰고 로컬 조명 그림자가 나머지 칸을 쓴다.
-	// 털 몸통 그림자는 해 그림자와 같은 영역을 그리므로 해 그림자와 같은 2048 픽셀이 필요하다.
-	// 오른쪽 아래에 두어야 번호가 이어지는 칸(0~35)이 가장 많이 남는다. 점광 그림자는 번호가 이어지는 6칸이 필요하다.
+	// 로컬 그림자 아틀라스는 8 x 8 칸(칸 하나 1024 픽셀)이다. 칸 번호는 왼쪽 위부터 가로로 센다.
+	//   0~35  로컬 조명 점광 6개(점광 하나가 번호가 이어지는 6칸)
+	//   36~47 로컬 조명 스팟광 12개
+	//   48~53 털 몸통 전용 점광 1개, 56~61 털 몸통 전용 스팟광 6개(털 캐릭터를 비추는 조명을 털 없이 한 번 더 그림)
+	//   54, 55, 62, 63 해 시점 털 몸통 맵(오른쪽 아래 2 x 2 칸)
+	// 해 시점 털 몸통 맵은 해 그림자와 같은 영역을 그리므로 해 그림자와 같은 2048 픽셀이 필요하다.
 	constexpr std::uint32_t LocalShadowAtlasSize = 8192;
 	constexpr std::uint32_t LocalShadowAtlasGrid = 8;
 	constexpr std::uint32_t FurBodyShadowCellX = 6;
@@ -221,7 +257,7 @@ namespace
 		return { centerDepth, std::sqrt(toFar * toFar + farDepth * farDepth * kSquared) };
 	}
 
-	/** request의 그림자 요청을 targets의 모든 액션에 보낸다. */
+	/** request의 그림자 요청을 targets의 모든 액션(털 몸통 칸 포함)에 보낸다. 털이 아닌 메시가 쓴다. */
 	void SendShadowRequest(const Hakko::DataHub::RTB_DrawSDW& request, const ShadowCasterTargets& targets, std::uint8_t layer)
 	{
 		Hakko::DataHub::RTB_Layer& target = Hakko::DataHub::LayerList[layer];
@@ -232,6 +268,10 @@ namespace
 		for (std::size_t index = 0; index < targets.localCount; ++index)
 		{
 			Hakko::DataHub::SendRTB(request, target.actionLocalSDWs[targets.localTiles[index]]);
+		}
+		for (std::size_t index = 0; index < targets.furBodyLocalCount; ++index)
+		{
+			Hakko::DataHub::SendRTB(request, target.actionLocalSDWs[targets.furBodyLocalTiles[index]]);
 		}
 	}
 
@@ -284,10 +324,10 @@ namespace
 		return std::isfinite(luminance) ? (std::max)(luminance, 0.0f) : 0.0f;
 	}
 
-	/** 카메라에서 본 조명의 중요도다. 밝기에 범위 / max(범위, 거리)를 곱해 밝고 가까운 조명이 앞에 온다. */
-	float ScoreLightForCamera(const Hakko::DataHub::DataBox_RenderLight& light, const Vector3& cameraPosition)
+	/** position(카메라나 털 캐릭터)에서 본 조명의 중요도다. 밝기에 범위 / max(범위, 거리)를 곱해 밝고 가까운 조명이 앞에 온다. */
+	float ScoreLightAt(const Hakko::DataHub::DataBox_RenderLight& light, const Vector3& position)
 	{
-		const Vector3 offset = Vector3{ light.position.x, light.position.y, light.position.z } - cameraPosition;
+		const Vector3 offset = Vector3{ light.position.x, light.position.y, light.position.z } - position;
 		const float distance = std::sqrt(offset.Dot(offset));
 		const float coverage = std::isfinite(distance) ? light.range / (std::max)(light.range, distance) : 0.0f;
 		return LightBrightness(light) * coverage;
@@ -325,7 +365,7 @@ namespace
 			const bool touchesDepth = viewZ + light.range >= camera.nearClipDistance && viewZ - light.range <= camera.farClipDistance;
 			const bool touchesX = std::abs(viewX) - halfWidth * extent <= light.range * sideScaleX;
 			const bool touchesY = std::abs(viewY) - halfHeight * extent <= light.range * sideScaleY;
-			ranked.push_back({ index, touchesDepth && touchesX && touchesY, ScoreLightForCamera(light, camera.position) });
+			ranked.push_back({ index, touchesDepth && touchesX && touchesY, ScoreLightAt(light, camera.position) });
 		}
 
 		std::partial_sort(ranked.begin(), ranked.begin() + maxLights, ranked.end(), [](const RankedLight& lhs, const RankedLight& rhs)
@@ -948,7 +988,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 			if (source != nullptr && source->burstCountThisFrame > 0) { entry.pulsePeakSize = PickPulsePeakSize(settings, source->lastBurstStrong); }
 			// 소스가 없거나 아직 터진 적이 없으면 평소 모습이다.
 			const float elapsed = source != nullptr ? source->secondsSinceLastBurst.value_or(settings.pulseDuration) : settings.pulseDuration;
-			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldTransform(), elapsed, entry.pulsePeakSize, component->IsActive());
+			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldTransform(), elapsed, totalParticleSeconds, entry.pulsePeakSize, component->IsActive());
 			if (!ParticleRendering::WritePulse(entry.buffers, pulse)) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle pulse buffer"); }
 		}
 		else if (simulates)
@@ -1011,7 +1051,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 		}
 
 		// 숨긴 객체는 이 레이어에서 그리지만 않는다. 계산은 그대로 해서 다른 뷰포트와 시간이 어긋나지 않는다.
-		if (view.hiddenGameObjects.contains(component->GetGameObject())) { continue; }
+		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
 
 		// 실패 이유는 PrepareParticleTextureProp이 남기며, 그때는 둥근 점으로 그린다.
 		Hakko::DataHub::TexPropID texturePropID = 0;
@@ -1069,7 +1109,7 @@ void RenderScene::PrepareBackground(const Vector3& backgroundColor, std::uint8_t
 	const SkyboxComponent* chosenComponent = nullptr;
 	for (const SkyboxComponent* component : skyboxComponents)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 
 		// 큐브가 지정되면 6면은 보지 않는다. 등록에 실패하면 다음 컴포넌트로 넘어간다.
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
@@ -1121,7 +1161,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	// 렌더러가 레이어마다 IBL 한 벌만 받으므로, 보는 위치가 들어 있는 범위 하나를 화면 전체에 쓴다.
 	for (const ReflectionCaptureComponent* component : reflectionCaptureComponents)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 		const std::shared_ptr<const TextureCube>& cubemap = component->GetCubemap();
 		if (!IsAssetUsable(cubemap)) { continue; }
 		if (!component->ContainsWorldPoint(viewPosition)) { continue; }
@@ -1137,7 +1177,7 @@ void RenderScene::PrepareEnvironmentLighting(const Vector3& viewPosition, std::u
 	{
 		for (const SkyLightComponent* component : skyLightComponents)
 		{
-			if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+			if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 			if (component->GetSourceType() == SkyLightSourceType::Color)
 			{
 				// 모든 방향이 같은 색이라 반사와 확산에 같은 큐브를 쓰고, 회전은 결과에 영향이 없다.
@@ -1176,7 +1216,7 @@ void RenderScene::PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const
 	for (const ExponentialHeightFogComponent* component : exponentialHeightFogComponents)
 	{
 		if (!usesFog) { break; }
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }
 
@@ -1262,18 +1302,29 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 	}
 
 	const Frustum cameraFrustum = Frustum::FromViewProjection(viewProjection);
-	// 몸통 자기 그림자와 로컬 조명 그림자는 해 그림자와 같은 레이어 0에서만 그린다. 몸통 그림자는 그 설정을 고른 털 재질이 있을 때만 그린다.
+	// 몸통 자기 그림자와 로컬 조명 그림자는 해 그림자와 같은 레이어 0에서만 그린다. 털 프리셋은 몸통 자기 그림자를 고른 털 재질이 있을 때만 켜고,
+	// 그중 해 시점 몸통 맵은 방향광 그림자가 있을 때만 그린다.
 	if (layer == 0U)
 	{
-		const bool wantsFurBodyShadow = hasDirectionalShadow && std::ranges::any_of(furBuffers, [](const auto& item) { return HasFurBodySelfShadow(item.second); });
-		// 몸통 그림자 프리셋이 로컬 칸을 복사하므로 로컬 그림자를 먼저 준비한다.
+		const bool hasBodyFur = std::ranges::any_of(furBuffers, [](const auto& item) { return HasFurBodySelfShadow(item.second); });
+		// 털 프리셋이 로컬 칸을 복사하므로 로컬 그림자를 먼저 준비한다.
 		PrepareLocalShadows(view.camera, cameraFrustum, shadowAtlases.local, shadowPasses);
-		shadowPasses.furBody = PrepareFurBodyShadow(wantsFurBodyShadow, furBodyLightViewProj, shadowAtlases.local);
+		PrepareFurShadowPreset(hasBodyFur, hasDirectionalShadow ? &furBodyLightViewProj : nullptr, shadowAtlases.local, shadowPasses);
+		// 털 몸통 칸은 털 프리셋에 복사된 자리를 덮어쓰므로 복사 뒤에 고른다.
+		if (shadowPasses.furPreset)
+		{
+			CollectFurShadowReceivers(view, cameraFrustum);
+			PrepareFurLocalShadows(shadowPasses);
+		}
+		else
+		{
+			// Body 털이 다시 나타날 때 오래전 조명을 우대하지 않도록 잊는다.
+			furBodyShadowLights.clear();
+		}
 	}
 
-	// 파티클은 칸을 못 받으면 보이지 않고 털은 털 없이 그려지므로 파티클이 먼저 칸을 받는다. 털 칸은 PrepareDrawRequests가 받는다.
+	// 털은 캐릭터 모습이라 방출기보다 먼저 칸을 받는다. 털 칸은 PrepareDrawRequests가 화면에 보이는 털만 받고, 칸이 모자라면 남은 방출기가 그려지지 않는다.
 	PreComputeSlotAllocator computeSlots(layer);
-	PrepareParticles(view, viewMatrix, particleDeltaSeconds, computeSlots, layer);
 
 	// 털은 파티클과 같은 시간을 쓰되, 큰 시간 한 번에 털끝이 튀지 않게 FurViewer처럼 1/30초까지만 진행한다.
 	const float furDeltaSeconds = (std::min)(particleDeltaSeconds, MaxFurDeltaSeconds);
@@ -1281,6 +1332,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 	{
 		return FramePreparationResult::Failed;
 	}
+	PrepareParticles(view, viewMatrix, particleDeltaSeconds, computeSlots, layer);
 
 	// 지난 프레임에 쓰던 칸이나 같은 레이어를 쓰던 다른 World의 칸이 계속 돌지 않게 끈다.
 	computeSlots.DisableUnused();
@@ -1476,12 +1528,16 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 		return false;
 	}
 
-	// 일반 메시처럼 해 그림자 캐스케이드와 로컬 조명 칸에 넣는다. Body는 피부 겹(인스턴스 0)만 보낸다.
 	// 셸은 이미 보냈으므로 그림자가 실패해도 털로 그린다. 같은 이유로 실패하므로 경고는 한 번만 남긴다.
-	if (shadowTargets.Any())
+	if (shadowTargets.Any() || drawBodyShadow)
 	{
+		// 일반 메시처럼 해 그림자 캐스케이드와 로컬 조명 칸에 넣는다. Body는 피부 겹(인스턴스 0)만 보낸다.
 		FurRendering::ShellDraw shadowDraw = draw;
 		if (parameters.fur.shadowCast == FurShadowCast::Body) { shadowDraw.shellCount = 0; }
+		// 털 몸통 칸과 해 시점 털 몸통 맵에는 재질 설정과 상관없이 피부 겹만 넣는다. 그 칸을 읽는 털이 자기 털끝 얼룩을 받지 않게 하려는 칸이다.
+		FurRendering::ShellDraw bodyDraw = draw;
+		bodyDraw.shellCount = 0;
+
 		Hakko::DataHub::RTB_Layer& target = Hakko::DataHub::LayerList[layer];
 		bool sent = true;
 		for (std::size_t index = 0; index < shadowTargets.cascadeCount; ++index)
@@ -1492,17 +1548,15 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 		{
 			sent = FurRendering::SendShellShadow(entry.buffers, shadowDraw, target.actionLocalSDWs[shadowTargets.localTiles[index]]) && sent;
 		}
-		if (!sent) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to send fur shadow"); }
-	}
-	// 몸통 그림자 맵에는 재질 설정과 상관없이 피부 겹만 넣는다. 그 맵을 읽는 털이 자기 털끝 얼룩을 받지 않게 하려는 맵이다.
-	if (drawBodyShadow)
-	{
-		FurRendering::ShellDraw bodyDraw = draw;
-		bodyDraw.shellCount = 0;
-		if (!FurRendering::SendShellShadow(entry.buffers, bodyDraw, Hakko::DataHub::LayerList[layer].actionLocalSDWs[FurBodyShadowTile]))
+		for (std::size_t index = 0; index < shadowTargets.furBodyLocalCount; ++index)
 		{
-			Log::Write(LogLevel::Warning, "RenderScene", "Failed to send fur body shadow");
+			sent = FurRendering::SendShellShadow(entry.buffers, bodyDraw, target.actionLocalSDWs[shadowTargets.furBodyLocalTiles[index]]) && sent;
 		}
+		if (drawBodyShadow)
+		{
+			sent = FurRendering::SendShellShadow(entry.buffers, bodyDraw, target.actionLocalSDWs[FurBodyShadowTile]) && sent;
+		}
+		if (!sent) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to send fur shadow"); }
 	}
 	return true;
 }
@@ -1538,7 +1592,7 @@ std::optional<Vector3> RenderScene::PrepareGlobalLight(std::uint8_t layer)
 	std::optional<Vector3> shadowDirection;
 	for (const LightComponent* lightComponent : lightComponents)
 	{
-		if (!lightComponent->IsEnabled() || !lightComponent->IsOwnerActive()) { continue; }
+		if (!lightComponent->IsEnabled() || !lightComponent->IsOwnerVisible()) { continue; }
 
 		if (const DirectionalLightComponent* component = dynamic_cast<const DirectionalLightComponent*>(lightComponent))
 		{
@@ -1621,27 +1675,30 @@ bool RenderScene::PrepareDirectionalShadow(const CameraViewInfo& cameraViewInfo,
 	return true;
 }
 
-bool RenderScene::PrepareFurBodyShadow(bool enable, const DirectX::XMMATRIX& lightViewProj, const Hakko::DataHub::ShadowAtlas& localShadowAtlas)
+void RenderScene::PrepareFurShadowPreset(bool hasBodyFur, const DirectX::XMMATRIX* sunViewProj, const Hakko::DataHub::ShadowAtlas& localShadowAtlas, FrameShadowPasses& passes)
 {
-	if (Hakko::DataHub::LayerList.empty()) { return false; }
+	if (!hasBodyFur || Hakko::DataHub::LayerList.empty()) { return; }
 	Hakko::DataHub::RTB_Layer& target = Hakko::DataHub::LayerList[0];
-	Hakko::DataHub::RTB_ActionDraw& action = target.actionLocalSDWs[FurBodyShadowTile];
 
-	const Hakko::DataHub::ShadowAtlas& atlas = localShadowAtlas;
-	const Hakko::DataHub::TexID texId = enable && atlas.size != 0 ?Hakko::DataHub::GetTexId(atlas.name) : 0;
-	if (texId != 0 && furBodyShadowPresetId == 0) { furBodyShadowPresetId = Hakko::DataHub::AddDataBox(Hakko::DataHub::DtB_ShadowPreset()); }
+	if (furBodyShadowPresetId == 0) { furBodyShadowPresetId = Hakko::DataHub::AddDataBox(Hakko::DataHub::DtB_ShadowPreset()); }
 	// 스위치(useDS)는 프레임 시작에 Engine이 끄므로 켜지 못하면 그대로 둔다.
-	if (texId == 0 || furBodyShadowPresetId == 0) { return false; }
+	if (furBodyShadowPresetId == 0) { return; }
 
-	// 프리셋의 global 칸이 이 맵을 가리키면 셰이더(GlobalShadowPreset)가 해 그림자 대신 읽는다.
-	// lightSlot은 이 칸을 쓴다는 표시로만 쓰이며 0이면 셰이더가 원래 해 그림자를 읽는다.
-	// 프리셋 없이 맵만 그려지지 않도록 프리셋을 먼저 갱신하고 성공했을 때만 스위치를 켠다.
-	// 구역의 UV 크기와 왼쪽 위 위치다. 칸 단위 값을 아틀라스 비율로 바꾼다.
-	const float cellUV = 1.0f / static_cast<float>(atlas.grid);
+	// 해 시점 몸통 맵은 방향광 그림자가 있고 로컬 아틀라스가 만들어졌을 때만 그린다.
+	const Hakko::DataHub::ShadowAtlas& atlas = localShadowAtlas;
+	const Hakko::DataHub::TexID texId = sunViewProj != nullptr && atlas.size != 0 ? Hakko::DataHub::GetTexId(atlas.name) : 0;
+
 	Hakko::DataHub::DtB_ShadowPreset preset{};
-	preset.global.lightViewProj = lightViewProj;
-	preset.global.shadowTile = DirectX::XMFLOAT4{ FurBodyShadowCellCount * cellUV, FurBodyShadowCellCount * cellUV, FurBodyShadowCellX * cellUV, FurBodyShadowCellY * cellUV };
-	preset.global.lightSlot = 1;
+	if (texId != 0)
+	{
+		// 프리셋의 global 칸이 이 맵을 가리키면 셰이더(GlobalShadowPreset)가 해 그림자 대신 읽는다.
+		// lightSlot은 이 칸을 쓴다는 표시로만 쓰이며 0이면 셰이더가 원래 해 그림자를 읽는다.
+		// 구역의 UV 크기와 왼쪽 위 위치다. 칸 단위 값을 아틀라스 비율로 바꾼다.
+		const float cellUV = 1.0f / static_cast<float>(atlas.grid);
+		preset.global.lightViewProj = *sunViewProj;
+		preset.global.shadowTile = DirectX::XMFLOAT4{ FurBodyShadowCellCount * cellUV, FurBodyShadowCellCount * cellUV, FurBodyShadowCellX * cellUV, FurBodyShadowCellY * cellUV };
+		preset.global.lightSlot = 1;
+	}
 	// 이 프리셋을 읽는 털 캐릭터도 로컬 조명 그림자를 받도록 이번 프레임 기본 프리셋(PrepareLocalShadows가 채움)의 로컬 칸을 복사한다.
 	// 칸 값은 렌더러가 계산한 것을 그대로 쓴다. 프리셋을 매 프레임 새로 채우므로 지난 프레임 칸은 남지 않는다.
 	const Hakko::DataHub::DataBoxID localPresetId = target.shadowPresets[LocalShadowPresetSlot];
@@ -1649,26 +1706,141 @@ bool RenderScene::PrepareFurBodyShadow(bool enable, const DirectX::XMMATRIX& lig
 	{
 		std::ranges::copy(Hakko::DataHub::RenderShadowPresetList[localPresetId].locals, std::begin(preset.locals));
 	}
-	if (!Hakko::DataHub::UpdateDataBox(furBodyShadowPresetId, preset)) { return false; }
-
-	// 렌더러의 해 그림자 액션 설정(SetShadowActionTile)과 같게, 구역을 지우고 해 시점으로 그린다. 렌더러는 그리기 영역만 지운다.
-	const float cellSize = static_cast<float>(atlas.size / atlas.grid);
-	action.output.useDS = true;
-	action.output.DSTex = texId;
-	action.output.dsLoadOpt = Hakko::DataHub::Action_Output_LoadOption_Clear;
-	action.viewport = Hakko::DataHub::Action_Viewport{ FurBodyShadowCellX * cellSize, FurBodyShadowCellY * cellSize, FurBodyShadowCellCount * cellSize, FurBodyShadowCellCount * cellSize };
-	Hakko::DataHub::DtB_ShadowView shadowView{};
-	shadowView.viewProj = lightViewProj;
-	if (action.actionDataBoxId == 0) { action.actionDataBoxId = Hakko::DataHub::AddDataBox(shadowView); }
-	else { Hakko::DataHub::UpdateDataBox(action.actionDataBoxId, shadowView); }
+	// 프리셋 없이 맵만 그려지지 않도록 프리셋을 먼저 갱신하고 성공했을 때만 맵 스위치를 켠다.
+	if (!Hakko::DataHub::UpdateDataBox(furBodyShadowPresetId, preset)) { return; }
 
 	// 다른 장면이 레이어 0을 쓴 뒤에도 맞도록 매 프레임 칸을 다시 꽂는다.
 	Hakko::DataHub::RTB_SetShadowPreset presetRequest{};
 	presetRequest.shadowPreset = furBodyShadowPresetId;
 	presetRequest.slot = FurBodyShadowPresetSlot;
 	Hakko::DataHub::SendRTB(presetRequest, FurBodyShadowLayer);
+	passes.furPreset = true;
+
+	if (texId == 0) { return; }
+
+	// 렌더러의 해 그림자 액션 설정(SetShadowActionTile)과 같게, 구역을 지우고 해 시점으로 그린다. 렌더러는 그리기 영역만 지운다.
+	Hakko::DataHub::RTB_ActionDraw& action = target.actionLocalSDWs[FurBodyShadowTile];
+	const float cellSize = static_cast<float>(atlas.size / atlas.grid);
+	action.output.useDS = true;
+	action.output.DSTex = texId;
+	action.output.dsLoadOpt = Hakko::DataHub::Action_Output_LoadOption_Clear;
+	action.viewport = Hakko::DataHub::Action_Viewport{ FurBodyShadowCellX * cellSize, FurBodyShadowCellY * cellSize, FurBodyShadowCellCount * cellSize, FurBodyShadowCellCount * cellSize };
+	Hakko::DataHub::DtB_ShadowView shadowView{};
+	shadowView.viewProj = *sunViewProj;
+	if (action.actionDataBoxId == 0) { action.actionDataBoxId = Hakko::DataHub::AddDataBox(shadowView); }
+	else { Hakko::DataHub::UpdateDataBox(action.actionDataBoxId, shadowView); }
 	target.localShadowTexId = texId;
-	return true;
+	passes.furBodySun = true;
+}
+
+void RenderScene::CollectFurShadowReceivers(const SceneView& view, const Frustum& cameraFrustum)
+{
+	furShadowReceivers.clear();
+	for (const auto& [component, entries] : furBuffers)
+	{
+		// PrepareDrawRequests와 같은 기준으로 그리지 않는 객체는 뺀다.
+		if (component == nullptr || view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
+
+		// 몸통 자기 그림자를 고른 털 섹션 중 가장 긴 털 길이다. 음수면 그런 섹션이 없다.
+		float furLength = -1.0f;
+		for (const FurBufferEntry& entry : entries)
+		{
+			if (entry.material == nullptr || !UsesFurBodySelfShadow(entry.material->parameters.fur)) { continue; }
+			furLength = (std::max)(furLength, entry.material->parameters.fur.length);
+		}
+		if (furLength < 0.0f) { continue; }
+
+		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
+		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
+		if (!IsAssetUsable(mesh) || transform == nullptr) { continue; }
+
+		const auto bounds = meshBounds.try_emplace(mesh->GetInstanceID());
+		if (bounds.second) { bounds.first->second = mesh->CalculateLocalBounds(); }
+		AABB worldBounds = bounds.first->second.Transformed(transform->GetWorldMatrix());
+		// 털끝과 바인드 자세 밖으로 움직인 팔다리까지 들어가도록 넓힌다.
+		const float margin = (std::isfinite(furLength) ? furLength : 0.0f) + FurReceiverMarginCm;
+		const Vector3 extent{ margin, margin, margin };
+		worldBounds.minimum = worldBounds.minimum - extent;
+		worldBounds.maximum = worldBounds.maximum + extent;
+		if (cameraFrustum.IsOutside(worldBounds)) { continue; }
+
+		furShadowReceivers.push_back(worldBounds);
+	}
+}
+
+void RenderScene::PrepareFurLocalShadows(FrameShadowPasses& passes)
+{
+	if (furShadowReceivers.empty() || passes.shadowLightCount == 0 || Hakko::DataHub::LayerList.empty())
+	{
+		furBodyShadowLights.clear();
+		return;
+	}
+	const std::vector<RenderSceneLocalLight>& lights = localLightsByLayer[FurBodyShadowLayer].lights;
+
+	// 시야가 털 상자에 닿는 조명과, 닿는 털 상자 중심에서 잰 점수 중 가장 큰 값이다.
+	struct Candidate
+	{
+		std::size_t shadowLight = 0;
+		float score = 0.0f;
+	};
+	std::array<Candidate, RENDER_SHADOW_PRESET_LOCAL_MAX> candidates{};
+	std::size_t candidateCount = 0;
+	for (std::size_t index = 0; index < passes.shadowLightCount; ++index)
+	{
+		const FrameShadowPasses::ShadowLight& shadowLight = passes.shadowLights[index];
+		if (shadowLight.lightIndex >= lights.size()) { continue; }
+		const std::size_t viewCount = shadowLight.request.point ? PointShadowFaceCount : 1;
+
+		bool touched = false;
+		float bestScore = 0.0f;
+		for (const AABB& receiver : furShadowReceivers)
+		{
+			bool touches = false;
+			for (std::size_t face = 0; face < viewCount && !touches; ++face)
+			{
+				touches = !passes.locals[shadowLight.firstLocal + face].frustum.IsOutside(receiver);
+			}
+			if (!touches) { continue; }
+			const float score = ScoreLightAt(lights[shadowLight.lightIndex].data, receiver.GetCenter());
+			bestScore = touched ? (std::max)(bestScore, score) : score;
+			touched = true;
+		}
+		if (!touched) { continue; }
+		const bool kept = std::ranges::find(furBodyShadowLights, lights[shadowLight.lightIndex].source) != furBodyShadowLights.end();
+		candidates[candidateCount++] = { index, kept ? bestScore * FurLocalShadowKeepRatio : bestScore };
+	}
+	std::sort(candidates.begin(), candidates.begin() + candidateCount, [](const Candidate& left, const Candidate& right) { return left.score > right.score; });
+	// 우대 판정을 마쳤으므로 이번 프레임에 칸을 받는 조명으로 다시 채운다.
+	furBodyShadowLights.clear();
+
+	Hakko::DataHub::RTB_Layer& target = Hakko::DataHub::LayerList[FurBodyShadowLayer];
+	bool pointUsed = false;
+	std::size_t usedSpotCount = 0;
+	for (std::size_t order = 0; order < candidateCount; ++order)
+	{
+		const FrameShadowPasses::ShadowLight& shadowLight = passes.shadowLights[candidates[order].shadowLight];
+		const bool isPoint = shadowLight.request.point;
+		// 한 종류의 칸이 다 차도 다른 종류는 계속 고른다.
+		if (isPoint ? pointUsed : usedSpotCount >= FurLocalSpotShadowTiles.size()) { continue; }
+		const std::uint16_t tile = isPoint ? FurLocalPointShadowFirstTile : FurLocalSpotShadowTiles[usedSpotCount];
+
+		// 같은 조명, 투영, 프리셋 안의 자리로 보내 털 프리셋에 복사된 기본 칸 자리를 몸통 칸으로 덮어쓴다.
+		// 렌더러가 거절하면 털 프리셋 자리를 건드리지 않으므로 털은 기본 칸을 그대로 읽는다.
+		Hakko::DataHub::RTB_SetShadowLocal request = shadowLight.request;
+		request.presetSlot = FurBodyShadowPresetSlot;
+		request.tile = tile;
+		Hakko::DataHub::SendRTB(request, FurBodyShadowLayer);
+		if (!target.actionLocalSDWs[tile].output.useDS) { continue; }
+
+		if (isPoint) { pointUsed = true; }
+		else { ++usedSpotCount; }
+		furBodyShadowLights.push_back(lights[shadowLight.lightIndex].source);
+		const std::size_t viewCount = isPoint ? PointShadowFaceCount : 1;
+		for (std::size_t face = 0; face < viewCount; ++face)
+		{
+			passes.locals[shadowLight.firstLocal + face].furBodyTile = static_cast<std::uint16_t>(tile + face);
+		}
+	}
 }
 
 void RenderScene::PrepareLocalShadows(const CameraViewInfo& cameraViewInfo, const Frustum& cameraFrustum, const Hakko::DataHub::ShadowAtlas& localShadowAtlas, FrameShadowPasses& outPasses)
@@ -1707,7 +1879,7 @@ void RenderScene::PrepareLocalShadows(const CameraViewInfo& cameraViewInfo, cons
 		const Vector3 extent{ light.data.range, light.data.range, light.data.range };
 		if (cameraFrustum.IsOutside(AABB{ position - extent, position + extent })) { continue; }
 
-		candidates[candidateCount++] = { index, ScoreLightForCamera(light.data, cameraViewInfo.position) };
+		candidates[candidateCount++] = { index, ScoreLightAt(light.data, cameraViewInfo.position) };
 	}
 	std::sort(candidates.begin(), candidates.begin() + candidateCount, [](const Candidate& left, const Candidate& right) { return left.score > right.score; });
 
@@ -1757,6 +1929,8 @@ void RenderScene::PrepareLocalShadows(const CameraViewInfo& cameraViewInfo, cons
 		// 렌더러가 요청을 거절하면(아틀라스 칸 검사 실패 등) 액션이 꺼져 있으므로 그 칸과 프리셋 칸을 다음 후보가 다시 쓴다.
 		if (!Hakko::DataHub::LayerList[shadowLayer].actionLocalSDWs[request.tile].output.useDS) { continue; }
 		++usedEntryCount;
+		// 아래에서 시야를 덧붙이기 전의 개수가 이 조명 시야의 시작 위치다.
+		outPasses.shadowLights[outPasses.shadowLightCount++] = { request, outPasses.localCount, candidates[order].index };
 		if (isPoint)
 		{
 			++usedPointCount;
@@ -1781,7 +1955,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 	std::vector<RenderSceneLocalLight> lights;
 	for (const LightComponent* component : lightComponents)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 
 		Vector3 position;
 		Hakko::DataHub::DataBox_RenderLight light{};
@@ -1808,7 +1982,7 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 		const Vector3 color = component->GetColor() * component->GetIntensity();
 		light.position = { position.x, position.y, position.z };
 		light.color = { color.x, color.y, color.z };
-		lights.push_back({ light, component->CastsShadow() });
+		lights.push_back({ light, component->CastsShadow(), component });
 	}
 	AppendParticleFlashLights(lights);
 	SelectLocalLightsForView(lights, cameraViewInfo, viewMatrix, aspectRatio);
@@ -1847,7 +2021,8 @@ void RenderScene::AppendParticleFlashLights(std::vector<RenderSceneLocalLight>& 
 	for (const ParticleSystemComponent* component : particleSystemComponents)
 	{
 		const auto found = particleBuffers.find(component);
-		if (found == particleBuffers.end() || !found->second.secondsSinceLastBurst.has_value()) { continue; }
+		// 꺼진 객체는 PrepareParticleBuffers가 항목을 지웠다. 숨긴 객체의 방출기는 번쩍임 조명도 내지 않는다.
+		if (found == particleBuffers.end() || !found->second.secondsSinceLastBurst.has_value() || !component->IsOwnerVisible()) { continue; }
 
 		const ParticleSettings& settings = component->GetEffect()->settings;
 		if (settings.emitMode != ParticleEmitMode::Burst || !(settings.flashIntensity > 0.0f)) { continue; }
@@ -1913,7 +2088,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
-		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerActive()) { continue; }
+		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
 
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (!IsAssetUsable(mesh)) { continue; }
@@ -1954,10 +2129,12 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 				const FrameShadowPasses::Local& local = shadowPasses.locals[index];
 				if (canCull && local.frustum.IsOutside(worldBounds)) { continue; }
 				shadowTargets.localTiles[shadowTargets.localCount++] = local.tile;
+				// 털 몸통 칸은 같은 조명과 시야라 시야 판정 결과도 같다.
+				if (local.furBodyTile != NoShadowTile) { shadowTargets.furBodyLocalTiles[shadowTargets.furBodyLocalCount++] = local.furBodyTile; }
 			}
 		}
-		// 몸통 그림자 맵은 해 시점이라 방향광 그림자가 있을 때만(furBody) 넣는다. 캐스케이드와 따로 80 m 영역을 그리므로 캐스케이드 판정과 상관없이 그림자를 드리우는 물체를 모두 넣는다.
-		const bool castBodyShadow = component->CastsShadow() && !isUnlit && shadowPasses.furBody;
+		// 몸통 그림자 맵은 해 시점이라 방향광 그림자가 있을 때만(furBodySun) 넣는다. 캐스케이드와 따로 80 m 영역을 그리므로 캐스케이드 판정과 상관없이 그림자를 드리우는 물체를 모두 넣는다.
+		const bool castBodyShadow = component->CastsShadow() && !isUnlit && shadowPasses.furBodySun;
 		const bool castShadow = shadowTargets.Any() || castBodyShadow;
 		if (!drawCamera && !castShadow) { continue; }
 
@@ -2029,8 +2206,8 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		// 이 컴포넌트의 털 묶음과 이번 레이어에서 정한 그리는 방식이다. 순서가 같다.
 		std::vector<FurBufferEntry>* furEntries = furFound != furBuffers.end() ? &furFound->second : nullptr;
 		std::vector<FurDrawState> furDrawStates(furEntries != nullptr ? furEntries->size() : 0, FurDrawState::Undecided);
-		// 몸통 자기 그림자를 고른 털 컴포넌트는 털이 아닌 섹션까지 모든 섹션이 몸통 그림자 맵을 읽는다(뷰어처럼 모델 단위).
-		const std::uint32_t shadowPreset = shadowPasses.furBody && furEntries != nullptr && HasFurBodySelfShadow(*furEntries) ? FurBodyShadowPresetSlot : 0U;
+		// 몸통 자기 그림자를 고른 털 컴포넌트는 털이 아닌 섹션까지 모든 섹션이 털 프리셋을 읽는다(뷰어처럼 모델 단위).
+		const std::uint32_t shadowPreset = shadowPasses.furPreset && furEntries != nullptr && HasFurBodySelfShadow(*furEntries) ? FurBodyShadowPresetSlot : 0U;
 
 		// 섹션마다 재질이 다르므로 객체 데이터(재질 색과 수치)도 섹션마다 하나다. 번호는 섹션 번호다.
 		// 섹션을 건너뛰어도 칸이 어긋나지 않게 미리 늘려 둔다. 0은 아직 ID를 받지 않은 칸이다.
@@ -2080,6 +2257,8 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 				objectData.blendColor = { color.x, color.y, color.z, isBlended ? parameters.baseColorAlpha : 1.0f };
 				objectData.roughness = parameters.roughness;
 				objectData.metalic = parameters.metallic;
+				// 발광 칸이 비면 흰색이 들어가므로, 발광이 없는 재질은 세기 0으로 빛나지 않는다.
+				objectData.emissionScale = parameters.emissiveStrength;
 			}
 
 			// 처음 그리는 섹션은 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.

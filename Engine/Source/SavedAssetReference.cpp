@@ -1,5 +1,6 @@
 #include "SavedAssetReference.h"
 
+#include "Animation/Sequence.h"
 #include "AssetManager.h"
 #include "Audio/AudioClip.h"
 #include "Core/Log.h"
@@ -43,10 +44,10 @@ namespace
 	};
 
 	// type_index는 컴파일 시점 상수가 될 수 없어, 처음 부를 때 한 번 만드는 지역 정적 변수로 둔다.
-	const std::array<SavedAssetType, 10>& GetSavedAssetTypes()
+	const std::array<SavedAssetType, 11>& GetSavedAssetTypes()
 	{
 		// Texture2D의 저장 이름은 클래스 이름을 Texture에서 바꾸기 전에 저장한 파일을 그대로 읽도록 "Texture"로 둔다.
-		static const std::array<SavedAssetType, 10> types = { {
+		static const std::array<SavedAssetType, 11> types = { {
 			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); }, &GetMissingAssetReference<StaticMesh> },
 			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); }, &GetMissingAssetReference<Material> },
 			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); }, &GetMissingAssetReference<Texture2D> },
@@ -57,6 +58,7 @@ namespace
 			{ typeid(Font), "Font", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadFont(saved.path)); }, &GetMissingAssetReference<Font> },
 			{ typeid(WidgetTree), "WidgetTree", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadWidgetTree(saved.path)); }, &GetMissingAssetReference<WidgetTree> },
 			{ typeid(Sprite), "Sprite", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadSprite(saved.path)); }, &GetMissingAssetReference<Sprite> },
+			{ typeid(Sequence), "Sequence", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadSequence(saved.path)); }, &GetMissingAssetReference<Sequence> },
 		} };
 		return types;
 	}

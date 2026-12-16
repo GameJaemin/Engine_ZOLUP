@@ -31,7 +31,7 @@
 		"multiplyBaseColorTexture": true,
 		"lightingStyle": "Lit",
 		"shadowCast": "Full",
-		"selfShadow": "Full"
+		"selfShadow": "Body"
 	},
 	"toon": {
 		"shadeStrength": 0.85,

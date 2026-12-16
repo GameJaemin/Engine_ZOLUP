@@ -207,6 +207,8 @@ ConditionGlowComponent::Levels(const std::shared_ptr<const Material> &source) {
     const float b = static_cast<float>(step) / static_cast<float>(levelsSteps);
     auto glow = std::make_shared<Material>(source->GetName(), source->GetPath(), source->parameters);
     glow->parameters.emissiveTexture = SolidEmissive({tint.x * b, tint.y * b, tint.z * b});
+    // 밝기 단계는 텍스처 색에 담았으므로 배율은 1로 둔다. 원래 재질의 세기가 0이어도 빛나게 한다.
+    glow->parameters.emissiveStrength = 1.0f;
     list.push_back(std::move(glow));
   }
   return list;

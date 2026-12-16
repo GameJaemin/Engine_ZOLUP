@@ -260,7 +260,7 @@ Hakko::DataHub::MeshID HakkoResources::FindStaticMeshId(const StaticMesh& mesh)
 namespace
 {
 	// 텍스처 조합의 정체다. 칸마다 넣은 Texture2D의 실행 중 번호이고, 0이면 그 칸은 기본 텍스처다.
-	// slot3Kind는 칸 3 텍스처의 뜻('E' 발광, 'M' 털 마스크)이며, 칸 3이 비면 두 뜻이 같은 조합이므로 0이다.
+	// slot3Kind는 칸 3 텍스처의 뜻('E' 발광, 'M' 털 마스크)이다. 칸 3이 비어도 뜻마다 기본 텍스처가 달라 항상 넣는다.
 	struct TexturePropKey
 	{
 		std::uint64_t baseColor = 0;
@@ -303,7 +303,7 @@ namespace
 	}
 
 	/**
-	 * PrepareTextureProp와 PrepareFurTextureProp의 공통 본문이다. 칸 3에는 slot3Texture를 넣고, 없으면 검정 기본값을 넣는다.
+	 * PrepareTextureProp와 PrepareFurTextureProp의 공통 본문이다. 칸 3에는 slot3Texture를 넣고, 없으면 발광은 흰색(세기는 emissionScale로 조절), 털 마스크는 검정 기본값을 넣는다.
 	 * slot3Kind는 칸 3 텍스처의 뜻('E' 또는 'M')이다. 같은 텍스처라도 칸 3의 뜻이 다르면 다른 조합이 된다.
 	 */
 	bool PrepareTexturePropWithSlot3(const Material* material, const Texture2D* slot3Texture, char slot3Kind, Hakko::DataHub::TexPropID& outTexturePropID)
@@ -320,7 +320,7 @@ namespace
 			GetTextureInstanceID(parameters.normalTexture.get()),
 			GetTextureInstanceID(parameters.ormTexture.get()),
 			GetTextureInstanceID(slot3Texture),
-			slot3Texture != nullptr ? slot3Kind : '\0' };
+			slot3Kind };
 		if (const auto found = preparedTextureProps.find(key); found != preparedTextureProps.end())
 		{
 			outTexturePropID = found->second;
@@ -358,12 +358,19 @@ namespace
 			name += "|O=" + MakeHakkoAssetName("Texture", ormTexture);
 		}
 
-		Hakko::DataHub::TexID slot3TextureID = RESERVED_TEX_NONE_EMISSION_ID;
+		// 칸 3이 비었을 때 발광은 흰색을 넣어 emissionScale(재질의 emissiveStrength)만으로 밝기를 정하고, 털 마스크는 기존 검정을 유지한다.
+		// 기본 텍스처가 뜻마다 다르므로 비었을 때도 이름에 칸 3 조각을 붙여, 텍스처가 같은 털 재질과 일반 재질이 조합을 나눠 쓰지 않게 한다.
+		const bool isEmission = slot3Kind == 'E';
+		Hakko::DataHub::TexID slot3TextureID = isEmission ? RESERVED_TEX_NONE_DIFFUSE_ID : RESERVED_TEX_NONE_EMISSION_ID;
+		const char slot3Tag[] = { '|', slot3Kind, '=', '\0' };
 		if (slot3Texture != nullptr)
 		{
 			if (!HakkoResources::PrepareTexture2D(*slot3Texture, slot3TextureID)) { return false; }
-			const char slot3Tag[] = { '|', slot3Kind, '=', '\0' };
 			name += slot3Tag + MakeHakkoAssetName("Texture", *slot3Texture);
+		}
+		else
+		{
+			name += std::string(slot3Tag) + (isEmission ? "None_Diffuse" : "None_Emission");
 		}
 
 		const Hakko::DataHub::TexPropID existingTexturePropID = Hakko::DataHub::GetTexPropId(name);

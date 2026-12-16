@@ -1,0 +1,1884 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "Map_B1L",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "DesignCanvas",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              1920,
+              1080
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {},
+        "children": [
+          {
+            "type": "ImageWidget",
+            "name": "MapPanel",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  96,
+                  76,
+                  1728,
+                  928
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapPanel.png"
+              },
+              "imageSize": [
+                1728,
+                928
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "MapTitle",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  157,
+                  102.5,
+                  90,
+                  67.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "지도",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 45,
+              "color": [
+                0.913099,
+                0.904661,
+                0.854993
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "FloorTitle",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  276,
+                  124.5,
+                  136,
+                  34.5
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "text": "지하 1층 하층",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 23,
+              "color": [
+                0.491021,
+                0.552011,
+                0.552011
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "MapInset",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  160,
+                  190,
+                  1600,
+                  674
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": {
+                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapInset.png"
+              },
+              "imageSize": [
+                1600,
+                674
+              ],
+              "color": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Tab_1F",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1312,
+                  116,
+                  144,
+                  44
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "Tab_1F_Plate",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      0,
+                      0,
+                      144,
+                      44
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapTabIdle.png"
+                  },
+                  "imageSize": [
+                    144,
+                    44
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "TabLabel_1F",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      60.0,
+                      4.0,
+                      32,
+                      33.0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "1F",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.491021,
+                    0.552011,
+                    0.552011
+                  ],
+                  "alpha": 1
+                }
+              }
+            ]
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Tab_B1U",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1462,
+                  116,
+                  144,
+                  44
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "Tab_B1U_Plate",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      0,
+                      0,
+                      144,
+                      44
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapTabIdle.png"
+                  },
+                  "imageSize": [
+                    144,
+                    44
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "TabLabel_B1U",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      30.5,
+                      4.0,
+                      91,
+                      33
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "B1F 상층",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.491021,
+                    0.552011,
+                    0.552011
+                  ],
+                  "alpha": 1
+                }
+              }
+            ]
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "Tab_B1L",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1612,
+                  116,
+                  144,
+                  44
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "Tab_B1L_Plate",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      0,
+                      0,
+                      144,
+                      44
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapTabActive.png"
+                  },
+                  "imageSize": [
+                    144,
+                    44
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "TabLabel_B1L",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      30.5,
+                      4.0,
+                      91,
+                      33
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "B1F 하층",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              }
+            ]
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "PlanAndLabels",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  205,
+                  215,
+                  1510,
+                  624
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "FloorPlan",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      0,
+                      0,
+                      1510,
+                      624
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/Floor_B1L.png"
+                  },
+                  "imageSize": [
+                    1510,
+                    624
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_0_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      632.09,
+                      174.32,
+                      74,
+                      36.0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "제어실",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 24,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_1_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      524.2,
+                      530.35,
+                      74,
+                      36.0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "경비실",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 24,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_2_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      895.3,
+                      174.32,
+                      123,
+                      36.0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "동력 제어실",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 24,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_3_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      759.46,
+                      161.82,
+                      71,
+                      34.5
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "진열대",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 23,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_3_1",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      769.96,
+                      187.82,
+                      50,
+                      34.5
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "창고",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 23,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_4_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      435.8,
+                      39.96,
+                      71,
+                      34.5
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "파쇄장",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 23,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_5_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      505.22,
+                      179.32,
+                      76,
+                      27
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "인형창고",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 18,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_6_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      503.22,
+                      330.37,
+                      80,
+                      27
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "안전 구역",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 18,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_7_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      755.46,
+                      420.67,
+                      79,
+                      36.0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "메인 홀",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 24,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_8_0",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      433.3,
+                      113.08,
+                      76,
+                      27
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "컨베이어",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 18,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "Room_8_1",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      441.8,
+                      134.08,
+                      59,
+                      27
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "하차장",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 18,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "CanvasPanel",
+                "name": "CurrentLocation",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      843.59,
+                      441.02,
+                      169,
+                      44
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {},
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "Pin",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "offsets": [
+                          0,
+                          0,
+                          35,
+                          43
+                        ],
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "fields": {
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapPin.png"
+                      },
+                      "imageSize": [
+                        35,
+                        43
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1
+                    }
+                  },
+                  {
+                    "type": "ImageWidget",
+                    "name": "PinLabelPlate",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "offsets": [
+                          42,
+                          1,
+                          126,
+                          35
+                        ],
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "fields": {
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/LocationPlate.png"
+                      },
+                      "imageSize": [
+                        126,
+                        35
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 1
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "PinLabel",
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "offsets": [
+                          67.0,
+                          3.0,
+                          84,
+                          30
+                        ],
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "fields": {
+                      "text": "현재 위치",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 20,
+                      "color": [
+                        0.283149,
+                        0.658375,
+                        0.930111
+                      ],
+                      "alpha": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "FloorHint",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1306,
+                  912,
+                  196,
+                  30
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "FloorHint_KeyLeft",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      0,
+                      0,
+                      48,
+                      30
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapKey.png"
+                  },
+                  "imageSize": [
+                    48,
+                    30
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "FloorHint_LeftText",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      24,
+                      -1.5,
+                      0,
+                      0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                },
+                "fields": {
+                  "text": "←",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "FloorHint_KeyRight",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      56,
+                      0,
+                      48,
+                      30
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapKey.png"
+                  },
+                  "imageSize": [
+                    48,
+                    30
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "FloorHint_RightText",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      80,
+                      -1.5,
+                      0,
+                      0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                },
+                "fields": {
+                  "text": "→",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "FloorHint_Label",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      116,
+                      -4,
+                      0,
+                      0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                },
+                "fields": {
+                  "text": "층 선택",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 24,
+                  "color": [
+                    0.491021,
+                    0.552011,
+                    0.552011
+                  ],
+                  "alpha": 1
+                }
+              }
+            ]
+          },
+          {
+            "type": "CanvasPanel",
+            "name": "CloseMap",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [
+                  1530,
+                  899,
+                  230,
+                  56
+                ],
+                "anchorMinimum": [
+                  0,
+                  0
+                ],
+                "anchorMaximum": [
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0
+                ],
+                "sizeToContent": false
+              }
+            },
+            "fields": {},
+            "children": [
+              {
+                "type": "ImageWidget",
+                "name": "CloseMap_Plate",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      0,
+                      0,
+                      230,
+                      56
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapClose.png"
+                  },
+                  "imageSize": [
+                    230,
+                    56
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "KeyT",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      14,
+                      13,
+                      48,
+                      30
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapKey.png"
+                  },
+                  "imageSize": [
+                    48,
+                    30
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "CloseT",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      38,
+                      14.0,
+                      0,
+                      0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                },
+                "fields": {
+                  "text": "T",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "CloseTDot",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      38,
+                      3.5,
+                      0,
+                      0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                },
+                "fields": {
+                  "text": ".",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                  },
+                  "fontSize": 27,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 0
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "CloseTWide",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      38,
+                      11,
+                      0,
+                      0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0.5,
+                      0
+                    ],
+                    "sizeToContent": true
+                  }
+                },
+                "fields": {
+                  "text": "T",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 22,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 0
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "CloseTIcon",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      27,
+                      17,
+                      22,
+                      22
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                  },
+                  "imageSize": [
+                    22,
+                    22
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0
+                }
+              },
+              {
+                "type": "ImageWidget",
+                "name": "KeyEsc",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      70,
+                      13,
+                      48,
+                      30
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Map/Textures/MapKey.png"
+                  },
+                  "imageSize": [
+                    48,
+                    30
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "CloseEsc",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      81.0,
+                      14.5,
+                      34,
+                      31.5
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "Esc",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"
+                  },
+                  "fontSize": 21,
+                  "color": [
+                    0.913099,
+                    0.904661,
+                    0.854993
+                  ],
+                  "alpha": 1
+                }
+              },
+              {
+                "type": "TextBlock",
+                "name": "CloseLabel",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      149.0,
+                      9.0,
+                      52,
+                      36.0
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "text": "닫기",
+                  "font": {
+                    "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                  },
+                  "fontSize": 24,
+                  "color": [
+                    0.01096,
+                    0.015209,
+                    0.012983
+                  ],
+                  "alpha": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

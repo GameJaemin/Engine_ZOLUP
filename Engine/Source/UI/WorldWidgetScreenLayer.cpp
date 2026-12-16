@@ -29,7 +29,7 @@ void WorldWidgetScreenLayer::Layout(const Geometry& rootGeometry, const CameraVi
 
 	for (WidgetComponent* component : components)
 	{
-		if (!component->IsEnabled() || !component->IsOwnerActive()) { continue; }
+		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 
 		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
 		if (transform == nullptr) { continue; }

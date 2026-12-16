@@ -2,6 +2,12 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Game\Source\BabyDoll"><UniqueIdentifier>{db267647-4237-4ddb-8cd2-2a8205d629ae}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic"><UniqueIdentifier>{2addaab3-5dc8-48bd-8b96-569fca1835c1}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Common"><UniqueIdentifier>{cd74c2c8-c3ff-4c90-8f09-5d1f0515e307}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Hud"><UniqueIdentifier>{ec259462-6fb1-4716-86dc-d01afcdf3239}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Map"><UniqueIdentifier>{5137a7a1-b867-40df-979b-163cfc53cc78}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Menu"><UniqueIdentifier>{f15cbb46-348e-4f23-b4cd-fe617c2ff6af}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Minigame"><UniqueIdentifier>{fe1d846b-abf9-44fc-bf78-a6197b45a8e3}</UniqueIdentifier></Filter>
     <Filter Include="Engine">
       <UniqueIdentifier>{f8b23e92-c7f9-412a-ace9-3c42c08fa714}</UniqueIdentifier>
     </Filter>
@@ -196,6 +202,9 @@
     <ClCompile Include="Editor\Source\Panels\ParticleEditorPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="Editor\Source\Panels\SequencePanel.cpp">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="Editor\Source\Panels\StatsPanel.cpp">
       <Filter>Editor\Source\Panels</Filter>
     </ClCompile>
@@ -218,6 +227,12 @@
       <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Animation\AnimationClip.cpp">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Animation\Sequence.cpp">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Animation\SequenceFile.cpp">
       <Filter>Engine\Source\Animation</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Mesh\StaticMesh.cpp">
@@ -436,6 +451,9 @@
     <ClCompile Include="Engine\Source\Component\Component.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Component\ComponentFloatField.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Component\DirectionalLightComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
@@ -464,6 +482,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SceneCapture2DComponent.cpp">
+      <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Component\SequencePlayerComponent.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\SkinComponent.cpp">
@@ -515,6 +536,9 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Core\Math\FloatCurve.cpp">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\Core\Math\TransformCurve.cpp">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\ComponentReference.cpp">
@@ -718,6 +742,9 @@
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\ParticleEditorPanel.h">
+      <Filter>Editor\Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Editor\Source\Panels\SequencePanel.h">
       <Filter>Editor\Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Editor\Source\Panels\StatsPanel.h">
@@ -999,6 +1026,9 @@
     <ClInclude Include="Engine\Source\Component\Component.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Component\ComponentFloatField.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Component\DirectionalLightComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
@@ -1027,6 +1057,9 @@
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SceneCapture2DComponent.h">
+      <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Component\SequencePlayerComponent.h">
       <Filter>Engine\Source\Component</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\SkinComponent.h">
@@ -1080,6 +1113,9 @@
     <ClInclude Include="Engine\Source\Core\Math\FloatCurve.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Core\Math\TransformCurve.h">
+      <Filter>Engine\Source\Core\Math</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Core\Math\KeyInterpolation.h">
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
@@ -1096,6 +1132,12 @@
       <Filter>Engine\Source\Core\Math</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Animation\AnimationClip.h">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Animation\Sequence.h">
+      <Filter>Engine\Source\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Animation\SequenceFile.h">
       <Filter>Engine\Source\Animation</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Mesh\MeshVertex.h">
@@ -1460,6 +1502,7 @@
     <ClInclude Include="Game\Source\BabyDoll\ContextWorld.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\ConditionGlowComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\LightStageComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\EmergencyBeaconComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollNet.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\BabyDollNet.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollOnline.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
@@ -1469,6 +1512,7 @@
     <ClCompile Include="Game\Source\BabyDoll\ContentSceneRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LureMotion.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LurePathPreview.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\ObjectSoundRings.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LureRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\HeldItemPlacement.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
@@ -1517,6 +1561,47 @@
     <ClInclude Include="Game\Source\BabyDoll\HudProjection.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\InteractionPromptUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\InteractionPromptUi.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Common</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Common\WidgetScreen.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Common</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\CinematicHide.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\CinematicHide.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\FootTurnView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\FootTurnView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\KeyGlyph.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\RearCamView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\RearCamView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\CancelButton.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\CancelButton.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\GeneratorView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\MinigameScreens.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuFrame.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuScreens.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuScreens.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\SettingsView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\SettingsView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\VoxelDollComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\VoxelDollComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
   </ItemGroup>
@@ -1533,6 +1618,7 @@
     <ClInclude Include="Game\Source\BabyDoll\ContentSceneState.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\LureMotion.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\LurePathPreview.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClInclude Include="Game\Source\BabyDoll\ObjectSoundRings.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClInclude Include="Game\Source\BabyDoll\PrototypeMapComponent.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\ChapterContent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ChapterSave.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
@@ -1577,9 +1663,11 @@
     <ClCompile Include="Game\Source\BabyDoll\ScreenVideoComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\ConditionGlowComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LightStageComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\EmergencyBeaconComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\SceneryCollision.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioRuntime.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClCompile Include="Game\Source\BabyDoll\B1PowerTour.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClCompile Include="Game\Source\BabyDoll\LevelScenarioUi.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1623,6 +1711,8 @@
     <ClInclude Include="Game\Source\BabyDoll\BodyHeartVisual.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\HeartMonitorHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\HeartMonitorHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\RadioSubtitleHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\RadioSubtitleHud.h"><Filter>Game\Source\BabyDoll</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\BabyDollWidgetHud.cpp"><Filter>Game\Source\BabyDoll</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>

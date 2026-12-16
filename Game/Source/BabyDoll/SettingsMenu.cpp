@@ -9,6 +9,9 @@
 namespace SettingsMenu {
 namespace {
 const char *OnOff(bool value) { return value ? "켜짐" : "꺼짐"; }
+// 밝기 슬라이더 범위는 엔진이 받는 감마 범위다.
+constexpr float MinBrightness = DisplaySettings::MinDisplayGamma;
+constexpr float MaxBrightness = DisplaySettings::MaxDisplayGamma;
 } // namespace
 const char *TabName(int tab) {
   constexpr const char *names[] = {"조작", "화면", "소리", "게임"};
@@ -21,7 +24,7 @@ const std::vector<Item> &Items(int tab) {
                         Item::FootHint, Item::PlayMode, Item::SoloMove,
                         Item::Guide, Item::ResetDefaults},
       // 화면 모드와 창 모드 해상도. 에디터 Play에서도 보이고 값도 저장되지만 엔진이 에디터 창에는 적용하지 않는다.
-      std::vector<Item>{Item::WindowMode, Item::Resolution, Item::HeartMonitor, Item::HeartVisual,
+      std::vector<Item>{Item::WindowMode, Item::Resolution, Item::Brightness, Item::HeartMonitor, Item::HeartVisual,
                         Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::MusicVolume, Item::EffectsVolume, Item::HeartSound},
@@ -56,6 +59,7 @@ std::string Label(Item item) {
   case Item::ResetDefaults: return "기본값으로 되돌리기";
   case Item::Resolution: return "해상도";
   case Item::WindowMode: return "화면 모드";
+  case Item::Brightness: return "밝기";
   case Item::HeartMonitor: return "심박 표시";
   case Item::HeartVisual: return "심장 시각 효과";
   case Item::HeartSound: return "심장 소리";
@@ -92,6 +96,9 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
     std::snprintf(text, sizeof(text), "%d%%",
                   int((item == Item::MusicVolume ? ui.musicVolume : ui.effectsVolume) * 100 + .5f));
     return text;
+  case Item::Brightness:
+    std::snprintf(text, sizeof(text), "%d%%", int(ui.brightness * 100 + .5f));
+    return text;
   case Item::InvertY: return OnOff(ui.invertY);
   case Item::FootHint: return OnOff(ui.footHint);
   case Item::PlayMode: return ui.soloControls ? "솔로" : "협동";
@@ -123,12 +130,15 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
 }
 bool IsSlider(Item item) {
   return item == Item::Sensitivity || item == Item::Volume ||
-         item == Item::MusicVolume || item == Item::EffectsVolume;
+         item == Item::MusicVolume || item == Item::EffectsVolume ||
+         item == Item::Brightness;
 }
 float SliderValue(const PlayerUi &ui, Item item) {
   // 배경음 · 효과음은 0~200%라 슬라이더 가운데가 100%다.
   if (item == Item::MusicVolume) return ui.musicVolume / 2;
   if (item == Item::EffectsVolume) return ui.effectsVolume / 2;
+  if (item == Item::Brightness)
+    return (ui.brightness - MinBrightness) / (MaxBrightness - MinBrightness);
   return item == Item::Volume ? ui.volume : (ui.sensitivity - .01f) / .99f;
 }
 void SetSlider(PlayerUi &ui, Item item, float t) {
@@ -139,6 +149,10 @@ void SetSlider(PlayerUi &ui, Item item, float t) {
     ui.musicVolume = std::round(t * 40) / 20;
   else if (item == Item::EffectsVolume)
     ui.effectsVolume = std::round(t * 40) / 20;
+  else if (item == Item::Brightness)
+    ui.brightness = std::clamp(
+        std::round((MinBrightness + t * (MaxBrightness - MinBrightness)) * 20) / 20,
+        MinBrightness, MaxBrightness);
   else if (item == Item::Sensitivity)
     ui.sensitivity = std::clamp(std::round((.01f + t * .99f) * 100) / 100,
                                 .01f, 1.f);
@@ -156,6 +170,11 @@ bool Step(PlayerUi &ui, Item item, int sign) {
     return true;
   case Item::EffectsVolume:
     ui.effectsVolume = std::clamp(std::round((ui.effectsVolume + sign * .05f) * 20) / 20, 0.f, 2.f);
+    return true;
+  case Item::Brightness:
+    // 0.05 칸에 맞춰 더해 반복해도 오차가 쌓이지 않게 한다.
+    ui.brightness = std::clamp(std::round((ui.brightness + sign * .05f) * 20) / 20,
+                               MinBrightness, MaxBrightness);
     return true;
   case Item::InvertY: ui.invertY = !ui.invertY; return true;
   case Item::FootHint: ui.footHint = !ui.footHint; return true;
@@ -210,6 +229,8 @@ void ApplyDisplay(const PlayerUi &ui, bool loading) {
   auto *display = DisplaySettings::Get();
   if (!display)
     return;
+  // 범위는 읽기와 메뉴에서 맞춰 두므로 거절되지 않는다.
+  display->SetDisplayGamma(ui.brightness);
   // 해상도를 먼저 넘겨 창 모드로 바뀔 때 바로 그 크기가 된다.
   display->SetWindowedResolution(ui.windowSize[0], ui.windowSize[1]);
   // 화면 모드는 고른 값이 바뀔 때만 창에 적용해 F11 전환을 설정 저장마다 되돌리지 않는다.
@@ -233,6 +254,7 @@ void ResetDefaults(PlayerUi &ui) {
   ui.effectsVolume = defaults.effectsVolume;
   ui.windowSize = defaults.windowSize;
   ui.borderlessWindow = defaults.borderlessWindow;
+  ui.brightness = defaults.brightness;
   ui.heartMonitor = defaults.heartMonitor;
   ui.heartVisual = defaults.heartVisual;
   ui.heartSound = defaults.heartSound;

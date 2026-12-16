@@ -28,7 +28,8 @@ def main():
             png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0))
             png += chunk(b"IDAT", zlib.compress(scanlines)) + chunk(b"IEND", b"")
             (folder / f"{name}.png").write_bytes(png)
-            material = dict(base, emissiveTexture=f"Game/Content/BabyDoll/Materials/{name}.png")
+            # The engine treats a missing emissiveStrength as 0 (no glow), so write 1 to use the texture color as is.
+            material = dict(base, emissiveTexture=f"Game/Content/BabyDoll/Materials/{name}.png", emissiveStrength=1)
             (folder / f"{name}.material.json").write_text(json.dumps(material, indent=2) + "\n", encoding="utf-8")
 
 

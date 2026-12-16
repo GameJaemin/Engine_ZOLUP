@@ -1,0 +1,82 @@
+{
+	"rootObject": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
+	"objects": [
+		{
+			"id": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
+			"name": "Bulb Sparks",
+			"children": ["c9d246ec-c989-4259-a859-b0f867f98da3", "5b46d091-27f5-4534-82e4-734b7302acfa"],
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0, 0, 0],
+						"rotationQuaternion": [0, 0, 0, 1],
+						"scale": [1, 1, 1]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": true,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/BulbSparkLoop.particle.json"
+						},
+						"burstPoints": [],
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 5.0
+					}
+				}
+			]
+		},
+		{
+			"id": "c9d246ec-c989-4259-a859-b0f867f98da3",
+			"name": "Bulb Spark Scattered Sparks",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": true,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/BulbSparkScattered.particle.json"
+						},
+						"burstSource": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111",
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 5.0
+					}
+				}
+			]
+		},
+		{
+			"id": "5b46d091-27f5-4534-82e4-734b7302acfa",
+			"name": "Bulb Spark Embers",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": true,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/BulbSparkEmber.particle.json"
+						},
+						"burstSource": "f39818a1-b6d8-4b7c-9d10-aa0741c9c111"
+					}
+				}
+			]
+		}
+	]
+}

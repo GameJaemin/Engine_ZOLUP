@@ -6,8 +6,8 @@
 	"speedMax": 90,
 	"lifeMin": 0.36,
 	"lifeMax": 0.675,
-	"sizeMin": 3.6,
-	"sizeMax": 7.2,
+	"sizeMin": 7.2,
+	"sizeMax": 14.4,
 	"sizeEnd": 1,
 	"acceleration": [
 		0,

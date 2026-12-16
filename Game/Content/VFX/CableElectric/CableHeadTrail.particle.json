@@ -1,0 +1,34 @@
+{
+  "maxParticles": 64,
+  "emitMode": "Continuous",
+  "shape": "Sphere",
+  "shapeSize": [
+    1.2,
+    0,
+    0
+  ],
+  "speedMin": 0.0,
+  "speedMax": 0.0,
+  "lifeMin": 0.18,
+  "lifeMax": 0.22,
+  "sizeMin": 0.85,
+  "sizeMax": 1.55,
+  "sizeEnd": 0.4,
+  "acceleration": [
+    0,
+    0,
+    0
+  ],
+  "startColor": [
+    0.28,
+    0.55,
+    1.0
+  ],
+  "endColor": [
+    0,
+    0,
+    0
+  ],
+  "brightness": 0.3,
+  "blendMode": "Additive"
+}

@@ -46,6 +46,9 @@ struct SceneView
 	// 0은 흑백, 1은 기본 채도다.
 	float saturation = 1.0f;
 
+	// true면 DisplaySettings의 밝기 감마를 적용한다. 게임 카메라 시점과 장면 캡처만 켜고, 에디터 카메라와 미리보기는 원래 색으로 둔다.
+	bool usesDisplayGamma = false;
+
 	// 내장 후처리 뒤에 순서대로 실행한다. 비어 있으면 추가 후처리가 없다.
 	std::vector<PostProcessPass> postProcessPasses;
 

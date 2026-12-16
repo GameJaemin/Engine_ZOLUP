@@ -124,22 +124,13 @@
 			"children": ["4e35be15-1053-63db-227d-96968bb915de"]
 		}, {
 			"id": "4e35be15-1053-63db-227d-96968bb915de",
-			"name": "Authored Player model",
-			"prefab": "Game/Content/Characters/Doll/Doll.gltf",
+			"name": "Player art",
+			"prefab": "Game/Content/Prefabs/Characters/Player_Art.prefab.json",
 			"transform": {
-				"position": [3.8897, 0.9647, -0.1515],
+				"position": [0.0, 0.0, 0.0],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [0.986876, 0.986876, 0.986876]
-			},
-			"overrides": [{
-					"target": "283fc91f-20c4-ef03-c261-52870c052e92",
-					"targetName": "Doll_low_Part1",
-					"component": "StaticMeshComponent",
-					"field": "materials",
-					"value": [{
-							"path": "Game/Content/Characters/Doll/Doll_Fur.material.json"
-						}]
-				}]
+				"scale": [1.0, 1.0, 1.0]
+			}
 		}, {
 			"id": "961d056f-2736-44f4-8c3c-a0a118c7d960",
 			"name": "Player local fill",
@@ -156,6 +147,7 @@
 						"color": [0.82, 0.89, 1.0],
 						"intensity": 0.16,
 						"enabled": true,
+						"castShadow": false,
 						"rangeCm": 180.0
 					}
 				}]

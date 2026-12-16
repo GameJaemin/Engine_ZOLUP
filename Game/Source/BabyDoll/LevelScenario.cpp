@@ -1,6 +1,7 @@
 #include "LevelScenario.h"
 #include "ContentScene.h"
 #include "Core/Math/Vector2.h"
+#include "WidgetLogic/Minigame/ConveyorPuzzle.h"
 #include <array>
 #include <functional>
 #include <map>
@@ -41,6 +42,10 @@ auto LevelDesign::MiniGame::Start(float seconds,int count) -> void {
       colors[i] = Next() % 2;
       permutation[i] = i;
     }
+    // 배선은 아트가 그린 그림 5장 중 하나다. 불 색은 위에서 무작위로 정했다.
+    if (BabyDoll::WidgetLogic::PickConveyorPreset(permutation, Next()))
+      return;
+    // 전선 수가 그림과 다르면 예전처럼 섞는다.
     // 처음부터 꼬인 판: 어느 전선도 자기 줄의 끝 불로 곧장 가지 않는다
     // (Sattolo 섞기는 한 바퀴 순환을 만들어 항상 이 조건을 지킨다).
     for (int i = count-1; i > 0; --i)
@@ -113,7 +118,7 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
         "flag",  "say",    "objective",  "stage",   "wait",   "shot",
         "spawn", "move",   "attack",     "break",   "patrol", "noise",
         "heart", "checkpoint", "chapter", "clear",  "roar", "signal", "door", "enable", "shutter", "objectiveCustom",
-        "radiosay", "skylight", "fog", "level", "smashloop", "knock", "repair", "board",
+        "radiosay", "skylight", "fog", "level", "smashloop", "knock", "repair", "board", "sequence",
         // Removed light-off actions: still accepted (and ignored) so older maps load.
         "lightsout", "darken", "lightoff"};
     for (const auto &[id, item] : authored)

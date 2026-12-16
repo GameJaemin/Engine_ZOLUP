@@ -26,9 +26,9 @@ bool WriteLevelDocument(const SceneSnapshot& snapshot, AssetManager& assets, rap
 	rapidjson::Document document(rapidjson::kObjectType);
 	rapidjson::Document::AllocatorType& allocator = document.GetAllocator();
 	rapidjson::Value activeCamera;
-	if (snapshot.activeCameraObjectID.IsValid())
+	if (snapshot.defaultCameraObjectID.IsValid())
 	{
-		const std::string cameraText = snapshot.activeCameraObjectID.ToString();
+		const std::string cameraText = snapshot.defaultCameraObjectID.ToString();
 		activeCamera.SetString(cameraText.c_str(), static_cast<rapidjson::SizeType>(cameraText.size()), allocator);
 	}
 	document.AddMember("activeCamera", activeCamera, allocator);
@@ -71,7 +71,7 @@ std::optional<SceneSnapshot> ReadLevelDocument(const rapidjson::Value& json, Ass
 		return std::nullopt;
 	}
 
-	// null이면 활성 카메라가 없으므로 무효 ID로 둔다.
+	// null이면 기본 카메라가 없으므로 무효 ID로 둔다.
 	SceneSnapshot snapshot;
 	if (!cameraJson->value.IsNull())
 	{
@@ -81,7 +81,7 @@ std::optional<SceneSnapshot> ReadLevelDocument(const rapidjson::Value& json, Ass
 			LogLevelFileError(context, "activeCamera must be null or a valid ObjectID string");
 			return std::nullopt;
 		}
-		snapshot.activeCameraObjectID = *cameraObjectID;
+		snapshot.defaultCameraObjectID = *cameraObjectID;
 	}
 
 	if (hasFolders)

@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Math/Vector2.h"
+#include <functional>
 #include <optional>
 class InputState;
 struct PlayerUi;
@@ -19,5 +20,10 @@ inline constexpr float RowWidth = 500, RowStep = 56;
 int RowAt(Vector2 point);
 } // namespace KeyBindingLayout
 // cursor: 메뉴 위 마우스 위치(1920×1080). 가리키면 고르고 클릭하면 Enter와 같다.
+// rowAt: cursor 아래 줄을 찾는다. 비어 있으면 KeyBindingLayout::RowAt(옛 화면 배치)이다.
+// 새 메뉴 화면은 뷰포트 위치와 위젯 배치로 찾는 함수를 넘긴다.
+// closeAt: cursor가 "Esc 닫기" 칸 위인지. 그 칸 클릭은 Esc와 같다(키 입력 대기 중에는 아님).
 bool HandleKeyBindingMenu(PlayerUi &ui, const InputState &input,
-                          std::optional<Vector2> cursor = std::nullopt);
+                          std::optional<Vector2> cursor = std::nullopt,
+                          const std::function<int(Vector2)> &rowAt = {},
+                          const std::function<bool(Vector2)> &closeAt = {});

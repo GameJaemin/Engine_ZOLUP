@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow", "Audio", "Game", "B1F_Systems", "B1F_Battery", "B1F_Screens"],
+	"folders": ["B1F_Phases", "B1F_Phases/ALL", "B1F_Phases/UP", "B1F_Phases/LIGHT", "B1F_Phases/ALARM", "Lighting", "B1F_Floor_Lower", "B1F_Floor_Upper", "B1F_Wall_Lower", "B1F_Wall_Upper", "B1F_Ceiling", "B1F_DoorFrames", "B1F_Lighting_RenderMap", "B1F_Props", "B1F_Pipes", "B1F_Lamps", "B1F_Animated", "B1F_Ducks", "Game Settings", "Actors", "B1F Props/Gameplay", "B1 Presentation", "B1 Navigation", "Unreal/B1F Exit", "Unreal/B1F Start", "Unreal/B1F Belt", "B1 LV02 V04/Upper", "B1 LV02 V04/Lower", "B1 LV02 V04/Triggers", "B1 LV02 V04/상층부", "B1 LV02 V04/Art Slots (임시 큐브)", "B1F Props/Hiding Tables", "B1 LV02 V04", "B1F_Props/유리 파편", "B1F_PowerFlow", "Audio", "Game", "B1F_Systems", "B1F_Battery", "B1F_Screens"],
 	"objects": [{
 			"id": "da96d34e-2c92-5313-8d32-f3c9eae9fe74",
 			"name": "B1F | Lighting",
@@ -1527,7 +1527,7 @@
 		}, {
 			"id": "1f3e2dc1-15ef-4394-89a3-c51711986c07",
 			"name": "Lighting015",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1549,7 +1549,7 @@
 		}, {
 			"id": "a1933812-dbe5-4fb3-a828-d85aa7d081ef",
 			"name": "Lighting026",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1571,7 +1571,7 @@
 		}, {
 			"id": "2918311e-43ef-4041-94d5-ec27045443f5",
 			"name": "Lighting010",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1593,7 +1593,7 @@
 		}, {
 			"id": "66e60fd9-4104-4c9e-846d-5d5a562b6448",
 			"name": "Lighting011",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -1615,7 +1615,7 @@
 		}, {
 			"id": "4f326590-115e-4ea7-a68a-5bd950230c70",
 			"name": "Lighting006",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4171,7 +4171,7 @@
 		}, {
 			"id": "a5fccc24-7a2e-5375-9a93-d65bddc929a5",
 			"name": "Lighting012",
-			"folder": "B1F_Lamps",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4192,7 +4192,7 @@
 		}, {
 			"id": "875d0e51-8230-532e-abfa-c1bfb43e6e84",
 			"name": "Lighting013",
-			"folder": "B1F_Lamps",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4213,7 +4213,7 @@
 		}, {
 			"id": "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce",
 			"name": "Lighting009",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4235,7 +4235,7 @@
 		}, {
 			"id": "54d98b54-d299-5ddb-b0a4-45e9c8631a46",
 			"name": "Lighting007",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4279,7 +4279,7 @@
 		}, {
 			"id": "74d28843-1e08-5004-b72e-ccfa2aad996d",
 			"name": "Lighting027",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4301,7 +4301,7 @@
 		}, {
 			"id": "23041e85-7b2e-5f04-8aa1-edd971f8ab6c",
 			"name": "Lighting030",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4323,7 +4323,7 @@
 		}, {
 			"id": "7344deae-1b53-5bc1-8b95-50d3fc232520",
 			"name": "Lighting014",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4345,7 +4345,7 @@
 		}, {
 			"id": "32a9f652-14cc-58cf-bd84-63094a5357bc",
 			"name": "Lighting016",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4411,7 +4411,7 @@
 		}, {
 			"id": "20e6a190-e1d3-567c-afec-6d1b605ae228",
 			"name": "Lighting032",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4433,7 +4433,7 @@
 		}, {
 			"id": "9c2b067f-00a6-59eb-8791-1c4932e46602",
 			"name": "Lighting024",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4455,7 +4455,7 @@
 		}, {
 			"id": "5a9df721-e1f4-58e8-a486-fdbce4d07f23",
 			"name": "Lighting028",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4520,7 +4520,7 @@
 		}, {
 			"id": "9cc404fa-82d6-57e0-bb04-12ac80418409",
 			"name": "Lighting | RM_붉은점_02",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4533,7 +4533,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4541,7 +4541,7 @@
 		}, {
 			"id": "ceac0343-fcd2-5b03-a818-ab8f785c4e06",
 			"name": "Lighting | RM_붉은점_03",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4554,7 +4554,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4562,7 +4562,7 @@
 		}, {
 			"id": "2a568b1e-cd7d-5289-9669-1cf87137fcb3",
 			"name": "Lighting | RM_붉은점_04",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4575,7 +4575,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4583,7 +4583,7 @@
 		}, {
 			"id": "89358cd7-b4f2-5a7b-bcab-e8b658817dd3",
 			"name": "Lighting | RM_붉은점_05",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4596,7 +4596,7 @@
 					"fields": {
 						"color": [0.97, 0.2, 0.2],
 						"intensity": 0.4,
-						"enabled": false,
+						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 200.0
 					}
@@ -4625,7 +4625,7 @@
 		}, {
 			"id": "3d20d08f-6f64-5709-83d1-996b49b0b6d1",
 			"name": "Atmosphere | B1F low haze (RenderMap)",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4648,7 +4648,7 @@
 		}, {
 			"id": "5e315d35-bf0e-589d-8643-34ca03effd71",
 			"name": "Lighting020",
-			"folder": "B1F_Lamps",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4669,7 +4669,7 @@
 		}, {
 			"id": "06cb9bf6-0acb-5d8b-99f2-90f3966e8b97",
 			"name": "Lighting023",
-			"folder": "B1F_Lamps",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -4690,7 +4690,7 @@
 		}, {
 			"id": "4a217cf2-c888-5d28-b77a-773c621f2c3b",
 			"name": "Lighting021",
-			"folder": "B1F_Lamps",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6050,7 +6050,7 @@
 		}, {
 			"id": "06fc442a-445e-5886-a7b0-15185e9c456e",
 			"name": "Lamp_B1F_04.001 복사 | Light",
-			"components": [{
+			"folder": "B1F_Phases/ALL", "active": false, "components": [{
 					"type": "TransformComponent",
 					"fields": {
 						"position": [1350.049, 645.5001, -2730.5],
@@ -6070,7 +6070,7 @@
 		}, {
 			"id": "0db4fe87-7c3d-45b1-84d1-0332de47f075",
 			"name": "Lighting001",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6136,7 +6136,7 @@
 		}, {
 			"id": "f6865bb9-680e-4f6d-ab2e-bbc928bb9fb4",
 			"name": "Lighting003",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/UP",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6158,7 +6158,7 @@
 		}, {
 			"id": "36ece640-a9a6-41d1-a630-34ee51248374",
 			"name": "Lighting002",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/UP",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6231,7 +6231,7 @@
 		}, {
 			"id": "3ea0c975-d373-45a4-865c-55bc4552b447",
 			"name": "Lighting044",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6253,7 +6253,7 @@
 		}, {
 			"id": "ca812738-d196-45e8-b404-ee289b3af6d4",
 			"name": "Lighting018",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6275,7 +6275,7 @@
 		}, {
 			"id": "4451b4f6-67fe-43ba-be54-9a66e1a164ed",
 			"name": "Lighting031",
-			"folder": "B1F_Lamps",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6318,7 +6318,7 @@
 		}, {
 			"id": "28f73dc7-0c7c-4df6-806c-406b8c291acc",
 			"name": "Lighting035",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6340,7 +6340,7 @@
 		}, {
 			"id": "cfe651f1-b26b-404c-8190-c258b48e411c",
 			"name": "Lighting036",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6362,7 +6362,7 @@
 		}, {
 			"id": "ab116271-31f5-4b28-92b4-5e68b1a79e38",
 			"name": "Lighting037",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6413,7 +6413,7 @@
 		}, {
 			"id": "22581dc9-d040-42f1-9c9b-7f0b95032abb",
 			"name": "Lighting038",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -6435,7 +6435,7 @@
 		}, {
 			"id": "7e0f50c7-f973-4a3a-a3ed-6e116954c168",
 			"name": "Lighting039",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -13652,7 +13652,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "shot|upper.generator|2|발전기가 최고 속도로 돈다. 경보가 멈췄다\nshot|conveyor.door|2.5|뒤쪽 화물엘베와 컨베이어 출입문 쪽에 불이 들어왔다\nshot|b1.hall|3|암막이 걷히고, 하층부에 어둑한 불이 하나씩 켜진다\nobjective|LV2 카드키로 컨베이어 출입문을 열자"
+					"value": "shot|b1.power.tour|6.2|상층 발전기가 가동됐다\nobjective|LV2 카드키로 컨베이어 출입문을 열자"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -13955,7 +13955,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "spawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+					"value": "flag|b1.warehouse.alarm|1\nspawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nflag|b1.warehouse.alarm|0\nflag|b1.warehouse.after|1\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -14510,7 +14510,7 @@
 				}]
 		}, {
 			"id": "ae00a0c5-f412-4073-9f49-038ddac0ebea",
-			"name": "Generator",
+			"name": "Generator_ㅕup",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24579,7 +24579,7 @@
 		}, {
 			"id": "36466134-f2cf-409a-8f62-e6c7103d84a1",
 			"name": "Lighting040",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24601,7 +24601,7 @@
 		}, {
 			"id": "9734af52-2afd-4a69-9057-f5904351d4a3",
 			"name": "Lighting041",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24623,7 +24623,7 @@
 		}, {
 			"id": "9d797f9b-67cb-4629-a654-9b6a4ba13171",
 			"name": "Lighting042",
-			"folder": "B1F_Lighting_RenderMap",
+			"folder": "B1F_Phases/ALL", "active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -24642,5 +24642,5230 @@
 						"outerConeAngleDegrees": 90.0
 					}
 				}]
+		}, {
+			"id": "dfef5eec-b82f-4624-913d-de680f7ba61f",
+			"name": "Lighting043",
+			"folder": "B1F_Phases/ALL", "active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-368.8333,
+							1019.25653,
+							550
+						],
+						"rotationQuaternion": [
+							0.6731429,
+							0.12793922,
+							0.23426712,
+							0.6896587
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 990,
+						"outerConeAngleDegrees": 48
+					}
+				}
+			]
+		}, {
+			"id": "43443f7e-1af9-4840-a314-6f03d6924c7c",
+			"name": "Lighting027",
+			"folder": "B1F_Phases/ALL", "active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-544.3898,
+							1070,
+							550
+						],
+						"rotationQuaternion": [
+							0.7071068,
+							-0.000001937151,
+							0.000001937151,
+							0.7071068
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 560,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		}, {
+			"id": "8d4e2457-1307-4653-bf33-9e59760f5f80",
+			"name": "Lighting026_UP",
+			"folder": "B1F_Phases/ALL", "active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							175.62463,
+							1080.3387,
+							1333.1204
+						],
+						"rotationQuaternion": [
+							-0.811574,
+							0.0000046132513,
+							-0.0000059140116,
+							-0.5842497
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 1.91,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 641,
+						"outerConeAngleDegrees": 32.5
+					}
+				}
+			]
+		},
+		{
+			"id": "a4d8ac38-4478-4253-8adf-b025365269b8",
+			"name": "Lighting015",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							506.02173,
+							1068.0696,
+							-969.35004
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.01,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 2655,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "379b87af-4457-40ee-b9c4-db4315e74ecb",
+			"name": "Lighting015",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							506.02173,
+							1068.0696,
+							-969.35004
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.01,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 2655,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "6e38df23-399c-4929-9f0a-37661b49b6ed",
+			"name": "Lighting026",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							175.62463,
+							1080.3387,
+							1333.1204
+						],
+						"rotationQuaternion": [
+							-0.811574,
+							0.0000046132513,
+							-0.0000059140116,
+							-0.5842497
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 1.91,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 641,
+						"outerConeAngleDegrees": 32.5
+					}
+				}
+			]
+		},
+		{
+			"id": "89f06d21-be95-454e-97b9-d5e21ecee2cf",
+			"name": "Lighting026",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							125.016884,
+							1065.2366,
+							1132.4735
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.31,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 995,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "4b0e47fa-df05-44e5-ab52-c06f64e91172",
+			"name": "Lighting010",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1282.9098,
+							692.5341,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.70980394,
+							0.4509804
+						],
+						"intensity": 0.1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "3d29d905-bdaf-4aff-94a4-f7c82bac618a",
+			"name": "Lighting010",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1282.9098,
+							692.5341,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.70980394,
+							0.4509804
+						],
+						"intensity": 0.1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "fa82f46a-8e30-4bae-8126-9115c54a72ab",
+			"name": "Lighting011",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-430.76532,
+							674.2167,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.70980394,
+							0.4509804
+						],
+						"intensity": 0.01,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "025e1729-dab6-4401-b320-67238339d848",
+			"name": "Lighting011",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-430.76532,
+							674.2167,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.70980394,
+							0.4509804
+						],
+						"intensity": 0.01,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "f93bda11-a071-44b8-a1d1-b1f6bc24de35",
+			"name": "Lighting006",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2443.8774,
+							863.995,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.01,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "3c1845d5-b87b-422e-80a9-15bff757bd1a",
+			"name": "Lighting006",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2443.8774,
+							863.995,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.01,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "37db0b0c-2941-4ec9-852f-8fb15daba160",
+			"name": "Lighting012",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200,
+							645.50006,
+							-2730.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.15,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 945.5
+					}
+				}
+			]
+		},
+		{
+			"id": "c16d46b6-6355-4f1a-9e17-b5c434fd0130",
+			"name": "Lighting012",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200,
+							645.50006,
+							-2730.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.15,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 945.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "282256bf-3666-41de-928b-6e4f2a75a7d0",
+			"name": "Lighting013",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-550,
+							660.5,
+							-3842.0024
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.26999998,
+							0.5364233,
+							1
+						],
+						"intensity": 0.25,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 960.5
+					}
+				}
+			]
+		},
+		{
+			"id": "7dc9c750-b294-4474-baca-a43dd78495d1",
+			"name": "Lighting013",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-550,
+							660.5,
+							-3842.0024
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.26999998,
+							0.5364233,
+							1
+						],
+						"intensity": 0.25,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 960.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "00ed496a-2254-4ac6-a026-aa653e20e8ff",
+			"name": "Lighting009",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1186.8389,
+							649.0567,
+							-2328.1406
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.6,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 750,
+						"outerConeAngleDegrees": 18
+					}
+				}
+			]
+		},
+		{
+			"id": "b5329a2e-d70e-4346-a88f-c9f60d9eeb54",
+			"name": "Lighting009",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1186.8389,
+							649.0567,
+							-2328.1406
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.6,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 750,
+						"outerConeAngleDegrees": 18
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "58b8a4bb-e9a6-49bb-8a77-82f3c458e329",
+			"name": "Lighting007",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1363.4288,
+							694.01733,
+							-3468.7854
+						],
+						"rotationQuaternion": [
+							0,
+							0.84515595,
+							-0.53452,
+							0
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 1.52,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 812.7,
+						"outerConeAngleDegrees": 25.5
+					}
+				}
+			]
+		},
+		{
+			"id": "d808bfff-a97c-46fa-a195-74ee464dcd5b",
+			"name": "Lighting007",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1363.4288,
+							694.01733,
+							-3468.7854
+						],
+						"rotationQuaternion": [
+							0,
+							0.84515595,
+							-0.53452,
+							0
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.52,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 812.7,
+						"outerConeAngleDegrees": 25.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "565d502b-4b5b-4c59-a200-f5975ee49f50",
+			"name": "Lighting027",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1076.856,
+							1070,
+							550
+						],
+						"rotationQuaternion": [
+							0.7071068,
+							-0.000001937151,
+							0.000001937151,
+							0.7071068
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.75,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 2500,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "11790cd2-0524-4dd6-8416-ffb496cbbace",
+			"name": "Lighting027",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1076.856,
+							1070,
+							550
+						],
+						"rotationQuaternion": [
+							0.67555654,
+							-0.20888649,
+							-0.20888254,
+							0.6755427
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 490,
+						"outerConeAngleDegrees": 41.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "7fece862-b19d-4f22-9e42-a675cae1e772",
+			"name": "Lighting030",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-469.99997,
+							1010.00006,
+							700.00006
+						],
+						"rotationQuaternion": [
+							0.45378,
+							0,
+							0,
+							0.89111
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.7,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 383.3,
+						"outerConeAngleDegrees": 32.5
+					}
+				}
+			]
+		},
+		{
+			"id": "b86e4c03-4742-431d-878d-6e76ffed16b0",
+			"name": "Lighting030",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-469.99997,
+							1010.00006,
+							700.00006
+						],
+						"rotationQuaternion": [
+							0.45378,
+							0,
+							0,
+							0.89111
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 383.3,
+						"outerConeAngleDegrees": 32.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "4fc22ed2-824f-49e3-b353-d5b72a5e61ed",
+			"name": "Lighting014",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-760,
+							320,
+							-3700
+						],
+						"rotationQuaternion": [
+							0,
+							0.88167,
+							-0.47186,
+							0
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.3,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 314.6,
+						"outerConeAngleDegrees": 26.5
+					}
+				}
+			]
+		},
+		{
+			"id": "7c51c81b-5d88-42ad-b282-b951d0b8e41d",
+			"name": "Lighting014",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-760,
+							320,
+							-3700
+						],
+						"rotationQuaternion": [
+							0,
+							0.88167,
+							-0.47186,
+							0
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 324.6,
+						"outerConeAngleDegrees": 26.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "6584ef7d-0f05-4426-9eca-a4100210b180",
+			"name": "Lighting016",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							680,
+							504.02783,
+							-223.26682
+						],
+						"rotationQuaternion": [
+							0.44721,
+							0,
+							0,
+							0.89443
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.7,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 635,
+						"outerConeAngleDegrees": 31
+					}
+				}
+			]
+		},
+		{
+			"id": "34e23c87-eef3-45a9-9b4b-e14f32bb85a7",
+			"name": "Lighting016",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							680,
+							504.02783,
+							-223.26682
+						],
+						"rotationQuaternion": [
+							0.44721,
+							0,
+							0,
+							0.89443
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.7,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 635,
+						"outerConeAngleDegrees": 31
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "4d2a4805-24a0-4cf9-af9a-2139a4f0d568",
+			"name": "Lighting032",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							332.55338,
+							579.23584,
+							-3469.139
+						],
+						"rotationQuaternion": [
+							0.6999813,
+							0.1001857,
+							0.100183785,
+							0.69996595
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7761557,
+							0.62407285,
+							0.4230143
+						],
+						"intensity": 0.7,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 650,
+						"outerConeAngleDegrees": 27.5
+					}
+				}
+			]
+		},
+		{
+			"id": "2631b90b-167b-4578-9f1c-713c02443e55",
+			"name": "Lighting032",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							332.55338,
+							579.23584,
+							-3469.139
+						],
+						"rotationQuaternion": [
+							0.6999813,
+							0.1001857,
+							0.100183785,
+							0.69996595
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7761557,
+							0.62407285,
+							0.4230143
+						],
+						"intensity": 0.7,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 650,
+						"outerConeAngleDegrees": 27.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "9e2d2aec-0f36-486c-8bd9-70b1d3ec6c7f",
+			"name": "Lighting024",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1801.8142,
+							419.99997,
+							-51.108986
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.2,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 580,
+						"outerConeAngleDegrees": 28
+					}
+				}
+			]
+		},
+		{
+			"id": "492f1b15-f897-4d76-b563-07ea3de22e75",
+			"name": "Lighting024",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1801.8142,
+							419.99997,
+							-51.108986
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 580,
+						"outerConeAngleDegrees": 28
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "3f24029f-f28a-4af6-83e8-7634964f5fa1",
+			"name": "Lighting028",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1921.3195,
+							1067.613,
+							560
+						],
+						"rotationQuaternion": [
+							0.21217766,
+							-6.135377e-7,
+							1.332116e-7,
+							0.9772311
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 530,
+						"outerConeAngleDegrees": 45
+					}
+				}
+			]
+		},
+		{
+			"id": "20db50ef-3578-41f0-8943-ef35848569e3",
+			"name": "Lighting028",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1921.3195,
+							1067.613,
+							560
+						],
+						"rotationQuaternion": [
+							0.21217766,
+							-6.135377e-7,
+							1.332116e-7,
+							0.9772311
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 530,
+						"outerConeAngleDegrees": 45
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "f9187752-7b06-4935-a1cd-d636618998b7",
+			"name": "Lighting | RM_붉은점_02",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							673.1611,
+							218.80888,
+							118.76694
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "1acf32c6-7cb5-4fe4-9c31-a421e6a2dfb3",
+			"name": "Lighting | RM_붉은점_02",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							673.1611,
+							218.80888,
+							118.76694
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "049c1925-593c-4990-b961-96989b140027",
+			"name": "Lighting | RM_붉은점_03",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1441.8948,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "f5f8f686-c156-4413-8e2a-cd55f623ff82",
+			"name": "Lighting | RM_붉은점_03",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1441.8948,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "4138f970-d188-40e3-bdfe-97309fae80a9",
+			"name": "Lighting | RM_붉은점_04",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1403.9038,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "ee0c3d0f-cbbd-4e9b-b1b9-03ffea2ce855",
+			"name": "Lighting | RM_붉은점_04",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1403.9038,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "67a4b504-f89a-4349-a06a-687e7fb6498c",
+			"name": "Lighting | RM_붉은점_05",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1480.0538,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "6cf5a766-3b76-4358-928d-533c071d6c3c",
+			"name": "Lighting | RM_붉은점_05",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1480.0538,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "97c4a0b6-7943-4c81-96b5-22baf6265059",
+			"name": "Atmosphere | B1F low haze (RenderMap)",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200,
+							0,
+							-1500
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "ExponentialHeightFogComponent",
+					"fields": {
+						"enabled": false,
+						"color": [
+							0.105,
+							0.164,
+							0.16337
+						],
+						"density": 0.112,
+						"heightFalloff": 0.75,
+						"startDistance": 135,
+						"cutoffDistance": 0,
+						"maxOpacity": 0.17
+					}
+				}
+			]
+		},
+		{
+			"id": "577f0d1d-46b8-4732-a2eb-ff257bc21378",
+			"name": "Atmosphere | B1F low haze (RenderMap)",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200,
+							0,
+							-1500
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "ExponentialHeightFogComponent",
+					"fields": {
+						"enabled": true,
+						"color": [
+							0.105,
+							0.164,
+							0.16337
+						],
+						"density": 0.112,
+						"heightFalloff": 0.75,
+						"startDistance": 135,
+						"cutoffDistance": 0,
+						"maxOpacity": 0.17
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "38163f05-0f39-4b17-bdfc-af014e17e56e",
+			"name": "Lighting020",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1120.678,
+							706.17816,
+							-1625.6514
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.25,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 771
+					}
+				}
+			]
+		},
+		{
+			"id": "f8a71e16-fdee-429a-bc76-a1769c94e8dd",
+			"name": "Lighting020",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1120.678,
+							706.17816,
+							-1625.6514
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.25,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 771
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "c2194902-2e80-4beb-b4db-427fd7745eef",
+			"name": "Lighting023",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2311.2112,
+							675.5,
+							-624.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.2,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 975.5
+					}
+				}
+			]
+		},
+		{
+			"id": "e7113f53-3ebf-42c3-b346-4604f4533939",
+			"name": "Lighting023",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2311.2112,
+							675.5,
+							-624.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 975.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "bd266c72-d09f-45ca-b3bc-9721a5083c5e",
+			"name": "Lighting021",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2311.2112,
+							572.1649,
+							-68.51044
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.3,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 752.2
+					}
+				}
+			]
+		},
+		{
+			"id": "8f13588e-3025-4c4c-8595-98009a3545ee",
+			"name": "Lighting021",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2311.2112,
+							572.1649,
+							-68.51044
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 752.2
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "aa124e24-aa4a-46aa-9142-24226de6d568",
+			"name": "Lamp_B1F_04.001 복사 | Light",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1350.049,
+							645.5001,
+							-2730.5
+						],
+						"rotationQuaternion": [
+							0,
+							-0.3428995,
+							0,
+							0.9393721
+						],
+						"scale": [
+							0.999999,
+							1,
+							0.999999
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.26999998,
+							0.8348177,
+							1
+						],
+						"intensity": 0.3,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 945.5
+					}
+				}
+			],
+			"folder": "B1F_Phases/UP"
+		},
+		{
+			"id": "26af8824-6804-40fe-be0d-8bf097bba793",
+			"name": "Lamp_B1F_04.001 복사 | Light",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1350.049,
+							645.5001,
+							-2730.5
+						],
+						"rotationQuaternion": [
+							0,
+							-0.3428995,
+							0,
+							0.9393721
+						],
+						"scale": [
+							0.999999,
+							1,
+							0.999999
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.26999998,
+							0.8348177,
+							1
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 945.5
+					}
+				}
+			],
+			"folder": "B1F_Phases/LIGHT",
+			"active": false
+		},
+		{
+			"id": "d5816053-2660-41ff-b9fd-0a3457139efa",
+			"name": "Lighting001",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830,
+							405.45865,
+							-3679.4497
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.19436304,
+							0.21416429,
+							0.5547445
+						],
+						"intensity": 2.45,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 730,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "c4d3c950-fa55-4496-9584-4d8625fdc071",
+			"name": "Lighting001",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830,
+							405.45865,
+							-3679.4497
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.19436304,
+							0.21416429,
+							0.5547445
+						],
+						"intensity": 2.45,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 730,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "1a9e7689-41bb-44b7-afa3-243f6b92b34e",
+			"name": "Lighting044",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200.26208,
+							673.3861,
+							-625.96857
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.5,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 970,
+						"outerConeAngleDegrees": 47
+					}
+				}
+			]
+		},
+		{
+			"id": "dc0e2f78-98f8-45c7-be60-cb4f11b06b86",
+			"name": "Lighting044",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200.26208,
+							673.3861,
+							-625.96857
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.5,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 970,
+						"outerConeAngleDegrees": 47
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "506e5edc-aac0-4872-87a0-bd7489006c6d",
+			"name": "Lighting018",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							949.385,
+							554.764,
+							-1626.7072
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.45,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 850,
+						"outerConeAngleDegrees": 42.5
+					}
+				}
+			]
+		},
+		{
+			"id": "7bd8a1f3-3a14-4b4b-a7b0-06002619af85",
+			"name": "Lighting018",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							949.385,
+							554.764,
+							-1626.7072
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 850,
+						"outerConeAngleDegrees": 42.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "36084c13-0eb5-4020-9eb8-3ea8002fa1c6",
+			"name": "Lighting031",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1931.329,
+							996.2179,
+							1085.8536
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.75606936,
+							0.18491483
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 692.2
+					}
+				}
+			]
+		},
+		{
+			"id": "b3bd016e-153f-4c38-85d0-a598c0f246d2",
+			"name": "Lighting031",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1931.329,
+							996.2179,
+							1085.8536
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.75606936,
+							0.18491483
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 692.2
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "f4e24b62-b4d8-4739-81e4-3014fff964c3",
+			"name": "Lighting035",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1588.9293,
+							568.0949,
+							-82.892235
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.3,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 560,
+						"outerConeAngleDegrees": 29
+					}
+				}
+			]
+		},
+		{
+			"id": "3d729bd4-20e7-472d-a38d-b7b91249ba9b",
+			"name": "Lighting035",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1588.9293,
+							568.0949,
+							-82.892235
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 560,
+						"outerConeAngleDegrees": 29
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "bfb67146-c798-40a3-9c37-8b48e84ff2f1",
+			"name": "Lighting036",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-580.17566,
+							423.69153,
+							-155.76285
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 520,
+						"outerConeAngleDegrees": 41.5
+					}
+				}
+			]
+		},
+		{
+			"id": "53a675c5-fc98-44da-beb0-08a8ae0fcac4",
+			"name": "Lighting036",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-580.17566,
+							423.69153,
+							-155.76285
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 520,
+						"outerConeAngleDegrees": 41.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "bf362e94-9bc2-48cd-95b4-38597eff9637",
+			"name": "Lighting037",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-705.04584,
+							1010.00006,
+							355.4105
+						],
+						"rotationQuaternion": [
+							4.2684803e-8,
+							0.70710677,
+							-0.70710677,
+							4.2684803e-8
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.49,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 403.3,
+						"outerConeAngleDegrees": 38
+					}
+				}
+			]
+		},
+		{
+			"id": "49dd4eb6-dcd8-45e4-affc-423427fbd0d4",
+			"name": "Lighting037",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-705.04584,
+							1010.00006,
+							355.4105
+						],
+						"rotationQuaternion": [
+							4.2684803e-8,
+							0.70710677,
+							-0.70710677,
+							4.2684803e-8
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.44,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 403.3,
+						"outerConeAngleDegrees": 38
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "8092123f-75d1-4799-82d1-8b1bd7e9b5af",
+			"name": "Lighting038",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2835.2288,
+							1034.4518,
+							677.5861
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.47,
+							0.7,
+							0.6
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 740,
+						"outerConeAngleDegrees": 28
+					}
+				}
+			]
+		},
+		{
+			"id": "08198942-878d-4407-b53a-d249c0c13a07",
+			"name": "Lighting038",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2835.2288,
+							1034.4518,
+							677.5861
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.47,
+							0.7,
+							0.6
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 740,
+						"outerConeAngleDegrees": 28
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "10c7e267-6e27-4a46-b4fd-f7558a8d4f20",
+			"name": "Lighting039",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2622.9412,
+							1082.0396,
+							599.331
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.47,
+							0.7,
+							0.6
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 610,
+						"outerConeAngleDegrees": 31.5
+					}
+				}
+			]
+		},
+		{
+			"id": "204daf28-c6ab-4f89-aff9-9d16dcff80c3",
+			"name": "Lighting039",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2622.9412,
+							1082.0396,
+							599.331
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.47,
+							0.7,
+							0.6
+						],
+						"intensity": 0.3,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 610,
+						"outerConeAngleDegrees": 31.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "a5f167bd-1627-4ac6-8324-8e672a8dcd59",
+			"name": "Lighting043",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-368.8333,
+							1019.25653,
+							550
+						],
+						"rotationQuaternion": [
+							0.6731429,
+							0.12793922,
+							0.23426712,
+							0.6896587
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 990,
+						"outerConeAngleDegrees": 48
+					}
+				}
+			]
+		},
+		{
+			"id": "0c72e846-7359-4da0-a086-a19e426a0574",
+			"name": "Lighting027",
+			"folder": "B1F_Phases/UP",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-544.3898,
+							1070,
+							550
+						],
+						"rotationQuaternion": [
+							0.7071068,
+							-0.000001937151,
+							0.000001937151,
+							0.7071068
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 560,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "88f23ee3-6ebc-4cde-8817-e1f7493c4e4a",
+			"name": "Lighting002",
+			"folder": "B1F_Phases/ALL",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2401.2314,
+							642.7261,
+							-3486.751
+						],
+						"rotationQuaternion": [
+							0.7071067,
+							-2.9802322e-8,
+							2.9802322e-8,
+							0.7071067
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0,
+							0.08627451,
+							1
+						],
+						"intensity": 1.65,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 791,
+						"outerConeAngleDegrees": 38.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "6e27cdd4-d33d-44e3-a973-cedcf2526f0d",
+			"name": "Lighting002",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2401.2314,
+							642.7261,
+							-3486.751
+						],
+						"rotationQuaternion": [
+							0.7071067,
+							-2.9802322e-8,
+							2.9802322e-8,
+							0.7071067
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0,
+							0.08627450980392157,
+							1
+						],
+						"intensity": 1.65,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 791,
+						"outerConeAngleDegrees": 38.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "cb0d3acf-4352-47d4-be34-695e54cd6084",
+			"name": "Lighting003",
+			"folder": "B1F_Phases/ALL",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2338.6912,
+							564.91754,
+							-3486.751
+						],
+						"rotationQuaternion": [
+							0.6989263,
+							-0.10724843,
+							-0.10724839,
+							0.69892603
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0,
+							0.23357677,
+							1
+						],
+						"intensity": 4.15,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 691,
+						"outerConeAngleDegrees": 21.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "62e24a75-8235-40e6-ab34-8419102bfbd5",
+			"name": "Lighting003",
+			"folder": "B1F_Phases/LIGHT",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2338.6912,
+							564.91754,
+							-3486.751
+						],
+						"rotationQuaternion": [
+							0.6989263,
+							-0.10724843,
+							-0.10724839,
+							0.69892603
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0,
+							0.23529411764705882,
+							1
+						],
+						"intensity": 2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 691,
+						"outerConeAngleDegrees": 21.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "45f494e1-666b-4485-ab7a-2df007039db5",
+			"name": "Lighting015",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							506.02173,
+							1068.0696,
+							-969.35004
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 2655,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "e3e91b67-6148-4fef-8ef0-7c1f42846c38",
+			"name": "Lighting026",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							125.016884,
+							1065.2366,
+							1132.4735
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 995,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "5deacf0e-550f-4dc3-beec-7a4be21b3b70",
+			"name": "Lighting010",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1282.9098,
+							692.5341,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.70980394,
+							0.4509804
+						],
+						"intensity": 1.25,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "6a0e8f87-8ca3-4a24-b8ad-71fe9310def9",
+			"name": "Lighting011",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-430.76532,
+							674.2167,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.70980394,
+							0.4509804
+						],
+						"intensity": 1.25,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "bbfb1b7d-c2d7-4858-bc30-8daecfdb6c7b",
+			"name": "Lighting006",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2443.8774,
+							863.995,
+							-2997.1067
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1295,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "12953746-ace7-42f3-9460-86b45c25f495",
+			"name": "Lighting012",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							199.99995,
+							645.50006,
+							-2730.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.15,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 945.5
+					}
+				}
+			]
+		},
+		{
+			"id": "25a2a7a2-266c-4a8f-bd40-947d9c034217",
+			"name": "Lighting013",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-550,
+							660.5,
+							-3842.0024
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.26999998,
+							0.5364233,
+							1
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 960.5
+					}
+				}
+			]
+		},
+		{
+			"id": "8a155fc1-5287-4e62-b156-a4a1d28a8789",
+			"name": "Lighting009",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1186.8389,
+							649.0567,
+							-2328.1406
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 0.6,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 750,
+						"outerConeAngleDegrees": 18
+					}
+				}
+			]
+		},
+		{
+			"id": "de394562-135b-4aac-9e4e-fad52be2e921",
+			"name": "Lighting007",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1363.4288,
+							694.01733,
+							-3468.7854
+						],
+						"rotationQuaternion": [
+							0,
+							0.84515595,
+							-0.53452,
+							0
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.71,
+							0.45
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 812.7,
+						"outerConeAngleDegrees": 25.5
+					}
+				}
+			]
+		},
+		{
+			"id": "b5b13270-609e-41ce-a713-251438de7f55",
+			"name": "Lighting027",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1076.856,
+							1070,
+							550
+						],
+						"rotationQuaternion": [
+							0.7071068,
+							-0.000001937151,
+							0.000001937151,
+							0.7071068
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.05,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 750,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "17a664b1-c649-4472-b5fe-d6bbf07c55ff",
+			"name": "Lighting030",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-469.99997,
+							1010.00006,
+							700.00006
+						],
+						"rotationQuaternion": [
+							0.45378,
+							0,
+							0,
+							0.89111
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.7,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 383.3,
+						"outerConeAngleDegrees": 32.5
+					}
+				}
+			]
+		},
+		{
+			"id": "26acebca-45cd-46d2-9a65-9fe5509ee6a7",
+			"name": "Lighting014",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-760,
+							320,
+							-3700
+						],
+						"rotationQuaternion": [
+							0,
+							0.88167,
+							-0.47186,
+							0
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 324.6,
+						"outerConeAngleDegrees": 26.5
+					}
+				}
+			]
+		},
+		{
+			"id": "7e5fd722-6ba1-438a-9cb2-76945a608d21",
+			"name": "Lighting016",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							680,
+							504.02783,
+							-223.26682
+						],
+						"rotationQuaternion": [
+							0.44721,
+							0,
+							0,
+							0.89443
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0.7,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 635,
+						"outerConeAngleDegrees": 31
+					}
+				}
+			]
+		},
+		{
+			"id": "409bc4d6-15ec-4fcc-b33d-f58d502259ae",
+			"name": "Lighting032",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							332.55338,
+							579.23584,
+							-3469.139
+						],
+						"rotationQuaternion": [
+							0.6999813,
+							0.1001857,
+							0.100183785,
+							0.69996595
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7761557,
+							0.62407285,
+							0.4230143
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 650,
+						"outerConeAngleDegrees": 27.5
+					}
+				}
+			]
+		},
+		{
+			"id": "66801c2e-56cb-4d56-921e-ae28cbd893c0",
+			"name": "Lighting024",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1801.8142,
+							419.99997,
+							-51.108986
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 0.2,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 580,
+						"outerConeAngleDegrees": 28
+					}
+				}
+			]
+		},
+		{
+			"id": "b3f0ed61-510a-49e2-9db4-ac24efcbfd41",
+			"name": "Lighting028",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1921.3195,
+							1067.613,
+							560
+						],
+						"rotationQuaternion": [
+							0.21217766,
+							-6.135377e-7,
+							1.332116e-7,
+							0.9772311
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 530,
+						"outerConeAngleDegrees": 45
+					}
+				}
+			]
+		},
+		{
+			"id": "a25b6331-8e45-47d7-9711-f95353fa3b2c",
+			"name": "Lighting | RM_붉은점_02",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							673.1611,
+							218.80888,
+							118.76694
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "4064ca0d-baf8-489e-ae6e-708591c1fbe8",
+			"name": "Lighting | RM_붉은점_03",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1441.8948,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "cd25a96d-b459-4bb5-8c72-a6401fa642cf",
+			"name": "Lighting | RM_붉은점_04",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1403.9038,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "54631773-055f-41e2-ad8c-b5d7368d4b7b",
+			"name": "Lighting | RM_붉은점_05",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1480.0538,
+							225.74425,
+							-3842.5156
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.97,
+							0.2,
+							0.2
+						],
+						"intensity": 0.4,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 200
+					}
+				}
+			]
+		},
+		{
+			"id": "b7d0beff-cc69-4ffd-921a-033ac03296d8",
+			"name": "Atmosphere | B1F low haze (RenderMap)",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200,
+							0,
+							-1500
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "ExponentialHeightFogComponent",
+					"fields": {
+						"enabled": true,
+						"color": [
+							0.105,
+							0.164,
+							0.16337
+						],
+						"density": 0.112,
+						"heightFalloff": 0.75,
+						"startDistance": 135,
+						"cutoffDistance": 0,
+						"maxOpacity": 0.17
+					}
+				}
+			]
+		},
+		{
+			"id": "8317a90e-9796-43a6-8b3a-8de80c1d22ef",
+			"name": "Lighting020",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-1120.678,
+							706.17816,
+							-1625.6514
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 771
+					}
+				}
+			]
+		},
+		{
+			"id": "278f664a-0f1e-4894-963d-1ac1adbda89f",
+			"name": "Lighting023",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2311.2112,
+							675.5,
+							-624.5
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.7854973,
+							0.5182482
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 975.5
+					}
+				}
+			]
+		},
+		{
+			"id": "8275b274-a48a-47df-80dc-ef4fb7b51941",
+			"name": "Lighting021",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2311.2112,
+							572.1649,
+							-68.51044
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 752.2
+					}
+				}
+			]
+		},
+		{
+			"id": "01b6578c-ff45-4dd8-85d7-4995170f2c03",
+			"name": "Lamp_B1F_04.001 복사 | Light",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1350.049,
+							645.5001,
+							-2730.5
+						],
+						"rotationQuaternion": [
+							0,
+							-0.3428995,
+							0,
+							0.9393721
+						],
+						"scale": [
+							0.999999,
+							1,
+							0.999999
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							0.26999998,
+							0.8348177,
+							1
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 945.5
+					}
+				}
+			]
+		},
+		{
+			"id": "e64527c6-17e9-4055-93e5-66c1b73deee3",
+			"name": "Lighting001",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2830,
+							405.45865,
+							-3679.4497
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0,
+							0
+						],
+						"intensity": 2.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 730,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "d293e2f5-274a-4907-ae7a-98f274d852f6",
+			"name": "Lighting044",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							200.26208,
+							673.3861,
+							-625.96857
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.5,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 970,
+						"outerConeAngleDegrees": 47
+					}
+				}
+			]
+		},
+		{
+			"id": "b5f56df8-c0fa-4eb0-872c-fdeefc613728",
+			"name": "Lighting018",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							949.385,
+							554.764,
+							-1626.7072
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 0.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 850,
+						"outerConeAngleDegrees": 42.5
+					}
+				}
+			]
+		},
+		{
+			"id": "3996f2ad-ed99-4616-83d3-2e5f672f7b5a",
+			"name": "Lighting031",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1931.329,
+							996.2179,
+							1085.8536
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.75606936,
+							0.18491483
+						],
+						"intensity": 0.55,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 692.2
+					}
+				}
+			]
+		},
+		{
+			"id": "73acffac-5469-422f-b687-503219f8bea1",
+			"name": "Lighting035",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1588.9293,
+							568.0949,
+							-82.892235
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 560,
+						"outerConeAngleDegrees": 29
+					}
+				}
+			]
+		},
+		{
+			"id": "81ee775a-860c-4d23-a935-1ab531a9b078",
+			"name": "Lighting036",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-580.17566,
+							423.69153,
+							-155.76285
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.46,
+							0.63,
+							0.7
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 520,
+						"outerConeAngleDegrees": 41.5
+					}
+				}
+			]
+		},
+		{
+			"id": "7b50e3d4-1b70-4a41-9d1f-8137d1fee2dc",
+			"name": "Lighting037",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-705.04584,
+							1010.00006,
+							355.4105
+						],
+						"rotationQuaternion": [
+							4.2684803e-8,
+							0.70710677,
+							-0.70710677,
+							4.2684803e-8
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.49,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 403.3,
+						"outerConeAngleDegrees": 38
+					}
+				}
+			]
+		},
+		{
+			"id": "31d97303-1add-48d7-bfdd-60d12d83fed3",
+			"name": "Lighting038",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2835.2288,
+							1034.4518,
+							677.5861
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.47,
+							0.7,
+							0.6
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 740,
+						"outerConeAngleDegrees": 28
+					}
+				}
+			]
+		},
+		{
+			"id": "3047f42e-5472-4590-b373-106debcc6d5a",
+			"name": "Lighting039",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2622.9412,
+							1082.0396,
+							599.331
+						],
+						"rotationQuaternion": [
+							0.70711,
+							0,
+							0,
+							0.70711
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.9093541,
+							0.57177615
+						],
+						"intensity": 1.8,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 500,
+						"outerConeAngleDegrees": 76.5
+					}
+				}
+			]
+		},
+		{
+			"id": "6b1f7c83-0599-4033-a076-26f852659e87",
+			"name": "Lighting040",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1693.3905,
+							1065.2366,
+							612.2477
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.81160426,
+							0.4939173
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 995,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "e1572a47-f769-4230-b13e-df2f8a684f9a",
+			"name": "Lighting041",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							890.9739,
+							1065.2366,
+							612.2477
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.81160426,
+							0.4939173
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 995,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "f22b93c7-2069-4ad0-b98f-71031ca238fd",
+			"name": "Lighting042",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							87.10475,
+							1065.2366,
+							612.2477
+						],
+						"rotationQuaternion": [
+							0.70710677,
+							0,
+							0,
+							0.70710677
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.81160426,
+							0.4939173
+						],
+						"intensity": 1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 995,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "c5b9dd4e-81c0-48bf-b840-927ecfa9b28e",
+			"name": "Lighting043",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-368.8333,
+							1019.25653,
+							550
+						],
+						"rotationQuaternion": [
+							0.6731429,
+							0.12793922,
+							0.23426712,
+							0.6896587
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 990,
+						"outerConeAngleDegrees": 48
+					}
+				}
+			]
+		},
+		{
+			"id": "764c0624-c5fb-4ca3-947b-f7a035020b42",
+			"name": "Lighting027",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							-544.3898,
+							1070,
+							550
+						],
+						"rotationQuaternion": [
+							0.7071068,
+							-0.000001937151,
+							0.000001937151,
+							0.7071068
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.7764706,
+							0.62352943,
+							0.42352942
+						],
+						"intensity": 1.45,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 560,
+						"outerConeAngleDegrees": 90
+					}
+				}
+			]
+		},
+		{
+			"id": "5d02a87a-4e96-4283-ad09-c6a7ff7ae7f2",
+			"name": "Lighting026_UP",
+			"folder": "B1F_Phases/ALARM",
+			"active": false,
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							175.62463,
+							1080.3387,
+							1333.1204
+						],
+						"rotationQuaternion": [
+							-0.811574,
+							0.0000046132513,
+							-0.0000059140116,
+							-0.5842497
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0.27058825,
+							0.8352941,
+							1
+						],
+						"intensity": 1.91,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 641,
+						"outerConeAngleDegrees": 32.5
+					}
+				}
+			]
+		},
+		{
+			"id": "77b0cc32-01e5-4d28-a4ce-abacd667316e",
+			"name": "Lighting002",
+			"folder": "B1F_Phases/ALARM",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2401.2314,
+							642.7261,
+							-3486.751
+						],
+						"rotationQuaternion": [
+							0.7071067,
+							-2.9802322e-8,
+							2.9802322e-8,
+							0.7071067
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0,
+							0
+						],
+						"intensity": 10.95,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 791,
+						"outerConeAngleDegrees": 38.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "63e72ad9-29c9-40a8-8da1-d27165c4d72b",
+			"name": "Lighting003",
+			"folder": "B1F_Phases/ALARM",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							2338.6912,
+							564.91754,
+							-3486.751
+						],
+						"rotationQuaternion": [
+							0.6989263,
+							-0.10724843,
+							-0.10724839,
+							0.69892603
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							0,
+							0.23357677,
+							1
+						],
+						"intensity": 4.15,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 691,
+						"outerConeAngleDegrees": 21.5
+					}
+				}
+			],
+			"active": false
+		},
+		{
+			"id": "76a64fc2-81c7-4e40-8674-b64c83f4c08e",
+			"name": "b1.power.tour",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [
+					-759,
+					245,
+					-3390
+				],
+				"rotation": [
+					0,
+					-1,
+					0,
+					0
+				],
+				"scale": [
+					1,
+					1,
+					1
+				]
+			},
+			"overrides": [
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "color",
+					"value": [
+						0.35,
+						0.4,
+						0.45
+					]
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [
+						15,
+						15,
+						15
+					]
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "b1.power.tour"
+				},
+				{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "76a64fc2-81c7-4e40-8674-b64c83f4c08e"
+				}
+			]
 		}]
 }

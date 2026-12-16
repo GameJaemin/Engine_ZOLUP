@@ -34,6 +34,12 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
   using namespace BabyDollHudStyle;
   h.root.Attach(GetWidgetWorld());
   h.root.Fade(0);
+  // 위젯 파일로 만든 미니게임 화면이 있으면 그것을 띄우고 아래 옛 화면은 건너뛴다.
+  if (UpdateMinigameScreens(input, elapsed))
+    return;
+  // 안내판·팸플릿 지도도 위젯 파일 화면이 있으면 그것을 띄운다(보안 패널은 옛 화면).
+  if (UpdateMapScreen(input))
+    return;
   if (s.readID.empty()) {
     h.floor = -1;
     h.shownCharge = -1;

@@ -9,6 +9,7 @@
 #include "TickGroup.h"
 #include "UI/WidgetLayer.h"
 #include "UI/WorldWidgetScreenLayer.h"
+#include "WeakObjectPtr.h"
 
 #include <array>
 #include <cstdint>
@@ -161,21 +162,45 @@ private:
 	// 카메라
 public:
 	/**
-	 * 이 월드에 등록된 객체에 붙은 카메라를 활성으로 지정한다. nullptr는 해제다.
+	 * 요청이 없을 때 쓸 기본 카메라를 정한다. 레벨에 저장되는 카메라다. nullptr는 해제다.
 	 * 부착 전이거나 다른 월드, 미등록 객체의 카메라면 기존 값을 유지하고 false를 반환한다.
 	 */
-	bool SetActiveCamera(CameraComponent* camera);
+	bool SetDefaultCamera(CameraComponent* camera);
+	/** 기본 카메라를 빌려준다. 정하지 않았거나 정한 카메라가 소멸했으면 nullptr이다. */
+	CameraComponent* GetDefaultCamera() { return defaultCamera; }
+	const CameraComponent* GetDefaultCamera() const { return defaultCamera; }
 
 	/**
-	 * 활성 카메라를 빌려준다. 지정하지 않았거나 지정한 카메라가 소멸했으면 nullptr이다.
-	 * 객체가 꺼져 있어도 반환한다. 게임 뷰포트는 꺼진 객체의 카메라로 그리지 않는다.
+	 * owner가 camera로 화면을 보겠다고 요청한다. 나중에 넣은 요청이 먼저 쓰인다. 저장하지 않는다.
+	 * 같은 owner가 여러 번 넣을 수 있고 RemoveCameras로 모두 뺀다. 넣은 쪽은 끝날 때 반드시 뺀다.
+	 * camera 조건은 SetDefaultCamera와 같고, 어기거나 nullptr면 넣지 않고 false를 반환한다.
 	 */
-	CameraComponent* GetActiveCamera() { return activeCamera; }
-	const CameraComponent* GetActiveCamera() const { return activeCamera; }
+	bool PushCamera(const void* owner, CameraComponent* camera);
+	/** owner가 넣은 요청을 모두 뺀다. 없으면 아무것도 하지 않는다. */
+	void RemoveCameras(const void* owner);
+
+	/**
+	 * 화면에 쓰는 카메라를 빌려준다. 카메라가 지워지지 않은 가장 최근 요청의 카메라이고, 없으면 기본 카메라다.
+	 * 둘 다 없으면 nullptr이다. 객체가 꺼져 있어도 반환한다. 게임 뷰포트는 꺼진 객체의 카메라로 그리지 않는다.
+	 */
+	CameraComponent* GetActiveCamera();
+	const CameraComponent* GetActiveCamera() const;
 
 private:
+	/** camera가 이 월드에 등록된 객체에 붙어 있으면 true다. */
+	bool IsCameraInThisWorld(const CameraComponent& camera) const;
+
+	/** 화면 카메라 요청 하나다. owner는 비교에만 쓰며 가리키는 대상을 읽지 않는다. */
+	struct CameraRequest
+	{
+		const void* owner = nullptr;
+		WeakObjectPtr<CameraComponent> camera;
+	};
+
 	// 비소유. gameObjects보다 먼저 선언해 더 늦게 파괴한다. 소멸하는 CameraComponent가 지정을 해제할 수 있게 하기 위해서다.
-	CameraComponent* activeCamera = nullptr;
+	CameraComponent* defaultCamera = nullptr;
+	// 넣은 순서다. 뒤쪽이 먼저 쓰인다. 지워진 카메라의 요청은 RemoveCameras로 빠질 때까지 남지만 건너뛴다.
+	std::vector<CameraRequest> cameraRequests;
 
 	// 청취자
 public:
@@ -413,7 +438,7 @@ private:
 public:
 	/**
 	 * 한 프레임을 갱신한다. 입력 전달, PrePhysics Tick, 물리, PostPhysics Tick, 삭제 처리 순이다. deltaTime는 초 단위다.
-	 * 엔진이 칸마다 프레임에 한 번 호출한다.
+	 * 엔진이 칸마다 프레임에 한 번 호출한다. deltaTime이 MaxDeltaTime보다 길면 MaxDeltaTime만큼만 진행한다.
 	 */
 	void Update(float deltaTime);
 
@@ -435,6 +460,8 @@ public:
 private:
 	// 한 단계에서 Tick 중에 새로 등록된 것을 다시 도는 최대 횟수다. 넘으면 남은 것은 다음 프레임에 돈다.
 	static constexpr int MaxTickWaves = 100;
+	// 한 프레임에 게임 시간이 나아가는 최대 초. 로딩 같은 긴 멈춤 뒤 첫 프레임이 시퀀스, 애니메이션, 물리를 한꺼번에 건너뛰지 않게 한다.
+	static constexpr float MaxDeltaTime = 0.4f;
 	// 단계별 등록 목록이다. 번호는 TickGroup 값이다. 비소유이며 EndPlay가 파괴 전에 등록을 푼다.
 	std::array<std::vector<TickFunction*>, TickGroupCount> tickFunctionsByGroup;
 	// Tick이 목록을 도는 중이면 true다. 이때 해제는 자리만 nullptr로 바꾼다.

@@ -41,6 +41,9 @@ public:
 	/** 소속 객체가 있고 그 객체가 계층에서 켜져 있으면 true다. 꺼진 객체의 컴포넌트는 갱신, 그리기, 입력, 물리에 참여하지 않는다. */
 	bool IsOwnerActive() const;
 
+	/** 소속 객체가 있고 그 객체가 계층에서 켜져 있으며 숨겨져 있지 않으면 true다. 그리기, 그림자, 조명 수집에 쓴다. */
+	bool IsOwnerVisible() const;
+
 private:
 	GameObject* gameObject = nullptr;
 

@@ -1577,7 +1577,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -1595,13 +1595,17 @@
 						"stage2Color": [1.0, 0.71, 0.45],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.01,
 						"stage3RangeCm": 2655.0,
 						"stage3Color": [1.0, 0.71, 0.45],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -1611,7 +1615,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [175.62463, 1080.3387, 1333.1204],
-						"rotationQuaternion": [-0.811574, 5e-06, -6e-06, -0.58425],
+						"rotationQuaternion": [-0.811574, 0.000005, -0.000006, -0.58425],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -1631,7 +1635,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -1689,7 +1693,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -1707,13 +1711,17 @@
 						"stage2Color": [1.0, 0.709804, 0.45098],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.1,
 						"stage3RangeCm": 1295.0,
 						"stage3Color": [1.0, 0.709804, 0.45098],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -1743,7 +1751,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -1761,13 +1769,17 @@
 						"stage2Color": [1.0, 0.709804, 0.45098],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.01,
 						"stage3RangeCm": 1295.0,
 						"stage3Color": [1.0, 0.709804, 0.45098],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -1797,7 +1809,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -1815,13 +1827,17 @@
 						"stage2Color": [1.0, 0.71, 0.45],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.01,
 						"stage3RangeCm": 1295.0,
 						"stage3Color": [1.0, 0.71, 0.45],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -2686,7 +2702,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1150.6759, 0.0, -1901.9091],
+						"position": [-1150.6759, 0.0, -1901.909],
 						"rotationQuaternion": [0.0, -0.6706, 0.0, 0.7418],
 						"scale": [1.4, 1.3, 1.5]
 					}
@@ -2726,7 +2742,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1206.9338, 200.0, -2104.9999],
+						"position": [-1206.9338, 200.0, -2105.0],
 						"rotationQuaternion": [0.0, -0.8046, 0.0, 0.5938],
 						"scale": [1.1, 0.8, 1.0]
 					}
@@ -2806,7 +2822,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1178.1474, 0.0, -881.8977],
+						"position": [1178.1475, 0.0, -881.8977],
 						"rotationQuaternion": [0.0, -0.7246, 0.0, 0.6891],
 						"scale": [1.1, 1.0, 1.0]
 					}
@@ -2826,7 +2842,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1181.5838, 100.0, -876.8579],
+						"position": [1181.5837, 100.0, -876.8579],
 						"rotationQuaternion": [0.0, -0.7844, 0.0, 0.6202],
 						"scale": [0.8, 0.6, 0.75]
 					}
@@ -2886,7 +2902,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1179.3338, 0.0, -1139.1686],
+						"position": [1179.3337, 0.0, -1139.1686],
 						"rotationQuaternion": [0.0, -0.8749, 0.0, 0.4843],
 						"scale": [1.05, 1.25, 1.0]
 					}
@@ -2906,7 +2922,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1182.4317, 0.0, -1266.2567],
+						"position": [1182.4316, 0.0, -1266.2567],
 						"rotationQuaternion": [0.0, -0.7333, 0.0, 0.6799],
 						"scale": [1.0, 1.0, 1.1]
 					}
@@ -2926,7 +2942,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1177.0743, 100.0, -1266.3183],
+						"position": [1177.0743, 100.0, -1266.3184],
 						"rotationQuaternion": [0.0, -0.7079, 0.0, 0.7063],
 						"scale": [0.9, 0.9, 0.9]
 					}
@@ -2946,7 +2962,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1191.8612, 0.0, -1356.5257],
+						"position": [1191.8612, 0.0, -1356.5258],
 						"rotationQuaternion": [0.0, -0.6746, 0.0, 0.7382],
 						"scale": [0.55, 0.7, 0.7]
 					}
@@ -4743,7 +4759,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -4794,13 +4810,19 @@
 						"stage2Intensity": 0.15,
 						"stage2RangeCm": 945.5,
 						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.15,
 						"stage3RangeCm": 945.5,
 						"stage3Color": [0.270588, 0.835294, 1.0],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -4829,7 +4851,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -4845,13 +4867,19 @@
 						"stage2Intensity": 1.0,
 						"stage2RangeCm": 960.5,
 						"stage2Color": [0.27, 0.536423, 1.0],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.25,
 						"stage3RangeCm": 960.5,
 						"stage3Color": [0.27, 0.536423, 1.0],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -4881,7 +4909,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -4899,13 +4927,17 @@
 						"stage2Color": [1.0, 0.71, 0.45],
 						"stage2OuterConeDegrees": 18.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.6,
 						"stage3RangeCm": 750.0,
 						"stage3Color": [1.0, 0.71, 0.45],
 						"stage3OuterConeDegrees": 18.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -4935,7 +4967,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -4953,13 +4985,17 @@
 						"stage2Color": [1.0, 0.71, 0.45],
 						"stage2OuterConeDegrees": 25.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.52,
 						"stage3RangeCm": 812.7,
 						"stage3Color": [1.0, 0.71, 0.45],
 						"stage3OuterConeDegrees": 25.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -4989,7 +5025,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5006,7 +5042,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-1076.856, 1070.0, 550.0],
-						"rotationQuaternion": [0.707107, -2e-06, 2e-06, 0.707107],
+						"rotationQuaternion": [0.707107, -0.000002, 0.000002, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -5026,7 +5062,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5044,6 +5080,8 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 1.1,
@@ -5058,6 +5096,7 @@
 		}, {
 			"id": "23041e85-7b2e-5f04-8aa1-edd971f8ab6c",
 			"name": "Lighting030",
+			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -5082,7 +5121,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5100,16 +5139,19 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 32.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.4,
 						"stage3RangeCm": 383.3,
 						"stage3Color": [0.776471, 0.623529, 0.423529],
 						"stage3OuterConeDegrees": 32.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
-				}],
-			"folder": "B1F_Lighting_RenderMap"
+				}]
 		}, {
 			"id": "7344deae-1b53-5bc1-8b95-50d3fc232520",
 			"name": "Lighting014",
@@ -5137,7 +5179,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5155,13 +5197,17 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 26.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 324.6,
 						"stage3Color": [0.776471, 0.623529, 0.423529],
 						"stage3OuterConeDegrees": 26.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5191,7 +5237,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5209,13 +5255,17 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 31.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.7,
 						"stage3RangeCm": 635.0,
 						"stage3Color": [0.776471, 0.623529, 0.423529],
 						"stage3OuterConeDegrees": 31.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5317,7 +5367,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5335,13 +5385,17 @@
 						"stage2Color": [0.776156, 0.624073, 0.423014],
 						"stage2OuterConeDegrees": 27.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.7,
 						"stage3RangeCm": 650.0,
 						"stage3Color": [0.776156, 0.624073, 0.423014],
 						"stage3OuterConeDegrees": 27.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5389,13 +5443,17 @@
 						"stage2Color": [0.46, 0.63, 0.7],
 						"stage2OuterConeDegrees": 28.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.2,
 						"stage3RangeCm": 580.0,
 						"stage3Color": [0.46, 0.63, 0.7],
 						"stage3OuterConeDegrees": 28.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5405,7 +5463,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [1921.3195, 1067.613, 560.0],
-						"rotationQuaternion": [0.212178, -1e-06, 0.0, 0.977231],
+						"rotationQuaternion": [0.212178, -0.000001, 0.0, 0.977231],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -5425,7 +5483,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5443,13 +5501,17 @@
 						"stage2Color": [0.46, 0.63, 0.7],
 						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.4,
 						"stage3RangeCm": 530.0,
 						"stage3Color": [0.46, 0.63, 0.7],
 						"stage3OuterConeDegrees": 45.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5567,13 +5629,19 @@
 						"stage2Intensity": 0.4,
 						"stage2RangeCm": 200.0,
 						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 0.4,
 						"stage3RangeCm": 200.0,
 						"stage3Color": [0.97, 0.2, 0.2],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5619,13 +5687,19 @@
 						"stage2Intensity": 0.4,
 						"stage2RangeCm": 200.0,
 						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 0.4,
 						"stage3RangeCm": 200.0,
 						"stage3Color": [0.97, 0.2, 0.2],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5671,13 +5745,19 @@
 						"stage2Intensity": 0.4,
 						"stage2RangeCm": 200.0,
 						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 0.4,
 						"stage3RangeCm": 200.0,
 						"stage3Color": [0.97, 0.2, 0.2],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5723,13 +5803,19 @@
 						"stage2Intensity": 0.4,
 						"stage2RangeCm": 200.0,
 						"stage2Color": [0.97, 0.2, 0.2],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 0.4,
 						"stage3RangeCm": 200.0,
 						"stage3Color": [0.97, 0.2, 0.2],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5795,10 +5881,22 @@
 					"fields": {
 						"stage2Condition": "upper.generator.on",
 						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
-						"stage3Moves": false
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5827,7 +5925,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5843,13 +5941,19 @@
 						"stage2Intensity": 1.0,
 						"stage2RangeCm": 771.0,
 						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.25,
 						"stage3RangeCm": 771.0,
 						"stage3Color": [0.270588, 0.835294, 1.0],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5878,7 +5982,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5894,13 +5998,19 @@
 						"stage2Intensity": 1.0,
 						"stage2RangeCm": 975.5,
 						"stage2Color": [1.0, 0.785497, 0.518248],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.2,
 						"stage3RangeCm": 975.5,
 						"stage3Color": [0.270588, 0.835294, 1.0],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5929,7 +6039,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -5945,13 +6055,19 @@
 						"stage2Intensity": 1.0,
 						"stage2RangeCm": 752.2,
 						"stage2Color": [0.270588, 0.835294, 1.0],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 752.2,
 						"stage3Color": [0.270588, 0.835294, 1.0],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -5980,7 +6096,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7333,7 +7449,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7349,13 +7465,19 @@
 						"stage2Intensity": 1.0,
 						"stage2RangeCm": 945.5,
 						"stage2Color": [0.27, 0.834818, 1.0],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 945.5,
 						"stage3Color": [0.27, 0.834818, 1.0],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7385,7 +7507,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7403,13 +7525,17 @@
 						"stage2Color": [0.194363, 0.214164, 0.554744],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 2.45,
 						"stage3RangeCm": 730.0,
 						"stage3Color": [0.194363, 0.214164, 0.554744],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7511,7 +7637,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7547,7 +7673,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7583,7 +7709,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7659,7 +7785,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7677,13 +7803,17 @@
 						"stage2Color": [0.270588, 0.835294, 1.0],
 						"stage2OuterConeDegrees": 47.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.5,
 						"stage3RangeCm": 970.0,
 						"stage3Color": [0.270588, 0.835294, 1.0],
 						"stage3OuterConeDegrees": 47.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7713,7 +7843,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7731,13 +7861,17 @@
 						"stage2Color": [0.270588, 0.835294, 1.0],
 						"stage2OuterConeDegrees": 42.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.45,
 						"stage3RangeCm": 850.0,
 						"stage3Color": [0.270588, 0.835294, 1.0],
 						"stage3OuterConeDegrees": 42.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7766,7 +7900,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7782,13 +7916,19 @@
 						"stage2Intensity": 0.55,
 						"stage2RangeCm": 692.2,
 						"stage2Color": [1.0, 0.756069, 0.184915],
+						"stage2OuterConeDegrees": 45.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 692.2,
 						"stage3Color": [1.0, 0.756069, 0.184915],
-						"stage3Moves": false
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7854,7 +7994,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7872,13 +8012,17 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 29.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 560.0,
 						"stage3Color": [0.776471, 0.623529, 0.423529],
 						"stage3OuterConeDegrees": 29.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7908,7 +8052,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7926,18 +8070,23 @@
 						"stage2Color": [0.46, 0.63, 0.7],
 						"stage2OuterConeDegrees": 41.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.2,
 						"stage3RangeCm": 520.0,
 						"stage3Color": [0.46, 0.63, 0.7],
 						"stage3OuterConeDegrees": 41.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
 			"id": "ab116271-31f5-4b28-92b4-5e68b1a79e38",
 			"name": "Lighting037",
+			"folder": "B1F_Lighting_RenderMap",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7962,7 +8111,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -7980,16 +8129,19 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 38.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.44,
 						"stage3RangeCm": 403.3,
 						"stage3Color": [0.776471, 0.623529, 0.423529],
 						"stage3OuterConeDegrees": 38.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
-				}],
-			"folder": "B1F_Lighting_RenderMap"
+				}]
 		}, {
 			"id": "bedaa09a-3232-4a4e-b018-efbcb57a4168",
 			"name": "철제 흔들 목마",
@@ -8057,7 +8209,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -8075,13 +8227,17 @@
 						"stage2Color": [0.47, 0.7, 0.6],
 						"stage2OuterConeDegrees": 28.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 740.0,
 						"stage3Color": [0.47, 0.7, 0.6],
 						"stage3OuterConeDegrees": 28.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -8111,7 +8267,7 @@
 						"darkRadiusCm": 1500.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
@@ -8129,13 +8285,17 @@
 						"stage2Color": [1.0, 0.909354, 0.571776],
 						"stage2OuterConeDegrees": 76.5,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": true,
 						"stage3Intensity": 0.3,
 						"stage3RangeCm": 610.0,
 						"stage3Color": [0.47, 0.7, 0.6],
 						"stage3OuterConeDegrees": 31.5,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -8190,6 +8350,7 @@
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
 						"lureSpeed": 50.0,
+						"lureDistance": 500.0,
 						"fixedCamBlendTime": 0.5,
 						"pickupSeconds": 1.2,
 						"radioDuration": 10.0,
@@ -8205,6 +8366,7 @@
 						"beltWidth": 240.0,
 						"beltStepOffSeconds": 0.7,
 						"beltShredderMargin": 40.0,
+						"hazardDeathSeconds": 3.0,
 						"beltUpSpeed": 190.0,
 						"monsterBeltSpeed": 300.0,
 						"monsterBeltGap": 600.0,
@@ -8473,7 +8635,9 @@
 						"color": [0.1, 0.65, 0.72],
 						"rightColor": [0.85, 0.22, 0.24],
 						"opacity": 0.3,
-						"maxRadius": 400.0
+						"maxRadius": 400.0,
+						"objectColor": [1.0, 0.82, 0.12],
+						"objectOpacity": 0.55
 					}
 				}]
 		}, {
@@ -8649,14 +8813,14 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "role",
-					"value": "fixedDoor"
+					"field": "identityOwner",
+					"value": "e016af7b-140a-ee6e-50ab-5c2a4d6207b2"
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "identityOwner",
-					"value": "e016af7b-140a-ee6e-50ab-5c2a4d6207b2"
+					"field": "role",
+					"value": "fixedDoor"
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -9093,14 +9257,14 @@
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [198.0, 100.0, 120.0]
+					"field": "localCenter",
+					"value": [-57.0, -100.0, 0.0]
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
 					"component": "BoxColliderComponent",
-					"field": "localCenter",
-					"value": [-57.0, -100.0, 0.0]
+					"field": "localHalfExtents",
+					"value": [198.0, 100.0, 120.0]
 				}]
 		}, {
 			"id": "5f529013-b3a1-4572-9086-866fd9a113db",
@@ -9186,12 +9350,6 @@
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
 					"field": "openYaw",
-					"value": 0.0
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "leafOpenYaw",
 					"value": 0.0
 				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
@@ -9305,12 +9463,6 @@
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
 					"field": "openYaw",
-					"value": 0.0
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "leafOpenYaw",
 					"value": 0.0
 				}, {
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
@@ -10111,12 +10263,6 @@
 					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
 					"targetName": "Shutter · 기능",
 					"component": "ShutterContentComponent",
-					"field": "leafOpenYaw",
-					"value": 0.0
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
 					"field": "halfExtents",
 					"value": [10.0, 170.0, 236.9]
 				}, {
@@ -10534,14 +10680,14 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "triggerCondition",
-					"value": "열림"
+					"field": "role",
+					"value": "fixedDoor"
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "role",
-					"value": "fixedDoor"
+					"field": "triggerCondition",
+					"value": "열림"
 				}],
 			"removedObjects": [{
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
@@ -18849,6 +18995,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [175.2, 150.0, 208.8]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -18884,12 +19036,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [175.2, 150.0, 208.8]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -19040,6 +19186,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [175.2, 150.0, 208.8]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -19075,12 +19227,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [175.2, 150.0, 208.8]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -19231,6 +19377,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [208.8, 150.0, 175.2]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -19266,12 +19418,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [208.8, 150.0, 175.2]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -19422,6 +19568,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [208.8, 150.0, 175.2]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -19457,12 +19609,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [208.8, 150.0, 175.2]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -19613,6 +19759,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [208.8, 150.0, 175.2]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -19648,12 +19800,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [208.8, 150.0, 175.2]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -19804,6 +19950,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [175.2, 150.0, 208.8]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -19839,12 +19991,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [175.2, 150.0, 208.8]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -19995,6 +20141,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [175.2, 150.0, 208.8]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -20030,12 +20182,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [175.2, 150.0, 208.8]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -20186,6 +20332,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [175.2, 150.0, 208.8]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -20221,12 +20373,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [175.2, 150.0, 208.8]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -20377,6 +20523,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [208.8, 150.0, 175.2]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -20412,12 +20564,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [208.8, 150.0, 175.2]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -20568,6 +20714,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [208.8, 150.0, 175.2]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -20603,12 +20755,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [208.8, 150.0, 175.2]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -20759,6 +20905,12 @@
 					"field": "localCenter",
 					"value": [0.0, -45.0, 0.0]
 				}, {
+					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
+					"targetName": "Hiding Spot · 기능",
+					"component": "BoxColliderComponent",
+					"field": "localHalfExtents",
+					"value": [175.2, 150.0, 208.8]
+				}, {
 					"target": "6a389bd9-6428-4744-8a42-a617aac8cbff",
 					"targetName": "은신 진입 위치",
 					"component": "TransformComponent",
@@ -20794,12 +20946,6 @@
 					"component": "PrototypeHidingAnchorComponent",
 					"field": "mesh",
 					"value": null
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "BoxColliderComponent",
-					"field": "localHalfExtents",
-					"value": [175.2, 150.0, 208.8]
 				}],
 			"removedObjects": [{
 					"target": "162723af-f147-415f-8240-d51a70265226",
@@ -21095,7 +21241,8 @@
 						"fadeOutSeconds": 0.5,
 						"pulseAmount": 0.45,
 						"pulseLengthCm": 250.0,
-						"pulseSpeedCm": 500.0,
+						"pulseSpeedCm": 1000.0,
+						"revealSpeedCm": 400.0,
 						"steps": 12
 					}
 				}]
@@ -21124,7 +21271,8 @@
 						"fadeOutSeconds": 0.5,
 						"pulseAmount": 0.45,
 						"pulseLengthCm": 250.0,
-						"pulseSpeedCm": -500.0,
+						"pulseSpeedCm": -1000.0,
+						"revealSpeedCm": 400.0,
 						"steps": 12
 					}
 				}]
@@ -21153,7 +21301,8 @@
 						"fadeOutSeconds": 0.5,
 						"pulseAmount": 0.45,
 						"pulseLengthCm": 250.0,
-						"pulseSpeedCm": 500.0,
+						"pulseSpeedCm": 1000.0,
+						"revealSpeedCm": 400.0,
 						"steps": 12
 					}
 				}]
@@ -21182,7 +21331,8 @@
 						"fadeOutSeconds": 0.5,
 						"pulseAmount": 0.45,
 						"pulseLengthCm": 250.0,
-						"pulseSpeedCm": 500.0,
+						"pulseSpeedCm": 1000.0,
+						"revealSpeedCm": 400.0,
 						"steps": 12
 					}
 				}]
@@ -21211,7 +21361,8 @@
 						"fadeOutSeconds": 0.5,
 						"pulseAmount": 0.45,
 						"pulseLengthCm": 250.0,
-						"pulseSpeedCm": -500.0,
+						"pulseSpeedCm": -1000.0,
+						"revealSpeedCm": 400.0,
 						"steps": 12
 					}
 				}]
@@ -21240,7 +21391,8 @@
 						"fadeOutSeconds": 0.5,
 						"pulseAmount": 0.45,
 						"pulseLengthCm": 250.0,
-						"pulseSpeedCm": 500.0,
+						"pulseSpeedCm": 1000.0,
+						"revealSpeedCm": 400.0,
 						"steps": 12
 					}
 				}]
@@ -23950,6 +24102,12 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
+					"targetName": "Moving Light",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b"
+				}, {
 					"target": "f0ef35d9-aba4-404d-8bf2-5c925a955485",
 					"targetName": "Arc",
 					"component": "ParticleSystemComponent",
@@ -23957,6 +24115,12 @@
 					"value": {
 						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/CableArc.particle.json"
 					}
+				}, {
+					"target": "20272222-763e-5d00-b46f-781d6661c08d",
+					"targetName": "Tail Arc",
+					"component": "SplineAnimateComponent",
+					"field": "spline",
+					"value": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b"
 				}, {
 					"target": "20272222-763e-5d00-b46f-781d6661c08d",
 					"targetName": "Tail Arc",
@@ -23981,18 +24145,6 @@
 					"value": {
 						"path": "Game/Content/VFX/CableElectric/Test/CableElectricWithTravelingSparks/ScatteredSparks.particle.json"
 					}
-				}, {
-					"target": "36f50691-b763-48e1-80bf-d76209d8dc86",
-					"targetName": "Moving Light",
-					"component": "SplineAnimateComponent",
-					"field": "spline",
-					"value": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b"
-				}, {
-					"target": "20272222-763e-5d00-b46f-781d6661c08d",
-					"targetName": "Tail Arc",
-					"component": "SplineAnimateComponent",
-					"field": "spline",
-					"value": "f0606c36-ec6a-4dd9-bb5a-67ac41e7326b"
 				}],
 			"removedObjects": [{
 					"target": "b94d150c-bbbd-4ed0-a067-1ec3a78613a4",
@@ -24827,7 +24979,7 @@
 						"loopSound": {
 							"path": "Game/Content/BabyDoll/B1F/Props/ScreenVideo/Boss_Screen.wav"
 						},
-						"loopVolume": 1.0,
+						"loopVolume": 0.0,
 						"soundMinDistanceCm": 150.0,
 						"soundMaxDistanceCm": 2500.0
 					}
@@ -24895,9 +25047,9 @@
 					"fields": {
 						"color": [1.0, 0.55, 0.2],
 						"intensity": 1.5,
-						"rangeCm": 500.0,
 						"enabled": true,
-						"castShadow": false
+						"castShadow": false,
+						"rangeCm": 500.0
 					}
 				}]
 		}, {
@@ -24915,9 +25067,9 @@
 					"fields": {
 						"color": [1.0, 0.55, 0.2],
 						"intensity": 1.5,
-						"rangeCm": 500.0,
 						"enabled": true,
-						"castShadow": false
+						"castShadow": false,
+						"rangeCm": 500.0
 					}
 				}]
 		}, {
@@ -24935,9 +25087,9 @@
 					"fields": {
 						"color": [1.0, 0.55, 0.2],
 						"intensity": 1.5,
-						"rangeCm": 500.0,
 						"enabled": true,
-						"castShadow": false
+						"castShadow": false,
+						"rangeCm": 500.0
 					}
 				}]
 		}, {
@@ -24955,9 +25107,9 @@
 					"fields": {
 						"color": [1.0, 0.55, 0.2],
 						"intensity": 1.5,
-						"rangeCm": 500.0,
 						"enabled": true,
-						"castShadow": false
+						"castShadow": false,
+						"rangeCm": 500.0
 					}
 				}]
 		}, {
@@ -24975,9 +25127,9 @@
 					"fields": {
 						"color": [1.0, 0.55, 0.2],
 						"intensity": 1.5,
-						"rangeCm": 500.0,
 						"enabled": true,
-						"castShadow": false
+						"castShadow": false,
+						"rangeCm": 500.0
 					}
 				}]
 		}, {
@@ -25094,6 +25246,21 @@
 						"outerConeAngleDegrees": 90.0
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 1500.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "LightStageComponent",
 					"fields": {
 						"stage2Condition": "upper.generator.on",
@@ -25103,13 +25270,17 @@
 						"stage2Color": [1.0, 0.811604, 0.493917],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 1.0,
 						"stage3RangeCm": 995.0,
 						"stage3Color": [1.0, 0.811604, 0.493917],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -25120,7 +25291,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-544.3898, 1070.0, 550.0],
-						"rotationQuaternion": [0.707107, -2e-06, 2e-06, 0.707107],
+						"rotationQuaternion": [0.707107, -0.000002, 0.000002, 0.707107],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -25134,6 +25305,21 @@
 						"outerConeAngleDegrees": 90.0
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 1500.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "LightStageComponent",
 					"fields": {
 						"stage2Condition": "upper.generator.on",
@@ -25143,13 +25329,17 @@
 						"stage2Color": [0.776471, 0.623529, 0.423529],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 1.45,
 						"stage3RangeCm": 560.0,
 						"stage3Color": [0.776471, 0.623529, 0.423529],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -25174,6 +25364,21 @@
 						"outerConeAngleDegrees": 90.0
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 1500.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "LightStageComponent",
 					"fields": {
 						"stage2Condition": "upper.generator.on",
@@ -25183,13 +25388,17 @@
 						"stage2Color": [1.0, 0.811604, 0.493917],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 1.0,
 						"stage3RangeCm": 995.0,
 						"stage3Color": [1.0, 0.811604, 0.493917],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -25214,6 +25423,21 @@
 						"outerConeAngleDegrees": 90.0
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 1500.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "LightStageComponent",
 					"fields": {
 						"stage2Condition": "upper.generator.on",
@@ -25223,13 +25447,81 @@
 						"stage2Color": [1.0, 0.811604, 0.493917],
 						"stage2OuterConeDegrees": 90.0,
 						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
 						"stage3On": false,
 						"stage3Intensity": 1.0,
 						"stage3RangeCm": 995.0,
 						"stage3Color": [1.0, 0.811604, 0.493917],
 						"stage3OuterConeDegrees": 90.0,
-						"stage3Moves": false
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "0bb0ee77-9bf9-4278-adc6-180ac3a5a2db",
+			"name": "비상등 경광 · 컨베이어 입구 (doll.alarm → power 전까지 회전 + 경보음)",
+			"folder": "B1F_Props",
+			"children": ["087c2c39-fdd5-455f-9f61-11e13c95f78d", "21ab608b-5f40-4493-83df-32c8a05ed78c"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2680.0, 369.0, -3486.0],
+						"rotationQuaternion": [0.0, -0.707107, 0.0, 0.707107],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "EmergencyBeaconComponent",
+					"fields": {
+						"condition": "doll.alarm",
+						"stopCondition": "power",
+						"spinDegreesPerSecond": 270.0,
+						"soundCue": "alarm_generator",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "087c2c39-fdd5-455f-9f61-11e13c95f78d",
+			"name": "비상등 빔 A (붉은 스포트)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 5.0],
+						"rotationQuaternion": [0.5373, 0.0, 0.0, 0.843391],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.06, 0.03],
+						"intensity": 4.0,
+						"enabled": false,
+						"castShadow": false,
+						"rangeCm": 1200.0,
+						"outerConeAngleDegrees": 30.0
+					}
+				}]
+		}, {
+			"id": "21ab608b-5f40-4493-83df-32c8a05ed78c",
+			"name": "비상등 빔 B (붉은 스포트)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 5.0],
+						"rotationQuaternion": [-0.5373, 0.0, 0.0, 0.843391],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.06, 0.03],
+						"intensity": 4.0,
+						"enabled": false,
+						"castShadow": false,
+						"rangeCm": 1200.0,
+						"outerConeAngleDegrees": 30.0
 					}
 				}]
 		}]

@@ -153,6 +153,8 @@ struct ParticleSettings
 	float pulseIdleBrightness = 0.5f;
 	// 소스 Burst가 강한 Burst일 때의 최대 크기(cm)다. 0이면 강한 Burst도 sizeMin~sizeMax를 쓴다.
 	float pulseStrongSize = 0.0f;
+	// 재생 시간 기준으로 아틀라스 칸을 순서대로 반복한다. 0이면 텍스처 전체를 그린다.
+	float pulseAtlasFramesPerSecond = 0.0f;
 	// Burst 순간 방출 위치에 켜는 점광원의 선형 RGB 색이다.
 	Vector3 flashColor = { 1.0f, 0.8f, 0.5f };
 	// 섬광 세기다. 0이면 섬광을 켜지 않는다.

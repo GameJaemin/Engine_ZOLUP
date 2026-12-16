@@ -324,9 +324,13 @@ bool BabyDollApplication::InitializeScenarioStitches() {
   }
   if (!scenarioStitches) {
     auto *second = GameRig::Find(*world, "stitchBasement");
-    auto *model = GameRig::FindPart(second, "ScissormanVisual");
+    // The visual part follows BuildMonster: "Stitch art" for an art prefab in
+    // Characters.json, otherwise the older model part "ScissormanVisual".
+    auto *model = GameRig::FindPart(second, stitchCharacter.artPath.empty()
+                                                ? "ScissormanVisual"
+                                                : "Stitch art");
     auto *effect = GameRig::FindPart(second, "Voxel Stitches visual");
-    if (!second || !model || !model->GetComponent<AnimationComponent>() ||
+    if (!second || !model || !GameRig::FindInSubtree<AnimationComponent>(model) ||
         !HasPlacedEffect(effect)) {
       Log::Write(
           LogLevel::Error, "LevelScenario",
@@ -347,13 +351,14 @@ bool BabyDollApplication::InitializeScenarioStitches() {
     const auto count = world->GetGameObjects().size();
     if (!BuildMonster("stitchBasement"))
       return false;
-    // Same model, same local fitting: a basement world Y must not enter the
-    // skin offset.
+    // Same visual transform as the first Stitch. With an art prefab it is the
+    // identity either way; the older Scissorman fitting measures the posed
+    // floor in world space, so a basement world Y must not enter its offset.
     monsterVisual->GetComponent<TransformComponent>()->SetTransform(fitted);
     bool attached = false;
     auto *visual = GameRig::Ensure<StitchVisualComponent>(*effect, attached);
     // BuildMonster may swap a placed visual of an older model for the
-    // Characters.json model; only then may the object count change.
+    // Characters.json model or art; only then may the object count change.
     const bool replacedModel = monsterVisual != model;
     model = monsterVisual;
     if (!visual->Initialize(boxModel) ||

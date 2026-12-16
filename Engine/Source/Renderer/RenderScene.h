@@ -58,6 +58,8 @@ struct RenderSceneLocalLight
 	Hakko::DataHub::DataBox_RenderLight data;
 	// LightComponent::CastsShadow다. 파티클 Burst 섬광은 false다.
 	bool castShadow = false;
+	// 이 조명을 만든 컴포넌트다. 프레임 사이에 같은 조명인지 비교할 때만 쓰며 역참조하지 않는다. 파티클 Burst 섬광은 nullptr이다.
+	const LightComponent* source = nullptr;
 };
 
 struct RenderSceneLayerLightData
@@ -337,7 +339,7 @@ private:
 	 * 계산은 시간이 흐른 레이어(deltaSeconds가 양수), 결과가 아직 없거나 리셋을 요청했을 때, 시간이 멈췄는데 객체가 움직였을 때 한다.
 	 * boneDataId가 0이 아니면(스킨 메시) 그 밖의 레이어에서도 털끝은 두고 피부 위치만 다시 계산한다. 아니면 같은 결과를 그리기만 한다.
 	 * shadowTargets의 그림자 액션(해 그림자 캐스케이드, 로컬 조명 칸)에 셸을 재질의 shadowCast 범위로 보낸다. 그림자를 보내지 못해도 셸은 그린 것으로 본다.
-	 * drawBodyShadow면 털 몸통 그림자 맵에 피부 겹만 보낸다.
+	 * shadowTargets의 털 몸통 칸과, drawBodyShadow면 해 시점 털 몸통 맵에는 재질 설정과 상관없이 피부 겹만 보낸다.
 	 * furViewFlags는 털 값에 더할 보기 비트다. FurFlag_ShowMask면 셸을 마스크 흑백으로, FurFlag_Unlit이면 조명 없이 그린다. 그림자는 깊이만 쓰므로 영향이 없다.
 	 * 버퍼, DrawProp, 텍스처 조합, 계산 칸 중 하나라도 없으면 false를 반환하며 부르는 쪽이 털 없이 일반 재질로 그린다.
 	 * generalId는 그 레이어 첫 털 섹션의 객체 데이터다. 월드 행렬이 객체마다 하나라 계산과 셸 그리기에 같이 쓴다.
@@ -432,11 +434,25 @@ private:
 	bool PrepareDirectionalShadow(const CameraViewInfo& cameraViewInfo, float aspectRatio, const Vector3& lightDirection, float shadowDistance, const Hakko::DataHub::ShadowAtlas& shadowAtlas, FrameShadowPasses& outPasses, DirectX::XMMATRIX& outFurBodyLightViewProj);
 
 	/**
-	 * 레이어 0의 털 몸통 그림자 구역(로컬 아틀라스 오른쪽 아래 2 x 2 칸)과 그림자 프리셋 칸 1을 lightViewProj로 설정한다. enable이 거짓이면 아무것도 켜지 않는다(로컬 그림자는 프레임 시작에 Engine이 끈다).
-	 * 프리셋 칸 1에는 기본 프리셋의 로컬 조명 칸도 복사하므로 PrepareLocalShadows 뒤에 호출한다.
-	 * 아틀라스나 프리셋 상자가 없어 켜지 못했으면 false를 반환하며, 부르는 쪽은 그 프레임에 몸통 그림자 요청과 프리셋 지정을 하지 않는다.
+	 * hasBodyFur면 레이어 0의 그림자 프리셋 칸 1(털 프리셋)에 기본 프리셋의 로컬 조명 칸을 복사해 켜고 passes.furPreset을 세운다. PrepareLocalShadows 뒤에 호출한다.
+	 * sunViewProj가 있으면 해 시점 털 몸통 맵(로컬 아틀라스 오른쪽 아래 2 x 2 칸)도 준비해 프리셋의 해 그림자 자리가 읽게 하고 passes.furBodySun을 세운다.
+	 * 켜지 못한 값은 거짓으로 남으며, 부르는 쪽은 그 프레임에 해당 요청과 프리셋 지정을 하지 않는다.
 	 */
-	bool PrepareFurBodyShadow(bool enable, const DirectX::XMMATRIX& lightViewProj, const Hakko::DataHub::ShadowAtlas& localShadowAtlas);
+	void PrepareFurShadowPreset(bool hasBodyFur, const DirectX::XMMATRIX* sunViewProj, const Hakko::DataHub::ShadowAtlas& localShadowAtlas, FrameShadowPasses& passes);
+
+	/**
+	 * 몸통 자기 그림자를 고른 털 섹션이 있고 view에서 숨기지 않은 컴포넌트마다, 메시 경계 상자를 털 길이와 여유만큼 넓혀 furShadowReceivers에 담는다.
+	 * 넓힌 상자가 cameraFrustum 밖이면 담지 않는다. 매 프레임 이전 내용을 지운다.
+	 */
+	void CollectFurShadowReceivers(const SceneView& view, const Frustum& cameraFrustum);
+
+	/**
+	 * PrepareFurShadowPreset으로 털 프리셋을 켠 뒤 레이어 0에서 호출한다. 기본 프리셋이 고른 조명 중 시야가 furShadowReceivers에 닿는 조명을
+	 * 털 위치에서 잰 밝기와 거리 점수 순으로 점광 1개, 스팟광 6개까지 골라 털 몸통 칸을 켜고, 털 프리셋의 같은 자리가 그 칸을 읽게 한다.
+	 * 지난 프레임에 칸을 받은 조명(furBodyShadowLights)은 점수를 FurLocalShadowKeepRatio배로 본다.
+	 * 켠 칸은 passes.locals의 furBodyTile에 기록한다. 못 고른 조명은 털 프리셋이 기본 칸을 그대로 읽는다.
+	 */
+	void PrepareFurLocalShadows(FrameShadowPasses& passes);
 
 	/**
 	 * Point와 Spot을 지정한 레이어의 1번부터 63번까지 공유 슬롯에 연결한다.
@@ -484,7 +500,7 @@ private:
 	 * 재질 미지정은 오류용 조합 0을 사용한다. 색상 텍스처가 없는 재질은 기본 흰색에 재질 색상 계수를 적용한다.
 	 * cameraFrustum은 이 레이어 카메라의 시야 평면이다. 스킨과 털이 아닌 메시는 월드 경계 상자가 그 밖이면 메인, 투명 및 외곽선 요청을 보내지 않는다.
 	 * 이때도 그림자를 보낼 대상이 있으면 불투명 섹션의 그림자 요청은 보낸다.
-	 * shadowPasses.furBody면 그림자 요청을 털 몸통 그림자 맵에도 보내고(털은 몸통만), 몸통 자기 그림자를 고른 털 컴포넌트의 섹션은 그 맵을 읽게 한다.
+	 * shadowPasses.furBodySun이면 그림자 요청을 해 시점 털 몸통 맵에도 보내고(털은 몸통만), shadowPasses.furPreset이면 몸통 자기 그림자를 고른 털 컴포넌트의 섹션이 털 프리셋을 읽게 한다.
 	 */
 	bool PrepareDrawRequests(const SceneView& view, const Matrix4x4& viewMatrix, const Frustum& cameraFrustum, const FrameShadowPasses& shadowPasses, float furDeltaSeconds, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
@@ -511,6 +527,10 @@ private:
 	// 시야 판정, 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.
 	// 키는 StaticMesh::GetInstanceID()다. 리임포트로 새 에셋이 되면 새 항목을 만든다.
 	std::unordered_map<std::uint64_t, AABB> meshBounds;
+	// 털 몸통 칸을 받을 털 컴포넌트의 넓힌 월드 상자(cm)다. CollectFurShadowReceivers가 매 프레임 다시 채우며, 할당을 피하려고 멤버로 둔다.
+	std::vector<AABB> furShadowReceivers;
+	// 지난 프레임에 털 몸통 칸을 받은 조명이다. 비교만 하고 역참조하지 않는다. PrepareFurLocalShadows가 다시 채우고, Body 털이 없는 프레임에 비운다.
+	std::vector<const LightComponent*> furBodyShadowLights;
 	// 색별 디버그 색 데이터 ID다. 색 종류가 적다고 보고 순서대로 찾으며 쓴 색의 종류만큼 커진다.
 	std::vector<std::pair<Vector3, Hakko::DataHub::DataBoxID>> debugColorIds;
 };

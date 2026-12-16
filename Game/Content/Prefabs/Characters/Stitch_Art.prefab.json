@@ -1,0 +1,42 @@
+{
+	"rootObject": "9cd03363-ffe6-4b59-b37c-bb0dbc87fa88",
+	"objects": [{
+			"id": "9cd03363-ffe6-4b59-b37c-bb0dbc87fa88",
+			"name": "Stitch_Art",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}],
+			"children": ["d4ad3cae-ec66-48a2-8c28-0ce79ccfe76d"]
+		}, {
+			"id": "d4ad3cae-ec66-48a2-8c28-0ce79ccfe76d",
+			"name": "Creature",
+			"prefab": "Game/Content/Characters/Creature/Creature.gltf",
+			"transform": {
+				"position": [0.0, -0.2625, -46.1261],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.001749, 1.001749, 1.001749]
+			},
+			"overrides": [{
+					"target": "8dec62ce-6bdd-53cb-7bc2-b456180574ee",
+					"targetName": "Creature.001_L",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/Characters/Creature/Stitch_Body_Fur.material.json"
+						}]
+				}, {
+					"target": "ce2af9a6-f8b0-c1cd-3e96-fd97c91587aa",
+					"targetName": "Creature.002_L",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/Characters/Creature/Stitch_Belly_Fur.material.json"
+						}]
+				}]
+		}]
+}

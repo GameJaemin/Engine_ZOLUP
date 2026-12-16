@@ -35,6 +35,11 @@ bool Component::IsOwnerActive() const
 	return gameObject != nullptr && gameObject->IsActiveInHierarchy();
 }
 
+bool Component::IsOwnerVisible() const
+{
+	return gameObject != nullptr && gameObject->IsVisibleInHierarchy();
+}
+
 void Component::BeginPlay()
 {
 	hasBegunPlay = true;
