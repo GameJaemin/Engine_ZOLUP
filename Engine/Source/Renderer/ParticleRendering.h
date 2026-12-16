@@ -9,11 +9,12 @@
 #include <string>
 
 struct ParticleSettings;
+struct Transform;
 struct Vector3;
 enum class ParticleBlendMode;
 
 // 파티클 계산 셰이더(Engine/Content/Shaders/Particle/particleSim.hlsli)의 ParticleSimCB와 같은 배치다. 필드 이름과 순서를 셰이더와 맞춘다.
-// float3 뒤에 4바이트 값을 하나씩 붙여 16바이트 경계를 넘지 않게 한다. 방출기 하나에 하나이며, 계산 액션의 확장 칸 0으로 넘긴다.
+// float3가 16바이트 경계를 넘지 않게 4바이트 값과 짝지어 한 줄 안에 둔다. 방출기 하나에 하나이며, 계산 액션의 확장 칸 0으로 넘긴다.
 struct alignas(256) DtB_ParticleSim : Hakko::DataHub::DataBox_Custom
 {
 	// 이번에 진행할 시간(초)이다.
@@ -24,7 +25,7 @@ struct alignas(256) DtB_ParticleSim : Hakko::DataHub::DataBox_Custom
 	float emitRatio;
 	// ParticleEmitShape 값이다(0 = Cone, 1 = Sphere, 2 = Box).
 	std::uint32_t shape;
-	// Continuous만 읽는다. Burst는 출생 표(ParticleBirth)의 위치와 방향을 쓴다.
+	// 방출기의 현재 월드 위치다. Continuous와 지연 출생 위치를 따라가는 Burst가 읽는다.
 	DirectX::XMFLOAT3 emitPosition;
 	// 라디안이다. Cone만 읽는다.
 	float coneAngle;
@@ -59,6 +60,25 @@ struct alignas(256) DtB_ParticleSim : Hakko::DataHub::DataBox_Custom
 	std::uint32_t atlasRows;
 	// 꼬리가 펼쳐지고 색이 감쇠하기 시작할 때까지 걸리는 시간(초)이다.
 	float streakRevealDuration;
+	// 방출기 스케일 행렬의 X, Y, Z 행이다(행 벡터 규칙). 스케일 1 기준의 오프셋, 속도, 가속도를 방출기 축 방향으로 늘인다.
+	DirectX::XMFLOAT3 scaleAxisX;
+	DirectX::XMFLOAT3 scaleAxisY;
+	// 입자 크기 배율이다. 월드 스케일 세 축 절댓값의 최댓값이다.
+	float sizeScale;
+	DirectX::XMFLOAT3 scaleAxisZ;
+	// 지연 중에는 입자 위치를 방출기 기준 오프셋으로 저장한다. Burst만 쓴다.
+	std::uint32_t burstFollowEmitterUntilBirth;
+	float horizontalTurbulenceAcceleration;
+	float sizeGrowDuration;
+	// 충돌 평면의 월드 Y 높이(cm)다.
+	float floorBounceHeight;
+	// 접촉마다 되돌리는 수직 속도 비율(0~1)이다. 0이면 닿자마자 바닥에 눕는다.
+	float floorBounceRestitution;
+	// 1이면 평면 충돌을 쓴다.
+	std::uint32_t floorBounceEnabled;
+	// 바닥에 누운 입자의 수평 속도가 초당 줄어드는 비율이다.
+	float floorBounceFriction;
+	float floorBouncePad[2];
 };
 
 /** 엔진 파티클 셰이더의 렌더러 자원 등록과 계산, 그리기 요청이다. 등록 결과는 렌더러에 이름으로 다시 묻는다(GetDrawPropId, GetShaderId). */
@@ -67,7 +87,7 @@ namespace ParticleRendering
 	// 셰이더의 PARTICLE_GROUP(numthreads)과 같다. 버퍼 칸 수는 이 배수로 올린다.
 	inline constexpr std::uint32_t ThreadGroupSize = 64;
 	// 셰이더 particle.hlsli의 Particle 크기(바이트)다.
-	inline constexpr std::uint32_t ParticleStride = 80;
+	inline constexpr std::uint32_t ParticleStride = 84;
 
 	// Burst 입자 하나의 출생 값이다. 셰이더 particle.hlsli의 ParticleBirth와 같은 48바이트 배치이며, Burst 계산이 번호표 번호로 한 줄씩 읽는다.
 	struct ParticleBirth
@@ -82,13 +102,14 @@ namespace ParticleRendering
 		float speedLifeT = -1.0f;
 		// 이 줄의 아틀라스 칸 번호다. -1이면 셰이더가 무작위로 고른다. 0 이상이면 방출기의 칸 수보다 작다.
 		std::int32_t atlasCell = -1;
-		float pad0 = 0.0f;
+		// 월드 XZ 평면에 더하는 무작위 초기 속도의 최댓값(cm/s)이다.
+		float horizontalSpeedMax = 0.0f;
 		float pad1 = 0.0f;
 		float pad2 = 0.0f;
 	};
 	static_assert(sizeof(ParticleBirth) == 48, "ParticleBirth must match the shader layout.");
 
-	// 셰이더 particle.hlsli의 Particle과 같은 80바이트 배치다. CPU가 직접 쓰는 Pulse 입자에만 쓴다.
+	// 셰이더 particle.hlsli의 Particle과 같은 84바이트 배치다. CPU가 직접 쓰는 Pulse 입자에만 쓴다.
 	struct Particle
 	{
 		// 월드 위치(cm)와 남은 수명(초)이다. 그리기는 수명을 보지 않는다.
@@ -109,6 +130,8 @@ namespace ParticleRendering
 		std::uint32_t atlasCell = 0;
 		std::uint32_t atlasGrid = 1u | (1u << 16);
 		float streakRevealDuration = 0.0f;
+		// 1이면 충돌 평면에 누워 수평으로만 움직인다. Pulse는 쓰지 않는다.
+		std::uint32_t floorResting = 0;
 	};
 	static_assert(sizeof(Particle) == ParticleStride, "Particle must match the shader layout.");
 
@@ -156,9 +179,10 @@ namespace ParticleRendering
 
 	/**
 	 * Pulse 입자 하나를 만든다. elapsedSeconds는 소스의 마지막 Burst 뒤 흐른 시간(초)이며 pulseDuration 이상이면 평소 모습이다.
-	 * peakSize(cm)는 이번 Pulse의 최대 크기다. visible이 false면 크기 0이다.
+	 * peakSize(cm)는 스케일 1 기준의 이번 Pulse 최대 크기다. visible이 false면 크기 0이다.
+	 * emitter는 방출기의 월드 변환이며, 위치에 입자를 두고 크기에 월드 스케일 배율을 곱한다.
 	 */
-	Particle MakePulse(const ParticleSettings& settings, const Vector3& position, float elapsedSeconds, float peakSize, bool visible);
+	Particle MakePulse(const ParticleSettings& settings, const Transform& emitter, float elapsedSeconds, float peakSize, bool visible);
 
 	/** buffers(CreatePulseBuffer)의 칸을 particle로 덮어쓰고 이번 프레임에 반영되게 한다. 버퍼가 없거나 덮어쓰지 못하면 false다. */
 	bool WritePulse(const ParticleBuffers& buffers, const Particle& particle);
@@ -172,8 +196,11 @@ namespace ParticleRendering
 	 */
 	bool BeginBurst(const ParticleBuffers& buffers, std::span<const ParticleBirth> births);
 
-	/** settings와 방출 위치, 방향(월드)으로 계산 값을 만든다. emitRatio와 burstBrightness는 1, spawnCount는 0이며 부르는 쪽이 방출 방식에 맞게 바꾼다. */
-	DtB_ParticleSim MakeSimulation(const ParticleSettings& settings, const Vector3& emitPosition, const Vector3& emitDirection, float deltaSeconds, float randomTime);
+	/**
+	 * settings와 방출기의 월드 변환, 방출 방향(월드)으로 계산 값을 만든다. 방출 위치는 emitter의 위치이며, 방출 모양과 입자 크기, 속도, 가속도는 emitter의 스케일로 늘인다.
+	 * emitRatio와 burstBrightness는 1, spawnCount는 0이며 부르는 쪽이 방출 방식에 맞게 바꾼다.
+	 */
+	DtB_ParticleSim MakeSimulation(const ParticleSettings& settings, const Transform& emitter, const Vector3& emitDirection, float deltaSeconds, float randomTime);
 
 	/**
 	 * layer의 계산 칸 slot에 buffers의 계산을 넣는다. 번호표 버퍼가 있으면 Burst, 없으면 Continuous 셰이더를 쓴다. simId는 DtB_ParticleSim이다.

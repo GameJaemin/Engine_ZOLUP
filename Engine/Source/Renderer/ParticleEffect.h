@@ -56,6 +56,15 @@ enum class ParticleEmitMode
 	Pulse
 };
 
+/** Burst 방출기가 몇 번 터지는지다. Unreal의 ENiagaraLoopBehavior에서 지금 쓰는 두 값만 둔다. */
+enum class ParticleLoopBehavior
+{
+	// 활성인 동안 burstInterval마다 반복한다.
+	Infinite,
+	// Activate마다 한 번 터지고 비활성이 된다. 연결 방출기는 자기 간격으로 터지지 않고 소스가 터질 때만 따라 터진다.
+	Once
+};
+
 /**
  * 방출기 하나의 동작 값이다. 길이 단위는 cm, 시간 단위는 초다.
  * 범위 검사는 FindInvalidParticleField가 한다.
@@ -79,10 +88,14 @@ struct ParticleSettings
 	float sizeMax = 4.0f;
 	// 수명이 끝날 때의 크기 배율이다. 1이면 크기가 그대로다.
 	float sizeEnd = 1.0f;
+	// 출생 후 폭과 꼬리가 0에서 설정 크기로 자라는 시간(초)이다. 0이면 즉시 보인다.
+	float sizeGrowDuration = 0.0f;
 	// 중력을 포함한 가속도이며 단위는 cm/s^2다.
 	Vector3 acceleration = { 0.0f, -300.0f, 0.0f };
 	// 초당 속도가 줄어드는 비율이다.
 	float drag = 0.0f;
+	// 입자마다 방향이 부드럽게 달라지는 월드 XZ 가속도의 상한(cm/s^2)이다. 0이면 적용하지 않는다.
+	float horizontalTurbulenceAcceleration = 0.0f;
 	// 태어날 때와 수명이 끝날 때의 선형 RGB 색이다. 실제 색은 brightness를 곱한 값이다.
 	Vector3 startColor = { 1.0f, 0.4f, 0.1f };
 	Vector3 endColor = { 0.0f, 0.0f, 0.0f };
@@ -101,6 +114,8 @@ struct ParticleSettings
 	// 펼치는 시간(초)이다. 0이면 전체가 바로 보인다. StretchedBillboard에서만 쓴다.
 	float streakRevealDuration = 0.0f;
 	ParticleEmitMode emitMode = ParticleEmitMode::Continuous;
+	// Burst에서만 쓴다. Once면 burstInterval은 쓰지 않는다.
+	ParticleLoopBehavior loopBehavior = ParticleLoopBehavior::Infinite;
 	// Burst 한 번에 내보낼 수의 범위다. 매번 두 값 사이에서 고르며, 실제 수는 그 순간의 빈 칸 수를 넘지 않는다.
 	int burstCountMin = 32;
 	int burstCountMax = 32;
@@ -117,11 +132,17 @@ struct ParticleSettings
 	float linkedBurstBrightness = 1.0f;
 	// 한 Burst에서 고르는 출발점(컴포넌트의 burstPoints) 사이의 최소 거리(cm)다. 0이면 거리를 보지 않는다.
 	float burstPointSeparation = 0.0f;
-	// Burst 한 번을 나눌 물결 수다. 1이면 모두 바로 태어난다. 물결 k는 앞 물결보다 간격 하나만큼 늦게 태어난다.
+	// Burst 한 번을 나눌 물결 수다. 물결 k는 앞 물결보다 간격 하나만큼 늦게 시작한다.
 	int burstWaveCount = 1;
 	// 물결 사이 간격(초)이다. 물결마다 두 값 사이에서 고르므로 크기 순서는 요구하지 않는다.
 	float burstWaveIntervalMin = 0.05f;
 	float burstWaveIntervalMax = 0.1f;
+	// 한 물결에서 첫 입자부터 마지막 입자까지의 시간(초)이다. 0이면 동시에 태어난다.
+	float burstWaveSpread = 0.0f;
+	// Burst 입자마다 0부터 이 값까지 골라 월드 XZ 평면의 바깥쪽 초기 속도(cm/s)에 더한다.
+	float burstHorizontalSpeedMax = 0.0f;
+	// 지연된 입자의 위치 오프셋을 태어나는 프레임의 방출기 월드 위치에 더한다.
+	bool burstFollowEmitterUntilBirth = false;
 	// 켜면 한 Burst의 속력과 수명을 개수만큼 나눈 구간에서 하나씩 골라, 개수가 적어도 가깝고 먼 입자가 고르게 섞인다.
 	// 속력과 수명은 같은 위치를 써서 빠른 입자가 오래 산다. 끄면 둘을 따로 무작위로 고른다.
 	bool burstStratifySpeedLife = false;

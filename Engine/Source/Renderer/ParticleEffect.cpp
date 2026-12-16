@@ -47,8 +47,10 @@ std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings&
 	if (!IsFiniteNonNegative(settings.sizeMin)) { return "sizeMin"; }
 	if (!IsFiniteNonNegative(settings.sizeMax)) { return "sizeMax"; }
 	if (!IsFiniteNonNegative(settings.sizeEnd)) { return "sizeEnd"; }
+	if (!IsFiniteNonNegative(settings.sizeGrowDuration) || settings.sizeGrowDuration >= settings.lifeMin || settings.sizeGrowDuration >= settings.lifeMax) { return "sizeGrowDuration"; }
 	if (!IsFiniteVector(settings.acceleration)) { return "acceleration"; }
 	if (!IsFiniteNonNegative(settings.drag)) { return "drag"; }
+	if (!IsFiniteNonNegative(settings.horizontalTurbulenceAcceleration)) { return "horizontalTurbulenceAcceleration"; }
 	if (!IsUnitColor(settings.startColor)) { return "startColor"; }
 	if (!IsUnitColor(settings.endColor)) { return "endColor"; }
 	if (!IsFiniteNonNegative(settings.brightness)) { return "brightness"; }
@@ -77,6 +79,8 @@ std::optional<std::string_view> FindInvalidParticleField(const ParticleSettings&
 	if (settings.atlasRows < 1 || settings.atlasRows > MaxParticleAtlasDivisions) { return "atlasRows"; }
 	if (!IsFiniteNonNegative(settings.burstWaveIntervalMin)) { return "burstWaveIntervalMin"; }
 	if (!IsFiniteNonNegative(settings.burstWaveIntervalMax)) { return "burstWaveIntervalMax"; }
+	if (!IsFiniteNonNegative(settings.burstWaveSpread)) { return "burstWaveSpread"; }
+	if (!IsFiniteNonNegative(settings.burstHorizontalSpeedMax)) { return "burstHorizontalSpeedMax"; }
 	if (!IsFinitePositive(settings.pulseDuration)) { return "pulseDuration"; }
 	if (!IsFiniteNonNegative(settings.pulseIdleSize)) { return "pulseIdleSize"; }
 	if (!IsFiniteNonNegative(settings.pulseIdleBrightness)) { return "pulseIdleBrightness"; }

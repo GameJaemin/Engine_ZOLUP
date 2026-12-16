@@ -41,6 +41,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <format>
 #include <iterator>
 #include <limits>
 #include <memory>
@@ -705,11 +706,17 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 		if (entry.secondsSinceLastBurst.has_value()) { *entry.secondsSinceLastBurst += deltaSeconds; }
 
 		// 연결 방출기는 소스의 결과가 정해진 뒤 아래에서 따로 진행한다.
-		if (settings.emitMode != ParticleEmitMode::Burst || !component->IsEmitting()) { continue; }
+		if (settings.emitMode != ParticleEmitMode::Burst || !component->IsActive()) { continue; }
 		if (!ParticleRendering::HasBurstBuffers(entry.buffers) || settings.linkedBurstCount > 0) { continue; }
 
-		entry.secondsUntilNextBurst -= deltaSeconds;
-		if (entry.secondsUntilNextBurst > 0.0f) { continue; }
+		// Once는 활성이 된 뒤 처음 갱신에서 바로 터지고 비활성이 된다. 다시 재생하려면 Activate를 부른다.
+		const bool once = settings.loopBehavior == ParticleLoopBehavior::Once;
+		if (once) { component->Deactivate(); }
+		else
+		{
+			entry.secondsUntilNextBurst -= deltaSeconds;
+			if (entry.secondsUntilNextBurst > 0.0f) { continue; }
+		}
 
 		// 한 프레임에 간격이 여러 번 지나도 한 번만 내보낸다.
 		entry.burstCountThisFrame = PickBurstCount(settings, 0);
@@ -723,15 +730,23 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 	for (ParticleSystemComponent* component : particleSystemComponents)
 	{
 		const auto found = particleBuffers.find(component);
-		if (found == particleBuffers.end() || !ParticleRendering::HasBurstBuffers(found->second.buffers) || !component->IsEmitting()) { continue; }
+		if (found == particleBuffers.end() || !ParticleRendering::HasBurstBuffers(found->second.buffers) || !component->IsActive()) { continue; }
 		const ParticleSettings& settings = component->GetEffect()->settings;
 		if (settings.emitMode != ParticleEmitMode::Burst || settings.linkedBurstCount == 0) { continue; }
 
 		ParticleBufferEntry& entry = found->second;
 		const ParticleBufferEntry* source = FindParticleBurstSource(*component);
 		const bool sourceFired = source != nullptr && source->burstCountThisFrame > 0;
-		entry.secondsUntilNextBurst -= deltaSeconds;
-		if (!sourceFired && entry.secondsUntilNextBurst > 0.0f) { continue; }
+		// Once 연결 방출기는 자기 간격으로 터지지 않고, 다음 재생에도 따라 터지도록 활성으로 남는다.
+		if (settings.loopBehavior == ParticleLoopBehavior::Once)
+		{
+			if (!sourceFired) { continue; }
+		}
+		else
+		{
+			entry.secondsUntilNextBurst -= deltaSeconds;
+			if (!sourceFired && entry.secondsUntilNextBurst > 0.0f) { continue; }
+		}
 
 		// 소스가 터지면 연결 개수를, 자체 간격이 지났으면 개수 범위를 쓴다.
 		int countOverride = 0;
@@ -818,7 +833,8 @@ void RenderScene::BuildBurstBirths(const ParticleSystemComponent& component, con
 	// 물결 지연: 물결 0은 0초, 물결 k는 물결 k-1에 간격 하나를 더한 시각이다. 간격은 물결마다 따로 골라 일정하게 보이지 않게 한다.
 	const int waveCount = std::clamp(settings.burstWaveCount, 1, count);
 	burstWaveDelays.clear();
-	burstWaveOrder.assign(static_cast<std::size_t>(count), 0);
+	burstBirthOrder.resize(static_cast<std::size_t>(count));
+	std::iota(burstBirthOrder.begin(), burstBirthOrder.end(), 0);
 	if (waveCount > 1)
 	{
 		float waveDelay = 0.0f;
@@ -828,10 +844,8 @@ void RenderScene::BuildBurstBirths(const ParticleSystemComponent& component, con
 			waveDelay += std::lerp(settings.burstWaveIntervalMin, settings.burstWaveIntervalMax, unit(burstRandom));
 		}
 
-		// 줄을 물결에 고르게 나눈 뒤 섞어, 출발점 순서(i % K)와 물결이 묶이지 않게 한다.
-		// 두 수가 모두 칸 수(최대 65535)까지라 곱이 int를 넘을 수 있어 64비트로 계산한다.
-		for (int index = 0; index < count; ++index) { burstWaveOrder[static_cast<std::size_t>(index)] = static_cast<int>(static_cast<std::int64_t>(index) * waveCount / count); }
-		std::shuffle(burstWaveOrder.begin(), burstWaveOrder.end(), burstRandom);
+		// 출발점 순서(i % K)와 출생 시간이 묶이지 않도록 순번을 섞는다.
+		std::shuffle(burstBirthOrder.begin(), burstBirthOrder.end(), burstRandom);
 	}
 	else
 	{
@@ -884,13 +898,25 @@ void RenderScene::BuildBurstBirths(const ParticleSystemComponent& component, con
 			direction = point->GetUpVector();
 		}
 		birth.position = { position.x, position.y, position.z };
-		birth.delay = burstWaveDelays[static_cast<std::size_t>(burstWaveOrder[index])];
+		const std::int64_t birthOrder = burstBirthOrder[index];
+		const std::int64_t wave = birthOrder * waveCount / count;
+		birth.delay = burstWaveDelays[static_cast<std::size_t>(wave)];
+		if (settings.burstWaveSpread > 0.0f)
+		{
+			// 순번을 물결에 나눈 식을 역산해 각 물결의 첫 순번과 다음 물결의 첫 순번을 구한다.
+			const std::int64_t waveStart = (wave * count + waveCount - 1) / waveCount;
+			const std::int64_t waveEnd = ((wave + 1) * count + waveCount - 1) / waveCount;
+			const float fraction = static_cast<float>(birthOrder - waveStart)
+				/ static_cast<float>((std::max)(std::int64_t{1}, waveEnd - waveStart - 1));
+			birth.delay += settings.burstWaveSpread * fraction;
+		}
 		birth.direction = { direction.x, direction.y, direction.z };
 		// 0~1 사이 값이다(개수가 크면 float 반올림으로 1이 될 수 있으나 범위 끝값이라 문제없다). 꺼져 있으면 음수로 두어 셰이더가 따로 고른다.
 		birth.speedLifeT = settings.burstStratifySpeedLife
 			? (static_cast<float>(burstSpeedLifeOrder[index]) + unit(burstRandom)) / static_cast<float>(count)
 			: -1.0f;
 		birth.atlasCell = shufflesAtlas ? burstAtlasOrder[index] : -1;
+		birth.horizontalSpeedMax = settings.burstHorizontalSpeedMax;
 	}
 }
 
@@ -922,7 +948,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 			if (source != nullptr && source->burstCountThisFrame > 0) { entry.pulsePeakSize = PickPulsePeakSize(settings, source->lastBurstStrong); }
 			// 소스가 없거나 아직 터진 적이 없으면 평소 모습이다.
 			const float elapsed = source != nullptr ? source->secondsSinceLastBurst.value_or(settings.pulseDuration) : settings.pulseDuration;
-			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldPosition(), elapsed, entry.pulsePeakSize, component->IsEmitting());
+			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldTransform(), elapsed, entry.pulsePeakSize, component->IsActive());
 			if (!ParticleRendering::WritePulse(entry.buffers, pulse)) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle pulse buffer"); }
 		}
 		else if (simulates)
@@ -936,22 +962,30 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 
 			// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
 			const float randomTime = static_cast<float>(totalParticleSeconds);
-			const Vector3 emitPosition = transform->GetWorldPosition();
+			const Transform emitter = transform->GetWorldTransform();
 			const Vector3 emitDirection = transform->GetUpVector();
-			DtB_ParticleSim simulation = ParticleRendering::MakeSimulation(settings, emitPosition, emitDirection, deltaSeconds, randomTime);
+			DtB_ParticleSim simulation = ParticleRendering::MakeSimulation(settings, emitter, emitDirection, deltaSeconds, randomTime);
+			if (const TransformComponent* floor = component->GetFloorBouncePlane(); floor != nullptr && floor->IsOwnerActive())
+			{
+				simulation.floorBounceHeight = floor->GetWorldPosition().y;
+				simulation.floorBounceRestitution = component->GetFloorBounceRestitution();
+				simulation.floorBounceEnabled = 1u;
+				simulation.floorBounceFriction = component->GetFloorBounceFriction();
+			}
 
 			bool firesNow = false;
 			if (settings.emitMode == ParticleEmitMode::Burst)
 			{
 				// 쏘지 않는 프레임에도 계산한다. spawnCount가 0이면 살아 있는 파티클만 움직인다.
-				firesNow = component->IsEmitting() && entry.burstCountThisFrame > 0;
+				// 개수는 UpdateParticleBursts가 활성일 때만 정한다. Once는 이미 비활성이 됐으므로 활성 여부를 다시 보지 않는다.
+				firesNow = entry.burstCountThisFrame > 0;
 				simulation.spawnCount = firesNow ? static_cast<std::uint32_t>(entry.burstCountThisFrame) : 0;
 				simulation.burstBrightness = firesNow ? entry.burstBrightnessThisFrame : 1.0f;
 			}
 			else
 			{
 				// 0이면 새로 내보내지 않고, 살아 있는 파티클은 수명대로 사라진다.
-				simulation.emitRatio = component->IsEmitting() ? 1.0f : 0.0f;
+				simulation.emitRatio = component->IsActive() ? 1.0f : 0.0f;
 			}
 
 			if (!StoreCustomDataBox(entry.simId, simulation))
@@ -968,7 +1002,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 				// 실패하면 지난 표와 번호표가 남아 이번 Burst가 나오지 않거나 지난 위치에서 나올 수 있다.
 				// 태어나는 수는 버퍼 칸 수를 넘지 않으므로 그 뒤 줄은 필요 없다.
 				const int birthCount = (std::min)(entry.burstCountThisFrame, static_cast<int>(entry.buffers.birthCount));
-				BuildBurstBirths(*component, settings, emitPosition, emitDirection, birthCount, entry.lastBurstFirstAtlasCell);
+				BuildBurstBirths(*component, settings, emitter.position, emitDirection, birthCount, entry.lastBurstFirstAtlasCell);
 				if (!ParticleRendering::BeginBurst(entry.buffers, std::span<const ParticleRendering::ParticleBirth>(burstBirths.data(), static_cast<std::size_t>(birthCount))))
 				{
 					Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle burst buffers");
@@ -993,7 +1027,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 	{
 		if (!hasWarnedParticleSlotLimit)
 		{
-			Log::Write(LogLevel::Warning, "RenderScene", "Not enough compute slots for particle systems; particles and fur share 8 slots per layer");
+			Log::Write(LogLevel::Warning, "RenderScene", std::format("Not enough compute slots for particle systems; particles and fur share {} slots per layer", RENDER_BUILTIN_PRECOMPUTE_MAX));
 		}
 		hasWarnedParticleSlotLimit = true;
 	}
@@ -1412,7 +1446,7 @@ bool RenderScene::PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxI
 		if (!slot.has_value())
 		{
 			// 매 프레임 일어날 수 있어 장면마다 한 번만 남긴다.
-			if (!hasWarnedFurSlotLimit) { Log::Write(LogLevel::Warning, "RenderScene", "Not enough compute slots for fur; fur sections are drawn without fur. Particles and fur share 8 slots per layer"); }
+			if (!hasWarnedFurSlotLimit) { Log::Write(LogLevel::Warning, "RenderScene", std::format("Not enough compute slots for fur; fur sections are drawn without fur. Particles and fur share {} slots per layer", RENDER_BUILTIN_PRECOMPUTE_MAX)); }
 			hasWarnedFurSlotLimit = true;
 			return false;
 		}

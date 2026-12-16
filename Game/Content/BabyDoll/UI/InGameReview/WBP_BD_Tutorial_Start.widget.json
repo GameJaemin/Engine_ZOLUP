@@ -60,9 +60,9 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  833,
+                  834,
                   769,
-                  30,
+                  28,
                   28
                 ],
                 "anchorMinimum": [
@@ -86,7 +86,7 @@
                 "format": "RGBA8SRGB"
               },
               "imageSize": [
-                30,
+                28,
                 28
               ],
               "color": [
@@ -104,9 +104,9 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  870,
+                  871,
                   769,
-                  30,
+                  28,
                   28
                 ],
                 "anchorMinimum": [
@@ -130,7 +130,7 @@
                 "format": "RGBA8SRGB"
               },
               "imageSize": [
-                30,
+                28,
                 28
               ],
               "color": [
@@ -148,10 +148,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  843.0,
-                  768.0,
-                  18,
-                  34.5
+                  844,
+                  771,
+                  10,
+                  23
                 ],
                 "anchorMinimum": [
                   0,
@@ -173,11 +173,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
               },
-              "fontSize": 23,
+              "fontSize": 19,
               "color": [
-                0.283149,
-                0.658375,
-                0.930111
+                0.005182,
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -189,10 +189,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  882.0,
-                  757.5,
-                  14,
-                  42.0
+                  882,
+                  758,
+                  8,
+                  34
                 ],
                 "anchorMinimum": [
                   0,
@@ -216,9 +216,9 @@
               },
               "fontSize": 28,
               "color": [
-                0.896269,
-                0.412543,
-                0.584078
+                0.005182,
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -400,10 +400,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  888.0,
-                  894.5,
-                  28,
-                  67.5
+                  884,
+                  890,
+                  29,
+                  75
                 ],
                 "anchorMinimum": [
                   0,
@@ -425,11 +425,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
               },
-              "fontSize": 45,
+              "fontSize": 62,
               "color": [
-                0.006049,
-                0.01096,
-                0.014444
+                0.005182,
+                0.015209,
+                0.024158
               ],
               "alpha": 1
             }
@@ -526,10 +526,10 @@
               "type": "CanvasPanelSlot",
               "fields": {
                 "offsets": [
-                  1016.5,
-                  875.0,
-                  19,
-                  79.5
+                  1012,
+                  837,
+                  24,
+                  123
                 ],
                 "anchorMinimum": [
                   0,
@@ -551,11 +551,11 @@
               "font": {
                 "path": "Game/Content/BabyDoll/UI/InGameReview/Fonts/BarlowCondensed-SemiBold.ttf"
               },
-              "fontSize": 53,
+              "fontSize": 102,
               "color": [
-                0.913099,
-                0.904661,
-                0.854993
+                0.921582,
+                0.930111,
+                0.913099
               ],
               "alpha": 1
             }

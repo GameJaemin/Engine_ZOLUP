@@ -12,7 +12,7 @@ void CSMain(uint3 threadId : SV_DispatchThreadID)
 {
     Particle p = g_Particles[threadId.x];
 
-    if (StepParticle(p))
+    if (StepParticle(p, threadId.x))
     {
         g_Particles[threadId.x] = p;
         return;

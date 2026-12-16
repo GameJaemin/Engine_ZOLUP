@@ -2,6 +2,8 @@
 
 #include "Core/Log.h"
 #include "Core/Math/MathUtility.h"
+#include "Core/Math/Matrix4x4.h"
+#include "Core/Math/Transform.h"
 #include "Core/Math/Vector3.h"
 #include "Renderer/HakkoResources.h"
 #include "Renderer/ParticleEffect.h"
@@ -62,6 +64,33 @@ namespace
 	DirectX::XMFLOAT3 ToFloat3(const Vector3& value)
 	{
 		return { value.x, value.y, value.z };
+	}
+
+	/** 입자 크기에 곱할 배율이다. 빌보드 크기는 값이 하나라 월드 스케일 세 축 절댓값의 최댓값을 쓴다. */
+	float GetSizeScale(const Transform& emitter)
+	{
+		return (std::max)({ std::abs(emitter.scale.x), std::abs(emitter.scale.y), std::abs(emitter.scale.z) });
+	}
+
+	/**
+	 * 월드 방향의 값을 방출기 축 기준으로 늘이는 행렬 R^T * S * R의 세 행을 simulation에 채운다(행 벡터 규칙).
+	 * R의 행은 회전된 로컬 X, Y, Z 축이므로 (i, j) 칸은 축 k마다 R[k][i] * scale[k] * R[k][j]를 더한 값이다.
+	 */
+	void SetScaleAxes(DtB_ParticleSim& simulation, const Transform& emitter)
+	{
+		const Matrix4x4 rotation = Matrix4x4::CreateFromQuaternion(emitter.rotation);
+		const float scale[3] = { emitter.scale.x, emitter.scale.y, emitter.scale.z };
+		float rows[3][3] = {};
+		for (int row = 0; row < 3; ++row)
+		{
+			for (int column = 0; column < 3; ++column)
+			{
+				for (int axis = 0; axis < 3; ++axis) { rows[row][column] += rotation.m[axis][row] * scale[axis] * rotation.m[axis][column]; }
+			}
+		}
+		simulation.scaleAxisX = { rows[0][0], rows[0][1], rows[0][2] };
+		simulation.scaleAxisY = { rows[1][0], rows[1][1], rows[1][2] };
+		simulation.scaleAxisZ = { rows[2][0], rows[2][1], rows[2][2] };
 	}
 }
 
@@ -179,16 +208,16 @@ namespace ParticleRendering
 		return result;
 	}
 
-	Particle MakePulse(const ParticleSettings& settings, const Vector3& position, float elapsedSeconds, float peakSize, bool visible)
+	Particle MakePulse(const ParticleSettings& settings, const Transform& emitter, float elapsedSeconds, float peakSize, bool visible)
 	{
 		// 소스가 터진 순간 1, pulseDuration이 지나면 0이다. smoothstep으로 처음과 끝을 부드럽게 한다.
 		const float t = std::clamp(elapsedSeconds / settings.pulseDuration, 0.0f, 1.0f);
 		const float amount = 1.0f - t * t * (3.0f - 2.0f * t);
-		const float size = visible ? std::lerp(settings.pulseIdleSize, peakSize, amount) : 0.0f;
+		const float size = visible ? std::lerp(settings.pulseIdleSize, peakSize, amount) * GetSizeScale(emitter) : 0.0f;
 		const Vector3 color = settings.startColor * std::lerp(settings.pulseIdleBrightness, settings.brightness, amount);
 
 		Particle particle;
-		particle.position = ToFloat3(position);
+		particle.position = ToFloat3(emitter.position);
 		particle.life = 1.0f;
 		particle.velocity = { 0.0f, 0.0f, 0.0f };
 		particle.lifeMax = 1.0f;
@@ -250,21 +279,23 @@ namespace ParticleRendering
 		return true;
 	}
 
-	DtB_ParticleSim MakeSimulation(const ParticleSettings& settings, const Vector3& emitPosition, const Vector3& emitDirection, float deltaSeconds, float randomTime)
+	DtB_ParticleSim MakeSimulation(const ParticleSettings& settings, const Transform& emitter, const Vector3& emitDirection, float deltaSeconds, float randomTime)
 	{
 		DtB_ParticleSim simulation{};
 		simulation.dt = deltaSeconds;
 		simulation.time = randomTime;
 		simulation.emitRatio = 1.0f;
 		simulation.shape = static_cast<std::uint32_t>(settings.shape);
-		simulation.emitPosition = ToFloat3(emitPosition);
+		simulation.emitPosition = ToFloat3(emitter.position);
 		simulation.coneAngle = Math::DegreesToRadians(settings.coneAngleDegrees);
 		simulation.emitDirection = ToFloat3(emitDirection);
 		simulation.drag = settings.drag;
+		simulation.horizontalTurbulenceAcceleration = settings.horizontalTurbulenceAcceleration;
 		simulation.shapeSize = ToFloat3(settings.shapeSize);
 		simulation.spawnCount = 0;
 		simulation.acceleration = ToFloat3(settings.acceleration);
 		simulation.sizeEnd = settings.sizeEnd;
+		simulation.sizeGrowDuration = settings.sizeGrowDuration;
 		simulation.speedMin = settings.speedMin;
 		simulation.speedMax = settings.speedMax;
 		simulation.lifeMin = settings.lifeMin;
@@ -284,6 +315,9 @@ namespace ParticleRendering
 		simulation.atlasColumns = static_cast<std::uint32_t>(settings.atlasColumns);
 		simulation.atlasRows = static_cast<std::uint32_t>(settings.atlasRows);
 		simulation.streakRevealDuration = stretched ? settings.streakRevealDuration : 0.0f;
+		SetScaleAxes(simulation, emitter);
+		simulation.sizeScale = GetSizeScale(emitter);
+		simulation.burstFollowEmitterUntilBirth = settings.burstFollowEmitterUntilBirth ? 1u : 0u;
 		return simulation;
 	}
 

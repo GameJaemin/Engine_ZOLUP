@@ -33,6 +33,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -68,6 +69,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -103,6 +105,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -138,6 +141,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -231,6 +235,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -265,6 +270,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7079,6 +7085,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7114,6 +7121,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7149,6 +7157,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7184,6 +7193,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7219,6 +7229,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7254,6 +7265,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7289,6 +7301,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7324,6 +7337,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7359,6 +7373,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7394,6 +7409,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7429,6 +7445,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7464,6 +7481,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7499,6 +7517,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7534,6 +7553,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7569,6 +7589,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7604,6 +7625,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7639,6 +7661,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7674,6 +7697,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7709,6 +7733,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7744,6 +7769,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7779,6 +7805,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7814,6 +7841,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7849,6 +7877,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7883,6 +7912,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7917,6 +7947,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7952,6 +7983,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -7987,6 +8019,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8022,6 +8055,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8057,6 +8091,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8092,6 +8127,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8127,6 +8163,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8162,6 +8199,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8197,6 +8235,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8232,6 +8271,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8266,6 +8306,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8300,6 +8341,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8334,6 +8376,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8368,6 +8411,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8402,6 +8446,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8436,6 +8481,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8470,6 +8516,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -8504,6 +8551,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9717,7 +9765,7 @@
 					"type": "PointLightComponent",
 					"fields": {
 						"color": [1.0, 0.78, 0.52],
-						"intensity": 0.72,
+						"intensity": 0.12,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 350.0
@@ -9734,6 +9782,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9768,6 +9817,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9802,6 +9852,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9836,6 +9887,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9861,6 +9913,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}, {
@@ -9891,7 +9944,7 @@
 						"intensity": 0.846,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 365.0
+						"rangeCm": 375.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -9905,6 +9958,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9914,18 +9968,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1893.3224, 240.00002, 5282.0],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"position": [-1776.651, 281.10306, 5373.592],
+						"rotationQuaternion": [0.34505564, 0.27626058, -0.09478061, 0.8919828],
 						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [0.61, 0.86, 0.72],
-						"intensity": 0.432,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 245.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -9939,7 +9984,18 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 1.0, 1.0],
+						"intensity": 0.55,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 460.0,
+						"outerConeAngleDegrees": 54.0
 					}
 				}]
 		}, {
@@ -9973,6 +10029,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -9998,6 +10055,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}, {
@@ -10042,6 +10100,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -17762,6 +17821,30 @@
 					"field": "scale",
 					"value": [1.5, 1.5, 1.5]
 				}, {
+					"target": "f14d02f0-e007-48cf-b44b-4cb1033c6627",
+					"targetName": "Art: SM_Radio_Part1 (dial bezel)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [3.069397, 5.0, 6.3120117]
+				}, {
+					"target": "f14d02f0-e007-48cf-b44b-4cb1033c6627",
+					"targetName": "Art: SM_Radio_Part1 (dial bezel)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.5, 1.5]
+				}, {
+					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
+					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [3.069397, 5.0, 6.3120117]
+				}, {
+					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
+					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.5, 1.5, 1.5]
+				}, {
 					"target": "b8663cfe-792b-4f24-8f1b-e8706f098fde",
 					"targetName": "Art: SM_Radio_Part2 (dial emissive)",
 					"component": "StaticMeshComponent",
@@ -21639,6 +21722,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -21674,6 +21758,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -21700,6 +21785,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}, {
@@ -21736,6 +21822,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}, {
@@ -21781,6 +21868,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -21816,6 +21904,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -21851,6 +21940,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -22866,19 +22956,19 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1379.1539, 633.2469, 1918.766],
-						"rotationQuaternion": [0.70710677, 0.0, 0.0, 0.70710677],
+						"position": [-1364.8572, 460.36044, 1918.766],
+						"rotationQuaternion": [0.66888535, -0.4163624, 0.2293521, 0.5715176],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 0.70980394, 0.47058824],
-						"intensity": 1.4,
+						"intensity": 0.35,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 835.0,
-						"outerConeAngleDegrees": 35.0
+						"rangeCm": 745.0,
+						"outerConeAngleDegrees": 51.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -22892,6 +22982,7 @@
 						"noiseVolume": 0.22,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}]
@@ -34414,6 +34505,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
 						"offMaterial": null
 					}
 				}, {
