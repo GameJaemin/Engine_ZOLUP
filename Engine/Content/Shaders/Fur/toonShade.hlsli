@@ -49,7 +49,7 @@ float3 PlainShadeToon(float3 P, float3 N, float3 V, float3 albedo, float rough, 
         float3 toLight;
         const float reach = LocalLightAtten(light, P, lightDir, toLight);
         const float facing = smoothstep(threshold - softness, threshold + softness, dot(N, lightDir));
-        const float3 lightColor = light.l_Col * (reach * facing * occlusion) * LocalShadow(lightId, P, preset, presetMask);
+        const float3 lightColor = light.l_Col * (reach * facing * occlusion) * LocalShadowSoft(lightId, P, N, preset, presetMask);
 
         color += diffuseColor * lightColor;
         color += specColor * lightColor * ToonHighlight(N, V, lightDir, rough);
