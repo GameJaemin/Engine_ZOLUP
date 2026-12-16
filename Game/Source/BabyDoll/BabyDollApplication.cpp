@@ -2412,6 +2412,7 @@ void BabyDollApplication::Shutdown() noexcept
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 위젯을 그 층에서 먼저 뺀다.
 	interactionPrompt.Detach();
 	minigameScreens.Hide();
+	mapView.Hide();
 	menuScreens.Hide();
 	footTurnScreen.Hide();
 	tutorialScreen.Hide();

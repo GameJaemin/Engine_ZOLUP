@@ -5,6 +5,7 @@
     <Filter Include="Game\Source\BabyDoll\WidgetLogic"><UniqueIdentifier>{2addaab3-5dc8-48bd-8b96-569fca1835c1}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic\Common"><UniqueIdentifier>{cd74c2c8-c3ff-4c90-8f09-5d1f0515e307}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic\Hud"><UniqueIdentifier>{ec259462-6fb1-4716-86dc-d01afcdf3239}</UniqueIdentifier></Filter>
+    <Filter Include="Game\Source\BabyDoll\WidgetLogic\Map"><UniqueIdentifier>{5137a7a1-b867-40df-979b-163cfc53cc78}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic\Menu"><UniqueIdentifier>{f15cbb46-348e-4f23-b4cd-fe617c2ff6af}</UniqueIdentifier></Filter>
     <Filter Include="Game\Source\BabyDoll\WidgetLogic\Minigame"><UniqueIdentifier>{fe1d846b-abf9-44fc-bf78-a6197b45a8e3}</UniqueIdentifier></Filter>
     <Filter Include="Engine">
@@ -1532,6 +1533,10 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialGuide.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Hud\TutorialView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Hud</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>

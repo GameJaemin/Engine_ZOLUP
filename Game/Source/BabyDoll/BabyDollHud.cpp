@@ -98,6 +98,7 @@ void BabyDollApplication::DrawPanelContents()
 	ImGui::Checkbox("옛 미니게임 화면", &legacyMinigameUi);
 	ImGui::Checkbox("옛 메뉴 화면", &legacyMenuUi);
 	ImGui::Checkbox("옛 HUD 화면", &legacyHudUi);
+	ImGui::Checkbox("옛 지도 화면", &legacyMapUi);
 	// 새 게임을 다시 하지 않고 초반 조작 안내를 시험한다(맵 수치 tutorialDelay 뒤에 뜬다).
 	if (ImGui::Button("초반 조작 안내 다시 띄우기")) { StartTutorialGuide(); }
 	ImGui::Checkbox("CCTV 미리 보기", &previewRear);

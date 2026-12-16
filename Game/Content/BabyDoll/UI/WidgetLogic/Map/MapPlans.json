@@ -1,0 +1,12 @@
+{
+  "matchRadius": 100,
+  "floors": [
+    { "id": "1F", "widget": "Game/Content/BabyDoll/UI/WidgetLogic/Map/WBP_Map_1F.widget.json" },
+    { "id": "B1U", "widget": "Game/Content/BabyDoll/UI/WidgetLogic/Map/WBP_Map_B1U.widget.json" },
+    { "id": "B1L", "widget": "Game/Content/BabyDoll/UI/WidgetLogic/Map/WBP_Map_B1L.widget.json" }
+  ],
+  "objects": [
+    { "designID": "L1:map_stand", "floor": "1F", "world": [-498, 2772], "pin": [649, 418] },
+    { "designID": "pamphlet", "floor": "1F", "world": [-671, 2913], "pin": [679, 418] }
+  ]
+}

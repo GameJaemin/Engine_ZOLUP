@@ -9,6 +9,8 @@
 #include "WidgetLogic/Hud/FootTurnView.h"
 #include "WidgetLogic/Hud/TutorialGuide.h"
 #include "WidgetLogic/Hud/TutorialView.h"
+#include "WidgetLogic/Map/MapPlan.h"
+#include "WidgetLogic/Map/MapView.h"
 #include "WidgetLogic/Menu/MenuScreens.h"
 #include "WidgetLogic/Minigame/MinigameScreens.h"
 #include "PrototypeInputAdapter.h"
@@ -165,6 +167,8 @@ private:
 	void UpdateWidgetModals(const InputState& input, float elapsed);
 	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
 	bool UpdateMinigameScreens(const InputState& input, float elapsed);
+	// 지도 화면(WidgetLogic/Map, 안내판·팸플릿)을 띄운다. 새 화면으로 그렸으면 true다.
+	bool UpdateMapScreen(const InputState& input);
 	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
 	void UpdateWidgetLevelFade();
 	void BeginWidgetRun(bool load);
@@ -460,6 +464,8 @@ private:
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
+	BabyDoll::WidgetLogic::MapPlan mapPlan;
+	BabyDoll::WidgetLogic::MapView mapView;
 	BabyDoll::WidgetLogic::MenuScreens menuScreens;
 	BabyDoll::WidgetLogic::FootTurnView footTurnScreen;
 	BabyDoll::WidgetLogic::TutorialView tutorialScreen;
@@ -621,6 +627,8 @@ private:
 	bool legacyMenuUi = false;
 	// 개발자 도구: 위젯 파일 HUD 화면(지금은 발 차례 버튼) 대신 옛 코드 화면을 그린다.
 	bool legacyHudUi = false;
+	// 개발자 도구: 위젯 파일 지도 화면(안내판·팸플릿) 대신 옛 코드 화면을 그린다.
+	bool legacyMapUi = false;
 	float footClipRate = 1.0f;
 	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
 	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;
