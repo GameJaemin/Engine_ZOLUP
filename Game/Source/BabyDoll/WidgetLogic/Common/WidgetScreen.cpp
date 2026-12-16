@@ -85,23 +85,17 @@ float TextWidth(TextBlock &text) {
   return text.GetDesiredSize().x;
 }
 
-bool PlateSet::Load(std::initializer_list<std::pair<float, const char *>> list) {
-  plates.clear();
-  bool ok = true;
-  for (const auto &[width, path] : list) {
-    auto sprite = LoadSprite(path);
-    ok = ok && sprite != nullptr;
-    plates.push_back({width, std::move(sprite)});
-  }
-  std::ranges::sort(plates, {}, &Plate::width);
-  return ok && !plates.empty();
+bool SlicedPlate::Load(const char *path, float minimumWidth, const Margin &sliceMargin) {
+  sprite = LoadSprite(path);
+  slice = sliceMargin;
+  minWidth = minimumWidth;
+  return sprite != nullptr;
 }
 
-const PlateSet::Plate &PlateSet::Pick(float needed) const {
-  for (const auto &plate : plates)
-    if (plate.width >= needed)
-      return plate;
-  return plates.back();
+float SlicedPlate::Apply(ImageWidget &image, float needed) const {
+  image.SetSprite(sprite);
+  image.SetSliceMargin(slice);
+  return (std::max)(minWidth, needed);
 }
 
 void WidgetScreen::Hide() {

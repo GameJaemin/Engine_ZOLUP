@@ -1,7 +1,9 @@
 #include "KeyGlyph.h"
+#include "../../HudStyle.h"
 #include "../Common/WidgetScreen.h"
 #include "Core/Math/Vector3.h"
 #include "UI/CanvasPanelSlot.h"
+#include "UI/ImageWidget.h"
 #include "UI/TextBlock.h"
 #include <algorithm>
 namespace BabyDoll::WidgetLogic {
@@ -11,6 +13,9 @@ namespace {
 // Barlow 대문자 가운데 ≈ 0.65, Noto 한글 가운데 ≈ 0.78(글꼴 위 1.16 − 한글 가운데 0.38).
 // 마침표는 줄일 일이 없다.
 constexpr float CenterRatio[] = {.65f, 0, .78f};
+
+// 글자 색이 어두운 쪽인가(마우스 그림 고르기). 선형 색 세 값의 평균으로 본다.
+bool IsDark(const Vector3 &color) { return color.x + color.y + color.z < 1.5f; }
 
 // ASCII 밖 글자(한글·화살표)가 있으면 true. 메뉴 키캡(MenuParts::NeedsWideFont)과 같은 규칙이다.
 bool NeedsWideFont(const std::string &text) {
@@ -33,6 +38,13 @@ bool KeyGlyph::Bind(WidgetScreen &screen, const std::string &name) {
     s.top = s.slot->GetOffsets().top;
     s.size = s.text->GetFontSize();
   }
+  icon = screen.Find<ImageWidget>(name + "Icon");
+  iconSlot = icon ? dynamic_cast<CanvasPanelSlot *>(icon->GetSlot()) : nullptr;
+  if (iconSlot)
+    iconLeft = iconSlot->GetOffsets().left;
+  found = iconSlot && found;
+  if (slots[Letter].text)
+    darkIcon = IsDark(slots[Letter].text->GetColor());
   hasName = false;
   shift = 0;
   return found;
@@ -43,6 +55,13 @@ void KeyGlyph::Set(const std::string &keyName, float maxWidth, float minSize) {
     return;
   hasName = true;
   shownName = keyName;
+  if (const char *dark = BabyDollHudStyle::MouseKeyIcon(keyName, true)) {
+    shownKind = Icon;
+    iconDark = LoadSprite(dark);
+    iconLight = LoadSprite(BabyDollHudStyle::MouseKeyIcon(keyName, false));
+    icon->SetSprite(darkIcon ? iconDark : iconLight);
+    return;
+  }
   shownKind = keyName == "." ? Dot : NeedsWideFont(keyName) ? Wide : Letter;
   Slot &s = slots[shownKind];
   // 마침표 칸은 위젯 파일 글자(".") 그대로 쓴다.
@@ -62,9 +81,19 @@ void KeyGlyph::Set(const std::string &keyName, float maxWidth, float minSize) {
 void KeyGlyph::SetAlpha(float alpha) {
   for (int k = 0; k < Kinds; ++k)
     slots[k].text->SetAlpha(k == shownKind ? alpha : 0.f);
+  icon->SetAlpha(shownKind == Icon ? alpha : 0.f);
 }
 
-void KeyGlyph::SetColor(const Vector3 &color) { slots[shownKind].text->SetColor(color); }
+void KeyGlyph::SetColor(const Vector3 &color) {
+  if (shownKind != Icon) {
+    slots[shownKind].text->SetColor(color);
+    return;
+  }
+  if (const bool dark = IsDark(color); dark != darkIcon) {
+    darkIcon = dark;
+    icon->SetSprite(dark ? iconDark : iconLight);
+  }
+}
 
 void KeyGlyph::SetShift(float dx) {
   if (dx == shift)
@@ -75,5 +104,8 @@ void KeyGlyph::SetShift(float dx) {
     offsets.left = s.left + dx;
     s.slot->SetOffsets(offsets);
   }
+  auto offsets = iconSlot->GetOffsets();
+  offsets.left = iconLeft + dx;
+  iconSlot->SetOffsets(offsets);
 }
 } // namespace BabyDoll::WidgetLogic

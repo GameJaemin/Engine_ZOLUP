@@ -61,7 +61,7 @@ private:
   TextBlock *messageText = nullptr;
   float paneTop = 0, messageGap = 0;
   std::shared_ptr<const Sprite> tabOn, tabOff, rowFirst, rowMiddle, rowLast;
-  PlateSet values;
+  SlicedPlate values;
   MenuParts::Chrome chrome;
 };
 } // namespace BabyDoll::WidgetLogic

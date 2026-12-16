@@ -1,4 +1,5 @@
 #include "MenuListView.h"
+#include "Core/Math/Margin.h"
 #include "UI/CanvasPanelSlot.h"
 #include "UI/ImageWidget.h"
 #include "UI/TextBlock.h"
@@ -33,25 +34,27 @@ bool MenuListView::Bind() {
   found = notice.Bind(screen.Find<Widget>("Notice")) && noticeText && noticeMarker && found;
   if (noticeText)
     defaultNotice = noticeText->GetText();
-  if (hasControlKeys)
+  if (hasControlKeys) {
+#define MENU_TEX "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/"
+    using MenuParts::KeyCapMinWidth, MenuParts::KeyCapSlice;
+    found = keyP1.Load(MENU_TEX "Key_P1.png", KeyCapMinWidth, KeyCapSlice) && found;
+    found = keyP2.Load(MENU_TEX "Key_P2.png", KeyCapMinWidth, KeyCapSlice) && found;
+    found = keyCommon.Load(MENU_TEX "Key_Guide.png", KeyCapMinWidth, KeyCapSlice) && found;
+#undef MENU_TEX
     for (int i = 0; i < 6; ++i) {
       const std::string name = "ControlKeys_Key" + std::to_string(i + 1);
-      keyImages[i] = screen.Find<ImageWidget>(name);
-      keyLabels[i] = screen.Find<TextBlock>(name + "_Label");
-      found = keyImages[i] && keyLabels[i] && found;
+      found = keyCaps[i].Bind(screen, name, name + "_Plate", name + "_Text", name + "_Label",
+                              name + "_Icon") &&
+              found;
     }
+    if (found) {
+      const auto &first = keyCaps[0].place.art, &second = keyCaps[1].place.art;
+      keyGap = second.left - (first.left + first.right);
+    }
+  }
   bound = found;
   bindFailed = !found;
   return bound;
-}
-
-std::shared_ptr<const Sprite> MenuListView::KeySprite(const std::string &path) {
-  if (path.empty())
-    return nullptr;
-  auto it = keySprites.find(path);
-  if (it == keySprites.end())
-    it = keySprites.emplace(path, LoadSprite(path)).first;
-  return it->second;
 }
 
 bool MenuListView::Show(World *world, const MenuFrame &frame) {
@@ -85,15 +88,21 @@ bool MenuListView::Show(World *world, const MenuFrame &frame) {
     noticeText->SetAlpha(0);
     noticeMarker->SetAlpha(0);
   }
-  if (hasControlKeys)
+  if (hasControlKeys) {
+    // 키캡을 왼쪽부터 글자 폭대로 늘어놓는다. 누르는 동안만 또렷하다(옛 아이콘 줄과 같은 알파).
+    float x = keyCaps[0].place.art.left;
     for (int i = 0; i < 6; ++i) {
       const auto &key = frame.controlKeys[i];
-      const auto sprite = KeySprite(key.image);
-      keyImages[i]->SetSprite(sprite);
-      keyImages[i]->SetAlpha(sprite ? fade * (key.down ? 1.f : .45f) : 0.f);
-      keyLabels[i]->SetText(key.label);
-      keyLabels[i]->SetAlpha(sprite ? 0.f : fade);
+      auto &cap = keyCaps[i];
+      const SlicedPlate &plate = i == 0 ? keyP1 : i == 1 ? keyP2 : keyCommon;
+      const float width = cap.Set(key.name, plate, fade * (key.down ? 1.f : .45f), nullptr, key.icon);
+      Margin offsets = cap.place.art;
+      offsets.left = x;
+      offsets.right = width;
+      cap.place.slot->SetOffsets(offsets);
+      x += width + keyGap;
     }
+  }
   chrome.Apply(frame.hint);
   return true;
 }

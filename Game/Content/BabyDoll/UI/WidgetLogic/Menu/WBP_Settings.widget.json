@@ -767,8 +767,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -880,8 +886,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -1276,8 +1288,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -1389,8 +1407,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -1785,8 +1809,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -1898,8 +1928,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -2294,8 +2330,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -2407,8 +2449,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -2803,8 +2851,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -2916,8 +2970,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -3312,8 +3372,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -3425,8 +3491,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_154.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -3821,8 +3893,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -3934,8 +4012,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -4330,8 +4414,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -4443,8 +4533,14 @@
                           ],
                           "alpha": 1,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -4839,8 +4935,14 @@
                       ],
                       "alpha": 0,
                       "sprite": {
-                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row_1130.png"
-                      }
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
                     },
                     "slot": {
                       "type": "CanvasPanelSlot",
@@ -4952,8 +5054,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_132.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",

@@ -9,9 +9,9 @@
 namespace BabyDoll::WidgetLogic {
 namespace {
 constexpr const char *WidgetPath = "Game/Content/BabyDoll/UI/WidgetLogic/Hud/WBP_Tutorial.widget.json";
-// 작은 키(30×28) 윗면에 들어가는 글자 폭. 발 차례 버튼(96px 키에 64px, 키캡 폭의 2/3)과 같은 비율이다.
+// 작은 키(28×28)에 들어가는 글자 폭. 발 차례 버튼(96px 키에 64px, 키캡 폭의 2/3)과 같은 비율이다.
 // 이보다 넓은 키 이름(Shift, 좌클릭 등)은 줄이고, 아래 크기보다는 줄이지 않는다.
-constexpr float MaxGlyphWidth = 20, MinGlyphSize = 8;
+constexpr float MaxGlyphWidth = 19, MinGlyphSize = 8;
 } // namespace
 
 TutorialView::TutorialView() : screen(WidgetPath) {}

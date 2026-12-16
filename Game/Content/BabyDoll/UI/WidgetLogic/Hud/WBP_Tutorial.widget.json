@@ -45,7 +45,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [833, 769, 30, 28],
+                "offsets": [834, 769, 28, 28],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0, 0],
@@ -54,7 +54,7 @@
             },
             "fields": {
               "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/TutorialKeyP1.png" },
-              "imageSize": [30, 28],
+              "imageSize": [28, 28],
               "color": [1, 1, 1],
               "alpha": 1
             }
@@ -65,7 +65,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [870, 769, 30, 28],
+                "offsets": [871, 769, 28, 28],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0, 0],
@@ -74,7 +74,7 @@
             },
             "fields": {
               "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/TutorialKeyP2.png" },
-              "imageSize": [30, 28],
+              "imageSize": [28, 28],
               "color": [1, 1, 1],
               "alpha": 1
             }
@@ -85,7 +85,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [848, 768, 0, 0],
+                "offsets": [848, 771, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -95,8 +95,8 @@
             "fields": {
               "text": "S",
               "font": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf" },
-              "fontSize": 23,
-              "color": [0.283149, 0.658375, 0.930111],
+              "fontSize": 19,
+              "color": [0.005182, 0.015209, 0.024158],
               "alpha": 1
             }
           },
@@ -106,7 +106,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [848, 757.5, 0, 0],
+                "offsets": [848, 758, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -117,7 +117,7 @@
               "text": ".",
               "font": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf" },
               "fontSize": 28,
-              "color": [0.283149, 0.658375, 0.930111],
+              "color": [0.005182, 0.015209, 0.024158],
               "alpha": 0
             }
           },
@@ -127,7 +127,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [848, 773.5, 0, 0],
+                "offsets": [848, 775.5, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -137,8 +137,28 @@
             "fields": {
               "text": "",
               "font": { "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf" },
-              "fontSize": 12,
-              "color": [0.283149, 0.658375, 0.930111],
+              "fontSize": 10,
+              "color": [0.005182, 0.015209, 0.024158],
+              "alpha": 0
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WalkLeftGlyphIcon",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [838, 773, 20, 20],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Left_Dark.png" },
+              "imageSize": [20, 20],
+              "color": [1, 1, 1],
               "alpha": 0
             }
           },
@@ -148,7 +168,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [885, 768, 0, 0],
+                "offsets": [885, 771, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -158,8 +178,8 @@
             "fields": {
               "text": "D",
               "font": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf" },
-              "fontSize": 23,
-              "color": [0.896269, 0.412543, 0.584078],
+              "fontSize": 19,
+              "color": [0.005182, 0.015209, 0.024158],
               "alpha": 0
             }
           },
@@ -169,7 +189,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [885, 757.5, 0, 0],
+                "offsets": [885, 758, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -180,7 +200,7 @@
               "text": ".",
               "font": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf" },
               "fontSize": 28,
-              "color": [0.896269, 0.412543, 0.584078],
+              "color": [0.005182, 0.015209, 0.024158],
               "alpha": 1
             }
           },
@@ -190,7 +210,7 @@
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "offsets": [885, 773.5, 0, 0],
+                "offsets": [885, 775.5, 0, 0],
                 "anchorMinimum": [0, 0],
                 "anchorMaximum": [0, 0],
                 "alignment": [0.5, 0],
@@ -200,8 +220,28 @@
             "fields": {
               "text": "",
               "font": { "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf" },
-              "fontSize": 12,
-              "color": [0.896269, 0.412543, 0.584078],
+              "fontSize": 10,
+              "color": [0.005182, 0.015209, 0.024158],
+              "alpha": 0
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "WalkRightGlyphIcon",
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "offsets": [875, 773, 20, 20],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            },
+            "fields": {
+              "sprite": { "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Dark.png" },
+              "imageSize": [20, 20],
+              "color": [1, 1, 1],
               "alpha": 0
             }
           },

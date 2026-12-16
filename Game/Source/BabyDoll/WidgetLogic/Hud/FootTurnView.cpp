@@ -29,15 +29,15 @@ constexpr const char *CorrectRimPath = HUD_DIR "Textures/Key_Correct_Rim.png",
 constexpr float ShakeCycles = 3;
 // 위젯 기본값에 없는 상태 색(선형). 아트 FootTurn 7장(Blue·Reset·Correct·Mistake)의 값이다.
 // 키 글자: 차례 버튼 위는 어둡게, 차례 아님·누름 버튼 위는 밝게.
-const Vector3 GlyphDark{0.006049f, 0.01096f, 0.014444f};
-const Vector3 GlyphLight{0.913099f, 0.904661f, 0.854993f};
+const Vector3 GlyphDark{0.005182f, 0.015209f, 0.024158f};
+const Vector3 GlyphLight{0.921582f, 0.930111f, 0.913099f};
 // 이름표: 차례·누름이면 그 발 색, 차례 아님·실수면 회색.
 const Vector3 LabelColors[2] = {{0.283149f, 0.658375f, 0.930111f},
                                 {0.896269f, 0.412543f, 0.584078f}};
 const Vector3 LabelGray{0.491021f, 0.552011f, 0.552011f};
 // 혼자 하기 이름표. 아트에는 "P1 · 왼발 / P2 · 오른발"뿐이라 앞을 뺐다.
 constexpr const char *SoloLabels[2] = {"왼발", "오른발"};
-// 키캡 윗면은 96px 중 약 86px이다(192px 원본 그림 기준). 키 이름이 키캡 폭의 2/3보다 넓으면
+// 키캡은 96px 중 약 86px이다(192px 원본 그림 기준). 키 이름이 키캡 폭의 2/3보다 넓으면
 // 글자를 줄인다(Shift, 휠 클릭 등). 너무 작아지지 않게 아래 한계를 둔다.
 constexpr float MaxGlyphWidth = 64, MinGlyphSize = 16;
 

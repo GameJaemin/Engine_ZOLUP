@@ -1504,6 +1504,49 @@
               },
               {
                 "type": "ImageWidget",
+                "name": "CloseTIcon",
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "offsets": [
+                      27,
+                      17,
+                      22,
+                      22
+                    ],
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "fields": {
+                  "sprite": {
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                  },
+                  "imageSize": [
+                    22,
+                    22
+                  ],
+                  "color": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "alpha": 0
+                }
+              },
+              {
+                "type": "ImageWidget",
                 "name": "KeyEsc",
                 "slot": {
                   "type": "CanvasPanelSlot",

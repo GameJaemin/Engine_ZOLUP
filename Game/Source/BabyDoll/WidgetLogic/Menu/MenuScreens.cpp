@@ -140,9 +140,8 @@ bool BabyDollApplication::UpdateMenuScreens(const InputState &input, bool menu, 
                                      Key::Escape,
                                      Key::Enter};
       for (int i = 0; i < 6; ++i)
-        f.controlKeys[i] = {i == 3 ? BabyDollHudStyle::MouseLookImage()
-                                   : BabyDollHudStyle::KeyImage(icons[i]),
-                            name(icons[i]), input.IsKeyDown(icons[i])};
+        f.controlKeys[i] = {name(icons[i]), i == 3 ? BabyDollHudStyle::MouseLookIcon() : nullptr,
+                            input.IsKeyDown(icons[i])};
     } else if (f.page == MenuPage::Clear) {
       char text[120];
       std::snprintf(text, sizeof(text), "클리어 시간 %02d:%02d · 잡힌 횟수 %d",

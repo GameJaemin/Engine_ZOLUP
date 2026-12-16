@@ -1,8 +1,8 @@
 #pragma once
+#include "Core/Math/Margin.h"
 #include "Core/Math/Vector2.h"
 #include "UI/WidgetTree.h"
 #include <cstddef>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -73,17 +73,18 @@ inline bool Contains(const Widget &widget, const Vector2 &absolute) {
 // 글자 칸에 지금 글자를 썼을 때의 폭(위젯 단위). 글자를 바꾼 그 프레임에도 잰다.
 float TextWidth(TextBlock &text);
 
-// 폭만 다른 판 그림 묶음(값 칸, 키캡). 9-slice가 없어서 글자 폭에 맞는 그림을 고른다.
-struct PlateSet {
-  struct Plate {
-    float width = 0;
-    std::shared_ptr<const Sprite> sprite;
-  };
-  std::vector<Plate> plates; // 좁은 것부터
-  // (폭, 경로) 목록을 읽는다. 하나라도 못 읽으면 false.
-  bool Load(std::initializer_list<std::pair<float, const char *>> list);
-  // needed 이상인 가장 좁은 판. 없으면 가장 넓은 판이고, 그때는 needed로 늘려 쓴다.
-  const Plate &Pick(float needed) const;
+// 폭이 글자에 따라 바뀌는 판(값 칸, 키캡). 그림 한 장을 9-slice로 늘려 쓴다.
+// 테두리(slice, 그림 픽셀)는 늘리지 않으므로 모서리 모양이 폭과 상관없이 그대로다.
+struct SlicedPlate {
+  std::shared_ptr<const Sprite> sprite;
+  Margin slice;
+  // 이보다 좁게는 그리지 않는다(아트에서 가장 좁은 판의 폭).
+  float minWidth = 0;
+  // 그림을 읽는다. 실패하면 false(이유는 로그).
+  bool Load(const char *path, float minimumWidth, const Margin &sliceMargin);
+  // image에 그림과 테두리를 넣고 쓸 폭(needed와 minWidth 중 큰 값)을 돌려준다.
+  // 칸 폭은 부르는 쪽이 바꾼다.
+  float Apply(ImageWidget &image, float needed) const;
 };
 
 // .png 경로 하나를 스프라이트로 읽는다. 실패하면 로그를 남기고 nullptr.

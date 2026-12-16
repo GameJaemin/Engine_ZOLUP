@@ -4,12 +4,9 @@
 #include "MenuFrame.h"
 #include "MenuParts.h"
 #include <array>
-#include <memory>
 #include <string>
-#include <unordered_map>
 #include <vector>
 class ImageWidget;
-class Sprite;
 class TextBlock;
 class Widget;
 class World;
@@ -19,7 +16,7 @@ namespace BabyDoll::WidgetLogic {
 class MenuListView {
 public:
   // rowCount: 위젯의 메뉴 줄 수(Row1~N). hasClose: "Esc 닫기" 칸이 있다.
-  // hasControlKeys: 아래 키 아이콘 줄(ControlKeys)이 있다.
+  // hasControlKeys: 아래 키 줄(ControlKeys, 키캡 6개)이 있다.
   MenuListView(std::string path, int rowCount, bool hasClose, bool hasControlKeys);
   ~MenuListView();
   MenuListView(const MenuListView &) = delete;
@@ -34,7 +31,6 @@ public:
 
 private:
   bool Bind();
-  std::shared_ptr<const Sprite> KeySprite(const std::string &path);
   struct Row {
     Widget *panel = nullptr;
     MenuParts::Placed place;
@@ -51,10 +47,10 @@ private:
   TextBlock *noticeText = nullptr;
   ImageWidget *noticeMarker = nullptr;
   std::string defaultNotice;
-  std::array<ImageWidget *, 6> keyImages{};
-  std::array<TextBlock *, 6> keyLabels{};
-  // 키 아이콘 경로 → 그림(없는 그림은 nullptr로 기억한다).
-  std::unordered_map<std::string, std::shared_ptr<const Sprite>> keySprites;
+  // 아래 키 줄: 키캡 6개를 왼쪽부터 글자 폭대로 늘어놓는다. 판은 1번 P1, 2번 P2, 나머지 가이드 판.
+  std::array<MenuParts::KeyCap, 6> keyCaps;
+  SlicedPlate keyP1, keyP2, keyCommon;
+  float keyGap = 0;
   MenuParts::Chrome chrome;
 };
 } // namespace BabyDoll::WidgetLogic

@@ -7,10 +7,9 @@
 #include <array>
 #include <cmath>
 namespace {
-// 마우스 버튼에는 아트 키캡이 없다("우클릭"은 40px 키캡에 안 들어간다). 지금 그림·글자를 그대로 쓴다.
-bool IsMouse(Key key) {
-  return key == Key::MouseLeft || key == Key::MouseRight || key == Key::MouseMiddle;
-}
+// 휠 클릭에는 아트 키캡에 얹을 그림이 없다(마우스 그림은 왼쪽·오른쪽 버튼뿐, "휠 클릭"은 40px 키캡에
+// 안 들어간다). 지금 글자를 그대로 쓴다. 왼쪽·오른쪽 버튼은 아트 키캡 + 마우스 그림이다.
+bool NoArtKeycap(Key key) { return key == Key::MouseMiddle; }
 // ASCII 밖 글자(한글·화살표)가 있으면 Barlow 대신 본문 글꼴(Noto)로 쓴다. KeyGlyph와 같은 규칙이다.
 bool NeedsWideFont(const std::string &text) {
   return std::ranges::any_of(text, [](char c) { return static_cast<unsigned char>(c) >= 0x80; });
@@ -23,6 +22,7 @@ struct InteractionPromptUi::Impl {
   struct Line {
     BabyDoll::HudRoot::Panel panel;
     BabyDoll::HudRoot::Image key;
+    BabyDoll::HudRoot::Image icon; // 마우스 버튼 그림(키 글자 대신)
     BabyDoll::HudRoot::Text glyph;
     BabyDoll::HudRoot::Text shadow;
     BabyDoll::HudRoot::Text text;
@@ -45,6 +45,7 @@ struct InteractionPromptUi::Impl {
     for (auto &l : lines) {
       l.panel = root.AddPanel();
       l.key = root.AddImage();
+      l.icon = root.AddImage();
       l.glyph = root.AddText(BabyDollHudStyle::PromptGlyph);
       l.glyph.view->SetFont(AssetManager::Get().LoadFont(BabyDollHudStyle::KeyGlyphFont()));
       l.shadow = root.AddText();
@@ -98,13 +99,13 @@ struct InteractionPromptUi::Impl {
     // 보이는 글자 가운데를 원본(Barlow 24, 칸 위쪽 = 키 위쪽 + 2)과 같은 높이에 둔다.
     const float center = keyTop + PromptGlyphTop * look.scale + BarlowCenter * base;
     root.Set(l.glyph, name, {l.keyCenter.x, center - (wide ? NotoCenter : BarlowCenter) * size}, {},
-             {.5f, 0.f}, 1.f, light ? PromptLabel : PromptGlyphDark);
+             {.5f, 0.f}, 1.f, light ? PromptGlyphLight : PromptGlyphDark);
   }
   void Place(Line &l, Key key, const std::string &action, const Look &look) {
     using namespace BabyDollHudStyle;
     const bool showKey = look.active;
-    // 아트 키캡: 옛 모양이 아니고 키보드 키일 때. 마우스·옛 모양은 Kenney 그림(없으면 "[ 키 ]" 글자).
-    const bool artKey = showKey && !look.legacy && !IsMouse(key);
+    // 아트 키캡: 옛 모양이 아니고 휠 클릭이 아닐 때. 휠 클릭·옛 모양은 Kenney 그림(없으면 "[ 키 ]" 글자).
+    const bool artKey = showKey && !look.legacy && !NoArtKeycap(key);
     std::string path;
     float art = PromptKey; // 그림을 그리는 크기. 숨기 키캡은 그림 안 여백이 있어 더 크게 그린다.
     if (artKey) {
@@ -176,8 +177,14 @@ struct InteractionPromptUi::Impl {
     root.Set(l.key, path, {l.keyCenter.x - artSize * .5f, mid - artSize * .5f}, {artSize, artSize},
              {}, look.shown && keyWidth > 0 ? 1.f : 0.f, artKey ? Vector3{1, 1, 1} : White);
     // 키 글자: 평소·숨기 준비 키캡 위는 어둡게, 눌린·숨는 중 키캡 위는 밝게(원본 Pressed·Holding).
-    PlaceGlyph(l, artKey && look.shown ? InteractionPromptUi::KeyLabel(key) : std::string{},
-               mid - keySize * .5f, look, look.pressed || look.holding);
+    // 마우스 왼쪽·오른쪽 버튼은 글자 대신 마우스 그림을 같은 규칙(어두운·밝은 그림)으로 얹는다.
+    const bool lightGlyph = look.pressed || look.holding;
+    const std::string keyName = artKey && look.shown ? InteractionPromptUi::KeyLabel(key) : std::string{};
+    const char *mouseIcon = keyName.empty() ? nullptr : MouseKeyIcon(keyName, !lightGlyph);
+    PlaceGlyph(l, mouseIcon ? std::string{} : keyName, mid - keySize * .5f, look, lightGlyph);
+    const float iconSize = PromptMouseIcon * look.scale;
+    root.Set(l.icon, mouseIcon ? mouseIcon : "", {l.keyCenter.x - iconSize * .5f, mid - iconSize * .5f},
+             {iconSize, iconSize}, {}, mouseIcon ? 1.f : 0.f, Vector3{1, 1, 1});
     const float lineGap = 6;
     const float block = l.text.view->GetDesiredSize().y +
                         (twoLines ? l.sub.view->GetDesiredSize().y + lineGap : 0.f);
@@ -307,11 +314,12 @@ void InteractionPromptUi::Update(World *world,
           s.useItemAction.empty() ? "내려놓기" : s.useItemAction, item);
   // 키 둘레 원: 시간 걸리는 동작은 차오르는 게이지, Hold 대상은 얇은 원형 테두리,
   // 누르고 있는 중에는 테두리 위를 점 하나가 끝없이 돈다(15·17장 B안, 1초 한 바퀴).
-  // 아트 키캡은 숨기 준비 그림에 점선 원이 들어 있고 숨는 중 그림에는 원이 없어서 코드 테두리를 그리지 않는다.
+  // 아트 키캡에는 코드 테두리를 그리지 않는다. 숨기 준비 그림의 점선 원은 키캡 플랫 디자인(db13b8b)에서
+  // 빠져 평소 키캡과 모양이 같다. 아트를 따라 원 없이 둘째 줄("누르고 있기")로만 알린다.
   const float progress = std::clamp(s.holdProgress, 0.f, 1.f);
   const Vector2 center = v.lines[0].keyCenter;
   const float radius = v.lines[0].keySize * .5f + 8;
-  const bool artKey = !s.legacyLook && !IsMouse(s.interactKey);
+  const bool artKey = !s.legacyLook && !NoArtKeycap(s.interactKey);
   const bool outline = line && (s.hold || s.holding) && progress <= 0 && !artKey;
   for (int i = 0; i < 32; ++i) {
     float angle = -1.5707963f + i * 6.2831853f / 32;

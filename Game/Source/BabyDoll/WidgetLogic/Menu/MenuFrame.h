@@ -29,9 +29,11 @@ struct GuideLineFrame {
   std::string text;
 };
 
-// 아래 키 아이콘 줄(시작 메뉴). 그림이 없는 키는 이름 글자로 보인다.
+// 아래 키 줄(시작 메뉴). 키캡에 키 이름(GameKeyBindings::Name)을 쓴다. icon이 있으면 이름 대신 그 그림
+// (마우스로 둘러보기). 마우스 왼쪽·오른쪽 버튼은 이름만 줘도 마우스 그림으로 보인다.
 struct ControlKeyFrame {
-  std::string image, label;
+  std::string name;
+  const char *icon = nullptr;
   bool down = false;
 };
 

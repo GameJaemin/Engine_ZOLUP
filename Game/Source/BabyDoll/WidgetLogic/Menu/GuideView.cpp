@@ -20,17 +20,14 @@ bool GuideView::Bind() {
     return false;
   }
   bool found = chrome.Bind(screen, true);
-  found = plates.Load({{46.f, MENU_TEX "Key_Guide_46.png"},
-                       {54.f, MENU_TEX "Key_Guide_54.png"},
-                       {79.f, MENU_TEX "Key_Guide_79.png"},
-                       {122.f, MENU_TEX "Key_Guide_122.png"},
-                       {140.f, MENU_TEX "Key_Guide_140.png"}}) &&
+  found = plates.Load(MENU_TEX "Key_Guide.png", MenuParts::KeyCapMinWidth, MenuParts::KeyCapSlice) &&
           found;
   for (int i = 0; i < LineCount; ++i) {
     const std::string line = "Line" + std::to_string(i + 1);
     for (int k = 0; k < KeysPerLine; ++k) {
       const std::string key = line + "_Key" + std::to_string(k + 1);
-      found = lines[i].keys[k].Bind(screen, key, key + "_Plate", key + "_Text", key + "_Label") &&
+      found = lines[i].keys[k].Bind(screen, key, key + "_Plate", key + "_Text", key + "_Label",
+                                    key + "_Icon") &&
               found;
     }
     lines[i].text = screen.Find<TextBlock>(line + "_Text");

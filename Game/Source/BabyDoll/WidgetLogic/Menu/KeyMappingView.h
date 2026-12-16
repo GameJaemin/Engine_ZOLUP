@@ -33,7 +33,7 @@ private:
     ImageWidget *highlight = nullptr;
     TextBlock *label = nullptr;
     MenuParts::KeyCap cap;
-    const PlateSet *plates = nullptr;
+    const SlicedPlate *plates = nullptr;
   };
   WidgetScreen screen;
   bool bound = false, bindFailed = false;
@@ -42,8 +42,8 @@ private:
   ImageWidget *resetHighlight = nullptr;
   TextBlock *resetText = nullptr, *message = nullptr;
   std::string defaultMessage;
-  // 묶음 색마다 폭이 다른 키캡 그림. capture는 키 입력 대기 칸.
-  PlateSet p1, p2, solo, capture;
+  // 묶음 색마다 키캡 그림. capture는 키 입력 대기 칸.
+  SlicedPlate p1, p2, solo, capture;
   MenuParts::Chrome chrome;
 };
 } // namespace BabyDoll::WidgetLogic

@@ -420,8 +420,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -533,8 +539,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P1_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P1.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -642,6 +654,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_LeftFoot_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.381326,
+                                0.686685,
+                                0.838799
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -734,8 +789,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -847,8 +908,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P1_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P1.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -954,6 +1021,49 @@
                                   0
                                 ],
                                 "sizeToContent": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_CoopUse_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.381326,
+                                0.686685,
+                                0.838799
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
                               }
                             }
                           }
@@ -1237,8 +1347,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -1350,8 +1466,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P2_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P2.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -1459,6 +1581,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_CoopRightFoot_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.879622,
+                                0.491021,
+                                0.630757
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -1551,8 +1716,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_503.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -1664,8 +1835,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P2_137.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_P2.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -1771,6 +1948,49 @@
                                   0
                                 ],
                                 "sizeToContent": true
+                              }
+                            }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_Camera_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.879622,
+                                0.491021,
+                                0.630757
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
                               }
                             }
                           }
@@ -2054,8 +2274,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -2167,8 +2393,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -2276,6 +2508,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_SoloRightFoot_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -2368,8 +2643,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -2481,8 +2762,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_140.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -2590,6 +2877,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_SoloUse_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -2682,8 +3012,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -2795,8 +3131,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -2904,6 +3246,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_Forward_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -2996,8 +3381,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -3109,8 +3500,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -3218,6 +3615,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_Back_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -3310,8 +3750,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -3423,8 +3869,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -3532,6 +3984,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_Left_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -3624,8 +4119,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -3737,8 +4238,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_46.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -3846,6 +4353,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_Right_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -3938,8 +4488,14 @@
                           ],
                           "alpha": 0,
                           "sprite": {
-                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Key_624.png"
-                          }
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                          },
+                          "sliceMargin": [
+                            12,
+                            6,
+                            6,
+                            6
+                          ]
                         },
                         "slot": {
                           "type": "CanvasPanelSlot",
@@ -4051,8 +4607,14 @@
                               ],
                               "alpha": 1,
                               "sprite": {
-                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo_64.png"
-                              }
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Key_Solo.png"
+                              },
+                              "sliceMargin": [
+                                6,
+                                6,
+                                6,
+                                6
+                              ]
                             },
                             "slot": {
                               "type": "CanvasPanelSlot",
@@ -4160,6 +4722,49 @@
                                 "sizeToContent": true
                               }
                             }
+                          },
+                          {
+                            "type": "ImageWidget",
+                            "name": "Key_Sprint_CapIcon",
+                            "fields": {
+                              "imageSize": [
+                                26,
+                                26
+                              ],
+                              "color": [
+                                0.637597,
+                                0.584078,
+                                0.450786
+                              ],
+                              "alpha": 0,
+                              "sprite": {
+                                "path": "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_Right_Light.png"
+                              }
+                            },
+                            "slot": {
+                              "type": "CanvasPanelSlot",
+                              "fields": {
+                                "anchorMinimum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "anchorMaximum": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "offsets": [
+                                  0,
+                                  0,
+                                  26,
+                                  26
+                                ],
+                                "alignment": [
+                                  0.5,
+                                  0.5
+                                ],
+                                "sizeToContent": false
+                              }
+                            }
                           }
                         ]
                       }
@@ -4256,8 +4861,14 @@
                   ],
                   "alpha": 0,
                   "sprite": {
-                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Reset_189.png"
-                  }
+                    "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Button.png"
+                  },
+                  "sliceMargin": [
+                    6,
+                    6,
+                    6,
+                    6
+                  ]
                 },
                 "slot": {
                   "type": "CanvasPanelSlot",

@@ -13,9 +13,9 @@
 | 항목 | 값 |
 |---|---|
 | 원본 폴더 | `Game/Content/BabyDoll/UI/InGameReview/` |
-| 가져온 커밋 | c5acbd9 (원본은 옛 `texture` 표기, 우리 파일은 `sprite` 표기) |
-| 바뀐 값 보기 | `git diff c5acbd9 -- Game/Content/BabyDoll/UI/InGameReview` |
-| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장 + `NearbyDot`을 같은 이름으로 복사. 숨기 키캡 2장은 아래 상호작용 절) |
+| 가져온 커밋 | c5acbd9 (원본은 옛 `texture` 표기, 우리 파일은 `sprite` 표기). 키캡 플랫 디자인은 db13b8b(2026-12-16)에서 다시 옮김: 키캡 그림 12장, 키 글자 크기·위치·색 |
+| 바뀐 값 보기 | `git diff db13b8b -- Game/Content/BabyDoll/UI/InGameReview Game/Content/BabyDoll/UI/Interaction_PlayerColors_20261215` |
+| 그림 | `Textures/` (원본 `InGameReview/Textures/`의 `Key_*` 8장 + `TutorialPanel`·`TutorialKeyP1`·`TutorialKeyP2`·`Mouse` 4장 + `NearbyDot`을 같은 이름으로 복사. 숨기 키캡 2장은 아래 상호작용 절. 마우스 키 그림 `Mouse_Left_Dark`·`_Light`, `Mouse_Right_Dark`·`_Light` 4장은 `KeyMapping_Flat_20261216/Textures/Mouse/`에서 같은 이름으로 복사(db13b8b)) |
 | 글꼴 | 키 글자: `WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf` · 이름표·한글 키: 공용 `Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf` (둘 다 원본 `InGameReview/Fonts/`와 같은 파일) |
 
 ## WBP_FootTurn
@@ -38,9 +38,10 @@
 | `Artboard` | `DesignCanvas` | 화면 가운데 → **아래 가운데**에 붙임(앵커·정렬 0.5, 1). 16:10처럼 세로가 긴 화면에서도 버튼이 바닥에서 뜨지 않게 |
 | `PNKeycap` | 같은 이름 | 그림은 코드가 Idle · Active · Pressed로 바꾼다 |
 | `PNFeedback` | `Correct`·`Mistake`의 `PNFeedback` | 평소 알파 0. 그림은 코드가 Correct · Mistake 테두리로 바꾼다 |
-| `PNGlyph` | `P1Glyph` ("S", 45) | 가로 가운데 정렬 + 내용 크기로 바꿈(키 이름이 바뀌어도 가운데). 가운데 x = 키캡 왼쪽 + 48 = 키캡 가운데. 원본 칸 가운데(+52)는 왼쪽 정렬 칸에 여백이 붙은 값이라 글자 가운데가 아니다(2026-12-16 고침, 처음엔 +52로 옮겨 4px 오른쪽으로 치우쳤음) |
-| `PNGlyphDot` | `P2Glyph` (".", 53) | 마침표는 아트가 크기·높이를 따로 맞춰서 칸을 따로 둠 |
-| `PNGlyphWide` | 원본 없음 | 한글·화살표 키 이름(좌클릭, ↑ 등)용 Noto 24. Barlow에 한글이 없다 |
+| `PNGlyph` | `P1Glyph` ("S", 62, 위쪽 890) | 가로 가운데 정렬 + 내용 크기로 바꿈(키 이름이 바뀌어도 가운데). 가운데 x = 키캡 왼쪽 + 48 = 키캡 가운데. 원본 칸 가운데(+52)는 왼쪽 정렬 칸에 여백이 붙은 값이라 글자 가운데가 아니다(2026-12-16 고침, 처음엔 +52로 옮겨 4px 오른쪽으로 치우쳤음) |
+| `PNGlyphDot` | `P2Glyph` (".", 102, 위쪽 837) | 마침표는 아트가 크기·높이를 따로 맞춰서 칸을 따로 둠 |
+| `PNGlyphWide` | 원본 없음 | 한글·화살표 키 이름(↑ 등)용 Noto 33(Barlow 62와 같은 비율), 칸 위쪽 904.5(Barlow 대문자 가운데에 맞춘 계산값). Barlow에 한글이 없다 |
+| `PNGlyphIcon` | 원본 없음 | 마우스 왼쪽·오른쪽 버튼용 그림 칸 64×64, 키캡 가운데(P1 [866, 899], P2 [990, 899]). 키캡 모양 마우스 그림(`KeyMapping_Flat_20261216`, 128px 중 마우스 44px)을 키캡 안 약 86px 중 22px로 그린다. 글자 색이 어두우면 `_Dark`, 밝으면 `_Light` 그림. 평소 알파 0 |
 | `PNLabel` | 같은 이름 | 가로 가운데 정렬로 바꿈(혼자 하기 이름표 "왼발 / 오른발"도 가운데). 가운데 x는 키 글자와 같다(키캡 가운데) |
 
 ### 코드에 있는 값 (위젯 기본값에 없는 것)
@@ -48,7 +49,7 @@
 
 | 값 | 내용 |
 |---|---|
-| 키 글자 색 | Active 키 위 어둡게 `0.006049, 0.01096, 0.014444` · Idle·Pressed 키 위 밝게 `0.913099, 0.904661, 0.854993` |
+| 키 글자 색 | Active 키 위 어둡게 `0.005182, 0.015209, 0.024158` · Idle·Pressed 키 위 밝게 `0.921582, 0.930111, 0.913099` (db13b8b 값) |
 | 이름표 색 | 차례·누름이면 P1 `0.283149, 0.658375, 0.930111` / P2 `0.896269, 0.412543, 0.584078`, 차례 아님·실수면 회색 `0.491021, 0.552011, 0.552011` |
 | 깜빡임 · 흔들림 | 맵 공통 수치(GameRulesComponent)로 맵마다 바꾼다. `footPressSeconds` 0.1 (UI 기획서 v2 13장 "0.1초 눌리고") · `footCorrectFlashSeconds` 0.15 (13·31장 CorrectFlashTime, 제안) · `footMistakeFlashSeconds` 0.26 (기획서에 시간이 없어 시안 뷰어 `BabyDoll__UI__.html` 값) · `footMistakeShake` 6px (13장 "좌우로 흔들린다", 폭은 우리가 정함, 0이면 끔). 흔들림은 키캡·테두리·키 글자만 움직이고 이름표는 그대로, 표시 시간 동안 3번 왕복하며 줄어든다 |
 | 혼자 하기 이름표 | "왼발" / "오른발" (원본에 없음, 우리가 정함) |
@@ -71,9 +72,10 @@
 | `Tutorial` | `WBP_BD_Tutorial_Start` | |
 | `Artboard` | `DesignCanvas` | `WBP_FootTurn`과 같이 **아래 가운데**에 붙임. 좌표는 원본 그대로라 발 버튼과의 간격이 유지된다 |
 | `TutorialPlate`, `WalkLeftKey`, `WalkRightKey`, `MouseIcon`, `WalkInstruction`, `LookInstruction` | 같은 이름 | 그대로 |
-| `WalkLeftGlyph` / `WalkRightGlyph` | `WalkLeftGlyph` ("S", 23) | 가로 가운데 정렬 + 내용 크기. 가운데 x = 작은 키 왼쪽 + 15 = 작은 키 가운데(원본 칸 가운데 +19는 여백이 붙은 값, 2026-12-16 고침). 오른쪽 칸은 기본 알파 0 |
-| `WalkLeftGlyphDot` / `WalkRightGlyphDot` | `WalkRightGlyph` (".", 28) | 마침표 칸. 왼쪽 칸은 기본 알파 0 |
-| `WalkLeftGlyphWide` / `WalkRightGlyphWide` | 원본 없음 | 한글·화살표 키 이름용 Noto 12, 칸 위쪽 773.5(Barlow 대문자 가운데에 맞춘 계산값) |
+| `WalkLeftGlyph` / `WalkRightGlyph` | `WalkLeftGlyph` ("S", 19, 위쪽 771) | 가로 가운데 정렬 + 내용 크기. 가운데 x = 작은 키(28px) 왼쪽 + 14 = 작은 키 가운데. 글자색은 원본처럼 두 키 모두 어둡게. 오른쪽 칸은 기본 알파 0 |
+| `WalkLeftGlyphDot` / `WalkRightGlyphDot` | `WalkRightGlyph` (".", 28, 위쪽 758) | 마침표 칸. 왼쪽 칸은 기본 알파 0 |
+| `WalkLeftGlyphWide` / `WalkRightGlyphWide` | 원본 없음 | 한글·화살표 키 이름용 Noto 10, 칸 위쪽 775.5(Barlow 대문자 가운데에 맞춘 계산값) |
+| `WalkLeftGlyphIcon` / `WalkRightGlyphIcon` | 원본 없음 | 마우스 키용 그림 칸 20×20, 작은 키 가운데(왼쪽 [838, 773], 오른쪽 [875, 773]). `_Dark` 그림(글자가 어둡다). 평소 알파 0 |
 
 ### 코드·맵 수치에 있는 값
 | 값 | 내용 |
@@ -81,7 +83,7 @@
 | 뜨는 때 | 새 게임 시작 후 `tutorialDelay`초(기본 4.5, 시작 자막 4초 뒤), 조작 잠금이 풀린 뒤. 맵 공통 수치(GameRulesComponent)에서 바꾼다 |
 | 사라지는 걸음 | `tutorialHalfSteps` 4 · `tutorialHideSteps` 8 (UI 기획서 v2 31장 TutorialFadeSteps, 제안 값) |
 | 알파 바뀌는 시간 | 0.3초 (우리가 정함) |
-| 작은 키 글자 줄이기 | 이름이 20px보다 넓으면 줄임, 최소 8 (발 차례 버튼과 같은 비율, 키 폭의 2/3) |
+| 작은 키 글자 줄이기 | 이름이 19px보다 넓으면 줄임, 최소 8 (발 차례 버튼과 같은 비율, 키 폭의 2/3) |
 | 안 뜨는 때 | 이어하기·체크포인트 재시작, 지하 도착(층 이동), 혼자 하기 WASD 자유 이동, 개발자 도구 "옛 HUD 화면" |
 
 ## 상호작용 안내 (위젯 파일 없음, 코드)
@@ -94,15 +96,15 @@
 | `Nearby` (4m 안, 사용 범위 밖) | `NearbyDot.png` 14px | `InGameReview/Textures/NearbyDot.png` |
 | `CloseDoor`·`Crawl`·`PutDown` (평소) | `Key_P1_Active.png` 40px + 키 글자 어둡게 | 발 차례와 같은 복사본 |
 | `*Pressed` (누름) | `Key_P1_Pressed.png` + 키 글자 밝게 | 발 차례와 같은 복사본 |
-| PlayerColors `A_Hide_HoldReady` (숨기 준비) | `Key_P1_HoldReady.png` 63px(그림 128px 중 키캡 81px → 키캡 40px, 점선 원 포함) | `Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_HoldReady.png` |
-| PlayerColors `A_Hide_Holding` (숨는 중) | `Key_P1_Holding.png` 63px + 키 글자 밝게 + 코드의 도는 점 | `Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Holding_Muted.png` |
+| PlayerColors `A_Hide_HoldReady` (숨기 준비) | `Key_P1_HoldReady.png` 38px(그림 128px 중 키캡 120px → 평소 키캡과 같은 크기). db13b8b에서 점선 원이 빠져 평소 키캡과 모양이 같다 | `Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_HoldReady.png` |
+| PlayerColors `A_Hide_Holding` (숨는 중) | `Key_P1_Holding.png` 38px + 키 글자 밝게 + 코드의 도는 점 | `Interaction_PlayerColors_20261215/Textures/Key_P1_Blue_A_Holding_Muted.png` |
 | `Locked`·`CardRequired` | 그림 없음, 회색 글자 | |
 
 | 값 | 내용 |
 |---|---|
-| 키 글자 | Barlow 24(`WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf`), 한글·화살표 이름은 Noto. 키캡 가운데, 위쪽 = 키캡 위쪽 + 2(원본 `InteractionKey`). 27px(키캡 폭의 2/3)보다 넓으면 줄임, 최소 12 |
-| 글자 색 (원본 값) | 행동 이름 `0.913099, 0.904661, 0.854993` · 잠김 회색 `0.491021, 0.552011, 0.552011` · 둘째 줄("누르고 있기") `0.624, 0.694, 0.738`(PlayerColors) · 그림자 검정 (+1, +2) 알파 1 |
+| 키 글자 | Barlow 26(`WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf`), 한글·화살표 이름은 Noto. 키캡 가운데, 위쪽 = 키캡 위쪽 + 4(원본 `InteractionKey`, 키 498 · 글자 502). 27px(키캡 폭의 2/3)보다 넓으면 줄임, 최소 12 |
+| 글자 색 (원본 값) | 행동 이름 `0.913099, 0.904661, 0.854993` · 잠김 회색 `0.491021, 0.552011, 0.552011` · 둘째 줄("누르고 있기") `0.624, 0.694, 0.738`(PlayerColors) · 키 글자 어둡게 `0.005182, 0.015209, 0.024158` / 밝게 `0.921582, 0.930111, 0.913099` · 그림자 검정 (+1, +2) 알파 1 |
 | 위치 | 키 40px, 키와 글자 사이 12, 대상에서 오른쪽 40 (원본과 지금 코드가 같음). 글자 덩어리는 키 가운데보다 4.5px 위(원본 키 위쪽 498, 글자 위쪽 494) |
 | 누름 | 행동이 실제로 실행된 순간 바로 전에 그린 안내를 붙잡아 눌린 모양으로 `interactPressSeconds`(기본 0.1)초 보인다. 그 시간 동안 `interactPressGrow`(기본 0.18 = 18%)만큼 커졌다 돌아온다(UI 기획서 v2 15장). 커질 때 키 가운데는 제자리(옛 모양은 왼쪽 끝 고정). 잠김·숨기에는 없다 |
-| 마우스 키 | 원본에 마우스 키캡이 없다. 우클릭은 Kenney `mouse_right`, 좌클릭·휠 클릭은 `[ 좌클릭 ]` 글자로 지금 그대로 둔다(2026-12-16 결정) |
+| 마우스 키 | 좌클릭·우클릭은 키캡(`Key_P1_Idle` 등) 위에 마우스 그림 27px(`HudStyle::PromptMouseIcon`)을 키 글자 대신 그린다. 그림은 `Mouse_Left/Right_Dark`(평소, 밝은 키캡) / `_Light`(누름·누르고 있기, 어두운 키캡). 휠 클릭은 아트 그림이 없어 지금처럼 `[ 휠 클릭 ]` 글자로 둔다 |
 | 옛 모습 | 개발자 도구 "옛 HUD 화면"을 켜면 Kenney 키 그림과 옛 글자색으로 그린다 |

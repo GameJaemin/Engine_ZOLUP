@@ -1,4 +1,5 @@
 #include "HudStyle.h"
+#include "GameKeyBindings.h"
 namespace BabyDollHudStyle {
 const char *BodyFont() {
   return "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf";
@@ -18,6 +19,16 @@ const char *PromptKeyHoldReadyImage() { return "Game/Content/BabyDoll/UI/WidgetL
 const char *PromptKeyHoldingImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Key_P1_Holding.png"; }
 const char *PromptNearbyDotImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/NearbyDot.png"; }
 const char *KeyGlyphFont() { return "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-SemiBold.ttf"; }
+#define MOUSE_ICON "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse_"
+const char *MouseKeyIcon(const std::string &keyName, bool dark) {
+  if (keyName == GameKeyBindings::Name(Key::MouseLeft))
+    return dark ? MOUSE_ICON "Left_Dark.png" : MOUSE_ICON "Left_Light.png";
+  if (keyName == GameKeyBindings::Name(Key::MouseRight))
+    return dark ? MOUSE_ICON "Right_Dark.png" : MOUSE_ICON "Right_Light.png";
+  return nullptr;
+}
+#undef MOUSE_ICON
+const char *MouseLookIcon() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Mouse.png"; }
 const char *MouseLookImage() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyInput/mouse_move.png"; }
 const char *MistakeImage(int foot) {
   return foot == 0 ? "Game/Content/BabyDoll/UI/error_left.png"

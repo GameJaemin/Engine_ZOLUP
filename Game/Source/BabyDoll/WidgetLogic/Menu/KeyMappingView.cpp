@@ -27,13 +27,11 @@ bool KeyMappingView::Bind() {
     return false;
   }
   bool found = chrome.Bind(screen, true);
-  found = p1.Load({{46.f, MENU_TEX "Key_P1_46.png"}}) && found;
-  found = p2.Load({{46.f, MENU_TEX "Key_P2_46.png"}, {137.f, MENU_TEX "Key_P2_137.png"}}) && found;
-  found = solo.Load({{46.f, MENU_TEX "Key_Solo_46.png"},
-                     {64.f, MENU_TEX "Key_Solo_64.png"},
-                     {140.f, MENU_TEX "Key_Solo_140.png"}}) &&
-          found;
-  found = capture.Load({{103.f, MENU_TEX "Key_Capture_103.png"}}) && found;
+  using MenuParts::KeyCapMinWidth, MenuParts::KeyCapSlice;
+  found = p1.Load(MENU_TEX "Key_P1.png", KeyCapMinWidth, KeyCapSlice) && found;
+  found = p2.Load(MENU_TEX "Key_P2.png", KeyCapMinWidth, KeyCapSlice) && found;
+  found = solo.Load(MENU_TEX "Key_Solo.png", KeyCapMinWidth, KeyCapSlice) && found;
+  found = capture.Load(MENU_TEX "Key_Capture.png", MenuParts::CaptureMinWidth, KeyCapSlice) && found;
   for (int action = 0; action < GameKeyBindings::Count; ++action) {
     const std::string name = std::string("Key_") + RowNames[action];
     auto &row = keys[action];
@@ -41,7 +39,7 @@ bool KeyMappingView::Bind() {
     row.highlight = screen.Find<ImageWidget>(name + "_Highlight");
     row.label = screen.Find<TextBlock>(name + "_Label");
     found = row.cap.Bind(screen, name + "_Cap", name + "_CapPlate", name + "_CapText",
-                         name + "_CapLabel") &&
+                         name + "_CapLabel", name + "_CapIcon") &&
             row.panel && row.highlight && row.label && found;
     // P1 파랑: 왼발·협동 상호작용, P2 핑크: 협동 오른발, 나머지는 솔로 묶음.
     row.plates = action == GameKeyBindings::LeftFoot || action == GameKeyBindings::CoopUse ? &p1

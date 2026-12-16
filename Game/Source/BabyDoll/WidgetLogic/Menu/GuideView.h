@@ -31,7 +31,7 @@ private:
   std::array<Line, LineCount> lines;
   // 키캡 사이 간격. 위젯 파일의 Key1·Key2 자리에서 잰다.
   float gap = 10;
-  PlateSet plates;
+  SlicedPlate plates;
   MenuParts::Chrome chrome;
 };
 } // namespace BabyDoll::WidgetLogic

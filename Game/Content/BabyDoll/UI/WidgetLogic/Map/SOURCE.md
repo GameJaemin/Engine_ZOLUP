@@ -33,6 +33,7 @@
 |---|---|---|
 | `Tab_<층>_Plate`, `CloseMap_Plate` | 세 장 | 원본 Button의 그림. 위 "버튼은 쓰지 않는다" |
 | `CloseTDot`, `CloseTWide` | 세 장 | 닫기 키 글자 `CloseT`와 함께 KeyGlyph 칸 세 개(초반 안내 작은 키와 같은 규칙). `CloseTDot`은 마침표 키용 Barlow 27(키 판 가운데 28에서 27 × 0.91 위 = 3.5), `CloseTWide`는 한글·화살표 이름(우클릭, ↑ 등)용 Noto 22. Barlow에 한글이 없다. 둘 다 평소 알파 0, 코드가 키 이름에 맞는 칸 하나만 켠다 |
+| `CloseTIcon` | 세 장 | 상호작용 키가 마우스 왼쪽·오른쪽 버튼일 때 닫기 키 판에 글자 대신 그리는 마우스 그림 22×22(키 판 가운데 [27, 17]). `Hud/Textures/Mouse_*_Light`(닫기 키 판이 어둡다). 평소 알파 0 |
 | `FloorHint`, `FloorHint_KeyLeft` / `_KeyRight`, `FloorHint_LeftText` / `_RightText`, `FloorHint_Label` | 세 장 | 층 선택 안내 "← → 층 선택"(2026-12-16 사용자: 화살표와 안내 문구를 넣는다). 문구는 옛 지도 화면 안내 글자에서 가져왔다. 닫기 버튼과 같은 키 판(`MapKey` 48×30) 두 개에 화살표(Noto 22, 밝은 글자, Barlow에 화살표가 없다) + 회색 글자(Noto 24, `FloorTitle` 색). 바탕 판 없이 닫기 바로 왼쪽 같은 줄 [1306, 912]. 키 판 세로는 닫기 키 판(899 + 13), 글자 세로는 닫기 글자(899 + 9)와 같다. 자리·모양은 우리가 정함 |
 
 ## 이름 대응표 (우리 ← 원본)

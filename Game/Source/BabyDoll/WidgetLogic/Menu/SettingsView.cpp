@@ -74,10 +74,7 @@ bool SettingsView::Bind() {
   rowFirst = LoadSprite(RowFirstPath);
   rowMiddle = LoadSprite(RowMiddlePath);
   rowLast = LoadSprite(RowLastPath);
-  found = values.Load({{132.f, MENU_TEX "Value_132.png"},
-                       {154.f, MENU_TEX "Value_154.png"},
-                       {173.f, MENU_TEX "Value_173.png"},
-                       {328.f, MENU_TEX "Value_328.png"}}) &&
+  found = values.Load(MENU_TEX "Value_Plate.png", MenuParts::ValueMinWidth, MenuParts::ValueSlice) &&
           tabOn && tabOff && rowFirst && rowMiddle && rowLast && found;
   bound = found;
   bindFailed = !found;
@@ -142,9 +139,7 @@ void SettingsView::ShowRow(int index, const SettingsRowFrame *data, int count, b
   const float pad = row.valueTextPlace.art.left;
   const bool centered = data->kind == Kind::Reset;
   const float needed = centered ? textWidth + pad * 2 : pad + textWidth + ArrowRoom;
-  const auto &plate = values.Pick(needed);
-  const float width = (std::max)(plate.width, needed);
-  row.valuePlate->SetSprite(plate.sprite);
+  const float width = values.Apply(*row.valuePlate, needed);
   row.valuePlate->SetAlpha(fade);
   // 값 칸은 오른쪽 끝(alignment 1)에 붙어 있어 폭만 바꾸면 왼쪽으로 늘어난다.
   Margin value = row.value.art;
