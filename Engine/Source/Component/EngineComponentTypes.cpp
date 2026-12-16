@@ -1,5 +1,6 @@
 #include "EngineComponentTypes.h"
 
+#include "Animation/Sequence.h"
 #include "Audio/AudioClip.h"
 #include "Audio/SoundAttenuation.h"
 #include "Component/AnimationComponent.h"
@@ -23,6 +24,7 @@
 #include "Component/ReflectionCaptureComponent.h"
 #include "Component/RigidBodyComponent.h"
 #include "Component/SceneCapture2DComponent.h"
+#include "Component/SequencePlayerComponent.h"
 #include "Component/SkinComponent.h"
 #include "Component/SkyboxComponent.h"
 #include "Component/SkyLightComponent.h"
@@ -538,6 +540,13 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<FloatCurveComponent>("looping", &FloatCurveComponent::IsLooping, &FloatCurveComponent::SetLooping)) { return false; }
 	if (!registry.AddField<FloatCurveComponent>("targetComponent", &FloatCurveComponent::GetTargetComponent, &FloatCurveComponent::SetTargetComponent, { .displayName = "Target Component" })) { return false; }
 	if (!registry.AddField<FloatCurveComponent>("targetField", &FloatCurveComponent::GetTargetField, &FloatCurveComponent::SetTargetField, { .displayName = "Target Field" })) { return false; }
+
+	if (registry.Register<SequencePlayerComponent, Component>("SequencePlayerComponent", { .description = "시퀀스 파일을 재생해 Slots에 연결한 객체의 Transform, 실수 필드, 켜고 끄기를 바꾼다. Auto Play를 켜면 플레이를 시작할 때 재생한다. Slots는 창 > Sequence에서 연결한다." }) == nullptr) { return false; }
+	// Slots보다 먼저 등록한다. 저장 값을 읽을 때 Slots 길이를 이 시퀀스의 슬롯 수로 검사한다.
+	if (!registry.AddField<SequencePlayerComponent>("sequence", &SequencePlayerComponent::GetSequence, &SequencePlayerComponent::SetSequence)) { return false; }
+	// 시퀀스 bindings 순서의 객체 목록이다. 슬롯 이름이 보이는 Sequence 창에서만 편집하도록 Inspector에서 숨긴다. 저장과 복제는 된다.
+	if (!registry.AddField<SequencePlayerComponent>("bindings", &SequencePlayerComponent::GetBindings, &SequencePlayerComponent::SetBindings, { .displayName = "Slots", .visibility = FieldVisibility::Hidden })) { return false; }
+	if (!registry.AddField<SequencePlayerComponent>("autoPlay", &SequencePlayerComponent::IsAutoPlay, &SequencePlayerComponent::SetAutoPlay, { .displayName = "Auto Play" })) { return false; }
 
 	if (registry.Register<SplineComponent, Component>("SplineComponent", { .description = "점 객체 목록을 순서대로 지나는 경로다. 점 객체를 Hierarchy에서 Points 칸으로 끌어 놓는다." }) == nullptr) { return false; }
 	// 경로 순서의 점 목록이다. 칸을 늘린 뒤 Hierarchy의 객체를 끌어 놓아 채운다.

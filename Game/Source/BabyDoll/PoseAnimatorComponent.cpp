@@ -116,7 +116,7 @@ void PoseAnimatorComponent::Step(float deltaTime, float playbackRate)
 	if (playing) { time += deltaTime * playbackRate; blendTime += deltaTime; }
 	const float sampleTime = looping && clip->duration > 0.0f ? std::fmod(time, clip->duration) : (std::min)(time, clip->duration);
 	pose = rest;
-	for (const AnimationNodeTrack& track : clip->tracks) { pose[track.node] = track.Sample(sampleTime); }
+	for (const AnimationNodeTrack& track : clip->tracks) { pose[track.node] = track.curve.Sample(sampleTime); }
 	const float alpha = blendDuration > 0.0f ? std::clamp(blendTime / blendDuration, 0.0f, 1.0f) : 1.0f;
 	for (std::size_t node = 0; node < pose.size(); ++node)
 	{
@@ -131,7 +131,7 @@ void PoseAnimatorComponent::Step(float deltaTime, float playbackRate)
 	{
 		if (playing) { layerTime += deltaTime * layerRate; }
 		const float layerSample = layerLooping && layer->duration > 0.0f ? std::fmod(layerTime, layer->duration) : (std::min)(layerTime, layer->duration);
-		for (const AnimationNodeTrack& track : layer->tracks) { if (LayerCovers(track.node)) pose[track.node] = track.Sample(layerSample); }
+		for (const AnimationNodeTrack& track : layer->tracks) { if (LayerCovers(track.node)) pose[track.node] = track.curve.Sample(layerSample); }
 	}
 	if (playing) { layerBlendTime += deltaTime; }
 	const float layerAlpha = layerBlendDuration > 0.0f ? std::clamp(layerBlendTime / layerBlendDuration, 0.0f, 1.0f) : 1.0f;
@@ -157,12 +157,12 @@ std::optional<float> PoseAnimatorComponent::RootMotionProgress(std::string_view 
 		if (animation->GetName()!=name || animation->duration<=0) continue;
 		for (const auto& track : animation->tracks)
 		{
-			if (track.node!=*rootNode || track.values.empty()) continue;
-			const auto start=track.Sample(0).position;
-			const auto travel=track.Sample(animation->duration).position-start;
+			if (track.node!=*rootNode || track.curve.values.empty()) continue;
+			const auto start=track.curve.Sample(0).position;
+			const auto travel=track.curve.Sample(animation->duration).position-start;
 			const float length2=travel.Dot(travel);
 			if (length2<.0001f) return {};
-			const auto now=track.Sample(std::clamp(normalizedTime,0.f,1.f)*animation->duration).position-start;
+			const auto now=track.curve.Sample(std::clamp(normalizedTime,0.f,1.f)*animation->duration).position-start;
 			return std::clamp(now.Dot(travel)/length2,0.f,1.f);
 		}
 	}

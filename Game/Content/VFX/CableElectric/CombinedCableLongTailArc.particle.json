@@ -1,0 +1,46 @@
+{
+	"maxParticles": 2,
+	"shape": "Cone",
+	"coneAngle": 4.0,
+	"speedMin": 5.5,
+	"speedMax": 5.5,
+	"sizeMin": 6.6,
+	"sizeMax": 7.7550,
+	"sizeEnd": 0.78,
+	"acceleration": [
+		0,
+		0,
+		0
+	],
+	"drag": 0.0,
+	"startColor": [
+		0.44,
+		0.62,
+		1.0
+	],
+	"endColor": [
+		0,
+		0,
+		0.025
+	],
+	"brightness": 0.585,
+	"blendMode": "Additive",
+	"renderMode": "StretchedBillboard",
+	"emitMode": "Burst",
+	"burstCountMin": 1,
+	"burstCountMax": 2,
+	"burstPointSeparation": 0.3,
+	"burstIntervalMin": 0.29,
+	"burstIntervalMax": 0.51,
+	"atlasColumns": 2,
+	"atlasRows": 1,
+	"texture": "Game/Content/VFX/CableElectric/T_CableLongTailArc.png",
+	"lifeMin": 0.16,
+	"lifeMax": 0.21,
+	"streakSpeedScaleMin": 4.185,
+	"streakSpeedScaleMax": 4.185,
+	"streakRevealDuration": 0.045,
+	"brightnessScaleMin": 0.47,
+	"brightnessScaleMax": 0.65,
+	"burstShuffleAtlas": true
+}

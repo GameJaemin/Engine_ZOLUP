@@ -1,0 +1,34 @@
+{
+	"rootObject": "eb6048a3-a50c-4861-8e8c-d5cf73eac614",
+	"objects": [{
+			"id": "eb6048a3-a50c-4861-8e8c-d5cf73eac614",
+			"name": "Player_Art",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}],
+			"children": ["b9f4e2ac-fe37-4d6e-9b8e-5852e311d71f"]
+		}, {
+			"id": "b9f4e2ac-fe37-4d6e-9b8e-5852e311d71f",
+			"name": "Doll",
+			"prefab": "Game/Content/Characters/Doll/Doll.gltf",
+			"transform": {
+				"position": [3.8897, 0.9647, -0.1515],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [0.986876, 0.986876, 0.986876]
+			},
+			"overrides": [{
+					"target": "283fc91f-20c4-ef03-c261-52870c052e92",
+					"targetName": "Doll_low_Part1",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/Characters/Doll/Doll_Fur.material.json"
+						}]
+				}]
+		}]
+}

@@ -670,7 +670,7 @@
                   0,
                   182.906,
                   1130,
-                  571.5
+                  635
                 ],
                 "alignment": [
                   0,
@@ -5329,6 +5329,528 @@
                   {
                     "type": "TextBlock",
                     "name": "Row9_SliderValue",
+                    "fields": {
+                      "text": "0.13",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Fonts/BarlowCondensed-Regular.ttf"
+                      },
+                      "fontSize": 31,
+                      "color": [
+                        0.83077,
+                        0.584078,
+                        0.274677
+                      ],
+                      "alpha": 0
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          1105,
+                          12.203,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          1,
+                          0
+                        ],
+                        "sizeToContent": true
+                      }
+                    }
+                  }
+                ]
+              }
+              ,
+              {
+                "type": "CanvasPanel",
+                "name": "Row10",
+                "fields": {},
+                "slot": {
+                  "type": "CanvasPanelSlot",
+                  "fields": {
+                    "anchorMinimum": [
+                      0,
+                      0
+                    ],
+                    "anchorMaximum": [
+                      0,
+                      0
+                    ],
+                    "offsets": [
+                      0,
+                      571.5,
+                      1130,
+                      63.5
+                    ],
+                    "alignment": [
+                      0,
+                      0
+                    ],
+                    "sizeToContent": false
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ImageWidget",
+                    "name": "Row10_Plate",
+                    "fields": {
+                      "imageSize": [
+                        1130,
+                        63.5
+                      ],
+                      "color": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ],
+                      "alpha": 0,
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Row_Last.png"
+                      }
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          1,
+                          1
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "ImageWidget",
+                    "name": "Row10_Highlight",
+                    "fields": {
+                      "imageSize": [
+                        1130,
+                        64
+                      ],
+                      "color": [
+                        1,
+                        1,
+                        1
+                      ],
+                      "alpha": 0,
+                      "sprite": {
+                        "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Highlight_Row.png"
+                      },
+                      "sliceMargin": [
+                        12,
+                        6,
+                        6,
+                        6
+                      ]
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          1,
+                          1
+                        ],
+                        "offsets": [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Row10_Label",
+                    "fields": {
+                      "text": "벽 뒤 사운드링",
+                      "font": {
+                        "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                      },
+                      "fontSize": 27,
+                      "color": [
+                        0.838799,
+                        0.799103,
+                        0.693872
+                      ],
+                      "alpha": 0
+                    },
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          25,
+                          11,
+                          0,
+                          0
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Row10_Value",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          1105,
+                          9.25,
+                          132,
+                          44
+                        ],
+                        "alignment": [
+                          1,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ImageWidget",
+                        "name": "Row10_ValuePlate",
+                        "fields": {
+                          "imageSize": [
+                            132,
+                            44
+                          ],
+                          "color": [
+                            1,
+                            1,
+                            1
+                          ],
+                          "alpha": 0,
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Value_Plate.png"
+                          },
+                          "sliceMargin": [
+                            6,
+                            6,
+                            6,
+                            6
+                          ]
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              1,
+                              1
+                            ],
+                            "offsets": [
+                              0,
+                              0,
+                              0,
+                              0
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      },
+                      {
+                        "type": "TextBlock",
+                        "name": "Row10_ValueText",
+                        "fields": {
+                          "text": "점선",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 23,
+                          "color": [
+                            0.838799,
+                            0.799103,
+                            0.693872
+                          ],
+                          "alpha": 0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              14,
+                              4.906,
+                              0,
+                              0
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": true
+                          }
+                        }
+                      },
+                      {
+                        "type": "TextBlock",
+                        "name": "Row10_ValueArrow",
+                        "fields": {
+                          "text": "›",
+                          "font": {
+                            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+                          },
+                          "fontSize": 27,
+                          "color": [
+                            0.83077,
+                            0.584078,
+                            0.274677
+                          ],
+                          "alpha": 0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              1,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              1,
+                              0
+                            ],
+                            "offsets": [
+                              -22.156,
+                              2.5,
+                              0,
+                              0
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": true
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CanvasPanel",
+                    "name": "Row10_Slider",
+                    "fields": {},
+                    "slot": {
+                      "type": "CanvasPanelSlot",
+                      "fields": {
+                        "anchorMinimum": [
+                          0,
+                          0
+                        ],
+                        "anchorMaximum": [
+                          0,
+                          0
+                        ],
+                        "offsets": [
+                          753,
+                          28.25,
+                          240,
+                          6
+                        ],
+                        "alignment": [
+                          0,
+                          0
+                        ],
+                        "sizeToContent": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ImageWidget",
+                        "name": "Row10_SliderTrack",
+                        "fields": {
+                          "imageSize": [
+                            240,
+                            6
+                          ],
+                          "color": [
+                            0.254152,
+                            0.313989,
+                            0.270498
+                          ],
+                          "alpha": 0,
+                          "sprite": {
+                            "path": "Game/Content/BabyDoll/UI/WidgetLogic/Menu/Textures/Slider_Track.png"
+                          }
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0,
+                              240,
+                              6
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      },
+                      {
+                        "type": "ImageWidget",
+                        "name": "Row10_SliderFill",
+                        "fields": {
+                          "imageSize": [
+                            29.091,
+                            6
+                          ],
+                          "color": [
+                            0.83077,
+                            0.584078,
+                            0.274677
+                          ],
+                          "alpha": 0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              0,
+                              0,
+                              29.091,
+                              6
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      },
+                      {
+                        "type": "ImageWidget",
+                        "name": "Row10_SliderHandle",
+                        "fields": {
+                          "imageSize": [
+                            10,
+                            22
+                          ],
+                          "color": [
+                            0.896269,
+                            0.846873,
+                            0.745404
+                          ],
+                          "alpha": 0
+                        },
+                        "slot": {
+                          "type": "CanvasPanelSlot",
+                          "fields": {
+                            "anchorMinimum": [
+                              0,
+                              0
+                            ],
+                            "anchorMaximum": [
+                              0,
+                              0
+                            ],
+                            "offsets": [
+                              24.091,
+                              -8,
+                              10,
+                              22
+                            ],
+                            "alignment": [
+                              0,
+                              0
+                            ],
+                            "sizeToContent": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "TextBlock",
+                    "name": "Row10_SliderValue",
                     "fields": {
                       "text": "0.13",
                       "font": {

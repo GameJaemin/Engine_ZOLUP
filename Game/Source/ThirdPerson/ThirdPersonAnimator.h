@@ -71,7 +71,7 @@ private:
 		{
 			if (track.node < pose.size())
 			{
-				pose[track.node] = track.Sample(time);
+				pose[track.node] = track.curve.Sample(time);
 			}
 		}
 	}

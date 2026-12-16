@@ -1,0 +1,30 @@
+{
+	"rootObject": "197d33aa-8701-53bb-8b1d-6cf270c1d5a0",
+	"objects": [
+		{
+			"id": "197d33aa-8701-53bb-8b1d-6cf270c1d5a0",
+			"name": "Stitch red front light (follows Stitch)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.1412, 0.0902],
+						"intensity": 2.1,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 730.0,
+						"outerConeAngleDegrees": 38.0
+					}
+				}
+			]
+		}
+	]
+}

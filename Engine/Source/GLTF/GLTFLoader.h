@@ -42,6 +42,8 @@ struct GLTFModelMaterial
 	std::string emissiveImageUri;
 	// 선형 RGB 발광 계수다. 각 성분은 0 이상 1 이하다. 발광 입력이 잘못됐으면 기본값 (0, 0, 0)이다.
 	Vector3 emissiveFactor{};
+	// 발광 계수에 곱하는 선형 배율이다. 0 이상이며, 1보다 크면 HDR 발광이다. 발광 입력이 잘못됐으면 emissiveFactor가 0이라 쓰이지 않는다.
+	float emissiveStrength = 1.0f;
 	// 금속성 계수. 0 이상 1 이하다.
 	float metallic = 1.0f;
 	// 거칠기 계수. 0 이상 1 이하다.

@@ -12,7 +12,7 @@ class TextBlock;
 class Widget;
 class World;
 namespace BabyDoll::WidgetLogic {
-// 설정 화면(WBP_Settings): 탭 4개와 줄 9칸. 탭마다 줄 내용을 메인이 채운다.
+// 설정 화면(WBP_Settings): 탭 4개와 줄 10칸(화면 탭 10줄, 2026-12-16 밝기 추가로 Row10을 더함). 탭마다 줄 내용을 메인이 채운다.
 class SettingsView {
 public:
   SettingsView();
@@ -32,7 +32,7 @@ public:
 private:
   bool Bind();
   void ShowRow(int index, const SettingsRowFrame *row, int count, bool chosen, float fade);
-  static constexpr int TabCount = 4, RowCount = 9;
+  static constexpr int TabCount = 4, RowCount = 10;
   struct Tab {
     Widget *panel = nullptr;
     ImageWidget *plate = nullptr;

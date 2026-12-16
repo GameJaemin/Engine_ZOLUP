@@ -1,0 +1,30 @@
+{
+	"rootObject": "5402d337-5115-5087-84ec-3e13ea5be6d9",
+	"objects": [
+		{
+			"id": "5402d337-5115-5087-84ec-3e13ea5be6d9",
+			"name": "Stitch cold rim light (follows Stitch)",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.451, 0.6, 1.0],
+						"intensity": 4.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 1334.8,
+						"outerConeAngleDegrees": 40.0
+					}
+				}
+			]
+		}
+	]
+}

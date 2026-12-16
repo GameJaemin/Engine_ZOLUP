@@ -4,8 +4,8 @@
 	"coneAngle": 4.0,
 	"speedMin": 5.5,
 	"speedMax": 5.5,
-	"sizeMin": 6.6,
-	"sizeMax": 7.755,
+	"sizeMin": 13.2,
+	"sizeMax": 15.510,
 	"sizeEnd": 0.78,
 	"acceleration": [
 		0,
@@ -23,7 +23,7 @@
 		0,
 		0.025
 	],
-	"brightness": 1.17,
+	"brightness": 0.585,
 	"blendMode": "Additive",
 	"renderMode": "StretchedBillboard",
 	"emitMode": "Burst",

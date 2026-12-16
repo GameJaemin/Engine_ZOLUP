@@ -113,8 +113,9 @@ namespace
 		fields.push_back(MakeMemberField("streakTaperStart", &ParticleSettings::streakTaperStart, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Rendering", .visibleWhen = stretchedOnly }));
 		fields.push_back(MakeMemberField("streakRevealDuration", &ParticleSettings::streakRevealDuration, { .displayName = "Streak Reveal Duration (s)", .dragSpeed = 0.001f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Rendering", .visibleWhen = stretchedOnly }));
 		// 표시 조건은 int와 bool 필드만 받아 텍스처 경로로 조건을 걸 수 없으므로 항상 보인다.
-		fields.push_back(MakeMemberField("atlasColumns", &ParticleSettings::atlasColumns, { .minValue = 1.0f, .maxValue = static_cast<float>(MaxParticleAtlasDivisions), .category = "Rendering", .visibleWhen = particlesOnly }));
-		fields.push_back(MakeMemberField("atlasRows", &ParticleSettings::atlasRows, { .minValue = 1.0f, .maxValue = static_cast<float>(MaxParticleAtlasDivisions), .category = "Rendering", .visibleWhen = particlesOnly }));
+		fields.push_back(MakeMemberField("atlasColumns", &ParticleSettings::atlasColumns, { .minValue = 1.0f, .maxValue = static_cast<float>(MaxParticleAtlasDivisions), .category = "Rendering" }));
+		fields.push_back(MakeMemberField("atlasRows", &ParticleSettings::atlasRows, { .minValue = 1.0f, .maxValue = static_cast<float>(MaxParticleAtlasDivisions), .category = "Rendering" }));
+		fields.push_back(MakeMemberField("pulseAtlasFramesPerSecond", &ParticleSettings::pulseAtlasFramesPerSecond, { .displayName = "Pulse Atlas FPS", .dragSpeed = 0.1f, .minValue = 0.0f, .maxValue = FLT_MAX, .category = "Rendering", .visibleWhen = pulseOnly }));
 		fields.push_back(MakeMemberField("burstShuffleAtlas", &ParticleSettings::burstShuffleAtlas, { .displayName = "Shuffle Atlas Per Burst", .category = "Rendering", .visibleWhen = burstOnly }));
 
 		// 고정된 코드의 실수이므로 처음 만들 때 드러나게 한다.

@@ -43,6 +43,7 @@
 | `Notice`, `Notice_Text`, `Notice_Marker` | Title | 조작 모드 안내(예: "협동 · S / . 교대 이동 · T 상호작용"). Esc의 `Status_line` 모양을 메뉴 끝 + 28 자리에 복사했다. 3줄일 때 코드가 위로 올린다 |
 | `Message` | Settings | 원본 `Settings_hint`는 빈 칸이다. 글자 모양은 키 매핑 안내 글자를 따른다. 코드가 줄 수에 맞춰 y를 옮긴다(줄 끝 + 19) |
 | `Row9` | Settings | 화면 탭이 9줄이라 9칸을 만들었다. 조작 탭 견본에서는 숨김 |
+| `Row10` | Settings | 2026-12-16 화면 탭 10줄(밝기 추가)로 Row9를 복사해 더함. 아트에는 없다 |
 | `*_Highlight` | 메뉴·설정·키 줄, 초기화 | 위 "줄 강조" |
 | `Key_*_CapText` / `_CapLabel`, `LineN_KeyM_Text` / `_Label` | KeyMapping, Guide | 키캡 글자를 Barlow(키 이름)와 Noto(한글 이름) 두 칸으로 두고 하나만 보인다 |
 | `Key_*_CapIcon`, `LineN_KeyM_Icon` | KeyMapping, Guide | 마우스 왼쪽·오른쪽 버튼일 때 글자 대신 보이는 그림 칸. 판 가운데, 높이 26, 폭은 그림 비율대로. 그림은 `Hud/Textures/Mouse_*_Light`(키캡 모양 마우스, `KeyMapping_Flat_20261216`)에 글자 색을 곱한다. 평소 알파 0 |
@@ -81,6 +82,7 @@
 | `Pane` | Display의 `Pane` | 9줄 높이 |
 | `Row1~8` | `Row`, `Row_2` … `Row_8` | 줄 내용은 코드가 탭에 맞춰 채운다(`SettingsMenu::Items`와 순서가 같다) |
 | `Row9` | Display의 `Row_9` | 조작 탭 견본에서는 숨김 |
+| `Row10` | (아트 없음) `Row9` 복사, 한 줄(63.5) 아래 | 2026-12-16 main이 화면 탭에 "밝기"를 더해 10줄이 돼서 추가. `Pane` 높이도 571.5 → 635 |
 | `RowN_Plate` | `PanelArtwork_N` | 첫 줄 `Row_First`, 끝 줄 `Row_Last`, 나머지 `Row_Middle` (코드가 줄 수에 맞춰 바꾼다) |
 | `RowN_Label` | `Label_N` 묶음 > 글자 | |
 | `RowN_Value` | `Row_end` > `setting_*` (Button) | 패널로 바꿈. 오른쪽 끝 1105에 붙임 |

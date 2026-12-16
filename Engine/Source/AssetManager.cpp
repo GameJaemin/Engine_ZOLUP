@@ -1,5 +1,7 @@
 #include "AssetManager.h"
 
+#include "Animation/Sequence.h"
+#include "Animation/SequenceFile.h"
 #include "Audio/AudioClip.h"
 #include "Audio/AudioClipLoader.h"
 #include "Core/FileHelper.h"
@@ -165,6 +167,7 @@ namespace
 			return std::nullopt;
 		}
 
+		if (definition.emissiveStrength.has_value()) { parameters.emissiveStrength = *definition.emissiveStrength; }
 		if (definition.baseColor.has_value()) { parameters.baseColor = *definition.baseColor; }
 		if (definition.alphaMode.has_value()) { parameters.alphaMode = *definition.alphaMode; }
 		if (definition.baseColorAlpha.has_value()) { parameters.baseColorAlpha = *definition.baseColorAlpha; }
@@ -318,10 +321,15 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 					texturePath = MakeModelImagePath(modelDirectory, source.emissiveImageUri);
 				}
 
+				// 칸 3이 비면 흰색이므로, 텍스처를 준비하지 못하면 세기를 0으로 두어 발광을 끈다.
 				parameters.emissiveTexture = LoadEmissiveTexture(texturePath, factor);
 				if (parameters.emissiveTexture == nullptr)
 				{
 					Log::Write(LogLevel::Warning, "AssetManager", std::format("Material '{}': could not prepare emissive texture", source.name));
+				}
+				else
+				{
+					parameters.emissiveStrength = source.emissiveStrength;
 				}
 			}
 
@@ -416,6 +424,24 @@ std::shared_ptr<const StaticMesh> AssetManager::LoadStaticMesh(std::string_view 
 	std::shared_ptr<const StaticMesh> mesh = FindSubAsset(model->meshes, parts->second);
 	if (mesh == nullptr) { Log::Write(LogLevel::Error, "AssetManager", "Invalid mesh path: " + std::string(path)); }
 	return mesh;
+}
+
+std::shared_ptr<const AnimationClip> AssetManager::LoadAnimationClip(std::string_view path)
+{
+	const std::optional<std::pair<std::string_view, std::string_view>> parts = Paths::SplitSubAssetPath(path);
+	if (!parts.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Animation clip path has no sub-asset name: " + std::string(path));
+		return nullptr;
+	}
+
+	// 실패하면 LoadModel이 로그를 남긴다.
+	const std::shared_ptr<const Model> model = LoadModel(parts->first);
+	if (model == nullptr) { return nullptr; }
+
+	std::shared_ptr<const AnimationClip> clip = FindSubAsset(model->animations, parts->second);
+	if (clip == nullptr) { Log::Write(LogLevel::Error, "AssetManager", "Invalid animation clip path: " + std::string(path)); }
+	return clip;
 }
 
 std::shared_ptr<const Material> AssetManager::LoadMaterial(std::string_view path)
@@ -887,6 +913,54 @@ std::shared_ptr<const ParticleEffect> AssetManager::ReloadParticleEffectFile(std
 	return cached->second;
 }
 
+std::shared_ptr<const Sequence> AssetManager::LoadSequence(std::string_view relativePath)
+{
+	// 시퀀스 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
+	constexpr std::string_view SequenceFileExtension = ".sequence.json";
+	if (!Paths::MakeAssetKey(relativePath).ends_with(SequenceFileExtension))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Sequence file name must end with .sequence.json: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve sequence path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const auto cached = sequences.find(resolved->cacheKey);
+	if (cached != sequences.end()) { return cached->second; }
+
+	// 실패 이유는 ReadSequenceFile이 남긴다.
+	SequenceData data;
+	if (!ReadSequenceFile(resolved->absolutePath, data)) { return nullptr; }
+
+	// 애니메이션 구간의 클립은 여기서 한 번 불러 두어, 재생기와 에디터가 같은 결과를 쓰고 실패 경고도 한 번만 남긴다.
+	for (SequenceBinding& binding : data.bindings)
+	{
+		for (SequenceAnimationSection& section : binding.animationSections)
+		{
+			section.clipAsset = LoadAnimationClip(section.clip);
+			if (section.clipAsset == nullptr)
+			{
+				Log::Write(LogLevel::Warning, "AssetManager", std::format("Sequence {}: clip '{}' of slot '{}' is not loaded; the section is skipped", relativePath, section.clip, binding.slot));
+			}
+		}
+	}
+
+	// 경로는 LoadMaterialFile처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
+	const std::filesystem::path requestedPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
+	const std::u8string fileNameUtf8 = requestedPath.filename().u8string();
+	const std::u8string nameUtf8 = fileNameUtf8.substr(0, fileNameUtf8.size() - SequenceFileExtension.size());
+	const std::u8string pathUtf8 = requestedPath.generic_u8string();
+
+	std::shared_ptr<const Sequence> sequence = std::make_shared<Sequence>(std::string(nameUtf8.begin(), nameUtf8.end()), std::string(pathUtf8.begin(), pathUtf8.end()), std::move(data));
+	sequences.emplace(resolved->cacheKey, sequence);
+	return sequence;
+}
+
 std::shared_ptr<const SpriteAtlas> AssetManager::LoadSpriteAtlas(std::string_view relativePath)
 {
 	// 아틀라스 이름을 파일 이름에서 이 확장자를 뺀 부분으로 정하므로 확장자를 강제한다.
@@ -1140,7 +1214,9 @@ bool AssetManager::UnloadAssetFile(std::string_view relativePath)
 	std::erase_if(ormTextures, [&](const auto& entry) { return entry.first.first == fileKey || entry.first.second == fileKey; });
 
 	// 2) 다른 파일을 담아 만든 캐시다. 무엇을 담았는지 기록하지 않으므로 모두 버린다. 다시 만들 때 담긴 모델과 텍스처는 위 캐시에서 다시 쓴다.
+	// 시퀀스는 다른 파일의 애니메이션 클립을 쥐므로 여기에 둔다.
 	materialFiles.clear();
+	sequences.clear();
 	particleEffects.clear();
 	spriteAtlases.clear();
 	prefabs.clear();
@@ -1188,6 +1264,10 @@ namespace
 		{
 			return std::make_shared<Sprite>(std::move(name), std::move(path), nullptr, Vector2{ 0.0f, 0.0f }, Vector2{ 0.0f, 0.0f });
 		}
+		else if constexpr (std::is_same_v<AssetType, Sequence>)
+		{
+			return std::make_shared<Sequence>(std::move(name), std::move(path), SequenceData{});
+		}
 		else
 		{
 			return std::make_shared<AssetType>(std::move(name), std::move(path));
@@ -1233,7 +1313,7 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 	return created;
 }
 
-// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 10개 타입만 여기서 만든다.
+// 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 11개 타입만 여기서 만든다.
 template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, TextureFormat);
 template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, TextureFormat);
 template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, TextureFormat);
@@ -1244,3 +1324,4 @@ template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<Par
 template std::shared_ptr<const Font> AssetManager::GetMissingAsset<Font>(std::string_view, TextureFormat);
 template std::shared_ptr<const WidgetTree> AssetManager::GetMissingAsset<WidgetTree>(std::string_view, TextureFormat);
 template std::shared_ptr<const Sprite> AssetManager::GetMissingAsset<Sprite>(std::string_view, TextureFormat);
+template std::shared_ptr<const Sequence> AssetManager::GetMissingAsset<Sequence>(std::string_view, TextureFormat);

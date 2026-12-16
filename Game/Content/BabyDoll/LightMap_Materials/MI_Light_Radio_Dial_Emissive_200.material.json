@@ -1,4 +1,5 @@
 {
   "base": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Emissive.001",
-  "emissiveTexture": "Game/Content/BabyDoll/LightMap_Materials/T_Light_Radio_Dial_Emissive_200.png"
+  "emissiveTexture": "Game/Content/BabyDoll/LightMap_Materials/T_Light_Radio_Dial_Emissive_200.png",
+  "emissiveStrength": 1
 }

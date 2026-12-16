@@ -18,9 +18,10 @@ CameraComponent::~CameraComponent()
 	if (owner == nullptr) { return; }
 
 	World& world = owner->GetWorld();
-	if (world.GetActiveCamera() == this)
+	// 요청(World::PushCamera)은 약한 참조라 저절로 비므로 기본 카메라만 해제한다.
+	if (world.GetDefaultCamera() == this)
 	{
-		world.SetActiveCamera(nullptr);
+		world.SetDefaultCamera(nullptr);
 	}
 }
 

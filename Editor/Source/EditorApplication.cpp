@@ -613,6 +613,8 @@ void EditorApplication::OnGui()
 	if (hierarchyPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 	inspectorPanel.Draw(selection);
 	if (inspectorPanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
+	sequencePanel.Draw(selection, isSequenceOpen);
+	if (sequencePanel.DidModifyWorld()) { worldSession->NotifyWorldModified(*world); }
 
 	// 콘텐츠 파일 선택은 패널 내부에서 관리하므로 EditorSelection을 전달하지 않는다.
 	contentBrowserPanel.Draw(engine->GetFileDragState());
@@ -1063,6 +1065,7 @@ void EditorApplication::DrawMainMenuBar()
 		}
 		ImGui::Separator();
 		ImGui::MenuItem(StatsPanel::WindowName, nullptr, &isStatsOpen);
+		ImGui::MenuItem(SequencePanel::WindowName, nullptr, &isSequenceOpen);
 
 		// 메뉴를 펼치면 초점이 메뉴로 옮겨 가므로, 그 전에 마지막으로 초점을 받은 패널을 대상으로 한다.
 		ImGui::Separator();
