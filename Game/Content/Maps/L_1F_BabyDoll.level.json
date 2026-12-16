@@ -186,7 +186,7 @@
 							"path": "Game/Content/Hdr/night_free_Env.hdr"
 						},
 						"color": [1.0, 1.0, 1.0],
-						"intensity": 1.0
+						"intensity": 0.1
 					}
 				}, {
 					"type": "SkyboxComponent",
@@ -7590,6 +7590,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.393,
+						"stage2RangeCm": 1295.0,
+						"stage2Color": [0.44, 0.65, 0.76],
+						"stage2OuterConeDegrees": 83.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "f9b06b04-c7e5-5114-a39a-cd6bb46d01b1",
@@ -7768,6 +7790,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 1.356,
+						"stage2RangeCm": 355.0,
+						"stage2Color": [0.79, 0.79, 0.68],
+						"stage2OuterConeDegrees": 27.5,
+						"stage2Moves": true,
+						"stage2Position": [-654.89825, 291.62326, 2623.5403],
+						"stage2Rotation": [90.0, 147.48198, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "db06f16d-3afb-5ba3-88af-22d88fb26ff6",
@@ -7839,6 +7883,28 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": false,
+						"stage2Intensity": 8.05,
+						"stage2RangeCm": 365.0,
+						"stage2Color": [0.42, 0.59, 0.69],
+						"stage2OuterConeDegrees": 83.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -16469,6 +16535,12 @@
 					"field": "triggerCondition",
 					"value": "닫힘"
 				}, {
+					"target": "354cf672-8f1e-0ee2-aa42-a1fc528bae89",
+					"targetName": "WC_Blue_DoorLeaf_Part2",
+					"component": "StaticMeshComponent",
+					"field": "castShadow",
+					"value": false
+				}, {
 					"target": "0191aca5-5385-ebc9-6735-38ecca69dc6d",
 					"targetName": "WC_Blue_WovenMat_Part0",
 					"component": "TransformComponent",
@@ -17572,8 +17644,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Common/Items/Radio Lure.prefab.json",
 			"transform": {
-				"position": [-597.5623, 99.01415, 2869.1516],
-				"rotation": [0.0, 0.9761087, 0.0, 0.21728295],
+				"position": [-677.6654, 103.5, 2652.2075],
+				"rotation": [0.0, 0.9846592, 0.0, 0.17448871],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17616,6 +17688,31 @@
 					"value": [{
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Emissive.001"
 						}]
+				}],
+			"addedComponents": [{
+					"target": "c98e5a70-7684-5d18-8b37-398633e74237",
+					"targetName": "LureLight",
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.5,
+						"stage2RangeCm": 210.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 38.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}],
 			"addedObjects": [{
 					"target": "e1940d77-367a-546a-902e-d0d493f82ae9",
@@ -18486,7 +18583,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|2\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|1.0\nflag|radio.static|1\nsignal|radio.static.say\nobjective|Follow the radio into the main hall"
+					"value": "stage|2\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|0.3\nflag|radio.static|1\nsignal|radio.static.say\nobjective|Follow the radio into the main hall"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20457,6 +20554,7 @@
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
 						"lureSpeed": 50.0,
+						"lureDistance": 500.0,
 						"fixedCamBlendTime": 0.5,
 						"pickupSeconds": 1.2,
 						"radioDuration": 10.0,
@@ -23574,6 +23672,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": false,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 655.0,
+						"stage2Color": [1.0, 0.70980394, 0.47058824],
+						"stage2OuterConeDegrees": 81.5,
+						"stage2Moves": true,
+						"stage2Position": [-1139.6842, 410.96912, 1987.1191],
+						"stage2Rotation": [69.57397, -92.499, -89.999825],
+						"stage3Condition": "fired:LIGHT01_ELEVATOR_OFF,!fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": true,
+						"stage3Intensity": 0.55,
+						"stage3RangeCm": 735.0,
+						"stage3Color": [1.0, 0.70980394, 0.47058824],
+						"stage3OuterConeDegrees": 77.5,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "4e040ab2-f805-4a3f-9474-0977527ef5f4",
@@ -23594,6 +23714,28 @@
 						"castShadow": true,
 						"rangeCm": 885.0,
 						"outerConeAngleDegrees": 23.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": false,
+						"stage2Intensity": 2.0,
+						"stage2RangeCm": 585.0,
+						"stage2Color": [1.0, 0.70980394, 0.47058824],
+						"stage2OuterConeDegrees": 23.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_ELEVATOR_OFF,!fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": true,
+						"stage3Intensity": 1.45,
+						"stage3RangeCm": 575.0,
+						"stage3Color": [1.0, 0.70980394, 0.47058824],
+						"stage3OuterConeDegrees": 33.5,
+						"stage3Moves": true,
+						"stage3Position": [-891.3233, 459.71323, 2318.144],
+						"stage3Rotation": [90.0, 111.954042, 0.0]
 					}
 				}]
 		}, {
@@ -36304,6 +36446,28 @@
 						"rangeCm": 1685.0,
 						"outerConeAngleDegrees": 39.0
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": false,
+						"stage2Intensity": 2.65,
+						"stage2RangeCm": 1725.0,
+						"stage2Color": [1.0, 0.70980394, 0.47058824],
+						"stage2OuterConeDegrees": 23.5,
+						"stage2Moves": true,
+						"stage2Position": [-1572.5912, 55.732426, 1934.5557],
+						"stage2Rotation": [14.0, 44.198563, 0.000057],
+						"stage3Condition": "fired:LIGHT01_ELEVATOR_OFF,!fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": true,
+						"stage3Intensity": 3.5,
+						"stage3RangeCm": 1685.0,
+						"stage3Color": [1.0, 0.9609859, 0.9288256],
+						"stage3OuterConeDegrees": 18.5,
+						"stage3Moves": true,
+						"stage3Position": [-1658.0427, 45.27682, 1893.4878],
+						"stage3Rotation": [5.0, 52.999898, 4.9e-05]
+					}
 				}]
 		}, {
 			"id": "30cac62e-7365-4b94-ad53-bd9459e81056",
@@ -37146,6 +37310,86 @@
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
 					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "3e7d4883-3d29-4d37-86ad-3ecb4f1a9d99",
+			"name": "LV01 Final | Atrium | warm exhibit 006",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-302.03632, 370.8173, 2897.2905],
+						"rotationQuaternion": [-0.08864304, 0.77783364, -0.6194075, -0.058750823],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.556,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 455.0,
+						"outerConeAngleDegrees": 33.5
+					}
+				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.556,
+						"stage2RangeCm": 455.0,
+						"stage2Color": [0.79, 0.79, 0.68],
+						"stage2OuterConeDegrees": 33.5,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "558c16dc-bd3b-4748-987c-42b1dd87ed65",
+			"name": "Radio | Walnut side console",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-677.6654, 0.0, 2652.2075],
+						"rotationQuaternion": [0.0, -0.17448871, 0.0, 0.9846592],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RadioConsole/SM_LV01_RadioConsole.gltf|SM_LV01_RadioConsole"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_RadioConsole/SM_LV01_RadioConsole.gltf|BD Dark oak.006"
+							}],
+						"castShadow": true
+					}
 				}]
 		}]
 }
