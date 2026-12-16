@@ -47,8 +47,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
-						"playAudioOnBurst": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/Sparks/CableSpark.particle.json"
 						},
@@ -70,16 +69,6 @@
 							"abb18f9c-3349-5550-90e4-260361f7c0a8",
 							"257c593d-42cd-514f-9209-fed0c0b8a76b"
 						]
-					}
-				},
-				{
-					"type": "AudioComponent",
-					"fields": {
-						"clip": {
-							"path": "Game/Content/VFX/CableElectric/CableDischarge.wav"
-						},
-						"volume": 0.85,
-						"attenuationDistances": [175, 950]
 					}
 				}
 			]

@@ -240,18 +240,6 @@
 						"intensity": 0.0,
 						"rangeCm": 70
 					}
-				},
-				{
-					"type": "AudioComponent",
-					"fields": {
-						"clip": {
-							"path": "Game/Content/VFX/CableElectric/CableCurrentHum.wav"
-						},
-						"volume": 0.16,
-						"looping": true,
-						"autoPlay": true,
-						"attenuationDistances": [80, 700]
-					}
 				}
 			]
 		},
@@ -270,7 +258,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableHead.particle.json"
 						},
@@ -294,7 +282,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableGlow.particle.json"
 						},
@@ -328,7 +316,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableArc.particle.json"
 						},
@@ -604,7 +592,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableTailArc.particle.json"
 						}
@@ -644,7 +632,7 @@
 				{
 					"type": "ParticleSystemComponent",
 					"fields": {
-						"emitting": true,
+						"autoActivate": true,
 						"effect": {
 							"path": "Game/Content/VFX/CableElectric/CableLongTailArc.particle.json"
 						},
