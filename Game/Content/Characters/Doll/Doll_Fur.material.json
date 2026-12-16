@@ -1,19 +1,21 @@
 {
 	"base": "Game/Content/Characters/Doll/Doll.gltf|Doll_fur - PBR",
+	"ormTexture": "Game/Content/Characters/Doll/Textures/Texture7.png",
 	"shadingModel": "Fur",
+	"furMaskTexture": "Game/Content/Characters/Doll/Textures/Texture0.0.png",
 	"fur": {
-		"shellCount": 27,
-		"length": 17.0,
-		"densityU": 82.0,
-		"densityV": 38.0,
-		"thickness": 1.562,
+		"shellCount": 25,
+		"length": 10.0,
+		"densityU": 1703.0,
+		"densityV": 1085.0,
+		"thickness": 2.0,
 		"minLength": 0.7,
-		"bendCurve": 2.0,
-		"body": 6.265,
-		"tipSharp": 4.324,
+		"bendCurve": 4.0,
+		"body": 1.26,
+		"tipSharp": 6.0,
 		"scatter": 1.0,
-		"fineDensity": 5.0,
-		"fineVariation": 0.245,
+		"fineDensity": 25.0,
+		"fineVariation": 0.5,
 		"rootDarkness": 0.45,
 		"colorJitter": 0.4,
 		"wrap": 0.5,
@@ -24,18 +26,21 @@
 		"damping": 5.0,
 		"rootColor": [0.525, 0.306, 0.18],
 		"tipColor": [0.949, 0.78, 0.549],
-		"gravity": [0.0, -330.0, 0.0],
+		"gravity": [0.0, -43.0, 0.0],
 		"comb": [0.0, -0.8, 0.0],
 		"multiplyBaseColorTexture": true,
-		"lightingStyle": "Lit"
+		"lightingStyle": "Lit",
+		"shadowCast": "Full",
+		"selfShadow": "Full"
 	},
 	"toon": {
-		"shadeColor": [0.42, 0.3, 0.36],
 		"shadeStrength": 0.85,
 		"shadeThreshold": 0.0,
 		"shadeSoftness": 0.12,
 		"envAmount": 0.5,
 		"rimStrength": 0.35,
-		"rimPower": 3.0
+		"rimPower": 3.0,
+		"specStrength": 0.5,
+		"shadeColor": [0.42, 0.3, 0.36]
 	}
 }
