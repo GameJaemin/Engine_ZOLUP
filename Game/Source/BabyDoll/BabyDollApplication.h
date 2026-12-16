@@ -5,6 +5,7 @@
 #include "HideTableComponent.h"
 #include "InteractionHighlight.h"
 #include "InteractionPromptUi.h"
+#include "WidgetLogic/Hud/CinematicHide.h"
 #include "WidgetLogic/Hud/FootTurnView.h"
 #include "WidgetLogic/Hud/TutorialGuide.h"
 #include "WidgetLogic/Hud/TutorialView.h"
@@ -158,6 +159,9 @@ private:
 	void UpdateTutorialScreen(float elapsed, float fade, bool shown);
 	// HUD 위젯을 새로 붙인 뒤, 원래 그 위에 있던 층(맵 이동 어둡게 칸, 상호작용 안내)을 다시 올린다.
 	void RaiseLayersOverHud();
+	// 연출 중 HUD 숨김(WidgetLogic/Hud/CinematicHide)을 갱신하고 HUD에 곱할 값(0~1)을 돌려준다.
+	// HUD를 고치거나 새로 더하면 기존 숨김 값에 이 값(cinematicHide.Alpha() / Hiding())을 함께 건다.
+	float UpdateCinematicHide(float elapsed);
 	void UpdateWidgetModals(const InputState& input, float elapsed);
 	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
 	bool UpdateMinigameScreens(const InputState& input, float elapsed);
@@ -460,6 +464,7 @@ private:
 	BabyDoll::WidgetLogic::FootTurnView footTurnScreen;
 	BabyDoll::WidgetLogic::TutorialView tutorialScreen;
 	BabyDoll::WidgetLogic::TutorialGuide tutorialGuide;
+	BabyDoll::WidgetLogic::CinematicHide cinematicHide;
 	// 대상 외곽선 요청이다. Apply가 World의 메시 컴포넌트 외곽선 값에 넣는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
 	InteractionHighlight interactionHighlight;
 	static constexpr const char* InteractionPromptHighlightOwner = "interaction";

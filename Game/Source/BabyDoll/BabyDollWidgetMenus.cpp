@@ -83,6 +83,9 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
           ? playerAnimator->GetClipDuration(playerCharacter.Clip("wake"))
           : 0;
   wakeLockRemaining = (std::max)(playerWakeRemaining, ui.transitionDuration);
+  // 시작 연출(시작 카메라 전환 + Wake_Up) 동안 HUD를 숨긴다(UI 기획서 v2 29장).
+  // 조작 잠금이 풀리고 맵 수치 hudIntroDelay가 지나면 나타난다.
+  cinematicHide.StartIntro();
   orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0},
                player->GetYaw(), config);
 }
@@ -114,7 +117,9 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     if (mapStartChapter == 2) {
       playerUi->transition = 0;
       playerWakeRemaining = wakeLockRemaining = 0;
-      // 층 이동은 새 게임이 아니므로 초반 조작 안내를 다시 띄우지 않는다.
+      // 층 이동은 새 게임이 아니므로 초반 조작 안내를 다시 띄우지 않고,
+      // 시작 연출이 없으므로 HUD도 숨기지 않는다.
+      cinematicHide.StopIntro();
       tutorialGuide.Stop();
     }
     // Arrive where the level step asked (a marker or start in this map).

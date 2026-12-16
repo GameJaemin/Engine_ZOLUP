@@ -1817,7 +1817,8 @@ void BabyDollApplication::Present(float deltaTime)
 		// 화면에는 SoundRingAppearanceComponent.maxRadius(기본 400cm)까지만 그린다. 매 프레임 읽어 Play 중 수정도 반영한다.
 		const auto* ringAppearance = soundRing->GetComponent<SoundRingAppearanceComponent>();
 		const float shownRadius = (std::min)(soundRadius, ringAppearance ? ringAppearance->maxRadius : SoundRingAppearanceComponent::DefaultMaxRadius);
-		const float radius = (std::max)(0.001f, inspect ? 0.0f : shownRadius / 100.0f);
+		// 연출 중 HUD 숨김(컷·시작 연출)이면 반경을 함께 줄여 숨긴다. 벽 너머 표시도 이 반경을 따른다.
+		const float radius = (std::max)(0.001f, inspect ? 0.0f : shownRadius / 100.0f * cinematicHide.Alpha());
 		// 링은 평평한 띠라 경사·턱이 있는 바닥(지하 컨베이어 경사 등)에서는 바닥 아래로 묻힌다.
 		// 링 둘레와 중간의 바닥 높이 중 가장 높은 곳(같은 층, 60cm 이내) 위에 띄운다.
 		float ringHeight = playerPosition.y;
@@ -2209,8 +2210,10 @@ void BabyDollApplication::UpdateInteractionPrompt()
 	state.interactKey = useKey;
 	state.useItemKey = useKey;
 	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.
-	const bool scenarioOverlay = levelScenario &&
-		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f);
+	// 연출 중 HUD 숨김(시작 연출·라디오 접근 연출 포함, 맵 수치로 끌 수 있음)도 따른다.
+	const bool scenarioOverlay = (levelScenario &&
+		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f)) ||
+		cinematicHide.Hiding();
 	const bool gameplay = player && inventory && traversal && !paused && !inspect && !scenarioOverlay &&
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
 	if (gameplay)

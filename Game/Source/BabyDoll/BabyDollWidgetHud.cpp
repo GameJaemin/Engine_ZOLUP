@@ -31,6 +31,10 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                        progress.stage != EscapeStage::Cleared &&
                        s.readID.empty();
   h.fade = std::clamp(h.fade + (visible ? elapsed : -elapsed) / .15f, 0.f, 1.f);
+  // 연출 중(컷·시작 연출) HUD 숨김(UI 기획서 v2 29장). 위 기존 조건과 따로 계산해서
+  // 곱한다. 컷 자막만 예외로 맨 끝에서 기존 페이드만 걸어 다시 그린다.
+  // HUD를 고치거나 새로 더하면 h.fade 대신 hudFade를 쓴다.
+  const float hudFade = h.fade * UpdateCinematicHide(elapsed);
   if (!visible && h.fade <= 0) {
     // 위젯 파일 발 버튼·초반 조작 안내는 이 루트 밖에 있으므로 따로 숨긴다.
     UpdateFootTurnScreen(elapsed, 0, false);
@@ -58,9 +62,9 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   h.root.Set(h.movement, inputAdapter.keys.Movement(), {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
   // 발 차례 버튼은 위젯 파일 화면(WidgetLogic/Hud/FootTurnView)이 그린다. 그 화면을
   // 못 쓰거나 개발자 도구 '옛 HUD 화면'이 켜져 있으면 아래 옛 버튼을 그린다.
-  const bool widgetFeet = UpdateFootTurnScreen(elapsed, h.fade, !wasd);
+  const bool widgetFeet = UpdateFootTurnScreen(elapsed, hudFade, !wasd);
   // 초반 조작 안내(발 버튼 위 판). 새 게임에서만 뜨고, WASD 자유 이동에는 뜨지 않는다.
-  UpdateTutorialScreen(elapsed, h.fade, !wasd);
+  UpdateTutorialScreen(elapsed, hudFade, !wasd);
   for (int i = 0; !widgetFeet && i < 2; ++i) {
     Key key = i == 0 ? inputAdapter.keys[GameKeyBindings::LeftFoot] : inputAdapter.keys.RightFoot(soloControls);
     // 설정 "발 차례 안내 표시"를 끄면 차례 강조(색 · 흐림) 없이 두 버튼을 똑같이 보여 준다.
@@ -126,9 +130,10 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     h.lastSubtitle = s.subtitle;
     h.subtitleSince = s.time;
   }
+  std::string subtitle;
   if (!s.subtitle.empty() && s.time - h.subtitleSince < 4) {
-    auto text = BabyDoll::HudRoot::Wrap(*h.subtitle.view, s.subtitle, 1000, 3);
-    h.root.Set(h.subtitle, text, {0, -260}, {.5f, 1}, {.5f, 1});
+    subtitle = BabyDoll::HudRoot::Wrap(*h.subtitle.view, s.subtitle, 1000, 3);
+    h.root.Set(h.subtitle, subtitle, {0, -260}, {.5f, 1}, {.5f, 1});
   }
   if (!s.radioSay.empty() && !s.Flag("broken:" + s.radioSayID)) {
     float age = s.time - s.radioSaySince, speed = s.Tune("radioTypeSpeed", 15);
@@ -190,7 +195,24 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                                 h.root.CanvasSize()))
         h.root.Set(h.exitArrow, "↑", *p, {}, {.5f, .5f});
   }
-  h.root.Fade(h.fade);
+  h.root.Fade(hudFade);
+  // 컷 자막은 연출 중에도 보여야 하므로 연출 값을 빼고 기존 페이드만 걸어 다시 그린다
+  // (Fade는 그 프레임에 Set한 알파에 곱하므로 뒤에서 Set하면 덮어쓴다).
+  if (!subtitle.empty())
+    h.root.Set(h.subtitle, subtitle, {0, -260}, {.5f, 1}, {.5f, 1}, h.fade);
+}
+float BabyDollApplication::UpdateCinematicHide(float elapsed) {
+  BabyDoll::WidgetLogic::CinematicHideRules rules;
+  bool cut = false;
+  if (levelScenario) {
+    const auto &s = *levelScenario;
+    rules.cut = s.Tune("hudHideCut", 1) > 0;
+    rules.intro = s.Tune("hudHideIntro", 1) > 0;
+    rules.introDelay = s.Tune("hudIntroDelay", 0);
+    // PresentScenarioCamera가 카메라를 잡는 조건과 같다(일반 컷 + 스티치 라디오 접근 연출).
+    cut = s.cut > 0 || (s.moving && s.moveID == "radio.target");
+  }
+  return cinematicHide.Update(gameTime, elapsed, cut, wakeLockRemaining > 0, rules);
 }
 void BabyDollApplication::UpdateWidgetLevelFade() {
   if (!playerUi || !levelScenario)
