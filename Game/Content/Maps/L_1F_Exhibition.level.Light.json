@@ -9991,7 +9991,7 @@
 					"type": "SpotLightComponent",
 					"fields": {
 						"color": [1.0, 1.0, 1.0],
-						"intensity": 0.8,
+						"intensity": 0.55,
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 460.0,
