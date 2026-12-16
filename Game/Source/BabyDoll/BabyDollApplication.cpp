@@ -10,6 +10,7 @@
 #include "GameRig.h"
 #include "SoundRingAppearanceComponent.h"
 #include "SoundRingOcclusion.h"
+#include "ObjectSoundRings.h"
 #include "ObjectSoundAuthoring.h"
 #include "ScenarioPerformance.h"
 #include "BabyDollOnline.h"
@@ -825,6 +826,23 @@ bool BabyDollApplication::Initialize()
 		const auto& children = part->GetChildren();
 		ringParts.insert(ringParts.end(), children.begin(), children.end());
 	}
+	{
+		// 사물 소리 링: 발소리 링과 같은 띠 셰이더에 노란색(SoundRingAppearanceComponent.objectColor).
+		MaterialParameters objectParameters = ringMaterial->parameters;
+		objectParameters.baseColor = SoundRingAppearanceComponent{}.objectColor;
+		objectParameters.baseColorAlpha = SoundRingAppearanceComponent{}.objectOpacity;
+		if (const auto* appearance = soundRing->GetComponent<SoundRingAppearanceComponent>())
+		{
+			objectParameters.baseColor = appearance->objectColor;
+			objectParameters.baseColorAlpha = appearance->objectOpacity;
+		}
+		objectRings = std::make_unique<ObjectSoundRings>();
+		if (!objectRings->Initialize(*world, ringModel, std::make_shared<const Material>("Object sound ring", "", std::move(objectParameters))))
+		{
+			Log::Write(LogLevel::Warning, "BabyDoll", "Object sound ring quad is missing; glass and lure sounds show no ring");
+			objectRings.reset();
+		}
+	}
 	lurePathPreview = std::make_unique<LurePathPreview>();
 	if (!lurePathPreview->Initialize(*world, ringModel))
 	{
@@ -878,6 +896,8 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	inventory->Restore({});
 	traversal->Reset(config.hangDuration);
 	objectSounds->Reset();
+	if (objectRings) { objectRings->Clear(); }
+	wasOnGlass = false; glassTravel = glassRingRadius = 0.0f;
 	if (exitDoor) { exitDoor->Restore({}); }
 	deaths = 0;
 	clearTime = 0.0f;
@@ -956,6 +976,8 @@ void BabyDollApplication::ApplyProgressVisuals()
 
 void BabyDollApplication::RestoreCheckpoint()
 {
+	if (objectRings) { objectRings->Clear(); }
+	wasOnGlass = false; glassTravel = glassRingRadius = 0.0f;
 	if (levelScenario && !checkpoint.scenarioState.empty()) {
 		LevelScenario saved = *levelScenario;
 		if (saved.Decode(checkpoint.scenarioState)) SelectScenarioStitch(saved.chapter);
@@ -1861,6 +1883,11 @@ void BabyDollApplication::Present(float deltaTime)
 		}
 	}
 	PresentLurePath();
+	if (objectRings)
+	{
+		if (inspect || StartScreenOpen()) { objectRings->Clear(); }
+		else { objectRings->Present(paused ? 0.0f : deltaTime); }
+	}
 	const Vector3 target = inspect ? monsterPosition + Vector3{ 0.0f, 155.0f, 0.0f } : playerPosition + Vector3{ 0.0f, config.cameraAimHeight, 0.0f };
 	if (mode == PlayerMode::Caught && !inspect && !caughtByHazard)
 	{

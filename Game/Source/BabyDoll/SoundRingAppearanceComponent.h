@@ -19,6 +19,9 @@ public:
 	// 표시 상한은 4 m로 확정.
 	static constexpr float DefaultMaxRadius = 400.0f;
 	float maxRadius = DefaultMaxRadius;
+	// 유리를 밟거나 오리·라디오가 울릴 때 소리가 퍼지는 범위를 보여 주는 링(노랑). 실제 들리는 반경 그대로 그린다.
+	Vector3 objectColor{ 1.0f, 0.82f, 0.12f };
+	float objectOpacity = 0.55f;
 };
 
 bool RegisterSoundRingAppearanceComponent(TypeRegistry<Component>& registry);

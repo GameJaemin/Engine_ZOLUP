@@ -5,6 +5,7 @@
 #include "PropAnimationComponent.h"
 #include "ConditionGlowComponent.h"
 #include "LightStageComponent.h"
+#include "EmergencyBeaconComponent.h"
 #include "CardReaderComponent.h"
 #include "ScreenVideoComponent.h"
 #include "CameraCeilingComponent.h"
@@ -14,6 +15,7 @@
 #include <filesystem>
 #include "GameRig.h"
 #include "ObjectSoundAuthoring.h"
+#include "ObjectSoundRings.h"
 #include "ScenarioPerformance.h"
 #include "BabyDollOnline.h"
 #include "ContentSceneState.h"
@@ -2031,6 +2033,11 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           hearing->Emit(point(where(a(1))), num(2, 1500), SoundKind::Forced, false,
                         config.FloorAt(player->GetPosition().y), false, false, 10,
                         StitchState::Suspicious);
+        // 유리를 밟은 소리(기본 큐)는 스티치가 듣는 범위를 노란 링으로 보여 준다.
+        if (num(2, 1500) > 0 && (a(3).empty() || a(3) == "glass_step") && objectRings) {
+          const Vector3 at = point(where(a(1)));
+          objectRings->Show("glass.noise", {at.x, player->GetPosition().y, at.z}, num(2, 1500), 1.8f, false, true);
+        }
       } else if (op == "heart")
         s.forceHeart = a(1) == "max";
       else if (op == "checkpoint") {
@@ -2476,6 +2483,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       hearing->Emit(b->lurePosition, b->item.mechanismRadius, SoundKind::Lure,
                     false, config.FloorAt(b->lurePosition.y), false, false, 1000,
                     StitchState::Suspicious);
+    // 오리·라디오가 울리는 동안 소리가 퍼지는 범위(스티치가 듣는 반경)를 노란 링으로 그린다.
+    if (objectRings)
+      objectRings->Show("lure:" + b->item.id, b->lurePosition, b->item.mechanismRadius, 0.15f);
     if (l.next <= 0) {
       // A lure's own Sound Wav / Sound Volume replace the shared tick.
       // Without one: the radio plays its music-box broadcast, the duck its
@@ -2831,6 +2841,9 @@ void BabyDollApplication::FollowLightStages() {
     if (auto *stage = object->GetComponent<LightStageComponent>(); stage && !object->IsPendingDestroy())
       stage->Follow(stage->Pick(!stage->stage2Condition.empty() && ScenarioCondition(stage->stage2Condition),
                                 !stage->stage3Condition.empty() && ScenarioCondition(stage->stage3Condition)));
+    else if (auto *beacon = object->GetComponent<EmergencyBeaconComponent>(); beacon && !object->IsPendingDestroy())
+      beacon->Follow(!beacon->condition.empty() && ScenarioCondition(beacon->condition) &&
+                     !(!beacon->stopCondition.empty() && ScenarioCondition(beacon->stopCondition)));
 }
 bool BabyDollApplication::KeepsBrokenArt(const std::string &designID) const {
   const auto found = scenarioVisualCache.find(designID);
@@ -3124,6 +3137,12 @@ void BabyDollApplication::PresentScenarioDeviceSounds(bool live) {
   const bool generatorAlarm = s.Flag("alarm.generator");
   audio.UpdateLoop(generatorAlarm ? "alarm_generator" : "alarm_panel", alarm ? alarm->transform.position : Vector3{},
                    live && alarm, 1.0f, {}, "device.alarm");
+  // 비상 경광등: 도는 동안 경보음(기본: 동력 발전기 경보)을 경광등 위치에서 반복한다.
+  for (const auto &object : world->GetGameObjects())
+    if (const auto *beacon = object->GetComponent<EmergencyBeaconComponent>(); beacon && !beacon->soundCue.empty())
+      audio.UpdateLoop(beacon->soundCue, object->GetComponent<TransformComponent>()->GetWorldPosition(),
+                       live && beacon->IsActive() && !object->IsPendingDestroy(), beacon->soundVolume, {},
+                       "beacon:" + object->GetObjectID().ToString());
 }
 
 bool BabyDollApplication::DeviceAwaitsCard(const ContentItem &item) const {

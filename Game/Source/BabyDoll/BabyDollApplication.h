@@ -68,6 +68,7 @@ namespace ScenarioPresentation { struct Goal; }
 
 struct LureTuning;
 class LurePathPreview;
+class ObjectSoundRings;
 struct ScenarioStitchActors;
 
 struct ContentGameplaySnapshot
@@ -204,6 +205,13 @@ private:
 	/** Green path arrow for a held wind-up lure (LureMotion prediction). */
 	void PresentLurePath();
 	std::unique_ptr<LurePathPreview> lurePathPreview;
+	// 유리 밟음·오리·라디오 소리 범위 링(노랑).
+	std::unique_ptr<ObjectSoundRings> objectRings;
+	// 유리 위를 걸은 거리(걸음마다 소리)와 마지막 위치, 링에 그릴 마지막 반경.
+	float glassTravel = 0.0f, glassRingRadius = 0.0f;
+	Vector3 glassLastPosition;
+	bool wasOnGlass = false;
+	void StepGlassWalking(float dt);
 	enum class InteractionKind { None, Table, Traversal, Authored, BrassKey, SilverKey, Gate };
 	struct InteractionTarget { InteractionKind kind = InteractionKind::None; int index = -1; };
 	mutable InteractionTarget interactionLatch;
