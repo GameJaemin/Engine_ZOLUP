@@ -3012,6 +3012,9 @@ bool BabyDollApplication::CommitScenarioCheckpoint() {
   if (!online && checkpointWriter && contentScene &&
       Paths::GetAbsolutePath(CheckpointPath(), path))
     checkpointWriter->Save(path, checkpoint);
+  // 개발자 도구 세이브 포인트: 이어하기 저장은 이름 없이 쓰고, 같은 상태를 이름을 붙여 따로 남긴다.
+  checkpoint.label = std::to_string(s.chapter) + "장 - " + s.objective;
+  SaveDevCheckpoint();
   return true;
 }
 void BabyDollApplication::FinishBeltRide(bool up, const Vector3 *at) {

@@ -53,7 +53,7 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
   auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
   const auto from = t->GetWorldTransform();
   const float fov = camera->GetVerticalFovDegrees();
-  if (load && !LoadCheckpoint()) {
+  if (load && !LoadCheckpoint(CheckpointPath())) {
     toast = "저장된 진행을 불러오지 못했다";
     toastTime = 3;
     return;

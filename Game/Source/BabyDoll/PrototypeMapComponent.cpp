@@ -394,6 +394,7 @@ void PrototypeMapComponent::Prepare()
 		Log::Write(LogLevel::Error, "MapPrototype", error);
 		return;
 	}
+	state.contentRevision = ContentFingerprint(state.document);
 	// Story maps: name every ID the 1F/B1F code needs but the map no longer has.
 	if (!candidate->genericContentMode)
 		if (const auto missing = StoryIDs::Missing(state.document, candidate->MapHasChapter(1), candidate->MapHasChapter(2)); !missing.empty())

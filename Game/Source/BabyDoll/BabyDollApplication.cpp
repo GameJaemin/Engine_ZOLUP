@@ -830,6 +830,7 @@ bool BabyDollApplication::Initialize()
 	const std::vector<ObjectID> beforeProps=SnapshotObjects(*world);
 	RegisterContentObjects(beforeProps);
 	checkpointWriter = std::make_unique<CheckpointWriter>();
+	devCheckpointWriter = std::make_unique<CheckpointWriter>();
 	InitializeContentScene();
 	if (!ApplyContentScene()) { Log::Write(LogLevel::Error, "MapPrototype", contentScene->status); return false; }
 	CollectAuthoredSounds();
@@ -2122,6 +2123,12 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		}
 		else if (result && !result->success) { Log::Write(LogLevel::Error, "BabyDoll", "Checkpoint file could not be cleared"); }
 	}
+	if (devCheckpointWriter)
+	{
+		const std::optional<CheckpointWriteResult> result = devCheckpointWriter->Poll();
+		if (result && result->success) { devCheckpointsDirty = true; }
+		else if (result) { Log::Write(LogLevel::Error, "BabyDoll", "Save point file could not be written"); }
+	}
 	const float elapsed = (std::min)(deltaTime, 0.1f);
 	DWORD process = 0;
 	GetWindowThreadProcessId(GetForegroundWindow(), &process);
@@ -2132,6 +2139,14 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		SetCaptured(false);
 	}
 	if (resetRequested) { ResetRun(); }
+	if (!devCheckpointRequest.empty())
+	{
+		// 사망 복구와 같은 RestoreCheckpoint로 되돌린다. 일시정지와 리스폰 대기는 풀어 바로 움직이게 한다.
+		const std::string path = std::move(devCheckpointRequest);
+		devCheckpointRequest.clear();
+		if (LoadCheckpoint(path)) { inspect = paused = respawnWaiting = false; }
+		else { toast = "세이브 포인트를 불러오지 못했다"; toastTime = 3.0f; }
+	}
 	if (previewCaughtRequested)
 	{
 		previewCaughtRequested = false;
@@ -2436,6 +2451,7 @@ void BabyDollApplication::Shutdown() noexcept
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
 	physicsProps = {};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
+	if (devCheckpointWriter) { devCheckpointWriter->Shutdown(); devCheckpointWriter.reset(); }
 	audio.Shutdown();
 	if (AudioSystem* worldAudio = world ? world->GetAudioSystem() : nullptr) { worldAudio->SetMasterVolume(masterVolumeBeforePlay); }
 	if (rearView) { rearView->Clear(); }

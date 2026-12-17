@@ -185,7 +185,7 @@ bool BabyDollApplication::OpenOnline(bool host)
 	session->now = NowSeconds();
 	session->createdAt = session->now;
 	session->fingerprint = ComputeFingerprint();
-	if(levelScenario){Fnv identity;identity.Text(session->fingerprint);identity.Text("native-level-scenario-1");identity.Text(nativeNetworkIdentity);identity.Text(ContentFingerprint(contentScene->document));for(auto&[key,value]:levelScenario->tuning){identity.Text(key);identity.Value(value);}char text[32];std::snprintf(text,sizeof(text),"%016llx",static_cast<unsigned long long>(identity.value));session->fingerprint=text;}
+	if(levelScenario){Fnv identity;identity.Text(session->fingerprint);identity.Text("native-level-scenario-1");identity.Text(nativeNetworkIdentity);identity.Text(contentScene->contentRevision);for(auto&[key,value]:levelScenario->tuning){identity.Text(key);identity.Value(value);}char text[32];std::snprintf(text,sizeof(text),"%016llx",static_cast<unsigned long long>(identity.value));session->fingerprint=text;}
 	session->localAddresses = BabyDollNet::LocalAddresses();
 	const bool opened = host ? session->net.StartHost() : session->net.StartGuest();
 	if (!opened)

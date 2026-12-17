@@ -117,6 +117,8 @@ struct PrototypeCheckpoint
 	std::uint64_t soundSequence = 0;
 	std::string contentRevision;
 	std::string checkpointID;
+	// 세이브 포인트 이름(장 번호와 목표 문구). 개발자 도구 목록에만 쓴다.
+	std::string label;
 	std::string scenarioState;
 	float facingYaw = 0.0f;
 	std::vector<ContentGameplaySnapshot> gameplay;
@@ -283,7 +285,8 @@ private:
 	/** 상호작용 안내(흰 점·키 안내)를 붙일 대상의 월드 위치다. 대상이 없으면 nullopt다. */
 	std::optional<Vector3> InteractionAnchor(const InteractionTarget& target) const;
 	void SaveCheckpoint(bool writeDisk = true);
-	bool LoadCheckpoint();
+	// path(CheckpointPath() 같은 프로젝트 상대 경로)의 저장을 검사하고 복구한다. 맵이 다르거나 설 수 없으면 false다.
+	bool LoadCheckpoint(const std::string& path);
 	void SetCaptured(bool captured);
 	void ResetRun(bool clearSaved = true);
 	void ClearCheckpointFile();
@@ -336,6 +339,10 @@ private:
 				void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
 	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
 	std::string CheckpointPath() const;
+	// 개발자 도구 세이브 포인트 폴더(맵 지문마다 하나)와 그 안에 지금 checkpoint를 지점 파일로 쓰기, 목록 다시 읽기.
+	std::string DevCheckpointFolder() const;
+	void SaveDevCheckpoint();
+	void RefreshDevCheckpoints();
 	ContentSceneState* contentScene = nullptr;
 	std::map<std::string,float> nativeRuleOverrides;
 	std::unique_ptr<ContentSceneState> nativeScene;
@@ -553,6 +560,15 @@ private:
 	std::array<bool, 8> beltTowerLit{};
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
+	// 세이브 포인트 전용. checkpointWriter의 Poll은 마지막 요청 결과만 알려 주므로 이어하기 저장과 섞지 않는다.
+	std::unique_ptr<CheckpointWriter> devCheckpointWriter;
+	// 개발자 도구 세이브 포인트: 대본 체크포인트마다 따로 남긴 저장 파일 하나.
+	struct DevCheckpointSlot { std::string label; std::string path; };
+	std::vector<DevCheckpointSlot> devCheckpoints;
+	// 저장했거나 처음 그릴 때 true. 다음에 개발자 도구를 그릴 때 폴더를 다시 읽는다.
+	bool devCheckpointsDirty = true;
+	// 비어 있지 않으면 다음 Update에서 이 경로의 세이브 포인트로 복구한다.
+	std::string devCheckpointRequest;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
