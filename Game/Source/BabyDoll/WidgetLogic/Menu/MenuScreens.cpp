@@ -227,8 +227,9 @@ void BabyDollApplication::UpdateMenuScreens(const InputState &input, bool menu, 
     f.notice = toast;
   menuScreens.Update(GetWidgetWorld(), f);
   // 새로 띄운 메뉴 화면은 위젯 층 맨 위에 붙으므로, 맵 이동 때 화면을 덮는
-  // 어둡게 칸을 다시 그 위로 올린다.
-  if (menuScreens.JustShown()) {
+  // 어둡게 칸을 다시 그 위로 올린다. 엔딩(To Be Continued)은 검게 된 화면 위에
+  // 버튼을 보여야 하므로 어둡게 칸을 메뉴 아래에 그대로 둔다.
+  if (menuScreens.JustShown() && !clear) {
     ui.levelFade.Detach();
     ui.levelFade.Attach(GetWidgetWorld());
   }

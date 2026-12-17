@@ -33,6 +33,8 @@ public:
   void Close();
   // ←(-1)·→(+1)로 보는 층을 바꾼다. 끝 층에서 멈춘다.
   void Step(int delta);
+  // 층 탭을 눌러 그 층(Floors 번호)을 본다. 범위 밖이면 그대로 둔다.
+  void Select(int index);
 
   const std::vector<MapFloor> &Floors() const { return floors; }
   // 새 지도로 열린 물체. 아니면 nullptr.

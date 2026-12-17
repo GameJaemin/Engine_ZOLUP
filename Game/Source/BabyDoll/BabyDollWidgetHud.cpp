@@ -36,11 +36,18 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   // 곱한다. 컷 자막만 예외로 맨 끝에서 기존 페이드만 걸어 다시 그린다.
   // HUD를 고치거나 새로 더하면 h.fade 대신 hudFade를 쓴다.
   const float hudFade = h.fade * UpdateCinematicHide(elapsed);
+  // QA B1-11: the generator / control-panel minigame keeps the world running.
+  // Keep the rear CCTV (it shows Stitch on the chase) over the minigame window
+  // so the player can choose to finish or run.
+  const bool deviceMinigame = !s.readID.empty() && (s.mini.mode == "generator" || s.mini.mode == "convpanel");
+  if (deviceMinigame && !rearCamOverMinigame)
+    rearCamScreen.Hide(); // attached again on top of the minigame window below
+  rearCamOverMinigame = deviceMinigame;
   if (!visible && h.fade <= 0) {
     // 위젯 파일 발 버튼·초반 조작 안내는 이 루트 밖에 있으므로 따로 숨긴다.
     UpdateFootTurnScreen(elapsed, 0, false);
     UpdateTutorialScreen(elapsed, 0, false);
-    UpdateRearCamScreen(0);
+    UpdateRearCamScreen(deviceMinigame && !StartScreenOpen() && !jumpscare ? 1.f : 0.f);
     return;
   }
   // 설정 "심장 시각 효과"를 켰을 때만 가슴 위 심장을 그린다.

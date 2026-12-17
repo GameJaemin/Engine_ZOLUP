@@ -40,6 +40,8 @@ struct MapView::FloorScreen {
   Vector2 tip;
   float plateLeft = 0, labelLeft = 0, planWidth = 0;
   KeyGlyph closeKey;
+  // 층 탭(Tab_<층 id>). 층 번호 순서이고, 위젯에 없는 탭은 nullptr.
+  std::vector<Widget *> tabs;
 };
 
 bool MapView::FloorScreen::Bind() {
@@ -79,8 +81,10 @@ MapView::~MapView() = default;
 bool MapView::Show(World *world, const MapPlan &plan, const std::string &closeKey) {
   // 층 목록은 데이터를 읽은 뒤 바뀌지 않는다. 처음 띄울 때 층마다 화면을 만든다.
   if (floors.empty())
-    for (const auto &f : plan.Floors())
+    for (const auto &f : plan.Floors()) {
       floors.push_back(std::make_unique<FloorScreen>(f.widget));
+      floorIDs.push_back(f.id);
+    }
   const auto *object = plan.Opened();
   const int shown = object && plan.Floor() < int(floors.size()) ? plan.Floor() : -1;
   for (int i = 0; i < int(floors.size()); ++i)
@@ -91,6 +95,10 @@ bool MapView::Show(World *world, const MapPlan &plan, const std::string &closeKe
     return false;
   }
   auto &f = *floors[shown];
+  if (f.tabs.empty())
+    for (const auto &id : floorIDs)
+      f.tabs.push_back(f.screen.Find<Widget>("Tab_" + id));
+  shownFloor = shown;
   f.screen.Show(world);
 
   // 현재 위치: 핀 끝이 데이터의 핀 자리에 오게 묶음을 옮긴다. 다른 층을 볼 때는 숨긴다.
@@ -122,8 +130,19 @@ bool MapView::Show(World *world, const MapPlan &plan, const std::string &closeKe
 }
 
 void MapView::Hide() {
+  shownFloor = -1;
   for (auto &f : floors)
     f->screen.Hide();
+}
+
+int MapView::TabAt(const Vector2 &absolute) const {
+  if (shownFloor < 0 || shownFloor >= int(floors.size()) || !floors[shownFloor]->screen.Shown())
+    return -1;
+  const auto &tabs = floors[shownFloor]->tabs;
+  for (int i = 0; i < int(tabs.size()); ++i)
+    if (tabs[i] && Contains(*tabs[i], absolute))
+      return i;
+  return -1;
 }
 } // namespace BabyDoll::WidgetLogic
 
@@ -145,9 +164,17 @@ bool BabyDollApplication::UpdateMapScreen(const InputState &input) {
     mapView.Hide();
     return false;
   }
-  for (const auto &e : input.GetFrameEvents())
+  for (const auto &e : input.GetFrameEvents()) {
     if (e.type == KeyEventType::Pressed && (e.key == Key::Left || e.key == Key::Right))
       mapPlan.Step(e.key == Key::Left ? -1 : 1);
+    // 층 탭을 마우스로 눌러도 층을 바꾼다. 그 클릭은 지도 닫기(상호작용)로 쓰지 않는다.
+    if (e.type == KeyEventType::Pressed && e.key == Key::MouseLeft)
+      if (const auto p = input.GetMousePosition())
+        if (const int tab = mapView.TabAt(Vector2{float(p->x), float(p->y)}); tab >= 0) {
+          mapPlan.Select(tab);
+          mapTabClicked = true;
+        }
+  }
   return mapView.Show(GetWidgetWorld(), mapPlan,
                       GameKeyBindings::Name(inputAdapter.Use(soloControls)));
 }

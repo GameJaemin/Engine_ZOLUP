@@ -1543,6 +1543,7 @@ void BabyDollApplication::BuildContentGameplay()
 			binding.traversal = static_cast<int>(traversal->links.size());
 			traversal->links.push_back(link);
 		}
+		binding.authored = binding.item; // after the IDs assigned above
 		e.gameplay.push_back(binding);
 	}
 }
@@ -1658,7 +1659,7 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 			selected->acquired = true;
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
 			PlayReplicatedCue("pickup_card", player->GetPosition());
-			toast = "카드키를 얻었다: " + selected->item.name;
+			toast = "카드키를 얻었다"; // QA 1F-01: the object name is the editor's, not for the player
 		}
 		else { toast = "카드키는 하나만 가질 수 있다."; }
 	}
@@ -1799,7 +1800,10 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		// (table entry/exchange/checkpoint restore), even when acquired is false.
 		if ((item.behavior == ContentBehavior::Key || item.behavior == ContentBehavior::Lure) &&
 			!(binding.acquired && inventory->Holds(item.keyID)))
+		{
 			root->SetParent(nullptr);
+			binding.carryShown = false;
+		}
 		if (binding.destroyed && binding.table<0 && !KeepsBrokenArt(item.designID)) { transform.scale = {.00001f, .00001f, .00001f}; }
 		// 유리는 StepGlassWalking에서 걸음마다 소리를 낸다.
 		if (dt > 0.0f && (item.behavior == ContentBehavior::BreakablePot || item.behavior == ContentBehavior::CymbalToy))
@@ -1839,6 +1843,8 @@ void BabyDollApplication::StepContentGameplay(float dt)
 		{
 			const int hand = inventory->Get(0) == item.keyID ? 0 : inventory->Get(1) == item.keyID ? 1
 																								   : -1;
+			// Where it lay, before it joins the hand (the start of the pick-up move).
+			if (!binding.carryShown && hand >= 0) { binding.carryFrom = root->GetComponent<TransformComponent>()->GetWorldTransform(); }
 			root->SetParent(hand >= 0 ? GetPlayerHandAnchor(hand) : nullptr);
 			if (hand >= 0)
 			{
@@ -1846,11 +1852,38 @@ void BabyDollApplication::StepContentGameplay(float dt)
 				const bool headCarry=CarriedOnHead(item)||(traversal->GetLink()&&traversal->GetLink()->kind==TraversalKind::Crawl);
 				transform.position = headCarry?Vector3{0,item.halfExtents.y,0}:Vector3{0,-32,12};
 				transform.rotation = {};
+				const float carrySeconds = levelScenario ? levelScenario->Tune("pickupCarrySeconds", 0.35f) : 0.35f;
+				if (!binding.carryShown)
+				{
+					binding.carryShown = true;
+					// A checkpoint restore that puts it in the hand does not fly it across the map.
+					binding.carryBlend = carrySeconds > 0.0f && PrototypeMath::Length(binding.carryFrom.position - player->GetPosition()) < 500.0f ? carrySeconds : 0.0f;
+				}
 				if(item.role=="radio"&&camera){auto* anchor=GetPlayerHandAnchor(hand);if(anchor){const auto parent=anchor->GetComponent<TransformComponent>()->GetWorldTransform();const auto eye=camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();const auto direction=eye-parent.ToMatrix().TransformPoint(transform.position);Matrix4x4 inverse;if(Matrix4x4::CreateFromQuaternion(parent.rotation).GetAffineInverse(inverse)){const auto wanted=Quaternion::CreateFromEulerAngles({0,std::atan2(direction.x,direction.z)*57.2957795f,0});transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(wanted)*inverse);}}}
 			}
 			else
 			{
 				transform.scale = {0.00001f, 0.00001f, 0.00001f};
+			}
+			// Pick-up move: from where it lay to the hand/head pose above, eased,
+			// in world space (the hand keeps moving), then back into the hand's frame.
+			if (hand >= 0 && binding.carryBlend > 0.0f)
+			{
+				const float carrySeconds = levelScenario ? (std::max)(0.01f, levelScenario->Tune("pickupCarrySeconds", 0.35f)) : 0.35f;
+				binding.carryBlend = (std::max)(0.0f, binding.carryBlend - dt);
+				float k = std::clamp(1.0f - binding.carryBlend / carrySeconds, 0.0f, 1.0f);
+				k = k * k * (3.0f - 2.0f * k);
+				const auto *anchor = GetPlayerHandAnchor(hand)->GetComponent<TransformComponent>();
+				const Matrix4x4 parent = anchor->GetWorldMatrix();
+				Matrix4x4 inverse, inverseRotation;
+				if (parent.GetAffineInverse(inverse) &&
+					Matrix4x4::CreateFromQuaternion(anchor->GetWorldTransform().rotation).GetAffineInverse(inverseRotation))
+				{
+					const Vector3 target = parent.TransformPoint(transform.position);
+					transform.position = inverse.TransformPoint(Vector3::Lerp(binding.carryFrom.position, target, k));
+					const Quaternion fromLocal = Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(binding.carryFrom.rotation) * inverseRotation);
+					transform.rotation = Quaternion::Slerp(fromLocal, transform.rotation, k);
+				}
 			}
 		}
 		if (binding.door)
@@ -1944,6 +1977,11 @@ void BabyDollApplication::ResetContentGameplay()
 	}
 	for (auto& binding : contentScene->gameplay)
 	{
+		// QA 1F-10: a new run (or delete progress / restore) starts from the placed
+		// pose, not where play last left the item. Enabled is the scenario's (enable op).
+		const bool enabled = binding.item.enabled;
+		binding.item = binding.authored;
+		binding.item.enabled = enabled;
 		binding.acquired = false;
 		binding.destroyed = false;
 		binding.tableStage = -1;

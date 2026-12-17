@@ -131,6 +131,11 @@ void MapPlan::Close() {
   opened = nullptr;
 }
 
+void MapPlan::Select(int index) {
+  if (opened && index >= 0 && index < int(floors.size()))
+    floor = index;
+}
+
 void MapPlan::Step(int delta) {
   if (opened)
     floor = std::clamp(floor + delta, 0, int(floors.size()) - 1);

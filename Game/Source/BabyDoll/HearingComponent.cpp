@@ -21,7 +21,10 @@ std::optional<SoundStimulus> HearingComponent::Hear(const Vector3& listener, int
 			const Vector3 to = listener + Vector3{0, 100, 0};
 			for (const PrototypeObstacle& obstacle : soundSpace->obstacles)
 			{
-				if (!obstacle.enabled || !obstacle.blocksSound || obstacle.groundOnly || obstacle.passHeight > 0) { continue; }
+				// QA 1F-03: only walls stop a sound. Furniture (cases, plinths, shelves under 2.5 m) filled the
+				// special exhibition and blocked every footstep, so only the glass (Forced) reached Stitch.
+				if (!obstacle.enabled || !obstacle.blocksSound || obstacle.groundOnly || obstacle.passHeight > 0
+					|| obstacle.maximum.y - obstacle.minimum.y < 250.0f) { continue; }
 				float enter = 0, leave = 1;
 				for (int axis = 0; axis < 3; ++axis)
 				{

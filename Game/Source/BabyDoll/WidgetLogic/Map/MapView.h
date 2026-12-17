@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 class World;
+struct Vector2;
 namespace BabyDoll::WidgetLogic {
 class MapPlan;
 // 지도 위젯(WBP_Map_<층>)에 MapPlan 상태를 옮긴다. 층마다 위젯 한 장이고 보고
@@ -21,9 +22,14 @@ public:
   bool Show(World *world, const MapPlan &plan, const std::string &closeKey);
   // 화면을 내린다. 붙인 World가 살아 있을 때 부른다.
   void Hide();
+  // 띄운 층 위젯에서 absolute(뷰포트 픽셀) 아래의 층 탭(Tab_<층 id>)이 가리키는
+  // 층 번호(MapPlan::Floors). 탭 밖이거나 띄운 화면이 없으면 -1.
+  int TabAt(const Vector2 &absolute) const;
 
 private:
   struct FloorScreen;
   std::vector<std::unique_ptr<FloorScreen>> floors;
+  std::vector<std::string> floorIDs;
+  int shownFloor = -1;
 };
 } // namespace BabyDoll::WidgetLogic

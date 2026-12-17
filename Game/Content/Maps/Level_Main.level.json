@@ -16727,7 +16727,7 @@
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
 					"field": "hidingEntryMask",
-					"value": 5
+					"value": 15
 				}, {
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
@@ -19591,7 +19591,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nflag|pathtables|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nroar\nsignal|exhibit.smash\ncheckpoint"
+					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nflag|pathtables|1\nspawn|barricade.approach\nattack|barricade\nshot|barricade|1.35|스티치가 가구 바리케이드를 부순다\nbreak|barricade|now\nroar\nshot|barricade|1|스티치가 가구 바리케이드를 부순다\nsignal|exhibit.smash\ncheckpoint"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -39628,6 +39628,44 @@
 					}
 				}]
 		}, {
+			"id": "9a2f3690-9a26-4db4-bc01-96de74a9a783",
+			"name": "Scenario-controlled chapter exit",
+			"folder": "B1F",
+			"prefab": "Game/Content/Prefabs/Level_B1F/Chapter Exit.prefab.json",
+			"transform": {
+				"position": [365.625, -3000.0, -1350.0],
+				"rotation": [0.0, -1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "ebd5eb88-c406-463c-8d52-2b19d8abd9c0",
+					"targetName": "Chapter Exit",
+					"component": "PrototypePlacementComponent",
+					"field": "identityOwner",
+					"value": "9a2f3690-9a26-4db4-bc01-96de74a9a783"
+				}]
+		}, {
+			"id": "2d5bc739-e921-4966-8d51-f61bd050be15",
+			"name": "CIN SEQ_CS02_02_ElevatorHead_LevelMain",
+			"folder": "B1F",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SequencePlayerComponent",
+					"fields": {
+						"sequence": {
+							"path": "Game/Content/BabyDoll/Cinematic/SEQ_CS02_02_ElevatorHead_LevelMain.sequence.json"
+						},
+						"bindings": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+						"autoPlay": false
+					}
+				}]
+		}, {
 			"id": "4c6f8b82-a79a-436b-95fc-b8e842be34ad",
 			"name": "CIN SEQ_TRG01_04_StitchArrival",
 			"components": [{
@@ -41588,10 +41626,10 @@
 					"type": "CardReaderComponent",
 					"fields": {
 						"linkedID": "conveyor.reader",
-						"redOffMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Red_Off.material.json",
-						"redOnMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Red_On.material.json",
-						"greenOffMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Green_Off.material.json",
-						"greenOnMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Green_On.material.json",
+						"redOffMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Red_Off.material.json",
+						"redOnMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Red_On.material.json",
+						"greenOffMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Green_Off.material.json",
+						"greenOnMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Green_On.material.json",
 						"redName": "LED_Red",
 						"greenName": "LED_Green",
 						"greenCondition": "fired:TRG02_15",
@@ -41603,10 +41641,10 @@
 					"type": "CardReaderComponent",
 					"fields": {
 						"linkedID": "cargo.reader",
-						"redOffMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Red_Off.material.json",
-						"redOnMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Red_On.material.json",
-						"greenOffMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Green_Off.material.json",
-						"greenOnMaterial": "Game/Content/BabyDoll/LV01_CardReader_Large/Materials/MI_CardReader_Large_LED_Green_On.material.json",
+						"redOffMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Red_Off.material.json",
+						"redOnMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Red_On.material.json",
+						"greenOffMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Green_Off.material.json",
+						"greenOnMaterial": "Game/Content/BabyDoll/B1F/Props/B1F_CardReaders/Materials/MI_B1F_CardReader_LED_Green_On.material.json",
 						"redName": "LED_Red",
 						"greenName": "LED_Green",
 						"greenCondition": "cargo.started",
@@ -42276,6 +42314,386 @@
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			}
+		}, {
+			"id": "79cb4ce1-2af4-4d62-a331-b509b1ffcde7",
+			"name": "충돌 · 배관 · 남쪽 바닥 배관 (QA B1-01)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-709.0, -3000.0, -3856.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 59.0, 0.0],
+						"localHalfExtents": [729.0, 59.0, 33.0]
+					}
+				}]
+		}, {
+			"id": "73bb63d7-c9fe-426b-8cda-36b56e265cca",
+			"name": "충돌 · 배관 · 서쪽 바닥 배관 (QA B1-01)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1409.0, -3000.0, -1839.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 54.0, 0.0],
+						"localHalfExtents": [26.0, 54.0, 1938.0]
+					}
+				}]
+		}, {
+			"id": "e41b1add-27e8-4397-9026-948baab57f36",
+			"name": "충돌 · 배관 · 북쪽 바닥 배관 서편 (QA B1-01, 선반 틈 x -160~40은 비움: B1-05)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-796.5, -3000.0, 159.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 58.0, 0.0],
+						"localHalfExtents": [636.5, 58.0, 55.0]
+					}
+				}]
+		}, {
+			"id": "9603231f-75de-4cdf-9b21-0e0459c86301",
+			"name": "충돌 · 배관 · 북쪽 바닥 배관 동편 (QA B1-01)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [268.0, -3000.0, 159.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 58.0, 0.0],
+						"localHalfExtents": [228.0, 58.0, 55.0]
+					}
+				}]
+		}, {
+			"id": "80233faa-5d0c-4610-b486-b5f0788f6bba",
+			"name": "충돌 · 콘크리트 기둥 1 (QA B1-04)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-427.0, -3000.0, -948.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 548.0, 0.0],
+						"localHalfExtents": [93.0, 548.0, 97.0]
+					}
+				}]
+		}, {
+			"id": "4e155d3b-a22f-4582-a0ac-84081852f96c",
+			"name": "충돌 · 콘크리트 기둥 2 (QA B1-04)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-427.0, -3000.0, -3366.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 548.0, 0.0],
+						"localHalfExtents": [93.0, 548.0, 97.0]
+					}
+				}]
+		}, {
+			"id": "88617302-7c3d-4723-92ff-40f8c6b249fb",
+			"name": "충돌 · 콘크리트 기둥 3 (QA B1-04)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1915.0, -3000.0, -948.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 548.0, 0.0],
+						"localHalfExtents": [93.0, 548.0, 97.0]
+					}
+				}]
+		}, {
+			"id": "c466d101-bc64-498b-8f3e-2116232a8872",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 1층 (높이 10)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2597.0, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 5.0, 0.0],
+						"localHalfExtents": [117.0, 5.0, 282.5]
+					}
+				}]
+		}, {
+			"id": "a15dca4c-b920-4532-8f6f-10bacd44e730",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 2층 (높이 20)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2604.75, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 15.0, 0.0],
+						"localHalfExtents": [109.25, 5.0, 275.5]
+					}
+				}]
+		}, {
+			"id": "a138e9db-3739-445c-ab3d-b213b7c98af9",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 3층 (높이 30)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2612.5, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 25.0, 0.0],
+						"localHalfExtents": [101.5, 5.0, 268.5]
+					}
+				}]
+		}, {
+			"id": "79d05b32-75f8-47c9-bc18-3e75f75776a1",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 4층 (높이 40)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2620.25, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 35.0, 0.0],
+						"localHalfExtents": [93.75, 5.0, 261.5]
+					}
+				}]
+		}, {
+			"id": "32735833-654c-473c-a677-219dcce9b384",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 5층 (높이 50)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2628.0, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 45.0, 0.0],
+						"localHalfExtents": [86.0, 5.0, 254.5]
+					}
+				}]
+		}, {
+			"id": "152afc9b-6c52-4fac-a1f5-a769825466c8",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 6층 (높이 60)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2635.75, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 55.0, 0.0],
+						"localHalfExtents": [78.25, 5.0, 247.5]
+					}
+				}]
+		}, {
+			"id": "924d30f4-e15f-49fc-9c0a-464f1676f34e",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 7층 (높이 70)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2643.5, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 65.0, 0.0],
+						"localHalfExtents": [70.5, 5.0, 240.5]
+					}
+				}]
+		}, {
+			"id": "5f01160d-1730-4f9b-a82d-7b8b93d960a1",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 8층 (높이 80)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2651.25, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 75.0, 0.0],
+						"localHalfExtents": [62.75, 5.0, 233.5]
+					}
+				}]
+		}, {
+			"id": "07772479-3327-4b29-afe0-5c09cf7dc039",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 9층 (높이 90)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2659.0, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 85.0, 0.0],
+						"localHalfExtents": [55.0, 5.0, 226.5]
+					}
+				}]
+		}, {
+			"id": "b4c8d30d-cc4d-4ab3-a1d7-eafd6e35ede4",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 10층 (높이 100)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2666.75, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 95.0, 0.0],
+						"localHalfExtents": [47.25, 5.0, 219.5]
+					}
+				}]
+		}, {
+			"id": "9f7324a8-e3e2-433e-8bb2-00671ef28aba",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 11층 (높이 110)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2674.5, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 105.0, 0.0],
+						"localHalfExtents": [39.5, 5.0, 212.5]
+					}
+				}]
+		}, {
+			"id": "c4c5bfa0-43b9-43e0-aed2-b3cd3a7f9436",
+			"name": "충돌 · Fab carton.001 오르내리는 발판 12층 (높이 120)",
+			"folder": "B1F/B1F_Props/상자 충돌",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2682.25, -3000.0, -3502.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryFloor",
+						"customCollision": [],
+						"localCenter": [0.0, 115.0, 0.0],
+						"localHalfExtents": [31.75, 5.0, 205.5]
+					}
+				}]
 		}, {
 			"id": "162ede1d-d6ff-4b67-9c99-b7ccc79b747a",
 			"name": "충돌 · 대형 화물 · Cargo_N_01",
@@ -48686,87 +49104,6 @@
 					"children": ["e19956a0-d542-5a9f-aa87-ce629db6940f"]
 				}]
 		}, {
-			"id": "0f896047-7c0e-4630-ad88-ff65a446c2c7",
-			"name": "안전 구역 문",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Shutter.prefab.json",
-			"transform": {
-				"position": [2700.0, -3000.0, -3564.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [0.0, 170.0, 0.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "entryPoint",
-					"value": [0.0, -20.0, 0.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "hidePoint",
-					"value": [0.0, -20.0, 0.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "exitPoint",
-					"value": [0.0, -20.0, -322.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "openOffset",
-					"value": [-105.0, 0.0, -98.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "halfExtents",
-					"value": [10.0, 170.0, 170.0]
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "designID",
-					"value": "L2:etcjwi10ncl1g"
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "identityOwner",
-					"value": "9bcf4bbc-ca05-7fb8-19aa-abea14eb2b72"
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "triggerTarget",
-					"value": "L2:wf77xjq4nc8h2"
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "triggerCondition",
-					"value": "열림"
-				}, {
-					"target": "27ea9d37-a04e-4229-b57c-e474b7ffe113",
-					"targetName": "Shutter · 기능",
-					"component": "ShutterContentComponent",
-					"field": "ownerRoom",
-					"value": "L2:wf77xjq4nc8h2"
-				}],
-			"removedObjects": [{
-					"target": "f035795f-6185-4f72-bc4d-ea021c5173a5",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
 			"id": "bda0a7c9-c125-4d56-b426-30a30054b7ff",
 			"name": "책상",
 			"folder": "B1F",
@@ -50550,6 +50887,81 @@
 					"targetName": "트리거 실행 단계"
 				}]
 		}, {
+			"id": "55be0ca2-be78-4ba0-8e14-664ed672ffb7",
+			"name": "TRG02_VENT 경비실 환기구 → 스티치가 경비실 문을 부숨",
+			"folder": "B1F",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [1756.0, -3000.0, -50.0],
+				"rotation": [0.0, -1.0, 0.0, 0.0],
+				"scale": [0.3, 0.3, 0.3]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG02_VENT"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "55be0ca2-be78-4ba0-8e14-664ed672ffb7"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "crawl"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "L2:4ekb8zeopjwyt"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "chasing,!broken:L2:76qekhfupju8n"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerOnce",
+					"value": false
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "hunt|L2:76qekhfupju8n"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
 			"id": "435a5bfc-3d7f-415a-8e68-b1b85950e16b",
 			"name": "TRG02_03",
 			"folder": "B1F",
@@ -50996,70 +51408,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|21\nshot|cargo.reader|2|마스터 카드가 인식되었다\nshot|cargo.door|2.4|엘리베이터 문이 스티치를 덮치며 닫힌다\nflag|head.severed|1\nshot|cargo.head|2.6|머리가 안으로 떨어지고 솔기에서 솜이 쏟아진다\nstage|22\nshot|cargo.head|3|엘리베이터가 더 깊은 지하로 내려간다\nflag|ending|1"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "useStructuredSteps",
-					"value": false
-				}],
-			"removedObjects": [{
-					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
-					"targetName": "트리거 실행 단계"
-				}]
-		}, {
-			"id": "151de058-eaba-4398-becb-a4e7a1bfaf04",
-			"name": "TRG02_10",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
-			"transform": {
-				"position": [1209.688, -3000.0, -3018.963],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [0.3, 0.3, 0.3]
-			},
-			"overrides": [{
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "halfExtents",
-					"value": [50.0, 50.0, 50.0]
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "designID",
-					"value": "TRG02_10"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "identityOwner",
-					"value": "151de058-eaba-4398-becb-a4e7a1bfaf04"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerEvent",
-					"value": "signal"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerTarget",
-					"value": "arrival"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerActions",
-					"value": "stage|23\nflag|ending.lights.1|1\nshot|ending.1|2|어둠 속에 크리처 하나가 서 있다\nflag|ending.lights.2|1\nshot|ending.2|3|불이 켜지자 줄지어 선 크리처들이 드러난다\nflag|ending.lights.3|1\nshot|ending.3|4|창고는 그것들로 가득하다\nclear"
+					"value": "stage|21\nshot|cargo.reader|2|마스터 카드가 인식되었다\nsequence|SEQ_CS02_02_ElevatorHead_LevelMain\nflag|head.severed|1\nblackout|1.5|ending_tobecontinued\nclear"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -51282,146 +51631,6 @@
 					"value": "e6049fc1-c386-4c90-96fa-31179e0f1900"
 				}]
 		}, {
-			"id": "9427a062-20dc-4647-8516-ce638ef70725",
-			"name": "cargo.head",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
-			"transform": {
-				"position": [1950.0, -2300.0, 1650.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "halfExtents",
-					"value": [15.0, 15.0, 15.0]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "designID",
-					"value": "cargo.head"
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "identityOwner",
-					"value": "9427a062-20dc-4647-8516-ce638ef70725"
-				}]
-		}, {
-			"id": "e1251122-6bdc-4fe1-83e5-50140e3d68d2",
-			"name": "Final warehouse camera 1",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
-			"transform": {
-				"position": [-4400.0, -3520.0, -1000.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "halfExtents",
-					"value": [10.0, 10.0, 10.0]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "designID",
-					"value": "ending.1"
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "identityOwner",
-					"value": "e1251122-6bdc-4fe1-83e5-50140e3d68d2"
-				}]
-		}, {
-			"id": "85325b24-5686-41f7-8e56-282255d9cac8",
-			"name": "Final warehouse camera 2",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
-			"transform": {
-				"position": [-4650.0, -3520.0, -1000.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "halfExtents",
-					"value": [10.0, 10.0, 10.0]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "designID",
-					"value": "ending.2"
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "identityOwner",
-					"value": "85325b24-5686-41f7-8e56-282255d9cac8"
-				}]
-		}, {
-			"id": "bc14412f-210c-46ba-9c90-875c3bd74fd0",
-			"name": "Final warehouse camera 3",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
-			"transform": {
-				"position": [-4900.0, -3520.0, -1000.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "halfExtents",
-					"value": [10.0, 10.0, 10.0]
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "designID",
-					"value": "ending.3"
-				}, {
-					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
-					"targetName": "Marker",
-					"component": "MarkerContentComponent",
-					"field": "identityOwner",
-					"value": "bc14412f-210c-46ba-9c90-875c3bd74fd0"
-				}]
-		}, {
 			"id": "0f04fc20-6cb4-40a6-9a57-30fbf0978740",
 			"name": "Creature crowd placeholder",
 			"folder": "B1F",
@@ -51441,521 +51650,6 @@
 			"removedObjects": [{
 					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
 					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "3c173a1e-33f7-4e7d-893a-8db869e8a88f",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4620.0, -3520.0, -400.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.1"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "34ea70f2-232f-e32b-1100-ec4c796da697"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "46ffdf1e-fae5-4bff-a77a-399b2e74744e",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4840.0, -3520.0, -400.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.2"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "e8e11b2c-f3cf-01f2-22f9-6ebee888cb16"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "62a0270f-bb95-459c-92f4-64179d7e7ea4",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5060.0, -3520.0, -400.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.3"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "46fc9322-ecee-0006-f3a4-b347882d6590"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "369aa7c1-6d84-4256-8901-0719f177e89b",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5280.0, -3520.0, -400.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.4"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "9bc7c690-3fcc-1943-413f-99b3d196a7ec"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "a42c0e2d-c91f-4dd2-a1e9-0b69578f0220",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5500.0, -3520.0, -400.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.5"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "f7eac7ce-4396-14ec-d6a6-74d939d39225"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "d9108876-2cca-494d-9b55-a85252160fce",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4400.0, -3520.0, -800.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.6"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "5b9a993a-ad10-f47d-b0fb-757c15958f5a"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "fafcffaa-730d-433e-a531-2a67df08911c",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4620.0, -3520.0, -800.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.7"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "950d821f-135f-33ef-675b-d6a7ff12f3a8"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "06188b72-66bb-473c-834e-d95ceee8cfca",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4840.0, -3520.0, -800.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.8"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "fdc7a96a-354d-0e26-bef2-e3c4e9b888f5"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "f959ae26-ebda-492e-a6cc-331718e2c096",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5060.0, -3520.0, -800.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.9"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "ac1d8f54-d25e-83cb-232f-9645e36eadda"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "c40d6ebd-0e2a-435e-b8af-9b22a2f4b6e2",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5280.0, -3520.0, -800.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.10"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "6901a99b-b04a-557d-8ae3-639bdddb283d"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "bacf5854-9cd8-4f41-9f14-4063463c25c4",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5500.0, -3520.0, -800.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.11"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "18515700-5ca8-4b2b-186d-450215ed3110"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "97a5355b-f25c-4e87-b601-988e5b17d3bb",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4400.0, -3520.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.12"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "1959b28b-cf5d-64d9-d0d2-827d0cf3a19d"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "e9415384-a9ef-495a-aa33-e46524b75fb5",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4620.0, -3520.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.13"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "06c35dce-6979-b551-9bfe-103e9c6f9ca4"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "677eebad-b9ab-424d-b4b8-40ae3653986f",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-4840.0, -3520.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.14"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "941b6c30-81a0-5344-cc87-be6ec77e2436"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "c2933dd3-0d0c-42fd-bcd0-d48a365b2e19",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5060.0, -3520.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.15"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "99adff0b-0f64-274f-c0d9-1fc6a77e6781"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "a19bc48f-54e7-405a-808d-768831d5615d",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5280.0, -3520.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.16"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "f1c7e45c-5cf7-afe2-9475-d8465e00baec"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "b2aeb787-92cc-4bb9-baca-bbd8f614736d",
-			"name": "Creature crowd placeholder",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Creature Placeholder.prefab.json",
-			"transform": {
-				"position": [-5500.0, -3520.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.creature.17"
-				}, {
-					"target": "e6b30c89-ae7d-4205-83f4-a1b800ed8235",
-					"targetName": "Ending Creature Placeholder · 기능",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "e4eb7cbf-2b4c-b54e-a658-c87357e7db65"
-				}],
-			"removedObjects": [{
-					"target": "f9f29310-b147-4408-a4b7-e3037e3ef15d",
-					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "154254a5-fa4f-4c5a-b47d-c6e1b86d4591",
-			"name": "Final warehouse floor",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Kit/Floor.prefab.json",
-			"transform": {
-				"position": [-5000.0, -3520.0, -1000.0],
-				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
-					"targetName": "Floor",
-					"component": "GroundContentComponent",
-					"field": "color",
-					"value": [0.35, 0.4, 0.45]
-				}, {
-					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
-					"targetName": "Floor",
-					"component": "GroundContentComponent",
-					"field": "halfExtents",
-					"value": [900.0, 10.0, 900.0]
-				}, {
-					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
-					"targetName": "Floor",
-					"component": "GroundContentComponent",
-					"field": "designID",
-					"value": "ending.floor"
-				}, {
-					"target": "9c0c1f95-6e6b-40f2-abdc-a20bf9a2b715",
-					"targetName": "Floor",
-					"component": "GroundContentComponent",
-					"field": "identityOwner",
-					"value": "154254a5-fa4f-4c5a-b47d-c6e1b86d4591"
-				}],
-			"removedObjects": [{
-					"target": "bae09acf-85cd-4f49-9504-da3ec4f95c65",
-					"targetName": "Art (replaceable)"
-				}]
-		}, {
-			"id": "9a2f3690-9a26-4db4-bc01-96de74a9a783",
-			"name": "Scenario-controlled chapter exit",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Chapter Exit.prefab.json",
-			"transform": {
-				"position": [-5000.0, -3520.0, -1000.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "ebd5eb88-c406-463c-8d52-2b19d8abd9c0",
-					"targetName": "Chapter Exit",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "9a2f3690-9a26-4db4-bc01-96de74a9a783"
 				}]
 		}, {
 			"id": "daf4bcc8-2d6d-4070-aace-798446df8c2f",
@@ -52081,64 +51775,6 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "d695c9cf-b9d7-41f0-a761-93d3b352e04e"
-				}]
-		}, {
-			"id": "c2037527-ceaa-4a40-b442-a54d961f7b69",
-			"name": "Warehouse reveal light 2",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Reveal Light.prefab.json",
-			"transform": {
-				"position": [-4750.0, -3070.0, -900.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "order",
-					"value": 2
-				}, {
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.light.2"
-				}, {
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "c2037527-ceaa-4a40-b442-a54d961f7b69"
-				}]
-		}, {
-			"id": "69708910-d8a1-4172-af35-d4958f17f852",
-			"name": "Warehouse reveal light 3",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Reveal Light.prefab.json",
-			"transform": {
-				"position": [-5100.0, -3070.0, -1200.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "order",
-					"value": 3
-				}, {
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "ending.light.3"
-				}, {
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "69708910-d8a1-4172-af35-d4958f17f852"
 				}]
 		}, {
 			"id": "ee2f9dcc-ebb2-4839-a929-8a480df88ceb",
@@ -55684,7 +55320,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "checkpoint\nobjective|화물엘베로 달려가 LV3 카드키를 대자"
+					"value": "flag|belt.arrived|1\ncheckpoint\nobjective|화물엘베로 달려가 LV3 카드키를 대자"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -58055,7 +57691,7 @@
 			"folder": "B1F/B1 LV02 V04/Triggers",
 			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
 			"transform": {
-				"position": [2560.0, -3000.0, -3540.0],
+				"position": [2545.0, -2950.0, -3540.0],
 				"rotation": [0.0, -1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -60492,7 +60128,7 @@
 				}, {
 					"type": "ConditionGlowComponent",
 					"fields": {
-						"condition": "elevator.power",
+						"condition": "upper.generator.on",
 						"reverseCondition": "",
 						"targets": "배관A_파랑_*, 배관B_파랑_*, !배관A_파랑_끝_02, !배관A_파랑_직선_03, !배관A_파랑_직선_03.001, !배관A_파랑_직선_03.002, !배관A_파랑_직선_03.003, !배관A_파랑_꺾임_02, !배관A_파랑_직선_03.004",
 						"materialFilter": "Blue",
@@ -64666,5 +64302,94 @@
 						"outerConeAngleDegrees": 30.0
 					}
 				}]
+		}, {
+			"id": "90de96cc-3032-490b-92aa-65cf60dccec5",
+			"name": "엘리베이터 카드 리더기 스포트라이트",
+			"folder": "B1F/B1F_Lighting",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							1583,
+							-1990,
+							760
+						],
+						"rotationQuaternion": [
+							0.436017,
+							0,
+							0,
+							0.899939
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [
+							1,
+							0.93,
+							0.82
+						],
+						"intensity": 2.5,
+						"enabled": false,
+						"castShadow": false,
+						"rangeCm": 600,
+						"outerConeAngleDegrees": 35
+					}
+				},
+				{
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "belt.arrived",
+						"stage2On": true,
+						"stage2Intensity": 2.5,
+						"stage2RangeCm": 600,
+						"stage2Color": [
+							1,
+							0.93,
+							0.82
+						],
+						"stage2OuterConeDegrees": 35,
+						"stage2Moves": false,
+						"stage2Position": [
+							0,
+							0,
+							0
+						],
+						"stage2Rotation": [
+							0,
+							0,
+							0
+						],
+						"stage3Condition": "",
+						"stage3On": false,
+						"stage3Intensity": 2.5,
+						"stage3RangeCm": 600,
+						"stage3Color": [
+							1,
+							0.93,
+							0.82
+						],
+						"stage3OuterConeDegrees": 35,
+						"stage3Moves": false,
+						"stage3Position": [
+							0,
+							0,
+							0
+						],
+						"stage3Rotation": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			]
 		}]
 }

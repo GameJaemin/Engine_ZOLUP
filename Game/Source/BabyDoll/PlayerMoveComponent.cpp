@@ -108,6 +108,14 @@ void PlayerMoveComponent::Step(const PrototypeCommand& command, float viewYaw, f
 	const Vector3 before = position;
 	position = space.Move(position, velocity * deltaTime, config.playerRadius, config.playerHeight);
 	actualSpeed = PrototypeMath::Distance(before, position) / deltaTime;
+	// QA 1F-22: 막혀서 실제로 움직이지 못한 만큼은 속도·운동량으로 쌓지 않는다. 쌓아 두면 빠져나오는
+	// 순간 최대 속도로 튀어 나간다. 기본 보행 속도 하한은 남겨 발소리·유리 판정(시도 속도)은 유지한다.
+	if (const float attempted = PrototypeMath::Length(velocity); attempted > 1.0f && actualSpeed < attempted * 0.5f)
+	{
+		const float kept = (std::min)(attempted, (std::max)(actualSpeed, (std::min)(config.minimumWalkSpeed, config.maxSpeed)));
+		velocity = velocity * (kept / attempted);
+		if (config.maxSpeed > 0.0f) { momentum = (std::min)(momentum, kept / config.maxSpeed); }
+	}
 	if (actualSpeed > 2.0f)
 	{
 		const Vector3 movement = position - before;

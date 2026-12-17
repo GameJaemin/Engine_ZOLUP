@@ -235,6 +235,8 @@ private:
 	void ApplyBasementPatrol();
 	// patrol|<spec>: a placed PatrolRoute ID or a comma list of point IDs. Remembers spec in the scenario state for checkpoints.
 	void ApplyScenarioPatrolRoute(const std::string& spec);
+	// cm from Stitch to the edge of a door's box (QA 1F-05: a wide barrier or a door hinged at one end is reached long before its pivot).
+	float StitchDoorGap(const ContentGameplayBinding& binding) const;
 	void FinishFloorTransition();
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
@@ -491,6 +493,7 @@ private:
 	void ApplyFloorFog();
 	int floorFogChapter = 0;
 	std::vector<ObjectID> floorFogOff;
+	std::vector<ObjectID> floorLightsOff; // QA B1-03: point/spot lights of the floor the player is not on
 	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
 	// True when the play camera sees the point: it projects inside the middle of the
@@ -580,11 +583,13 @@ private:
 	std::optional<Vector2> minigameMouse;
 	bool minigameMouseDown = false;
 	BabyDoll::WidgetLogic::MapPlan mapPlan;
+	bool mapTabClicked = false; // this frame's click chose a map floor tab: it does not close the map
 	BabyDoll::WidgetLogic::MapView mapView;
 	BabyDoll::WidgetLogic::MenuScreens menuScreens;
 	BabyDoll::WidgetLogic::FootTurnView footTurnScreen;
 	BabyDoll::WidgetLogic::TutorialView tutorialScreen;
 	BabyDoll::WidgetLogic::RearCamView rearCamScreen;
+	bool rearCamOverMinigame = false; // QA B1-11: CCTV re-attached over the device minigame window
 	BabyDoll::WidgetLogic::TutorialGuide tutorialGuide;
 	BabyDoll::WidgetLogic::CinematicHide cinematicHide;
 	// 대상 외곽선 요청이다. Apply가 World의 메시 컴포넌트 외곽선 값에 넣는다. 상호작용 안내는 InteractionPromptHighlightOwner 칸을 쓴다.
@@ -693,6 +698,8 @@ private:
 	std::size_t doorObstacle = 0;
 	int deaths = 0;
 	float clearTime = 0.0f;
+	// blackout|seconds|cue (the ending): the screen goes black over seconds and stays black.
+	float endingBlackout = 0.0f, endingBlackoutSeconds = 0.0f;
 	float soundPulseTime = 0.0f;
 	std::array<float, 2> footErrorTime{};
 	PrototypeCommand pending;

@@ -1491,5 +1491,19 @@
     "maxInstances": 1,
     "maxDistanceCm": 3000,
     "delaySeconds": 0.9
+  },
+  "ending_tobecontinued": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Event/SFX_Event_04_Elevator_MonsterHorde_01.wav"
+    ],
+    "volumeMin": 0.9,
+    "volumeMax": 0.9,
+    "pitchMin": 1,
+    "pitchMax": 1,
+    "spatial": false,
+    "minDistanceCm": 200,
+    "bus": "world",
+    "priority": 1,
+    "maxInstances": 1
   }
 }

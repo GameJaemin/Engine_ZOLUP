@@ -880,6 +880,7 @@ void BabyDollApplication::ResetRun(bool clearSaved)
 	if (exitDoor) { exitDoor->Restore({}); }
 	deaths = 0;
 	clearTime = 0.0f;
+	endingBlackout = endingBlackoutSeconds = 0.0f;
 	soundPulseTime = 0.0f;
 	footErrorTime = {};
 	player->Reset(playerStart);
@@ -1008,7 +1009,7 @@ void BabyDollApplication::RestoreCheckpoint()
 	// 죽은 순간의 스티치를 남기면 되돌린 문 앞에서 계속 부수거나, 다시 세운 장면과 어긋났다.
 	if (levelScenario && !checkpoint.scenarioState.empty()) { brain->Restore(checkpoint.monster); }
 	Vector3 monsterKept = brain->GetPosition();
-	if(levelScenario&&!checkpoint.scenarioState.empty()){int sectionDeaths=levelScenario->sectionDeaths;levelScenario->Decode(checkpoint.scenarioState);levelScenario->sectionDeaths=sectionDeaths;levelScenario->assist=sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));
+	if(levelScenario&&!checkpoint.scenarioState.empty()){int sectionDeaths=levelScenario->sectionDeaths;levelScenario->Decode(checkpoint.scenarioState);endingBlackout=endingBlackoutSeconds=0;levelScenario->inside.clear()/* QA 1F-11: volumes the save was taken in (the glass) are judged again from real overlap, so stepping back on them fires */;levelScenario->sectionDeaths=sectionDeaths;levelScenario->assist=sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));
 		const Vector3 freed=FreeStrandedShutters(monsterKept);
 		if(PrototypeMath::Distance(freed,monsterKept)>1){brain->Reset(freed);}
 		// Level_Main continued from a B1F save starts on 1F patrol settings: switch them once (a death restart keeps the route index).
@@ -1417,6 +1418,12 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	if(!traversal->IsActive()) {player->Step(command, orbit->GetYaw(), deltaTime, config, space, freeMove);}
 	const bool crawlingBefore = traversal->IsActive() && traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl;
 	traversal->Step(command, deltaTime, config, space, *player);
+	// crawl|<passage designID>: the player has just crawled into a passage. QA B1-10: the security-room
+	// vent trigger (condition chasing) (hunt|) sends Stitch to break the room's door instead of giving up.
+	if (levelScenario && contentScene && !crawlingBefore && traversal->IsActive() && traversal->GetLink() && traversal->GetLink()->kind == TraversalKind::Crawl)
+		for (const auto& binding : contentScene->gameplay)
+			if (binding.traversal >= 0 && std::size_t(binding.traversal) < traversal->links.size() && &traversal->links[binding.traversal] == traversal->GetLink())
+			{ ScenarioEvent("crawl", binding.item.designID); break; }
 	if (levelScenario) { StepBeltRide(deltaTime); }
 	if (player->GetMode() == PlayerMode::Caught) { return; } // the belt shredder
 	if (crawlingBefore && !traversal->IsActive() && !traversal->TurnedBack()) { passageUsed = true; } // the automatic crawl reached the far end
@@ -1460,7 +1467,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		for (auto& binding : contentScene->gameplay)
 		{
 			if (!binding.door || config.FloorAt(binding.item.transform.position.y) != monsterFloor
-				|| PrototypeMath::Distance(brain->GetPosition(), binding.item.transform.position) > 185.0f) { continue; }
+				|| (PrototypeMath::Distance(brain->GetPosition(), binding.item.transform.position) > 185.0f && StitchDoorGap(binding) > 120.0f)) { continue; }
 			// Only the door his route runs through (or the one he is knocking on);
 			// a stall door beside the toilet entrance is not in his way.
 			const bool knocking = !levelScenario->knockID.empty() && binding.item.designID == levelScenario->knockID;
@@ -2162,6 +2169,7 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	if (widgetMenuConsumed) { frame.command = {}; frame.togglePause = false; }
 	if (respawnWaiting) { for (const auto& event : input.GetFrameEvents()) { if (event.type == KeyEventType::Pressed) { frame.command.skip = true; frame.togglePause = false; break; } } }
 	UpdateWidgetModals(input, elapsed);
+	if (mapTabClicked) { frame.command.interact = frame.command.interactHeld = false; mapTabClicked = false; }
 	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
 		for (const auto& event : input.GetFrameEvents()) {
 			if (event.type != KeyEventType::Pressed) continue;

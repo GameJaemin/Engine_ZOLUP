@@ -123,7 +123,7 @@
             "type": "TextBlock",
             "name": "Heading",
             "fields": {
-              "text": "탈출 성공",
+              "text": "To Be Continued",
               "font": {
                 "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
               },

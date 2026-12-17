@@ -98,8 +98,12 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
                      r->halfExtents.z * 2 * scale};
         h.root.Set(h.boxes[n], "", pos, size, {}, .8f,
                    {.08f + float(n % 2) * .03f, .11f, .12f});
+        // QA 1F-01: room names carry editor notes after a dash ("제어실-방향 전환").
+        std::string label = r->name;
+        if (const auto dash = label.find('-'); dash != std::string::npos && dash > 0)
+          label.resize(dash);
         h.root.Set(h.labels[n],
-                   BabyDoll::HudRoot::Wrap(*h.labels[n].view, r->name,
+                   BabyDoll::HudRoot::Wrap(*h.labels[n].view, label,
                                            (std::max)(size.x - 16, 50.f), 2),
                    {pos.x + 8, pos.y + 8}, {}, {}, 1, White);
       }
@@ -125,7 +129,8 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
     }
   } else {
     auto text =
-        item->triggerActions.empty() ? item->name : item->triggerActions;
+        item->triggerActions.empty() ? std::string("내용이 지워져 읽을 수 없다") // QA 1F-01: never the editor name
+                                     : item->triggerActions;
     h.root.Set(h.body, BabyDoll::HudRoot::Wrap(*h.body.view, text, 1040, 12),
                {408, 320});
   }

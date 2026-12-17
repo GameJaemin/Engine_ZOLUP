@@ -6,6 +6,7 @@
 #include "Core/Log.h"
 #include "GameRig.h"
 #include "GameplaySpace.h"
+#include "HideTableComponent.h"
 #include "LayerNavigation.h"
 #include "PatrolRouteAuthoring.h"
 #include "PoseAnimatorComponent.h"
@@ -102,10 +103,33 @@ bool BabyDollApplication::StitchDoorBlocked(const ContentGameplayBinding &b) con
   return InStitchNoEntry(front) && InStitchNoEntry(back);
 }
 
+float BabyDollApplication::StitchDoorGap(const ContentGameplayBinding &binding) const {
+  Matrix4x4 inverse;
+  if (!binding.item.transform.ToMatrix().GetAffineInverse(inverse))
+    return PrototypeMath::Distance(brain->GetPosition(), binding.item.transform.position);
+  const Vector3 q = inverse.TransformPoint(brain->GetPosition()) - binding.item.collisionOffset;
+  const Vector3 &h = binding.item.halfExtents;
+  const float dx = (std::max)(0.f, std::abs(q.x) - h.x), dz = (std::max)(0.f, std::abs(q.z) - h.z);
+  return std::hypot(dx * binding.item.transform.scale.x, dz * binding.item.transform.scale.z);
+}
+
 GameplaySpace BabyDollApplication::StitchNavigation(StitchState state) const {
   GameplaySpace result = space;
   if (!contentScene)
     return result;
+  // QA 1F-12: his collision radius is tuned small (28 cm) for narrow gaps, but
+  // his body mesh is wider. Walking up to the table the player hides in, he
+  // stopped 28 cm off its edge and his body showed through the table. Keep
+  // him a little further off that one table only.
+  if (occupiedTable >= 0 && std::size_t(occupiedTable) < tables.size() && tables[occupiedTable]) {
+    const std::size_t index = tables[occupiedTable]->obstacleIndex;
+    if (index < result.obstacles.size()) {
+      const float pad = levelScenario ? levelScenario->Tune("stitchTablePad", 30.f) : 30.f;
+      auto &o = result.obstacles[index];
+      o.minimum.x -= pad; o.minimum.z -= pad; o.maximum.x += pad; o.maximum.z += pad;
+      if (o.turned) { o.halfX += pad; o.halfZ += pad; }
+    }
+  }
   // stitch.nodoors (B1F, from the upper generator until the doll-storage
   // alarm): he patrols where he can walk now and leaves every door as it is,
   // so no door is found open or broken before the story uses it.
@@ -116,6 +140,30 @@ GameplaySpace BabyDollApplication::StitchNavigation(StitchState state) const {
       continue; // blocked: stays as it is (shut = wall)
     if (state == StitchState::Patrol && b.door->state.locked)
       continue; // on patrol he leaves a locked door shut
+    // QA B1-06: a door he gave up knocking on stays a wall while he leaves it
+    // alone (no Hold at it then), or he walked through it shut.
+    if (levelScenario && levelScenario->knockSkipTime > 0 &&
+        levelScenario->knockSkipID == b.item.designID && !b.door->IsPassable())
+      continue;
+    // A shut door right in front of him that he is not opening or knocking on
+    // (his route did not run through it, so the door loop never used it)
+    // stays solid for this step, or he walked through it closed (진열대 창고
+    // 문). He is not inside it yet: one already overlapping it goes on through
+    // rather than sticking. A scripted move is left as authored.
+    if (levelScenario && !levelScenario->scriptMonster && !b.door->IsPassable() &&
+        levelScenario->knockID != b.item.designID) {
+      Matrix4x4 inverse;
+      if (b.item.transform.ToMatrix().GetAffineInverse(inverse)) {
+        const Vector3 local = inverse.TransformPoint(brain->GetPosition());
+        const Vector3 h = b.item.halfExtents;
+        const float r = config.monsterRadius;
+        const float x = std::abs(local.x), z = std::abs(local.z);
+        const bool overlapping = x < h.x + r - 1 && z < h.z + r - 1;
+        const bool near = x < h.x + r + 30 && z < h.z + r + 30;
+        if (near && !overlapping)
+          continue;
+      }
+    }
     // Every other door is opened (patrol) or knocked down (suspicious/chase)
     // when he reaches it, so his route may run through it.
     result.obstacles[b.obstacle].enabled = false;
@@ -488,7 +536,10 @@ void BabyDollApplication::FilterScenarioPatrol() {
   // special exhibition he stood still for good. Keep the placed route (his
   // walk gives up on a point it cannot reach after a moment and moves on) and
   // filter again shortly.
-  actor.fallback = actor.appliedRoute.empty() && !actor.authoredRoute.empty();
+  // QA 1F-08: one reachable point left (a keycard door shut behind him) is the
+  // same trap: he walks there and waits on it for good. Keep the placed route.
+  actor.fallback = (actor.appliedRoute.empty() && !actor.authoredRoute.empty()) ||
+                   (actor.appliedRoute.size() == 1 && actor.authoredRoute.size() > 1);
   if (actor.fallback) {
     actor.appliedRoute = actor.authoredRoute;
     actor.fallbackFrom = brain->GetPosition();

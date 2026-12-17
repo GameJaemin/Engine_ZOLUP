@@ -212,6 +212,7 @@ bool BabyDollApplication::InitializeScenario() {
   b1LightPhase = -1;
   floorFogChapter = 0; // the fogs keep their state: ApplyFloorFog sets them again for the chapter
   levelTransition = {};
+  endingBlackout = endingBlackoutSeconds = 0; // a reopened map starts lit
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
   // A floor map needs only its own chapter's anchors (1F: start and Stitch;
@@ -901,6 +902,39 @@ void BabyDollApplication::ApplyFloorFog() {
     } else if (const auto it = std::find(floorFogOff.begin(), floorFogOff.end(), id); it != floorFogOff.end()) {
       fog->SetEnabled(true);
       floorFogOff.erase(it);
+    }
+  }
+  // QA B1-03: the renderer keeps the brightest 63 local lights per view. On
+  // B1F, looking level, the 1F lights straight above (brightened by their
+  // upper.generator.on stage) took those slots and the lower floor went dark.
+  // The floor the player is not on keeps its lights off.
+  for (const auto &object : world->GetGameObjects()) {
+    const auto *transform = object->GetComponent<TransformComponent>();
+    if (!transform || object->IsPendingDestroy())
+      continue;
+    LightComponent *light = object->GetComponent<PointLightComponent>();
+    if (!light)
+      light = object->GetComponent<SpotLightComponent>();
+    if (!light)
+      continue;
+    // Lights carried by the player (local fill) or Stitch go with them between
+    // floors: at the chapter change the player can still stand on 1F, and the
+    // fill light, once switched off here, kept that as its setting on B1F.
+    bool carried = false;
+    for (const GameObject *up = object.get(); up && !carried; up = up->GetParent())
+      carried = up == playerObject || up == monsterObject;
+    if (carried)
+      continue;
+    const bool basement = transform->GetWorldPosition().y < -100;
+    const ObjectID &id = object->GetObjectID();
+    if (basement != (chapter == 2)) {
+      if (light->IsEnabled()) {
+        light->SetEnabled(false);
+        floorLightsOff.push_back(id);
+      }
+    } else if (const auto it = std::find(floorLightsOff.begin(), floorLightsOff.end(), id); it != floorLightsOff.end()) {
+      light->SetEnabled(true);
+      floorLightsOff.erase(it);
     }
   }
 }
@@ -1784,6 +1818,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   FollowScenarioSequence();
   if (s.cut > 0)
     s.cut = std::max(0.f, s.cut - dt);
+  if (endingBlackoutSeconds > 0)
+    endingBlackout = (std::min)(endingBlackoutSeconds, endingBlackout + dt);
   if (s.moving && s.knockID.empty()) {
     auto snap = brain->Capture();
     const float speed = s.moveID == "radio.target"
@@ -2089,6 +2125,30 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         }
         brain->Restore(snap);
         s.attackTime = 0;
+      } else if (op == "blackout") {
+        // blackout|seconds|cue (the ending): the screen fades to black over
+        // seconds and stays black (the To Be Continued screen draws over it).
+        // cue is a 2D sound in AudioCues.json; one not there yet plays nothing.
+        endingBlackoutSeconds = (std::max)(.01f, num(1, 1.5f));
+        endingBlackout = run.skipping ? endingBlackoutSeconds : 0.f;
+        s.subtitle.clear();
+        s.cameraID.clear();
+        if (!a(2).empty() && !audio.PlayInterface(a(2)))
+          Log::Write(LogLevel::Info, "LevelScenario", "blackout: no sound for cue " + a(2) + " yet");
+        if (run.skipping)
+          continue;
+        s.cut = endingBlackoutSeconds; // no HUD or player input while it darkens
+        run.wait = endingBlackoutSeconds;
+        break;
+      } else if (op == "hunt") {
+        // hunt|<door or shutter id> (QA B1-10): the pursuer goes to his side of
+        // it and knocks it down, then comes through chasing. The security-room
+        // vent uses it so a chase is not lost by crawling in.
+        auto *b = ScenarioBinding(a(1));
+        if (run.skipping || !b || !b->door || b->door->state.broken || !s.visible || !s.knockID.empty())
+          continue;
+        StartScenarioKnock(b->item);
+        s.knockChase = true;
       } else if (op == "knock") {
         // knock|<door or shutter id>[|count] (design doc 2.4, C3): Stitch,
         // already spawned in front of it, knocks count times, one every
@@ -3120,10 +3180,13 @@ void BabyDollApplication::FollowScenarioProps() {
 // 조명 단계: 성립한 단계 값으로 조명을 즉시 바꾼다. 진행 상태에서 매번 고르므로 체크포인트 복원에도 맞는다.
 void BabyDollApplication::FollowLightStages() {
   for (const auto &object : world->GetGameObjects())
-    if (auto *stage = object->GetComponent<LightStageComponent>(); stage && !object->IsPendingDestroy())
+    if (auto *stage = object->GetComponent<LightStageComponent>(); stage && !object->IsPendingDestroy()) {
+      // QA B1-03: lights of the other floor stay off (ApplyFloorFog); a stage change must not light them.
+      if (std::find(floorLightsOff.begin(), floorLightsOff.end(), object->GetObjectID()) != floorLightsOff.end())
+        continue;
       stage->Follow(stage->Pick(!stage->stage2Condition.empty() && ScenarioCondition(stage->stage2Condition),
                                 !stage->stage3Condition.empty() && ScenarioCondition(stage->stage3Condition)));
-    else if (auto *beacon = object->GetComponent<EmergencyBeaconComponent>(); beacon && !object->IsPendingDestroy())
+    } else if (auto *beacon = object->GetComponent<EmergencyBeaconComponent>(); beacon && !object->IsPendingDestroy())
       beacon->Follow(!beacon->condition.empty() && ScenarioCondition(beacon->condition) &&
                      !(!beacon->stopCondition.empty() && ScenarioCondition(beacon->stopCondition)));
 }
@@ -3298,14 +3361,61 @@ void BabyDollApplication::PresentScenarioCamera() {
                                        -config.cameraDistance +
                                    Vector3{0, 160, 0},
                                std::clamp((s.time - 7.f) / 2.f, 0.f, 1.f));
-      const Vector3 aim = p + Vector3{0, 80, 0},
-                    ray = offset - Vector3{0, 80, 0};
+      // Aim at the object's body (its collision centre), not 80 cm above its
+      // pivot: a pivot can sit at a corner of the model (upper generator).
+      const bool bodyCentre = item->collisionOffset.Length() > 1.f;
+      const Vector3 aim = bodyCentre ? item->transform.ToMatrix().TransformPoint(item->collisionOffset)
+                                     : p + Vector3{0, 80, 0};
+      Vector3 ray = offset - Vector3{0, 80, 0};
       const float length = ray.Length();
       auto *b = ScenarioBinding(s.cameraID);
       const auto ignored =
           b ? std::optional<std::size_t>{b->obstacle} : std::nullopt;
       float distance =
           space.CameraDistance(aim, ray / length, length, 12, ignored);
+      // The fixed world offset (from -z) ignores which way the object faces:
+      // a door turned 90 degrees was shot edge-on, and a wall behind it pulled
+      // the lens into the object or left the camera where it was. Then the
+      // camera turns around the object, starting from its face on the
+      // player's side, to the clearest view at the same distance and height.
+      if (s.cameraID != "ending.3" && s.cameraID != "player.start") {
+        Vector3 face{};
+        if (b && b->door) {
+          const Vector3 thin = item->halfExtents.x < item->halfExtents.z ? Vector3{1, 0, 0} : Vector3{0, 0, 1};
+          face = item->transform.ToMatrix().TransformPoint(thin) - item->transform.ToMatrix().TransformPoint({});
+          face.y = 0;
+        }
+        const Vector3 flat{ray.x, 0, ray.z};
+        const float flatLength = flat.Length();
+        const bool edgeOn = face.Length() > .01f && flatLength > .01f &&
+                            std::abs(flat.Dot(face) / (flatLength * face.Length())) < .5f;
+        if (edgeOn || distance < length - 1) {
+          Vector3 toPlayer = player->GetPosition() - aim;
+          toPlayer.y = 0;
+          if (face.Length() > .01f)
+            toPlayer = face * (toPlayer.Dot(face) >= 0 ? 1.f : -1.f);
+          // Off to one side of the player, so the doll does not stand in front.
+          const float startYaw = toPlayer.Length() > 1 ? std::atan2(toPlayer.x, toPlayer.z) * 57.2957795f + (face.Length() > .01f ? 0.f : 30.f)
+                                                       : 180.f;
+          float best = -1;
+          Vector3 bestRay = ray;
+          for (int n = 0; n < 16; ++n) {
+            const float turn = (n % 2 ? -1.f : 1.f) * float((n + 1) / 2) * 22.5f;
+            const Vector3 candidate = PrototypeMath::Direction(startYaw + turn) * flatLength + Vector3{0, ray.y, 0};
+            const float clear = space.CameraDistance(aim, candidate / length, length, 12, ignored);
+            if (clear > best + 1) {
+              best = clear;
+              bestRay = candidate;
+            }
+            if (clear >= length - 1)
+              break;
+          }
+          if (best > distance) {
+            ray = bestRay;
+            distance = best;
+          }
+        }
+      }
       // The authored opening shot may meet a shelf on an art replacement map.
       // Choose a clear nearby azimuth instead of pushing the lens into the doll.
       if (s.cameraID == "player.start" && distance < 120) {
@@ -3403,6 +3513,8 @@ void BabyDollApplication::ApplyBasementPatrol() {
 
 float BabyDollApplication::LevelFadeAlpha() const {
   float alpha = arrivalFade / ArrivalFadeSeconds;
+  if (endingBlackoutSeconds > 0)
+    alpha = (std::max)(alpha, endingBlackout / endingBlackoutSeconds);
   if (levelTransition.Active())
     alpha = (std::max)(alpha, levelTransition.seconds > 0 ? levelTransition.elapsed / levelTransition.seconds : 1.f);
   return std::clamp(alpha, 0.f, 1.f);

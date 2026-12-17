@@ -106,6 +106,8 @@ bool BabyDollApplication::CanCaptureOnClick() const
 	if (!world || !player || captured) { return false; }
 	// 시작 화면, Esc 메뉴, 읽기 화면은 마우스로 위젯을 누르므로 잡지 않는다.
 	if (levelScenario && (StartScreenOpen() || scenarioEscMenu || !levelScenario->readID.empty())) { return false; }
+	// 엔딩 화면(To Be Continued)의 다시 하기 / 타이틀로도 마우스로 누른다.
+	if (progress.stage == EscapeStage::Cleared) { return false; }
 	return true;
 }
 
