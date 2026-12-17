@@ -1,6 +1,6 @@
 # 메뉴 위젯 원본 기록
 
-게임이 읽을 파일은 이 폴더의 위젯 6장이다. 아트 폴더는 읽지 않는다.
+게임이 읽을 파일은 이 폴더의 위젯 7장이다. 아트 폴더는 읽지 않는다.
 아트가 원본을 고치면 아래 대응표로 칸을 찾아 텍스처와 위치 값만 손으로 옮긴다.
 
 | 우리 파일 | 화면 | 원본 |
@@ -11,6 +11,7 @@
 | `WBP_KeyMapping.widget.json` | 키 매핑 (+ 입력 대기) | `Settings/WBP_BD_KeyMapping` (+ `WBP_BD_KeyCapture`) |
 | `WBP_Guide.widget.json` | 조작 가이드 | `Settings/WBP_BD_ControlGuide` |
 | `WBP_Clear.widget.json` | 클리어 (탈출 성공) | 원본 없음. 우리 `WBP_Esc` + `WBP_Settings`의 `Heading`으로 만들었다 (아래 "WBP_Clear") |
+| `WBP_Credits.widget.json` | 시작 메뉴와 클리어 위에 흐르는 개발자 이름 띠 (`CreditsView`) | 원본 없음. 글꼴과 색은 `ControlHint`와 같다. 이름은 `Credits_Text` 글자를 고친다 |
 
 ## 가져온 곳
 | 항목 | 값 |

@@ -1,0 +1,81 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "Credits",
+    "fields": {},
+    "children": [
+      {
+        "type": "CanvasPanel",
+        "name": "Credits_Band",
+        "fields": {},
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [
+              0,
+              0
+            ],
+            "anchorMaximum": [
+              1,
+              0
+            ],
+            "offsets": [
+              0,
+              40,
+              0,
+              32
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "children": [
+          {
+            "type": "TextBlock",
+            "name": "Credits_Text",
+            "fields": {
+              "text": "기획: 소서연, 안동준, 이다희     아트: 안지민, 제갈설     프로그래밍: 김서현, 김선국, 김재민",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 20,
+              "color": [
+                0.637597,
+                0.584078,
+                0.450786
+              ],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [
+                  0,
+                  0.5
+                ],
+                "anchorMaximum": [
+                  0,
+                  0.5
+                ],
+                "offsets": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "alignment": [
+                  0,
+                  0.5
+                ],
+                "sizeToContent": true
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

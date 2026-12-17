@@ -172,7 +172,8 @@ private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
 	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다.
-	void UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
+	// elapsed(초)는 시작 메뉴와 클리어 화면의 이름 띠를 흘린다.
+	void UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows, float elapsed);
 	void UpdateWidgetHud(float elapsed);
 	// 발 차례 버튼(WidgetLogic/Hud)을 HUD 페이드 fade로 맞춘다. shown이 false면 숨긴다.
 	void UpdateFootTurnScreen(float elapsed, float fade, bool shown);

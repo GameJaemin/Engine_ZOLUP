@@ -467,7 +467,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
       menu ? 1.f
            : std::clamp((ui.transition - (ui.transitionDuration - .3f)) / .3f,
                         0.f, 1.f);
-  UpdateMenuScreens(input, menu, fade, MenuRows(fresh, clear, HasSavedRun()));
+  UpdateMenuScreens(input, menu, fade, MenuRows(fresh, clear, HasSavedRun()), elapsed);
   // 타이틀 화면만 조금 밝게(titleBrightness 배율, 노출 EV로 더한다). 게임으로 넘어가는
   // 카메라 전환 동안 원래 노출로 서서히 돌아온다.
   if (camera) {

@@ -1615,6 +1615,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\CreditsView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\CreditsView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>

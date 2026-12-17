@@ -753,6 +753,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.h" />
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\CreditsView.cpp" />
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\CreditsView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.cpp" />
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.h" />
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.cpp" />
