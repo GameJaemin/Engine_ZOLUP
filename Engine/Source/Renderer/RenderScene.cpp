@@ -37,6 +37,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -386,17 +387,33 @@ namespace
 		lights.swap(selected);
 	}
 
-	float EstimateLightContribution(const Hakko::DataHub::DataBox_RenderLight& light, const AABB& bounds)
+	/** 조명 범위의 최솟값(cm)을 적용한 값이다. 0 범위로 나누지 않게 한다. 거리 검사와 조명 격자가 같은 값을 써야 후보가 빠지지 않는다. */
+	float LightTestRange(const Hakko::DataHub::DataBox_RenderLight& light)
 	{
-		const Vector3 center = bounds.GetCenter();
+		return (std::max)(light.range, 1e-4f);
+	}
+
+	/** 중심 center, 반 크기 extents인 경계 상자에서 조명까지 가장 가까운 거리의 제곱이다. */
+	float NearestDistanceSquared(const Hakko::DataHub::DataBox_RenderLight& light, const Vector3& center, const Vector3& extents)
+	{
+		const float dx = (std::max)(std::abs(center.x - light.position.x) - extents.x, 0.0f);
+		const float dy = (std::max)(std::abs(center.y - light.position.y) - extents.y, 0.0f);
+		const float dz = (std::max)(std::abs(center.z - light.position.z) - extents.z, 0.0f);
+		return dx * dx + dy * dy + dz * dz;
+	}
+
+	/** 중심 center, 반 크기 extents인 경계 상자에 조명이 주는 대략의 기여도다. 범위 밖이면 0이다. */
+	float EstimateLightContribution(const Hakko::DataHub::DataBox_RenderLight& light, const Vector3& center, const Vector3& extents)
+	{
 		const Vector3 centerOffset{ center.x - light.position.x, center.y - light.position.y, center.z - light.position.z };
-		const Vector3 extents = bounds.GetExtents();
-		const Vector3 nearestOffset{
-			(std::max)(std::abs(centerOffset.x) - extents.x, 0.0f),
-			(std::max)(std::abs(centerOffset.y) - extents.y, 0.0f),
-			(std::max)(std::abs(centerOffset.z) - extents.z, 0.0f)
-		};
-		const float ratio = std::sqrt(nearestOffset.Dot(nearestOffset)) / (std::max)(light.range, 1e-4f);
+
+		// sqrt(d) / r < 1과 d < r * r는 같은 조건이라 제곱끼리 비교한다. 호출자가 먼저 걸러도 계약을 지키려고 남긴다.
+		const float range = LightTestRange(light);
+		const float distanceSquared = NearestDistanceSquared(light, center, extents);
+		if (!(distanceSquared < range * range)) { return 0.0f; }
+
+		const float ratio = std::sqrt(distanceSquared) / range;
+		// 경계에서 반올림으로 1이 될 수 있어 기존 검사를 남긴다. 1 - ratio * ratio가 음수면 powf가 NaN이 된다.
 		if (!(ratio < 1.0f)) { return 0.0f; }
 
 		// RenderScene은 셰이더 기본 범위 창 감쇠를 사용한다.
@@ -421,7 +438,10 @@ namespace
 		return LightBrightness(light) * attenuation;
 	}
 
-	void FillAffectLights(std::span<const RenderSceneLocalLight> lights, const AABB& bounds, std::uint32_t (&slots)[8])
+	// 조명 번호를 격자의 64비트 묶음에 담으므로 한 레이어의 조명 수가 그보다 많으면 안 된다.
+	static_assert(RENDER_LIGHT_MAX - 1 <= LocalLightGrid::MaxLights, "Local lights must fit in the light grid bit mask");
+
+	void FillAffectLights(const RenderSceneLayerLightData& layerLights, const AABB& bounds, std::uint32_t (&slots)[8])
 	{
 		struct RankedLight
 		{
@@ -431,9 +451,23 @@ namespace
 
 		std::array<RankedLight, RENDER_LIGHT_MAX - 1> ranked{};
 		std::size_t count = 0;
-		for (std::size_t index = 0; index < lights.size(); ++index)
+		// 조명마다 같은 값이라 물체마다 한 번만 계산한다.
+		const Vector3 center = bounds.GetCenter();
+		const Vector3 extents = bounds.GetExtents();
+		// 격자가 고른 후보를 작은 번호부터 꺼내므로 모든 조명을 차례로 볼 때와 같은 순서로 점수를 매긴다.
+		const std::vector<RenderSceneLocalLight>& lights = layerLights.lights;
+		for (std::uint64_t candidates = layerLights.grid.FindCandidates(bounds); candidates != 0; candidates &= candidates - 1)
 		{
-			const float score = EstimateLightContribution(lights[index].data, bounds);
+			const std::size_t index = static_cast<std::size_t>(std::countr_zero(candidates));
+			// 격자는 lights와 함께 다시 만들어 번호가 항상 목록 안이지만, 어긋나도 목록 밖을 읽지 않게 멈춘다.
+			if (index >= lights.size()) { break; }
+
+			const Hakko::DataHub::DataBox_RenderLight& light = lights[index].data;
+			// 격자 후보는 칸 단위라 넉넉하다. 범위 밖 조명이 대부분이다. 비싼 기여도 함수는 입구에서 레지스터를 많이 저장하므로 부르기 전에 거리 제곱으로 거른다.
+			const float range = LightTestRange(light);
+			if (!(NearestDistanceSquared(light, center, extents) < range * range)) { continue; }
+
+			const float score = EstimateLightContribution(light, center, extents);
 			if (score > 0.0f)
 			{
 				ranked[count++] = { static_cast<std::uint32_t>(index + 1), score };
@@ -2082,6 +2116,14 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 		Hakko::DataHub::SendRTB(request, layer);
 	}
 
+	// 물체마다 조명 후보를 빠르게 찾도록 같은 조명으로 격자를 만든다. 범위는 FillAffectLights의 거리 검사와 같은 값이다.
+	std::vector<LightSphere> spheres;
+	spheres.reserve(lights.size());
+	for (const RenderSceneLocalLight& light : lights)
+	{
+		spheres.push_back({ { light.data.position.x, light.data.position.y, light.data.position.z }, LightTestRange(light.data) });
+	}
+	layerData.grid.Build(spheres);
 	layerData.lights = std::move(lights);
 	return true;
 }
@@ -2342,7 +2384,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 			{
 				if (!hasObjectLights)
 				{
-					FillAffectLights(localLightsByLayer[layer].lights, worldBounds, affectLights);
+					FillAffectLights(localLightsByLayer[layer], worldBounds, affectLights);
 					hasObjectLights = true;
 				}
 				std::copy(std::begin(affectLights), std::end(affectLights), std::begin(objectData.affectLights));
@@ -2509,6 +2551,8 @@ void RenderScene::ReleaseLightData()
 			id = 0;
 		}
 		layerData.lights.clear();
+		// 빈 조명으로 다시 만들어 격자가 지운 조명 번호를 돌려주지 않게 한다.
+		layerData.grid.Build({});
 	}
 
 	if (furBodyShadowPresetId != 0)

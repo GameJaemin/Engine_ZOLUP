@@ -195,6 +195,7 @@
     <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp" />
     <ClCompile Include="Engine\Source\Renderer\FurRendering.cpp" />
     <ClCompile Include="Engine\Source\Renderer\HakkoResources.cpp" />
+    <ClCompile Include="Engine\Source\Renderer\LocalLightGrid.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PostProcessPasses.cpp" />
     <ClCompile Include="Engine\Source\Renderer\PreComputeSlotAllocator.cpp" />
     <ClCompile Include="Engine\Source\Renderer\TextureRenderTarget2D.cpp" />
@@ -395,6 +396,7 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleEffectFile.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleRendering.h" />
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h" />
+    <ClInclude Include="Engine\Source\Renderer\LocalLightGrid.h" />
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneRenderRequest.h" />
     <ClInclude Include="Engine\Source\Renderer\SceneShadowAtlases.h" />

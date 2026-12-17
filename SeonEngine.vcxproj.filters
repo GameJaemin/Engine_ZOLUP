@@ -388,6 +388,9 @@
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\LocalLightGrid.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
@@ -955,6 +958,9 @@
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\LocalLightGrid.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h">
