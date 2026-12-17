@@ -43,6 +43,7 @@
 
 #include "AssetManager.h"
 #include "Animation/Sequence.h"
+#include "Camera/CameraViewInfo.h"
 #include "Component/AnimationComponent.h"
 #include "Component/CameraComponent.h"
 #include "Component/BoxColliderComponent.h"
@@ -65,6 +66,7 @@
 #include "Input/Key.h"
 #include "Mesh/StaticMesh.h"
 #include "Paths.h"
+#include "Physics/JoltPhysicsScene.h"
 #include "Prefab/Prefab.h"
 #include "Renderer/Material.h"
 #include "Renderer/RenderScene.h"
@@ -108,6 +110,24 @@ bool BabyDollApplication::ScenarioContains(const ContentItem &item,
          std::abs(q.y) <= item.halfExtents.y &&
          std::abs(q.z) <= item.halfExtents.z;
 }
+bool BabyDollApplication::ScenarioLooking(const ContentItem &target) const {
+  CameraViewInfo view;
+  if (!levelScenario || !camera || !player || !camera->GetCameraViewInfo(view))
+    return false;
+  const Vector3 point = target.transform.position;
+  const Vector2 canvas = interactionPrompt.CanvasSize();
+  Vector2 p;
+  if (!view.ProjectWorldToScreen(point, canvas, p))
+    return false; // behind the camera
+  // 0 is the screen center, 1 the edge.
+  const float radius = levelScenario->Tune("lookScreenRadius", .5f);
+  if (std::abs(p.x / canvas.x * 2 - 1) > radius ||
+      std::abs(p.y / canvas.y * 2 - 1) > radius)
+    return false;
+  const auto hit = world->GetPhysicsScene().Raycast(
+      view.position, point, CollisionChannel::Pawn, player->GetGameObject());
+  return !hit || ScenarioContains(target, hit->pointCm);
+}
 bool BabyDollApplication::ScenarioCondition(const std::string &text) const {
   if (!levelScenario)
     return false;
@@ -143,6 +163,9 @@ bool BabyDollApplication::ScenarioCondition(const std::string &text) const {
     } else if (token.starts_with("playerInside:")) {
       auto *room = s.Find(token.substr(13));
       value = room && ScenarioContains(*room, player->GetPosition());
+    } else if (token.starts_with("looking:")) {
+      auto *target = s.Find(token.substr(8));
+      value = target && ScenarioLooking(*target);
     } else
       value = s.Flag(token);
     if (value == negate)
@@ -3012,6 +3035,9 @@ bool BabyDollApplication::CommitScenarioCheckpoint() {
   if (!online && checkpointWriter && contentScene &&
       Paths::GetAbsolutePath(CheckpointPath(), path))
     checkpointWriter->Save(path, checkpoint);
+  // 개발자 도구 세이브 포인트: 이어하기 저장은 이름 없이 쓰고, 같은 상태를 이름을 붙여 따로 남긴다.
+  checkpoint.label = std::to_string(s.chapter) + "장 - " + s.objective;
+  SaveDevCheckpoint();
   return true;
 }
 void BabyDollApplication::FinishBeltRide(bool up, const Vector3 *at) {

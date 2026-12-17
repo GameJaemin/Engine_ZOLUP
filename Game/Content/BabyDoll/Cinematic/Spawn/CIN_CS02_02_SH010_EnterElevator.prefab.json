@@ -1,0 +1,25 @@
+{
+	"rootObject": "c8e7b36d-b358-587b-a807-3f058799b79d",
+	"objects": [
+		{
+			"id": "c8e7b36d-b358-587b-a807-3f058799b79d",
+			"name": "SH010_EnterElevator",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 70.0
+					}
+				}
+			]
+		}
+	]
+}

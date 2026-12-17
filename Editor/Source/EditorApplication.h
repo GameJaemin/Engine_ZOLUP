@@ -115,11 +115,14 @@ private:
 	/** 편집 중이고 연 맵이 있으면 true다. File > Save 항목과 Ctrl+S가 같은 조건을 쓴다. */
 	bool CanSave() const;
 
-	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save, Edit > Undo, Redo, 창 > 뷰포트 창 열고 닫기, 패널 최대화)를 그리고, 고른 항목이나 단축키의 요청만 남긴다. 창 열고 닫기는 바로 바꾼다. */
+	/** OnGui 맨 앞에서 창 맨 위의 메뉴 막대(File > Save, Edit > Undo, Redo, 도구 > 텍스처 캐시 빌드, 창 > 뷰포트 창 열고 닫기, 패널 최대화)를 그리고, 고른 항목이나 단축키의 요청만 남긴다. 창 열고 닫기는 바로 바꾼다. */
 	void DrawMainMenuBar();
 
 	/** File > Save나 Ctrl+S가 남긴 저장 요청을 처리하고 결과를 로그로 알린다. */
 	void ProcessSaveRequest();
+
+	/** 도구 > 텍스처 캐시 빌드 요청으로 지금까지 불러온 재질 텍스처의 캐시를 만들고 결과를 로그로 알린다. 끝날 때까지 에디터가 멈춘다. */
+	void ProcessTextureCacheBuildRequest();
 
 	/** Edit > Undo나 Ctrl+Z가 남긴 요청으로 Edit World를 한 칸 앞 상태로 되돌리고, 실패하면 로그로 알린다. */
 	void ProcessUndoRequest();
@@ -202,6 +205,7 @@ private:
 	// 다음 OnUpdate에서 처리할 요청이다. 패널이 World를 순회하는 중에 World를 바꾸지 않도록 미룬다.
 	std::optional<EditorPlayRequest> playRequest;
 	bool saveRequested = false;
+	bool textureCacheBuildRequested = false;
 	bool undoRequested = false;
 	bool redoRequested = false;
 

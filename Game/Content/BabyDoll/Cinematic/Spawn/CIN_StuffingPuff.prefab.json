@@ -1,0 +1,34 @@
+{
+	"rootObject": "bec5f41b-f700-4aac-b4d8-b6d2fec6d2a2",
+	"objects": [{
+			"id": "bec5f41b-f700-4aac-b4d8-b6d2fec6d2a2",
+			"name": "CIN_StuffingPuff",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}],
+			"children": ["874df619-0855-431d-ba48-4fc6a7f2a400"]
+		}, {
+			"id": "874df619-0855-431d-ba48-4fc6a7f2a400",
+			"name": "Sphere",
+			"prefab": "Engine/Content/EditorMeshes/Sphere.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "c2286e5c-de39-89bc-1e86-5e6d0de87797",
+					"targetName": "Sphere",
+					"component": "StaticMeshComponent",
+					"field": "materials",
+					"value": [{
+							"path": "Game/Content/BabyDoll/Cinematic/Spawn/CIN_StuffingPuff.material.json"
+						}]
+				}]
+		}]
+}

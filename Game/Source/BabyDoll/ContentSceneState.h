@@ -54,6 +54,9 @@ struct ContentGameplayBinding
 struct ContentSceneState
 {
 	ContentDocument document, original;
+	// ContentFingerprint(document)다. PrototypeMapComponent가 document 검사를 통과시킨 뒤 한 번 채운다.
+	// document는 그 뒤 바뀌지 않으므로 다시 계산하지 않는다. 저장 파일 이름과 저장 내용의 판 확인에 쓴다.
+	std::string contentRevision;
 	GameplaySpace originalSpace;
 	std::vector<TraversalLink> originalTraversal;
 	std::string status;

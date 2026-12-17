@@ -146,12 +146,12 @@ auto LevelScenario::Bind(const ContentDocument &document) -> void {
     for(const auto& [id,item]:authored)if(item->reusableDevice)
       for(const auto& token:LevelDesign::Split(item->activationCondition,',')) {
         auto condition=token;if(condition.starts_with("!"))condition.erase(0,1);
-        for(auto prefix:{"playerInside:","monsterInside:","shutterClosed:"})if(condition.starts_with(prefix)&&!Find(condition.substr(std::string(prefix).size())))throw std::runtime_error("Missing device condition target: "+id+" / "+token);
+        for(auto prefix:{"playerInside:","monsterInside:","shutterClosed:","looking:"})if(condition.starts_with(prefix)&&!Find(condition.substr(std::string(prefix).size())))throw std::runtime_error("Missing device condition target: "+id+" / "+token);
       }
     for(const auto&[id,item]:authored)
       for(const auto& token:LevelDesign::Split(item->unlockCondition,',')) {
         auto condition=token;if(condition.starts_with("!"))condition.erase(0,1);
-        for(auto prefix:{"playerInside:","monsterInside:","shutterClosed:","fired:"})if(condition.starts_with(prefix)&&!Find(condition.substr(std::string(prefix).size())))throw std::runtime_error("Missing door unlock condition target: "+id+" / "+token);
+        for(auto prefix:{"playerInside:","monsterInside:","shutterClosed:","fired:","looking:"})if(condition.starts_with(prefix)&&!Find(condition.substr(std::string(prefix).size())))throw std::runtime_error("Missing door unlock condition target: "+id+" / "+token);
       }
     for(const auto&[id,item]:authored){
       if(!item->ownerRoom.empty()&&(!Find(item->ownerRoom)||Find(item->ownerRoom)->role!="room"))throw std::runtime_error("Missing shutter owner room: "+id+" / "+item->ownerRoom);

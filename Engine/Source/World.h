@@ -186,6 +186,13 @@ public:
 	CameraComponent* GetActiveCamera();
 	const CameraComponent* GetActiveCamera() const;
 
+	/**
+	 * PushCamera로 넣은 요청의 카메라가 화면에 쓰이면 true다. 기본 카메라를 쓰면 false다.
+	 * 지금은 시퀀스 카메라 컷만 요청을 넣으므로 게임은 이 값으로 컷신 중인지 판단한다.
+	 * HUD가 보여야 하는 다른 요청이 생기면 요청에 용도를 표시해 나눈다.
+	 */
+	bool IsRequestedCameraActive() const;
+
 private:
 	/** camera가 이 월드에 등록된 객체에 붙어 있으면 true다. */
 	bool IsCameraInThisWorld(const CameraComponent& camera) const;

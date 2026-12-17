@@ -1,0 +1,25 @@
+{
+	"rootObject": "676db066-6d28-5702-a41e-27874844a5fc",
+	"objects": [
+		{
+			"id": "676db066-6d28-5702-a41e-27874844a5fc",
+			"name": "SH020_ElevatorDoor",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				},
+				{
+					"type": "CameraComponent",
+					"fields": {
+						"verticalFovDegrees": 62.0
+					}
+				}
+			]
+		}
+	]
+}

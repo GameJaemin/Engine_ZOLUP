@@ -32,12 +32,13 @@ Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 
 
 ## 게임 배포 구성
 
-`ReleaseGame`은 Release와 같은 최적화 설정으로 에디터를 빼고 빌드하는 게임 배포 구성입니다. 배포 패키지(`Tools/AssetPipeline/PackageBabyDoll.ps1`, `UpdateBabyDoll.ps1`)는 이 구성의 출력을 씁니다.
+`ReleaseGame`은 Release와 같은 최적화 설정으로 에디터를 빼고 빌드하는 게임 배포 구성입니다.
 
 - 전처리 정의 `SE_WITH_EDITOR`는 Debug, Release에서 `1`, `ReleaseGame`에서 `0`입니다. 에디터 실행 경로(`GameMain.cpp`, `GameLaunch.h`, `GameLaunchApplications.cpp`)는 `#if SE_WITH_EDITOR`로 감쌉니다. `GameLaunch.h`는 정의가 없으면 컴파일 오류를 냅니다.
 - `ReleaseGame`은 `Editor/Source`의 모든 cpp와 게임의 에디터 전용 소스(`Game/Source/GameEditorRegistration.cpp`, `Game/Source/BabyDoll/InteractionVolumeVisualizer.cpp`)를 빌드하지 않습니다. 목록은 `SeonEngine.vcxproj` 맨 끝의 `ExcludedFromBuild` 항목입니다.
 - 게임 쪽에 에디터 헤더를 쓰는 소스를 새로 만들면 위 제외 목록에 추가합니다. 빠뜨리면 `ReleaseGame` 빌드에서 에디터 헤더를 찾지 못해 컴파일 오류가 납니다. Debug, Release에서는 드러나지 않으므로 에디터 관련 게임 코드를 바꾼 뒤에는 `ReleaseGame`도 빌드합니다.
 - vcpkg는 구성 이름이 `Release`로 시작하는지로 Release 라이브러리를 고릅니다. 새 배포 구성을 만들 때도 이름을 `Release`로 시작하게 합니다.
+- 게임은 실행 파일 기준 루트의 `DerivedDataCache/Textures/v1`에서 재질 텍스처 캐시를 읽습니다. 배포할 때는 이 폴더를 같은 상대 위치에 넣습니다. 캐시가 없는 텍스처는 PNG로 읽혀 맵 열기가 느려집니다. 캐시는 에디터의 `도구 > 텍스처 캐시 빌드`로 만들며, 그 실행에서 연 맵의 텍스처만 빌드합니다.
 
 ## 외부 라이브러리
 
@@ -57,6 +58,7 @@ Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 
 | --- | --- |
 | `directx-headers` | Direct3D 12 API 헤더와 `d3dx12.h` 보조 타입 |
 | `directx-dxc` | 렌더러 초기화 시 기본 HLSL 셰이더 컴파일 |
+| `directxtex` | 텍스처 캐시 빌드의 밉 생성, BC7 압축 및 DDS 읽기와 쓰기 |
 | `imgui` | 에디터 UI에 사용할 Dear ImGui. `docking-experimental`, `win32-binding`, `dx12-binding` 기능을 설치 |
 | `imguizmo` | 에디터 뷰포트의 3D Transform 기즈모 |
 | `joltphysics` | 충돌 검사와 물리 시뮬레이션용 정적 라이브러리 |

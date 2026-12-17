@@ -14,27 +14,6 @@ PlayerUi::PlayerUi() {
   levelFadeText = levelFade.AddText(20);
   deathTitle = levelFade.AddText(72, true);
   deathText = levelFade.AddText(24);
-  shade = hud.AddImage();
-  title = hud.AddText(108, true);
-  notice = hud.AddText(20);
-  hint = hud.AddText(20);
-  for (auto &r : rows)
-    r = hud.AddText();
-  for (auto &v : values)
-    v = hud.AddText();
-  for (auto &t : tabs)
-    t = hud.AddText();
-  for (auto &g : groups)
-    g = hud.AddText(20);
-  tabLine = hud.AddImage();
-  for (auto &k : keys)
-    k = hud.AddImage();
-  for (auto &label : keyLabels)
-    label = hud.AddText(20);
-  for (auto &v : sliderTracks)
-    v = hud.AddImage();
-  for (auto &v : sliderHandles)
-    v = hud.AddImage();
 }
 void PlayerUi::Load() {
   if (loaded)
@@ -97,6 +76,8 @@ void PlayerUi::Load() {
     soundRingOcclusion = std::clamp(d["soundRingOcclusion"].GetInt(), 0, 3);
   if (d.HasMember("borderlessWindow") && d["borderlessWindow"].IsBool())
     borderlessWindow = d["borderlessWindow"].GetBool();
+  if (d.HasMember("vsync") && d["vsync"].IsBool())
+    vsync = d["vsync"].GetBool();
   if (d.HasMember("windowSize") && d["windowSize"].IsArray() &&
       d["windowSize"].Size() == 2 && d["windowSize"][0].IsInt() &&
       d["windowSize"][1].IsInt()) {
@@ -157,6 +138,7 @@ bool PlayerUi::Save() const {
     << ",\"borderlessWindow\":" << (borderlessWindow ? "true" : "false")
     << ",\"windowSize\":[" << windowSize[0] << ',' << windowSize[1]
     << "],\"brightness\":" << brightness
+    << ",\"vsync\":" << (vsync ? "true" : "false")
     << ",\"keyBindings\":[";
   for (int i = 0; i < GameKeyBindings::Count; ++i) {
     if (i)

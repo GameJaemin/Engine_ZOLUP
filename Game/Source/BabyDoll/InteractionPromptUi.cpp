@@ -68,7 +68,6 @@ struct InteractionPromptUi::Impl {
     float shake = 0;
     float textSize = BabyDollHudStyle::PromptText;
     std::string sub; // 두 번째 줄(작은 글씨). 비어 있으면 한 줄.
-    bool legacy = false;    // 옛 모양(Kenney 키 그림, 옛 글자색)
     bool pressed = false;   // 누른 순간(Press가 붙잡은 줄)
     bool holdReady = false; // 숨기 준비: 점선 원이 든 키캡
     bool holding = false;   // 숨는 중: 눌려 어두운 키캡
@@ -104,8 +103,8 @@ struct InteractionPromptUi::Impl {
   void Place(Line &l, Key key, const std::string &action, const Look &look) {
     using namespace BabyDollHudStyle;
     const bool showKey = look.active;
-    // 아트 키캡: 옛 모양이 아니고 휠 클릭이 아닐 때. 휠 클릭·옛 모양은 Kenney 그림(없으면 "[ 키 ]" 글자).
-    const bool artKey = showKey && !look.legacy && !NoArtKeycap(key);
+    // 아트 키캡: 휠 클릭이 아닐 때. 휠 클릭은 Kenney 그림(없으면 "[ 키 ]" 글자).
+    const bool artKey = showKey && !NoArtKeycap(key);
     std::string path;
     float art = PromptKey; // 그림을 그리는 크기. 숨기 키캡은 그림 안 여백이 있어 더 크게 그린다.
     if (artKey) {
@@ -145,10 +144,8 @@ struct InteractionPromptUi::Impl {
     if (look.anchor) {
       // 14장: 대상에서 오른쪽으로 PromptOffset 띄우고 세로 가운데를 맞춘다.
       p = {look.anchor->x + PromptOffset, look.anchor->y - height * .5f};
-      // 새 모양은 커질 때(활성·누름) 키 가운데를 제자리에 두고 키가 사방으로 커지게 한다.
-      // 옛 모양은 왼쪽 끝을 고정해 오른쪽으로만 늘어났다.
-      if (!look.legacy)
-        p.x -= PromptKey * (look.scale - 1) * .5f;
+      // 커질 때(활성·누름) 키 가운데를 제자리에 두고 키가 사방으로 커지게 한다.
+      p.x -= PromptKey * (look.scale - 1) * .5f;
       // 실제 화면 캔버스의 안전 영역 안에 둔다.
       const Vector2 canvas = root.CanvasSize();
       p.x = std::clamp(p.x, SafeSide, (std::max)(SafeSide, canvas.x - SafeSide - width));
@@ -160,14 +157,9 @@ struct InteractionPromptUi::Impl {
     }
     p.x += look.shake;
     const float alpha = look.shown ? 1.f : 0.f;
-    // 글자색·그림자: 새 모양은 원본 값(SOURCE.md), 옛 모양은 예전 값.
-    const Vector3 color = look.legacy ? (look.active ? White : Gray)
-                                      : (look.active ? PromptLabel : PromptLocked);
-    const Vector3 subColor = look.legacy ? color : PromptSub;
-    const float subAlpha = look.legacy ? .85f : 1.f;
-    const Vector2 shadow = look.legacy ? Vector2{2, 2} : Vector2{PromptShadowX, PromptShadowY};
-    const float shadowAlpha = look.legacy ? .85f : 1.f;
-    const Vector3 shadowColor = look.legacy ? Vector3{0, 0, 0} : PromptShadowColor;
+    // 글자색·그림자: 원본 값(SOURCE.md).
+    const Vector3 color = look.active ? PromptLabel : PromptLocked;
+    const Vector2 shadow{PromptShadowX, PromptShadowY};
     root.Set(l.panel, p, {width, height},
              look.shown && look.boxStyle ? .68f : 0, {.025f, .025f, .025f});
     const float mid = p.y + height * .5f;
@@ -188,17 +180,17 @@ struct InteractionPromptUi::Impl {
     const float lineGap = 6;
     const float block = l.text.view->GetDesiredSize().y +
                         (twoLines ? l.sub.view->GetDesiredSize().y + lineGap : 0.f);
-    // 새 모양은 원본처럼 글자 덩어리를 키 가운데보다 조금 올린다.
-    const float lift = look.legacy ? 0.f : PromptTextLift * look.scale;
+    // 원본처럼 글자 덩어리를 키 가운데보다 조금 올린다.
+    const float lift = PromptTextLift * look.scale;
     const float textX = p.x + pad + keyWidth, textY = mid - block * .5f - lift,
                 subY = textY + l.text.view->GetDesiredSize().y + lineGap;
     const bool showSub = look.shown && twoLines;
     root.Set(l.subShadow, look.sub, {textX + shadow.x, subY + shadow.y}, {}, {},
-             showSub && !look.boxStyle ? shadowAlpha : 0.f, shadowColor);
-    root.Set(l.sub, look.sub, {textX, subY}, {}, {}, showSub ? subAlpha : 0.f, subColor);
+             showSub && !look.boxStyle ? 1.f : 0.f, PromptShadowColor);
+    root.Set(l.sub, look.sub, {textX, subY}, {}, {}, showSub ? 1.f : 0.f, PromptSub);
     // A안은 상자가 없으므로 밝은 바닥에서도 읽히게 그림자를 깐다.
     root.Set(l.shadow, label, {textX + shadow.x, textY + shadow.y}, {}, {},
-             look.shown && !look.boxStyle ? shadowAlpha : 0.f, shadowColor);
+             look.shown && !look.boxStyle ? 1.f : 0.f, PromptShadowColor);
     root.Set(l.text, label, {textX, textY}, {}, {}, alpha, color);
   }
 };
@@ -265,10 +257,10 @@ void InteractionPromptUi::Update(World *world,
   v.root.Attach(world);
   using namespace BabyDollHudStyle;
   // 누른 모양: Press가 붙잡아 둔 안내를 pressSeconds 동안 이번 상태 대신 그린다.
-  // 안내가 숨는 프레임(메뉴·지도·연출 등)이나 옛 모양이면 바로 놓는다.
+  // 안내가 숨는 프레임(메뉴·지도·연출 등)이면 바로 놓는다.
   v.last = in;
   if (v.heldLine >= 0 &&
-      (!in.gameplay || in.legacyLook || in.time < v.heldAt || in.time - v.heldAt >= v.held.pressSeconds))
+      (!in.gameplay || in.time < v.heldAt || in.time - v.heldAt >= v.held.pressSeconds))
     v.heldLine = -1;
   const bool holdDraw = v.heldLine >= 0;
   const InteractionPromptState &s = holdDraw ? v.held : in;
@@ -283,9 +275,9 @@ void InteractionPromptUi::Update(World *world,
   const bool preview = s.interact && s.interactPreview;
   const bool dot = preview && s.interactAnchor.has_value();
   const Vector2 dotAt = s.interactAnchor.value_or(Vector2{});
-  v.root.Set(v.dot, s.legacyLook ? InteractDotImage() : PromptNearbyDotImage(),
+  v.root.Set(v.dot, PromptNearbyDotImage(),
              {dotAt.x - PromptDot * .5f, dotAt.y - PromptDot * .5f}, {PromptDot, PromptDot}, {},
-             dot ? (s.legacyLook ? .95f : 1.f) : 0.f, s.legacyLook ? White : Vector3{1, 1, 1});
+             dot ? 1.f : 0.f, Vector3{1, 1, 1});
   const bool line = s.interact && !preview;
   Impl::Look main;
   main.shown = line;
@@ -296,7 +288,6 @@ void InteractionPromptUi::Update(World *world,
   // 두 줄 간격(70)은 그대로라 상호작용 줄도 함께 올라간다.
   constexpr float ItemLineY = 805.f;
   main.bottomY = s.useItem ? ItemLineY - 70.f : 900.f;
-  main.legacy = s.legacyLook;
   main.pressed = holdDraw && v.heldLine == 0;
   main.holdReady = s.hold && !s.holding;
   main.holding = s.holding;
@@ -311,7 +302,6 @@ void InteractionPromptUi::Update(World *world,
   item.shown = s.useItem;
   item.bottomY = ItemLineY;
   item.boxStyle = s.boxStyle;
-  item.legacy = s.legacyLook;
   item.pressed = holdDraw && v.heldLine == 1;
   item.scale = item.pressed ? pressScale : 1.f;
   v.Place(v.lines[1], s.useItemKey,
@@ -323,7 +313,7 @@ void InteractionPromptUi::Update(World *world,
   const float progress = std::clamp(s.holdProgress, 0.f, 1.f);
   const Vector2 center = v.lines[0].keyCenter;
   const float radius = v.lines[0].keySize * .5f + 8;
-  const bool artKey = !s.legacyLook && !NoArtKeycap(s.interactKey);
+  const bool artKey = !NoArtKeycap(s.interactKey);
   const bool outline = line && (s.hold || s.holding) && progress <= 0 && !artKey;
   for (int i = 0; i < 32; ++i) {
     float angle = -1.5707963f + i * 6.2831853f / 32;
@@ -346,7 +336,7 @@ void InteractionPromptUi::Press(float now) {
     return;
   auto &v = *impl;
   const InteractionPromptState &l = v.last;
-  if (!l.gameplay || l.legacyLook)
+  if (!l.gameplay)
     return;
   // 눌린 줄: 쓸 수 있는 상호작용 줄, 없으면 아이템 줄(내려놓기). 흰 점·잠김·숨기·카드 읽기는 제외한다.
   const bool main = l.interact && !l.interactPreview && l.interactActive && !l.hold &&

@@ -8,6 +8,8 @@
 #include "Paths.h"
 #include "Core/Log.h"
 #include <algorithm>
+#include <cstdint>
+#include <cstdio>
 
 void BabyDollApplication::ClearCheckpointFile()
 {
@@ -19,7 +21,9 @@ void BabyDollApplication::ClearCheckpointFile()
 void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 {
 	if (player->GetMode()!=PlayerMode::Moving) { return; }
-	checkpoint.contentRevision=contentScene?ContentFingerprint(contentScene->document):"";
+	checkpoint.contentRevision=contentScene?contentScene->contentRevision:"";
+	// 세이브 포인트 이름은 CommitScenarioCheckpoint가 이어하기 저장 뒤에 채운다.
+	checkpoint.label.clear();
 	checkpoint.facingYaw=player->GetYaw();
 	checkpoint.playerPosition=player->GetPosition(); checkpoint.monsterPosition=brain->GetPosition(); checkpoint.valid=true;
 	checkpoint.progress=progress; checkpoint.hands=inventory->Capture(); if (exitDoor) { checkpoint.door=exitDoor->state; } checkpoint.playerLastFoot=player->GetLastFoot();
@@ -34,11 +38,11 @@ void BabyDollApplication::SaveCheckpoint(bool writeDisk)
 	else { Log::Write(LogLevel::Error,"BabyDoll","Checkpoint is kept in memory; disk write failed"); }
 }
 
-bool BabyDollApplication::LoadCheckpoint()
+bool BabyDollApplication::LoadCheckpoint(const std::string& file)
 {
 	std::filesystem::path path; PrototypeCheckpoint candidate;
-	if (!Paths::GetAbsolutePath(CheckpointPath(),path)||!ReadPrototypeCheckpoint(path,candidate)) { return false; }
-	if (contentScene && candidate.contentRevision!=ContentFingerprint(contentScene->document))return false;
+	if (!Paths::GetAbsolutePath(file,path)||!ReadPrototypeCheckpoint(path,candidate)) { return false; }
+	if (contentScene && candidate.contentRevision!=contentScene->contentRevision)return false;
 	GameplaySpace restoredSpace=space;
     if(contentScene)
     {
@@ -53,4 +57,41 @@ bool BabyDollApplication::LoadCheckpoint()
     if (candidate.tables.size()!=tables.size()||candidate.props.size()!=physicsProps.GetCount() || !restoredSpace.IsFree(candidate.playerPosition,config.playerRadius,config.playerHeight)
 		||!restoredSpace.GroundHeight(candidate.playerPosition,candidate.playerPosition.y)||candidate.heart.bpm<config.heartRest||candidate.heart.bpm>config.heartMaximum) { return false; }
 	checkpoint=std::move(candidate); if(contentScene&&!checkpoint.checkpointID.empty())contentScene->activatedCheckpoints.insert(checkpoint.checkpointID); RestoreCheckpoint(); return true;
+}
+
+std::string BabyDollApplication::DevCheckpointFolder() const
+{
+	return "Binaries/BabyDollSave/save-points-" + contentScene->contentRevision;
+}
+
+void BabyDollApplication::SaveDevCheckpoint()
+{
+	if (!devCheckpointWriter || !contentScene || online || checkpoint.label.empty()) { return; }
+	// 파일 이름은 이름(label)의 FNV-1a 해시다. 같은 이름의 지점은 같은 파일을 덮어쓴다.
+	std::uint64_t hash = 1469598103934665603ull;
+	for (const unsigned char c : checkpoint.label) { hash = (hash ^ c) * 1099511628211ull; }
+	char name[32];
+	std::snprintf(name, sizeof(name), "/%016llx.json", static_cast<unsigned long long>(hash));
+	std::filesystem::path path;
+	// 목록은 파일 쓰기가 끝난 뒤(Update의 Poll) 다시 읽는다.
+	if (Paths::GetAbsolutePath(DevCheckpointFolder() + name, path)) { devCheckpointWriter->Save(path, checkpoint); }
+}
+
+void BabyDollApplication::RefreshDevCheckpoints()
+{
+	devCheckpointsDirty = false;
+	devCheckpoints.clear();
+	std::filesystem::path folder;
+	std::error_code error;
+	if (!contentScene || !Paths::GetAbsolutePath(DevCheckpointFolder(), folder) || !std::filesystem::is_directory(folder, error)) { return; }
+	// 지난 순서대로 보이도록 마지막으로 쓴 시각으로 정렬한다.
+	std::vector<std::pair<std::filesystem::file_time_type, DevCheckpointSlot>> found;
+	for (const auto& entry : std::filesystem::directory_iterator(folder, error))
+	{
+		PrototypeCheckpoint saved;
+		if (entry.path().extension() != ".json" || !ReadPrototypeCheckpoint(entry.path(), saved) || saved.label.empty()) { continue; }
+		found.push_back({ entry.last_write_time(error), { saved.label, DevCheckpointFolder() + "/" + entry.path().filename().string() } });
+	}
+	std::sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+	for (auto& [time, slot] : found) { devCheckpoints.push_back(std::move(slot)); }
 }

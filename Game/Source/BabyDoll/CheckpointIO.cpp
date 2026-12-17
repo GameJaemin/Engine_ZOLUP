@@ -22,6 +22,7 @@ std::string EncodePrototypeCheckpoint(const PrototypeCheckpoint& state)
 	writer.StartObject(); writer.Key("version"); writer.Int(2);
 	writer.Key("layout"); writer.String("babydoll-graybox-1");
 	writer.Key("contentRevision");writer.String(state.contentRevision.c_str());writer.Key("checkpointID");writer.String(state.checkpointID.c_str());
+	writer.Key("label"); writer.String(state.label.c_str());
 	writer.Key("scenarioState"); writer.String(state.scenarioState.c_str());
 	writer.Key("facingYaw");writer.Double(state.facingYaw);
 	array("player",{state.playerPosition.x,state.playerPosition.y,state.playerPosition.z,static_cast<double>(state.playerLastFoot),static_cast<double>(state.progress.stage)});
@@ -112,6 +113,8 @@ bool DecodePrototypeCheckpoint(std::string_view json, PrototypeCheckpoint& outpu
 	if(d.HasMember("facingYaw")){if(!d["facingYaw"].IsNumber()||!std::isfinite(d["facingYaw"].GetDouble())||std::abs(d["facingYaw"].GetDouble())>360.0)return false;state.facingYaw=d["facingYaw"].GetFloat();}
 	if(d.HasMember("contentRevision")){if(!d["contentRevision"].IsString())return false;state.contentRevision=d["contentRevision"].GetString();}
 	if(d.HasMember("checkpointID")){if(!d["checkpointID"].IsString())return false;state.checkpointID=d["checkpointID"].GetString();}
+	// label은 세이브 포인트에만 채운다. 이전 저장에는 없어도 된다.
+	if(d.HasMember("label")){if(!d["label"].IsString())return false;state.label=d["label"].GetString();}
 	const auto vector=[](const rapidjson::Value& a,unsigned offset=0) { return Vector3{a[offset].GetFloat(),a[offset+1].GetFloat(),a[offset+2].GetFloat()}; };
 	state.playerPosition=vector(d["player"]); state.playerLastFoot=static_cast<int>(d["player"][3].GetDouble()); state.progress.stage=static_cast<EscapeStage>(static_cast<int>(d["player"][4].GetDouble()));
 	state.hands={static_cast<int>(d["hands"][0].GetDouble()),static_cast<int>(d["hands"][1].GetDouble())};

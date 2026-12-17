@@ -117,6 +117,8 @@ struct PrototypeCheckpoint
 	std::uint64_t soundSequence = 0;
 	std::string contentRevision;
 	std::string checkpointID;
+	// 세이브 포인트 이름(장 번호와 목표 문구). 개발자 도구 목록에만 쓴다.
+	std::string label;
 	std::string scenarioState;
 	float facingYaw = 0.0f;
 	std::vector<ContentGameplaySnapshot> gameplay;
@@ -165,24 +167,24 @@ public:
 private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
-	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다. 새 화면으로 그렸으면 true다.
-	bool UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
+	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다.
+	void UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
 	void UpdateWidgetHud(float elapsed);
-	// 발 차례 버튼(WidgetLogic/Hud)을 HUD 페이드 fade로 맞춘다. shown이 false면 숨긴다. 새 화면이 맡았으면 true이고, false면 옛 버튼을 그린다.
-	bool UpdateFootTurnScreen(float elapsed, float fade, bool shown);
+	// 발 차례 버튼(WidgetLogic/Hud)을 HUD 페이드 fade로 맞춘다. shown이 false면 숨긴다.
+	void UpdateFootTurnScreen(float elapsed, float fade, bool shown);
 	// 초반 조작 안내(WidgetLogic/Hud/TutorialView). Start를 부르면 맵 수치 tutorialDelay 뒤에 뜨고 걸음 수에 따라 사라진다.
 	void StartTutorialGuide();
 	void UpdateTutorialScreen(float elapsed, float fade, bool shown);
-	// 후방 CCTV(WidgetLogic/Hud/RearCamView)를 HUD 페이드 fade로 맞춘다. 새 화면이 맡았으면 true이고, false면 옛 화면을 그린다.
-	bool UpdateRearCamScreen(float fade);
+	// 후방 CCTV(WidgetLogic/Hud/RearCamView)를 HUD 페이드 fade로 맞춘다.
+	void UpdateRearCamScreen(float fade);
 	// HUD 위젯을 새로 붙인 뒤, 원래 그 위에 있던 층(맵 이동 어둡게 칸, 상호작용 안내)을 다시 올린다.
 	void RaiseLayersOverHud();
 	// 연출 중 HUD 숨김(WidgetLogic/Hud/CinematicHide)을 갱신하고 HUD에 곱할 값(0~1)을 돌려준다.
 	// HUD를 고치거나 새로 더하면 기존 숨김 값에 이 값(cinematicHide.Alpha() / Hiding())을 함께 건다.
 	float UpdateCinematicHide(float elapsed);
 	void UpdateWidgetModals(const InputState& input, float elapsed);
-	// 미니게임 화면(WidgetLogic/Minigame)을 띄운다. 새 화면으로 그렸으면 true다.
-	bool UpdateMinigameScreens(const InputState& input, float elapsed);
+	// 발전기, 컨베이어 제어판 화면(WidgetLogic/Minigame)을 띄운다.
+	void UpdateMinigameScreens(const InputState& input, float elapsed);
 	// 지도 화면(WidgetLogic/Map, 안내판·팸플릿)을 띄운다. 새 화면으로 그렸으면 true다.
 	bool UpdateMapScreen(const InputState& input);
 	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
@@ -283,7 +285,8 @@ private:
 	/** 상호작용 안내(흰 점·키 안내)를 붙일 대상의 월드 위치다. 대상이 없으면 nullopt다. */
 	std::optional<Vector3> InteractionAnchor(const InteractionTarget& target) const;
 	void SaveCheckpoint(bool writeDisk = true);
-	bool LoadCheckpoint();
+	// path(CheckpointPath() 같은 프로젝트 상대 경로)의 저장을 검사하고 복구한다. 맵이 다르거나 설 수 없으면 false다.
+	bool LoadCheckpoint(const std::string& path);
 	void SetCaptured(bool captured);
 	void ResetRun(bool clearSaved = true);
 	void ClearCheckpointFile();
@@ -336,6 +339,10 @@ private:
 				void RestoreContentGameplay(const std::vector<ContentGameplaySnapshot>& states);
 	bool ValidateContentPlay(std::string& error,bool requirePlayer=true) const;
 	std::string CheckpointPath() const;
+	// 개발자 도구 세이브 포인트 폴더(맵 지문마다 하나)와 그 안에 지금 checkpoint를 지점 파일로 쓰기, 목록 다시 읽기.
+	std::string DevCheckpointFolder() const;
+	void SaveDevCheckpoint();
+	void RefreshDevCheckpoints();
 	ContentSceneState* contentScene = nullptr;
 	std::map<std::string,float> nativeRuleOverrides;
 	std::unique_ptr<ContentSceneState> nativeScene;
@@ -486,6 +493,10 @@ private:
 	std::vector<ObjectID> floorFogOff;
 	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
+	// True when the play camera sees the point: it projects inside the middle of the
+	// screen (tuning lookScreenRadius) and no collider blocking Pawn hides it.
+	// target is the looked-at item; hits inside its box count as reaching it.
+	bool ScenarioLooking(const ContentItem& target) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
 	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
@@ -553,6 +564,15 @@ private:
 	std::array<bool, 8> beltTowerLit{};
 	BabyDollAudio audio;
 	std::unique_ptr<CheckpointWriter> checkpointWriter;
+	// 세이브 포인트 전용. checkpointWriter의 Poll은 마지막 요청 결과만 알려 주므로 이어하기 저장과 섞지 않는다.
+	std::unique_ptr<CheckpointWriter> devCheckpointWriter;
+	// 개발자 도구 세이브 포인트: 대본 체크포인트마다 따로 남긴 저장 파일 하나.
+	struct DevCheckpointSlot { std::string label; std::string path; };
+	std::vector<DevCheckpointSlot> devCheckpoints;
+	// 저장했거나 처음 그릴 때 true. 다음에 개발자 도구를 그릴 때 폴더를 다시 읽는다.
+	bool devCheckpointsDirty = true;
+	// 비어 있지 않으면 다음 Update에서 이 경로의 세이브 포인트로 복구한다.
+	std::string devCheckpointRequest;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
@@ -716,14 +736,6 @@ private:
 	bool captured = false;
 	bool justCaptured = false;
 	bool freeMove = false;
-	// 개발자 도구: 위젯 파일 미니게임 화면 대신 옛 코드 화면을 그린다. 새 화면 시험이 끝나면 옛 화면과 함께 지운다.
-	bool legacyMinigameUi = false;
-	// 개발자 도구: 위젯 파일 메뉴 화면(시작·Esc·클리어·설정·키 매핑·조작 가이드) 대신 옛 코드 화면을 그린다.
-	bool legacyMenuUi = false;
-	// 개발자 도구: 위젯 파일 HUD 화면(지금은 발 차례 버튼) 대신 옛 코드 화면을 그린다.
-	bool legacyHudUi = false;
-	// 개발자 도구: 위젯 파일 지도 화면(안내판·팸플릿) 대신 옛 코드 화면을 그린다.
-	bool legacyMapUi = false;
 	float footClipRate = 1.0f;
 	// v5 7.2·7.3 crawl/hide clips: Crawl_Enter before Hide_Idle / Crawl_Loop, Crawl_Exit after.
 	float crawlEnterRemaining = 0.0f, crawlExitRemaining = 0.0f;

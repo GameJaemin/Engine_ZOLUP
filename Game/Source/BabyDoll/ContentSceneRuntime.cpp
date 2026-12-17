@@ -1307,7 +1307,7 @@ bool BabyDollApplication::ValidateContentPlay(std::string& error, bool requirePl
 }
 std::string BabyDollApplication::CheckpointPath() const
 {
-	return "Binaries/BabyDollSave/map-prototype-" + ContentFingerprint(contentScene->document) + ".json";
+	return "Binaries/BabyDollSave/map-prototype-" + contentScene->contentRevision + ".json";
 }
 void BabyDollApplication::CheckContentCheckpoints()
 {
@@ -1344,7 +1344,7 @@ void BabyDollApplication::CheckContentCheckpoints()
 		// v5 4.14·8.7: SpawnFacing decides the respawn view; -1 keeps the object's rotation.
 		checkpoint.facingYaw = i.spawnFacing >= 0.0f ? i.spawnFacing : i.transform.rotation.ToEulerAngles().yaw;
 		// SaveCheckpoint captures progress first; write the authored respawn rather than the trigger entry position.
-		checkpoint.contentRevision = ContentFingerprint(contentScene->document);
+		checkpoint.contentRevision = contentScene->contentRevision;
 		std::filesystem::path path;
 		if (Paths::GetAbsolutePath(CheckpointPath(), path) && checkpointWriter)
 		{

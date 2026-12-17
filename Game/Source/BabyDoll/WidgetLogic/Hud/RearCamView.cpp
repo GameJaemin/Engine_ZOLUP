@@ -70,12 +70,11 @@ void RearCamView::Hide() { screen.Hide(); }
 } // namespace BabyDoll::WidgetLogic
 
 // 메인 연결: 후방 카메라 상태에서 이번 프레임 값을 채운다. 켜고 끄는 조건은 바꾸지 않는다.
-bool BabyDollApplication::UpdateRearCamScreen(float fade) {
+void BabyDollApplication::UpdateRearCamScreen(float fade) {
   using namespace BabyDoll::WidgetLogic;
-  // 개발자 도구의 '옛 HUD 화면'을 켜면 새 화면을 숨기고 옛 화면을 그린다.
-  if (legacyHudUi || !rearView) {
+  if (!rearView) {
     rearCamScreen.Clear();
-    return false;
+    return;
   }
   RearCamFrame f;
   f.fade = rearView->IsVisible() ? fade : 0.f;
@@ -83,8 +82,7 @@ bool BabyDollApplication::UpdateRearCamScreen(float fade) {
   f.target = capture ? capture->GetRenderTarget() : nullptr;
   f.video = capture && !paused;
   f.clock = gameTime;
-  const bool drawn = rearCamScreen.Show(GetWidgetWorld(), f);
+  rearCamScreen.Show(GetWidgetWorld(), f);
   if (rearCamScreen.JustShown())
     RaiseLayersOverHud();
-  return drawn;
 }

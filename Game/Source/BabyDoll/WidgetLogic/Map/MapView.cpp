@@ -139,9 +139,9 @@ bool BabyDollApplication::UpdateMapScreen(const InputState &input) {
     mapView.Hide();
     return false;
   }
-  // 개발자 도구의 '옛 지도 화면'을 켰거나 데이터에 맞지 않는 물체면 옛 화면을 그린다.
+  // 데이터(MapPlans.json)에 맞지 않는 물체면 옛 화면(UpdateWidgetModals)을 그린다.
   const Vector3 &at = item->transform.position;
-  if (legacyMapUi || !mapPlan.Open(s.readID, at.x, at.z)) {
+  if (!mapPlan.Open(s.readID, at.x, at.z)) {
     mapView.Hide();
     return false;
   }

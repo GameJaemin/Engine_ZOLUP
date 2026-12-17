@@ -412,6 +412,12 @@ const CameraComponent* World::GetActiveCamera() const
 	return defaultCamera;
 }
 
+bool World::IsRequestedCameraActive() const
+{
+	// GetActiveCamera와 같은 규칙: 카메라가 지워지지 않은 요청이 하나라도 있으면 그 카메라를 쓴다.
+	return std::ranges::any_of(cameraRequests, [](const CameraRequest& request) { return request.camera.Get() != nullptr; });
+}
+
 bool World::IsCameraInThisWorld(const CameraComponent& camera) const
 {
 	const GameObject* owner = camera.GetGameObject();

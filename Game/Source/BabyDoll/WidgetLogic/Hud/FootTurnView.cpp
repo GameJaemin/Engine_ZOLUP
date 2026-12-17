@@ -190,12 +190,11 @@ void FootTurnView::Hide() {
 } // namespace BabyDoll::WidgetLogic
 
 // 메인 연결: 발 상태에서 이번 프레임 버튼 값을 채운다. 발 판정은 바꾸지 않는다.
-bool BabyDollApplication::UpdateFootTurnScreen(float elapsed, float fade, bool shown) {
+void BabyDollApplication::UpdateFootTurnScreen(float elapsed, float fade, bool shown) {
   using namespace BabyDoll::WidgetLogic;
-  // 개발자 도구의 '옛 HUD 화면'을 켜면 새 버튼을 숨기고 옛 버튼을 그린다.
-  if (legacyHudUi || !player) {
+  if (!player) {
     footTurnScreen.Clear();
-    return false;
+    return;
   }
   FootTurnFrame f;
   f.fade = fade;
@@ -215,10 +214,9 @@ bool BabyDollApplication::UpdateFootTurnScreen(float elapsed, float fade, bool s
     f.timing.mistake = levelScenario->Tune("footMistakeFlashSeconds", f.timing.mistake);
     f.timing.shake = levelScenario->Tune("footMistakeShake", f.timing.shake);
   }
-  const bool drawn = footTurnScreen.Show(GetWidgetWorld(), f);
+  footTurnScreen.Show(GetWidgetWorld(), f);
   if (footTurnScreen.JustShown())
     RaiseLayersOverHud();
-  return drawn;
 }
 
 void BabyDollApplication::RaiseLayersOverHud() {

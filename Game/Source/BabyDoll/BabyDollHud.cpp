@@ -30,62 +30,27 @@
 
 void BabyDollApplication::DrawPanelContents()
 {
-	if (progress.stage == EscapeStage::Cleared)
-	{
-		ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.7f, 1.0f), "탈출 성공");
-		ImGui::Text("시간  %02d:%02d", static_cast<int>(clearTime) / 60, static_cast<int>(clearTime) % 60);
-		ImGui::Text("잡힌 횟수  %d", deaths);
-		ImGui::TextWrapped("챕터 출구에 도착했다.");
-		if (ImGui::Button("다시 하기", ImVec2(-1.0f, 36.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
-		return;
-	}
-	ImGui::TextWrapped("표시된 경로를 따라 챕터 출구로 가세요.");
-	ImGui::Separator();
-	if (inspect)
-	{
-		ImGui::TextWrapped("가져온 괴물 모델을 살펴본 뒤 게임 시험으로 들어갑니다. Esc를 누르면 마우스가 풀립니다.");
-		if (ImGui::Button("모델 둘러보기", ImVec2(-1.0f, 32.0f))) { SetCaptured(true); }
-		if (ImGui::BeginCombo("애니메이션", monsterModel->animations[inspectClip]->GetName().c_str()))
-		{
-			for (std::size_t index = 0; index < monsterModel->animations.size(); ++index)
-			{
-				const std::string& name = monsterModel->animations[index]->GetName();
-				if (ImGui::Selectable(name.c_str(), inspectClip == static_cast<int>(index))) { inspectClip = static_cast<int>(index); animator->Play(name); }
-			}
-			ImGui::EndCombo();
-		}
-	}
+	// Framerate는 ImGui가 최근 프레임 평균으로 내는 값이라 숫자가 프레임마다 떨리지 않는다.
+	const ImGuiIO& io = ImGui::GetIO();
+	ImGui::Text("프레임 %.2f ms (%.0f FPS)", io.Framerate > 0.0f ? 1000.0f / io.Framerate : 0.0f, io.Framerate);
 	ImGui::SeparatorText("플레이 모드");
 	ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
 	ImGui::Checkbox("목표 문구 표시", &scenarioShowObjective);
 	ImGui::Checkbox("힌트", &scenarioHints);
-	// levelScenario는 초기화 때 항상 만들어진다(InitializeScenario).
-	ImGui::TextWrapped("걷기는 WASD가 아니라 두 발 키를 번갈아 누릅니다. 마우스는 시점만 돌립니다. 첫 장면은 9초 동안 이어집니다.");
-	ImGui::TextWrapped("첫 출구: 창고 오른쪽 벽 안쪽 구석 근처에 이미 열려 있는 커튼입니다. 협동은 S / 마침표, 혼자 하기는 S / D를 번갈아 누르세요.");
-	const bool wasSolo = soloControls;
-	if (ImGui::RadioButton("혼자 하기 (S / D)", soloControls)) { soloControls = true; }
-	if (ImGui::RadioButton("협동 (S / 마침표)", !soloControls)) { soloControls = false; }
-	if (wasSolo != soloControls)
-	{
-		freeMove = false;
-		pending = {};
-	}
-	if (ImGui::Button(inspect || gameTime == 0.0f ? "탈출 시작" : "계속하기", ImVec2(-1.0f, 36.0f)))
-	{
-		if (inspect) { ResetRun(); }
-		inspect = paused = false;
-		SetCaptured(true);
-	}
-	if (gameTime > 0.0f && ImGui::Button("입구에서 다시 시작", ImVec2(-1.0f, 28.0f))) { ResetRun(); inspect = paused = false; SetCaptured(true); }
-	if (!ImGui::CollapsingHeader("시험 도구")) { return; }
+	ImGui::SeparatorText("시험 도구");
 	if (progress.stage != EscapeStage::Cleared && ImGui::Button("점프 스케어 미리 보기", ImVec2(-1.0f, 28.0f))) { previewCaughtRequested = true; }
-	if (!inspect && ImGui::Button("모델 미리 보기", ImVec2(-1.0f, 28.0f)))
+	if (devCheckpointsDirty) { RefreshDevCheckpoints(); }
+	// 펼친 목록에서 고르면 다음 Update에서 그 지점으로 복구한다(devCheckpointRequest).
+	ImGui::BeginDisabled(devCheckpoints.empty());
+	if (ImGui::BeginCombo("세이브 포인트", devCheckpoints.empty() ? "지난 체크포인트 없음" : "골라서 복구"))
 	{
-		inspect = paused = true;
-		SetCaptured(false);
-		orbit->Reset(brain->GetPosition() + Vector3{ 0.0f, 155.0f, 0.0f }, brain->GetYaw() + 180.0f, config);
-		animator->Play(monsterModel->animations[inspectClip]->GetName());
+		for (const DevCheckpointSlot& slot : devCheckpoints)
+		{
+			if (ImGui::Selectable(slot.label.c_str())) { devCheckpointRequest = slot.path; }
+		}
+		ImGui::EndCombo();
 	}
+	ImGui::EndDisabled();
 	ImGui::SeparatorText("입력과 카메라");
 	if (ImGui::Checkbox("자유 이동 (WASD / Shift)", &freeMove)) { player->SetMode(PlayerMode::Moving); occupiedTable = -1; }
 	ImGui::SliderFloat("마우스 감도", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
@@ -95,10 +60,6 @@ void BabyDollApplication::DrawPanelContents()
 	ImGui::SeparatorText("시험 옵션");
 	ImGui::Checkbox("AI 켜기", &aiEnabled);
 	ImGui::Checkbox("잡혀도 무시", &godMode);
-	ImGui::Checkbox("옛 미니게임 화면", &legacyMinigameUi);
-	ImGui::Checkbox("옛 메뉴 화면", &legacyMenuUi);
-	ImGui::Checkbox("옛 HUD 화면", &legacyHudUi);
-	ImGui::Checkbox("옛 지도 화면", &legacyMapUi);
 	// 새 게임을 다시 하지 않고 초반 조작 안내를 시험한다(맵 수치 tutorialDelay 뒤에 뜬다).
 	if (ImGui::Button("초반 조작 안내 다시 띄우기")) { StartTutorialGuide(); }
 	ImGui::Checkbox("CCTV 미리 보기", &previewRear);
@@ -130,6 +91,8 @@ void BabyDollApplication::ToggleDeveloperTools()
 	showDebug = !showDebug;
 	if (showDebug)
 	{
+		// 맵을 고쳐 지문 폴더가 바뀌었을 수 있으므로 열 때마다 세이브 포인트 목록을 다시 읽는다.
+		devCheckpointsDirty = true;
 		capturedBeforeDeveloperTools = captured;
 		if (captured) { SetCaptured(false); }
 		return;

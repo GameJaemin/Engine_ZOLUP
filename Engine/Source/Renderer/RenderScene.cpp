@@ -573,6 +573,8 @@ void RenderScene::RemoveStaticMeshComponent(StaticMeshComponent* component)
 		furBuffers.erase(fur);
 	}
 
+	preparedMaterialResources.erase(component);
+
 	// 그리는 순서가 의미를 가질 수 있으므로 마지막 원소와 바꾸지 않고 순서를 유지해 지운다.
 	staticMeshComponents.erase(found);
 }
@@ -1285,7 +1287,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 		return FramePreparationResult::Failed;
 	}
 
-	if (!PrepareStaticMeshes())
+	if (!PrepareStaticMeshResources())
 	{
 		return FramePreparationResult::Failed;
 	}
@@ -1340,7 +1342,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 	return FramePreparationResult::Ready;
 }
 
-bool RenderScene::PrepareStaticMeshes()
+bool RenderScene::PrepareStaticMeshResources()
 {
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
@@ -1349,6 +1351,42 @@ bool RenderScene::PrepareStaticMeshes()
 		if (!IsAssetUsable(mesh)) { continue; }
 
 		if (!HakkoResources::PrepareStaticMesh(*mesh)) { return false; }
+
+		// 지난번 준비 때와 메시, 슬롯별 실제 재질이 같으면 건너뛴다. 매 프레임 할당하지 않도록 기록과 바로 비교한다.
+		// 그리기 경로도 보이는 섹션을 다시 준비하므로 여기서 빠져도 그리기는 맞다.
+		const auto getMaterialInstanceID = [component](std::size_t slotIndex) -> std::uint64_t
+		{
+			const std::shared_ptr<const Material>& material = component->GetActiveMaterial(slotIndex);
+			return material != nullptr ? material->GetInstanceID() : 0;
+		};
+		const std::size_t slotCount = component->GetMaterialSlotCount();
+		PreparedMaterialResources& prepared = preparedMaterialResources[component];
+		bool isPrepared = prepared.meshInstanceID == mesh->GetInstanceID() && prepared.materialInstanceIDs.size() == slotCount;
+		for (std::size_t slotIndex = 0; isPrepared && slotIndex < slotCount; ++slotIndex)
+		{
+			isPrepared = prepared.materialInstanceIDs[slotIndex] == getMaterialInstanceID(slotIndex);
+		}
+		if (isPrepared) { continue; }
+
+		// 그리기 경로(PrepareDrawRequests)와 같은 함수로 준비해 같은 ID를 재사용하게 한다. 실패하면 기록을 바꾸지 않아 다음 프레임에 다시 시도한다.
+		const bool isSkinned = !mesh->skinWeights.empty();
+		for (std::size_t slotIndex = 0; slotIndex < slotCount; ++slotIndex)
+		{
+			const Material* material = component->GetActiveMaterial(slotIndex).get();
+
+			Hakko::DataHub::TexPropID texturePropID = 0;
+			if (!HakkoResources::PrepareTextureProp(material, texturePropID)) { return false; }
+
+			Hakko::DataHub::DrawPropID drawPropID = 0;
+			if (!HakkoResources::PrepareMaterialDrawProp(material, isSkinned, drawPropID)) { return false; }
+		}
+
+		prepared.meshInstanceID = mesh->GetInstanceID();
+		prepared.materialInstanceIDs.resize(slotCount);
+		for (std::size_t slotIndex = 0; slotIndex < slotCount; ++slotIndex)
+		{
+			prepared.materialInstanceIDs[slotIndex] = getMaterialInstanceID(slotIndex);
+		}
 	}
 
 	return true;

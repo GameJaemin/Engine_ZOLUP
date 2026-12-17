@@ -41166,7 +41166,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.01,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 2655.0,
 						"outerConeAngleDegrees": 90.0
@@ -41199,7 +41199,7 @@
 						"stage2Position": [0.0, 0.0, 0.0],
 						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
-						"stage3On": true,
+						"stage3On": false,
 						"stage3Intensity": 0.01,
 						"stage3RangeCm": 2655.0,
 						"stage3Color": [1.0, 0.71, 0.45],
@@ -41282,7 +41282,7 @@
 					"fields": {
 						"color": [1.0, 0.709804, 0.45098],
 						"intensity": 0.1,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 1295.0,
 						"outerConeAngleDegrees": 90.0
@@ -41315,7 +41315,7 @@
 						"stage2Position": [0.0, 0.0, 0.0],
 						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
-						"stage3On": true,
+						"stage3On": false,
 						"stage3Intensity": 0.1,
 						"stage3RangeCm": 1295.0,
 						"stage3Color": [1.0, 0.709804, 0.45098],
@@ -41340,7 +41340,7 @@
 					"fields": {
 						"color": [1.0, 0.709804, 0.45098],
 						"intensity": 0.01,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 1295.0,
 						"outerConeAngleDegrees": 90.0
@@ -41373,7 +41373,7 @@
 						"stage2Position": [0.0, 0.0, 0.0],
 						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
-						"stage3On": true,
+						"stage3On": false,
 						"stage3Intensity": 0.01,
 						"stage3RangeCm": 1295.0,
 						"stage3Color": [1.0, 0.709804, 0.45098],
@@ -41398,7 +41398,7 @@
 					"fields": {
 						"color": [1.0, 0.71, 0.45],
 						"intensity": 0.01,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 1295.0,
 						"outerConeAngleDegrees": 90.0
@@ -41431,7 +41431,7 @@
 						"stage2Position": [0.0, 0.0, 0.0],
 						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "doll.alarm",
-						"stage3On": true,
+						"stage3On": false,
 						"stage3Intensity": 0.01,
 						"stage3RangeCm": 1295.0,
 						"stage3Color": [1.0, 0.71, 0.45],

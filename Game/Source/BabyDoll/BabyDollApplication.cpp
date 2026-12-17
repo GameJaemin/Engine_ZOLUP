@@ -830,6 +830,7 @@ bool BabyDollApplication::Initialize()
 	const std::vector<ObjectID> beforeProps=SnapshotObjects(*world);
 	RegisterContentObjects(beforeProps);
 	checkpointWriter = std::make_unique<CheckpointWriter>();
+	devCheckpointWriter = std::make_unique<CheckpointWriter>();
 	InitializeContentScene();
 	if (!ApplyContentScene()) { Log::Write(LogLevel::Error, "MapPrototype", contentScene->status); return false; }
 	CollectAuthoredSounds();
@@ -1367,6 +1368,13 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	{
 		command.feet.clear(); command.forward = command.right = 0.0f;
 		command.run = command.interact = command.interactHeld = false;
+	}
+	// 시퀀스가 화면 카메라를 잡은 동안(컷신)에는 어떤 경로로 틀었든 플레이어 행동 입력을 비운다
+	// (Unreal bDisableMovementInput). 건너뛰기는 남긴다.
+	if (world->IsRequestedCameraActive())
+	{
+		command.feet.clear(); command.forward = command.right = 0.0f;
+		command.run = command.interact = command.interactHeld = command.pulse = false;
 	}
 	wakeLockRemaining = (std::max)(0.0f, wakeLockRemaining - deltaTime);
 	catchGraceRemaining = (std::max)(0.0f, catchGraceRemaining - deltaTime);
@@ -2117,6 +2125,12 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		}
 		else if (result && !result->success) { Log::Write(LogLevel::Error, "BabyDoll", "Checkpoint file could not be cleared"); }
 	}
+	if (devCheckpointWriter)
+	{
+		const std::optional<CheckpointWriteResult> result = devCheckpointWriter->Poll();
+		if (result && result->success) { devCheckpointsDirty = true; }
+		else if (result) { Log::Write(LogLevel::Error, "BabyDoll", "Save point file could not be written"); }
+	}
 	const float elapsed = (std::min)(deltaTime, 0.1f);
 	DWORD process = 0;
 	GetWindowThreadProcessId(GetForegroundWindow(), &process);
@@ -2127,6 +2141,14 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		SetCaptured(false);
 	}
 	if (resetRequested) { ResetRun(); }
+	if (!devCheckpointRequest.empty())
+	{
+		// 사망 복구와 같은 RestoreCheckpoint로 되돌린다. 일시정지와 리스폰 대기는 풀어 바로 움직이게 한다.
+		const std::string path = std::move(devCheckpointRequest);
+		devCheckpointRequest.clear();
+		if (LoadCheckpoint(path)) { inspect = paused = respawnWaiting = false; }
+		else { toast = "세이브 포인트를 불러오지 못했다"; toastTime = 3.0f; }
+	}
 	if (previewCaughtRequested)
 	{
 		previewCaughtRequested = false;
@@ -2176,7 +2198,8 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		else if (!inspect) { paused = false; SetCaptured(true); }
 	}
 	if (frame.toggleDiagnostics) { ToggleDeveloperTools(); }
-	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
+	// 컷신 중에는 보이지 않는 플레이어 카메라가 돌지 않게 시선 입력도 막는다(Unreal bDisableLookAtInput).
+	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0) && !world->IsRequestedCameraActive();
 	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
 		orbit->Look(orbitInput ? frame.command.mouseX : 0.0f, orbitInput ? frame.command.mouseY : 0.0f, elapsed, config);
@@ -2257,16 +2280,14 @@ void BabyDollApplication::UpdateInteractionPrompt()
 	// 키를 고른 규칙과 같다: 혼자 하기 키면 Solo, 아니면 협동 P1 키(T).
 	state.actor = soloUse ? InteractionPromptState::Actor::Solo : InteractionPromptState::Actor::P1;
 	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.
-	// 연출 중 HUD 숨김(시작 연출·라디오 접근 연출 포함, 맵 수치로 끌 수 있음)과 시퀀스 컷신 재생 중에도 숨긴다.
+	// 연출 중 HUD 숨김(시작 연출·라디오 접근 연출 포함, 맵 수치로 끌 수 있음)과, 어떤 경로로 틀었든 시퀀스가 화면 카메라를 잡은 동안(컷신)에도 숨긴다.
 	const bool scenarioOverlay = (levelScenario &&
-		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f ||
-			ScenarioSequencePlaying())) ||
-		cinematicHide.Hiding();
+		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f)) ||
+		world->IsRequestedCameraActive() || cinematicHide.Hiding();
 	const bool gameplay = player && inventory && traversal && !paused && !inspect && !scenarioOverlay &&
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
 	// 아트 모양(2026-12-16): 누른 순간 눌린 키캡을 보이는 초와 그동안 커지는 비율은 맵 수치다.
 	state.gameplay = gameplay;
-	state.legacyLook = legacyHudUi;
 	state.time = gameTime;
 	state.pressSeconds = levelScenario ? levelScenario->Tune("interactPressSeconds", 0.1f) : 0.1f;
 	state.pressGrow = levelScenario ? levelScenario->Tune("interactPressGrow", 0.18f) : 0.18f;
@@ -2432,6 +2453,7 @@ void BabyDollApplication::Shutdown() noexcept
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
 	physicsProps = {};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
+	if (devCheckpointWriter) { devCheckpointWriter->Shutdown(); devCheckpointWriter.reset(); }
 	audio.Shutdown();
 	if (AudioSystem* worldAudio = world ? world->GetAudioSystem() : nullptr) { worldAudio->SetMasterVolume(masterVolumeBeforePlay); }
 	if (rearView) { rearView->Clear(); }
@@ -2465,7 +2487,7 @@ void BabyDollApplication::Shutdown() noexcept
 	footTurnScreen.Hide();
 	tutorialScreen.Hide();
 	rearCamScreen.Hide();
-	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->hud.Detach(); playerUi->levelFade.Detach(); playerUi.reset(); }
+	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->levelFade.Detach(); playerUi.reset(); }
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 메시에 남긴 외곽선 색을 지운다.
 	if (world) { interactionHighlight.HideAll(); interactionHighlight.Apply(*world); }
 	world.reset();
