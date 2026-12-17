@@ -88,11 +88,6 @@ void BabyDollApplication::UpdateTutorialScreen(float elapsed, float fade, bool s
     tutorialScreen.Hide();
     return;
   }
-  // 개발자 도구의 '옛 HUD 화면'을 켜면 숨긴다(옛 HUD에는 이 안내가 없었다).
-  if (legacyHudUi) {
-    tutorialScreen.Clear();
-    return;
-  }
   const std::array<std::string, 2> keys = {
       GameKeyBindings::Name(inputAdapter.keys[GameKeyBindings::LeftFoot]),
       GameKeyBindings::Name(inputAdapter.keys.RightFoot(soloControls))};

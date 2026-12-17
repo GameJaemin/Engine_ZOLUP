@@ -12,8 +12,6 @@ struct PlayerUi {
   PlayerUi();
   PlayerGameHud game;
   PlayerModalHud modal;
-  // 메뉴는 1920×1080 한 장으로 짰으므로 화면 가운데 아트보드에 놓는다.
-  BabyDoll::HudRoot hud{BabyDoll::HudRoot::Layout::Artboard};
   // Level change fade over the whole Game view. Attached after the other
   // roots so it covers them.
   BabyDoll::HudRoot levelFade;
@@ -22,17 +20,6 @@ struct PlayerUi {
   // 함정(파쇄기) 사망: 검은 화면 위 '사망' 제목과 설명. deathShade는 되살아난 뒤 걷히는 암전 값이다.
   BabyDoll::HudRoot::Text deathTitle, deathText;
   float deathShade = 0;
-  BabyDoll::HudRoot::Image shade;
-  BabyDoll::HudRoot::Text title, notice, hint;
-  // 메뉴 줄 글자. 설정 화면에서는 rows가 항목 이름, values가 값 칸이다.
-  std::array<BabyDoll::HudRoot::Text, 12> rows, values;
-  // 설정 탭(조작 · 화면 · 소리 · 게임)과 지금 탭 밑줄, 키 매핑 묶음 제목.
-  std::array<BabyDoll::HudRoot::Text, 4> tabs, groups;
-  BabyDoll::HudRoot::Image tabLine;
-  std::array<BabyDoll::HudRoot::Text, 6> keyLabels;
-  std::array<BabyDoll::HudRoot::Image, 6> keys;
-  // 한 탭에 슬라이더가 여러 개일 수 있다(소리 탭: 전체 · 배경음 · 효과음).
-  std::array<BabyDoll::HudRoot::Image, 4> sliderTracks, sliderHandles;
   int screen = 0, selected = 0, context = -1;
   float volume = 1, sensitivity = .1f;
   // 배경음(음악 버스: 드론 · 추격 음악 · 타이틀)과 그 밖의 효과음 배율. 0~2(200%), 전체 볼륨 아래에서 곱한다.

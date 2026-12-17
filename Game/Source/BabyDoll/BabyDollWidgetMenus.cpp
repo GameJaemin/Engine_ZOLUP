@@ -34,26 +34,7 @@ std::vector<std::string> MenuRows(bool fresh, bool clear, bool saved) {
   }
   return {"계속하기", "조작 가이드", "설정", "메인으로 나가기"};
 }
-// 시작 · Esc 메뉴 줄 배치(1920×1080).
-constexpr float MenuRowX = 100, MenuRowY = 390, MenuRowStep = 64,
-                MenuRowWidth = 640;
-int MenuRowAt(Vector2 p, int count) {
-  if (p.x < MenuRowX - 20 || p.x > MenuRowX + MenuRowWidth ||
-      p.y < MenuRowY - 8)
-    return -1;
-  const int row = int((p.y - (MenuRowY - 8)) / MenuRowStep);
-  return row < count ? row : -1;
-}
-// Viewport mouse position to the 1920x1080 menu artboard, through the menu
-// root's layout of the last drawn frame (same as the mini game cursor).
-std::optional<Vector2> MenuCursor(const InputState &input,
-                                  const BabyDoll::HudRoot &root) {
-  const auto p = input.GetMousePosition();
-  if (!p)
-    return std::nullopt;
-  return root.ToCanvas({float(p->x), float(p->y)});
-}
-// 새 메뉴 화면(WidgetLogic/Menu)은 뷰포트 마우스 위치를 그대로 받아 위젯 배치로 칸을 찾는다.
+// 메뉴 화면(WidgetLogic/Menu)은 뷰포트 마우스 위치를 그대로 받아 위젯 배치로 칸을 찾는다.
 std::optional<Vector2> ViewportCursor(const InputState &input) {
   const auto p = input.GetMousePosition();
   if (!p)
@@ -174,32 +155,15 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     ui.screen = ui.selected = 0;
   }
   const auto rows = MenuRows(fresh, clear, HasSavedRun());
-  // 새 메뉴 화면이 떠 있으면 그 화면의 지난 프레임 배치로, 아니면 옛 화면
-  // 좌표(1920×1080)로 마우스 아래 칸을 찾는다. 고르고 바꾸는 규칙은 같다.
-  const bool widgetMenu = menuScreens.Shown() != BabyDoll::WidgetLogic::MenuPage::None;
-  const auto cursor = widgetMenu ? ViewportCursor(input) : MenuCursor(input, ui.hud);
-  const auto menuRowAt = [&](Vector2 p, int count) {
-    return widgetMenu ? menuScreens.MenuRowAt(p, count) : MenuRowAt(p, count);
-  };
-  const auto settingsTabAt = [&](Vector2 p) {
-    return widgetMenu ? menuScreens.SettingsTabAt(p) : SettingsMenu::TabAt(p);
-  };
-  const auto settingsRowAt = [&](Vector2 p, int count) {
-    return widgetMenu ? menuScreens.SettingsRowAt(p, count) : SettingsMenu::RowAt(p, count);
-  };
-  const auto settingsSliderAt = [&](Vector2 p, int row) {
-    return widgetMenu ? menuScreens.SettingsSliderAt(p, row) : SettingsMenu::SliderAt(p, row);
-  };
+  // 메뉴 화면의 지난 프레임 배치로 마우스 아래 칸을 찾는다. 화면이 아직 안 떴으면
+  // 판정 함수가 모두 -1(또는 false)을 돌려준다.
+  const auto cursor = ViewportCursor(input);
   if (ui.screen == 3) {
-    std::function<int(Vector2)> keyRowAt;
-    std::function<bool(Vector2)> closeAt;
-    if (widgetMenu) {
-      keyRowAt = [this](Vector2 p) {
-        const int action = menuScreens.KeyActionAt(p);
-        return action < 0 ? -1 : KeyBindingLayout::RowOf(action);
-      };
-      closeAt = [this](Vector2 p) { return menuScreens.CloseAt(p); };
-    }
+    const auto keyRowAt = [this](Vector2 p) {
+      const int action = menuScreens.KeyActionAt(p);
+      return action < 0 ? -1 : KeyBindingLayout::RowOf(action);
+    };
+    const auto closeAt = [this](Vector2 p) { return menuScreens.CloseAt(p); };
     if (HandleKeyBindingMenu(ui, input, cursor, keyRowAt, closeAt) && !ui.Save()) {
       toast = "설정을 저장하지 못했다";
       toastTime = 3;
@@ -303,9 +267,9 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   };
   if (ui.screen == 1) {
     const auto &items = SettingsMenu::Items(ui.settingsTab);
-    const int hoveredTab = cursor ? settingsTabAt(*cursor) : -1;
+    const int hoveredTab = cursor ? menuScreens.SettingsTabAt(*cursor) : -1;
     const int hoveredRow =
-        cursor ? settingsRowAt(*cursor, int(items.size())) : -1;
+        cursor ? menuScreens.SettingsRowAt(*cursor, int(items.size())) : -1;
     if (moved && hoveredRow >= 0 && ui.selected != hoveredRow + 1) {
       ui.selected = hoveredRow + 1;
       ui.resetArmed = false;
@@ -313,7 +277,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     // 슬라이더는 누른 채 끌어서 값을 바꾼다.
     if (cursor && hoveredRow >= 0 && input.IsKeyDown(Key::MouseLeft) &&
         SettingsMenu::IsSlider(items[hoveredRow]))
-      if (const auto t = settingsSliderAt(*cursor, hoveredRow)) {
+      if (const auto t = menuScreens.SettingsSliderAt(*cursor, hoveredRow)) {
         const float before = SettingsMenu::SliderValue(ui, items[hoveredRow]);
         SettingsMenu::SetSlider(ui, items[hoveredRow], *t);
         if (SettingsMenu::SliderValue(ui, items[hoveredRow]) != before)
@@ -325,7 +289,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
                     : ui.screen == 2 ? 1
                                      : int(rows.size());
   const int hoveredMenu =
-      ui.screen == 0 && cursor ? menuRowAt(*cursor, count) : -1;
+      ui.screen == 0 && cursor ? menuScreens.MenuRowAt(*cursor, count) : -1;
   if (moved && hoveredMenu >= 0 && ui.selected != hoveredMenu) {
     ui.selected = hoveredMenu;
     ui.resetArmed = false;
@@ -333,8 +297,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   for (const auto &e : input.GetFrameEvents())
     if (e.type == KeyEventType::Pressed) {
       auto key = e.key;
-      // 새 메뉴 화면의 "Esc 닫기" 칸 클릭은 Esc와 같다.
-      if (key == Key::MouseLeft && cursor && widgetMenu && menuScreens.CloseAt(*cursor))
+      // 메뉴 화면의 "Esc 닫기" 칸 클릭은 Esc와 같다.
+      if (key == Key::MouseLeft && cursor && menuScreens.CloseAt(*cursor))
         key = Key::Escape;
       if (key == Key::Escape) {
         if (ui.screen == 2)
@@ -358,14 +322,14 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           key = Key::Enter;
         } else if (ui.screen == 1) {
           const auto &items = SettingsMenu::Items(ui.settingsTab);
-          if (const int tab = settingsTabAt(*cursor); tab >= 0) {
+          if (const int tab = menuScreens.SettingsTabAt(*cursor); tab >= 0) {
             ui.settingsTab = tab;
             ui.selected = 0;
             ui.resetArmed = false;
             ui.settingsMessage.clear();
             continue;
           }
-          const int row = settingsRowAt(*cursor, int(items.size()));
+          const int row = menuScreens.SettingsRowAt(*cursor, int(items.size()));
           if (row < 0)
             continue;
           ui.selected = row + 1;
@@ -467,8 +431,6 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
     return;
   }
   auto &ui = *playerUi;
-  using namespace BabyDollHudStyle;
-  ui.hud.Attach(GetWidgetWorld());
   const bool fresh = StartScreenOpen(),
              clear = progress.stage == EscapeStage::Cleared;
   const bool menu = (paused || scenarioEscMenu || clear) && !captured &&
@@ -477,182 +439,7 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
       menu ? 1.f
            : std::clamp((ui.transition - (ui.transitionDuration - .3f)) / .3f,
                         0.f, 1.f);
-  ui.hud.Fade(
-      0); // reset retained widgets; Set below writes this frame's opacity.
-  // 새 메뉴 화면(WidgetLogic/Menu)이 그렸으면 아래 옛 화면은 건너뛴다.
-  const bool widgetScreens =
-      UpdateMenuScreens(input, menu, fade, MenuRows(fresh, clear, HasSavedRun()));
-  if (!widgetScreens && (menu || fade > 0)) {
-    ui.hud.SetFill(ui.shade, TitleShade(), fade);
-    ui.title.view->SetFont(AssetManager::Get().LoadFont(
-        fresh && ui.screen == 0 ? TitleFont() : BodyFont()));
-    ui.title.view->SetFontSize(fresh && ui.screen == 0 ? 108.f : Large);
-    ui.hud.Set(ui.title,
-               ui.screen == 3            ? "키 매핑"
-               : fresh && ui.screen == 0 ? "BABY DOLL"
-               : clear                   ? "탈출 성공"
-               : ui.screen == 1          ? "설정"
-               : ui.screen == 2          ? "조작 가이드"
-                                         : "메뉴",
-               {96, 185}, {}, {}, fade);
-    auto rows = MenuRows(fresh, clear, HasSavedRun());
-    if (ui.screen == 1) {
-      // UI 기획서 v2 24장: 탭 줄 아래에 지금 탭의 항목. 이름은 왼쪽, 값은 ValueX 칸.
-      using namespace SettingsMenu;
-      for (int tab = 0; tab < TabCount; ++tab) {
-        const bool active = tab == ui.settingsTab;
-        ui.hud.Set(ui.tabs[tab], TabName(tab), {TabX + tab * TabStep, TabY}, {},
-                   {}, fade * (active ? 1.f : .45f), active ? White : Gray);
-      }
-      ui.hud.Set(ui.tabLine, "", {TabX + ui.settingsTab * TabStep, TabY + 42},
-                 {TabWidth - 50, 3}, {}, fade * (ui.selected == 0 ? 1.f : .55f),
-                 ui.selected == 0 ? Common : White);
-      const auto &items = Items(ui.settingsTab);
-      // 슬라이더 그림 칸은 이 탭에서 몇 번째 슬라이더인지로 고른다. 탭마다 sliderTracks 개수까지 둘 수 있다.
-      std::size_t sliderSlot = 0;
-      for (size_t i = 0; i < items.size() && i < ui.rows.size(); ++i) {
-        const bool chosen = int(i) + 1 == ui.selected;
-        const float y = RowY + float(i) * RowStep, alpha = fade * (chosen ? 1.f : .52f);
-        ui.hud.Set(ui.rows[i], (chosen ? "›  " : "    ") + Label(items[i]),
-                   {RowX, y}, {}, {}, alpha);
-        std::string value = Value(ui, items[i], godMode, inputAdapter.keys.Feet(true));
-        float valueX = ValueX;
-        if (IsSlider(items[i]) && sliderSlot < ui.sliderTracks.size()) {
-          const float t = SliderValue(ui, items[i]);
-          valueX = ValueX + SliderWidth + 32;
-          const std::size_t slot = sliderSlot++;
-          ui.hud.Set(ui.sliderTracks[slot], SliderTrack(), {ValueX, y + 22},
-                     {SliderWidth, 8}, {}, fade * .55f);
-          ui.hud.Set(ui.sliderHandles[slot], SliderHandle(),
-                     {ValueX + t * (SliderWidth - 16), y + 12}, {16, 28}, {},
-                     fade * (chosen ? 1.f : .5f));
-        }
-        if (items[i] == Item::ResetDefaults && ui.resetArmed)
-          value = "한 번 더 누르면 되돌림";
-        ui.hud.Set(ui.values[i], value, {valueX, y}, {}, {}, alpha,
-                   items[i] == Item::ResetDefaults ? Red : White);
-      }
-      rows.clear();
-    }
-    if (ui.screen == 2) {
-      const std::string movement =
-          soloControls && freeMove
-              ? inputAdapter.keys.Movement()
-              : inputAdapter.keys.Feet(soloControls) + " : 양발 번갈아 걷기";
-      const std::string use =
-          GameKeyBindings::Name(inputAdapter.Use(soloControls));
-      rows = {movement + "\n마우스 : 시야 돌리기" +
-              (ui.invertY ? " (상하 반전)" : "") + "\n" + use +
-              " : 상호작용 / 아이템 내려놓기\n테이블에서 " + use +
-              " 누르고 있기 : 숨기 (떼면 나옴)\nEsc : 메뉴 / 열린 화면 닫기"};
-    }
-    if (ui.screen == 3) {
-      // UI 기획서 v2 25장: P1 파랑 · P2 핑크로 묶는다. 솔로 키는 오른쪽에 따로 묶는다.
-      using KeyBindingLayout::Group;
-      const std::array<std::pair<Group, const char *>, 3> titles{{
-          {Group::P1, "P1 · 테디 (파랑)"},
-          {Group::P2, "P2 · 웬디 (핑크)"},
-          {Group::Solo, "혼자 할 때 (솔로) · 왼발은 P1과 같음"}}};
-      for (int g = 0; g < 3; ++g)
-        ui.hud.Set(ui.groups[g], titles[g].second,
-                   KeyBindingLayout::GroupPosition(titles[g].first), {}, {}, fade,
-                   g == 0 ? P1 : g == 1 ? P2 : Gray);
-      // P2 카메라는 마우스로 고정이라 고를 수 없는 줄로만 보여 준다.
-      Vector2 camera = KeyBindingLayout::GroupPosition(Group::P2);
-      camera.y += 60 + KeyBindingLayout::RowStep;
-      ui.hud.Set(ui.groups[3], "    카메라   마우스 (바꿀 수 없음)", camera, {}, {},
-                 fade * .4f);
-      for (int row = 0; row < KeyBindingLayout::RowCount() && row < int(ui.rows.size());
-           ++row) {
-        const int action = KeyBindingLayout::Action(row);
-        const auto group = KeyBindingLayout::GroupOf(row);
-        const bool chosen = row == ui.selected;
-        std::string label = GameKeyBindings::ActionName(action);
-        if (action < GameKeyBindings::Count)
-          label += "   " + (ui.captureBinding == action
-                                ? std::string("[ 키를 누르세요 ]")
-                                : GameKeyBindings::Name(ui.bindings.values[action]));
-        ui.hud.Set(ui.rows[row], (chosen ? "›  " : "    ") + label,
-                   KeyBindingLayout::Position(row), {}, {},
-                   fade * (chosen ? 1.f : .6f),
-                   group == Group::P1   ? P1
-                   : group == Group::P2 ? P2
-                                        : White);
-      }
-      rows.clear();
-    }
-    for (size_t i = 0; i < rows.size() && i < ui.rows.size(); ++i)
-      ui.hud.Set(ui.rows[i],
-                 (ui.screen != 2 && int(i) == ui.selected ? "›  " : "    ") +
-                     (ui.screen == 0 && ui.resetArmed && rows[i] == "저장 지우기"
-                          ? std::string("저장 지우기 · 한 번 더 누르면 지웁니다")
-                          : rows[i]),
-                 {MenuRowX, MenuRowY + float(i) * MenuRowStep}, {}, {},
-                 fade * (int(i) == ui.selected ? 1.f : .52f));
-    std::string notice =
-        scenarioEscMenu ? "일시정지되지 않음 · 게임이 계속 진행 중" : "";
-    if (fresh)
-      notice = std::string(soloControls ? "솔로 · " : "협동 · ") +
-               (soloControls && freeMove
-                    ? inputAdapter.keys.Movement()
-                    : inputAdapter.keys.Feet(soloControls) + " 교대 이동") +
-               " · " + GameKeyBindings::Name(inputAdapter.Use(soloControls)) +
-               " 상호작용";
-    if (ui.screen == 1 && !ui.settingsMessage.empty())
-      notice = ui.settingsMessage;
-    if (ui.screen == 3)
-      notice = ui.bindingMessage.empty()
-                   ? "칸 클릭 또는 Enter → 사용할 키 입력 · 같은 조작 모드 안에서는 "
-                     "한 키를 두 동작에 쓸 수 없습니다"
-                   : ui.bindingMessage;
-    if (clear) {
-      char b[120];
-      std::snprintf(b, sizeof(b), "클리어 시간 %02d:%02d · 잡힌 횟수 %d",
-                    int(clearTime) / 60, int(clearTime) % 60, deaths);
-      notice = b;
-    }
-    if (toastTime > 0)
-      notice = toast;
-    // 설정 · 키 매핑은 탭과 묶음 제목이 320 근처에 있어 안내를 제목 바로 아래에 둔다.
-    ui.hud.Set(ui.notice, notice,
-               {100, ui.screen == 1 || ui.screen == 3 ? 245.f : 320.f}, {}, {},
-               fade, Gray);
-    ui.hud.Set(
-        ui.hint,
-        ui.screen == 3 ? "클릭 · ↑ ↓ 선택     Enter 변경     Esc 돌아가기\nEsc / Enter / "
-                         "Tab / Space는 공통 조작 키로 유지됩니다"
-        : ui.screen == 1
-            ? (ui.selected == 0
-                   ? "← → 탭 바꾸기     ↓ 항목으로     클릭으로도 고를 수 있습니다     Esc 돌아가기"
-                   : "← → 값 변경     Enter 결정     ↑ 맨 위에서 탭으로     Esc 돌아가기") +
-                  std::string(ui.settingsTab == 1
-                                  ? "\n해상도는 게임 화면 기준 · 창보다 크면 화면에 맞춤"
-                                  : "")
-            : "클릭 또는 ↑ ↓ · W / S 선택     Enter · T 결정     Esc 돌아가기",
-        {96, 840}, {}, {}, fade * .65f);
-    const std::array<Key, 6> keys{
-        soloControls && freeMove ? inputAdapter.keys[GameKeyBindings::Forward]
-                                 : inputAdapter.keys[GameKeyBindings::LeftFoot],
-        inputAdapter.keys.RightFoot(soloControls),
-        inputAdapter.Use(soloControls),
-        Key::MouseMiddle,
-        Key::Escape,
-        ui.screen == 2 ? Key::W : Key::Enter};
-    for (int i = 0; i < 6; ++i) {
-      const std::string icon = i==3 ? MouseLookImage() : KeyImage(keys[i]);
-      ui.hud.Set(ui.keys[i], icon, {96.f + i * 74, 920}, {52, 52},
-                 {},
-                 (fresh || ui.screen == 2 ? fade : 0.f) *
-                     (input.IsKeyDown(keys[i]) ? 1.f : .45f),
-                 i == 0   ? P1
-                 : i == 1 ? P2
-                          : Common);
-      ui.hud.Set(ui.keyLabels[i], GameKeyBindings::Name(keys[i]),
-                 {122.f + i * 74, 932}, {}, {.5f, 0},
-                 icon.empty() && (fresh || ui.screen == 2) ? fade
-                                                                        : 0.f);
-    }
-  }
+  UpdateMenuScreens(input, menu, fade, MenuRows(fresh, clear, HasSavedRun()));
   if (ui.transition > 0) {
     auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
     const auto end = t->GetWorldTransform();

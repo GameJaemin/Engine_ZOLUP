@@ -21,31 +21,6 @@ int Action(int row) {
 int RowOf(int action) {
   return int(std::ranges::find(Order, action) - Order.begin());
 }
-Group GroupOf(int row) {
-  return row < 2 ? P1 : row == 2 ? P2 : row < RowCount() - 1 ? Solo : Reset;
-}
-Vector2 GroupPosition(Group group) {
-  return group == P1 ? Vector2{100, 380}
-         : group == P2 ? Vector2{700, 380}
-                       : Vector2{1300, 380};
-}
-Vector2 Position(int row) {
-  const auto group = GroupOf(row);
-  if (group == Reset)
-    return {100, 660};
-  const int first = group == P1 ? 0 : group == P2 ? 2 : 3;
-  const auto origin = GroupPosition(group);
-  return {origin.x, origin.y + 60 + (row - first) * RowStep};
-}
-int RowAt(Vector2 p) {
-  for (int row = 0; row < RowCount(); ++row) {
-    const auto at = Position(row);
-    if (p.x >= at.x - 20 && p.x < at.x + RowWidth && p.y >= at.y - 8 &&
-        p.y < at.y - 8 + RowStep)
-      return row;
-  }
-  return -1;
-}
 } // namespace KeyBindingLayout
 bool HandleKeyBindingMenu(PlayerUi &ui, const InputState &input,
                           std::optional<Vector2> cursor,
@@ -56,7 +31,7 @@ bool HandleKeyBindingMenu(PlayerUi &ui, const InputState &input,
   bool changed = false;
   const int count = KeyBindingLayout::RowCount();
   const int hovered =
-      cursor ? (rowAt ? rowAt(*cursor) : KeyBindingLayout::RowAt(*cursor)) : -1;
+      cursor ? rowAt(*cursor) : -1;
   const bool moved =
       cursor && (!ui.lastCursor || ui.lastCursor->x != cursor->x ||
                  ui.lastCursor->y != cursor->y);
@@ -87,7 +62,7 @@ bool HandleKeyBindingMenu(PlayerUi &ui, const InputState &input,
       changed = true;
       return changed;
     }
-    if (key == Key::MouseLeft && cursor && closeAt && closeAt(*cursor))
+    if (key == Key::MouseLeft && cursor && closeAt(*cursor))
       key = Key::Escape;
     if (key == Key::Escape) {
       ui.screen = 1;

@@ -273,26 +273,4 @@ void ResetDefaults(PlayerUi &ui) {
   ui.disableAssist = defaults.disableAssist;
   ui.easyMinigame = defaults.easyMinigame;
 }
-int TabAt(Vector2 p) {
-  for (int tab = 0; tab < TabCount; ++tab) {
-    const float x = TabX + tab * TabStep;
-    if (p.x >= x - 12 && p.x < x + TabWidth && p.y >= TabY - 10 &&
-        p.y < TabY + 52)
-      return tab;
-  }
-  return -1;
-}
-int RowAt(Vector2 p, int count) {
-  if (p.x < RowX - 20 || p.x > RowX + RowWidth || p.y < RowY - 8)
-    return -1;
-  const int row = int((p.y - (RowY - 8)) / RowStep);
-  return row < count ? row : -1;
-}
-std::optional<float> SliderAt(Vector2 p, int row) {
-  const float y = RowY + row * RowStep + 16;
-  if (p.x < ValueX - 12 || p.x > ValueX + SliderWidth + 12 || p.y < y - 16 ||
-      p.y > y + 24)
-    return std::nullopt;
-  return std::clamp((p.x - ValueX) / SliderWidth, 0.f, 1.f);
-}
 } // namespace SettingsMenu

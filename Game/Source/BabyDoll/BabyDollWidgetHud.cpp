@@ -48,7 +48,6 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
       player->GetMode() != PlayerMode::Caught)
     h.bodyHeart.Draw(h.root, *camera, playerAnimator,
                      player->GetPosition() + Vector3{0, 72, 0}, space);
-  char b[100];
   // UI 기획서 v1 7쪽: 심박은 오른쪽 아래 안전 영역의 280×110 패널(숨어 있을 때도 같다).
   // 화면 오른쪽 아래 모서리에 앵커를 두어 화면 비율이 바뀌어도 모서리에 붙어 있다.
   // 설정 "심박 표시"를 끄면 그리지 않는다(위젯은 매 프레임 Fade(0)로 숨겨진다).
@@ -57,26 +56,13 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                         {-SafeSide - BabyDoll::HeartMonitorHud::Width,
                          -SafeBottom - BabyDoll::HeartMonitorHud::Height},
                         config.heartRest, config.heartAudible,
-                        config.heartMaximum, legacyHudUi);
-  const int next = player->GetNextFoot();
-  const bool footHint = !playerUi || playerUi->footHint;
+                        config.heartMaximum);
   const bool wasd = soloControls && freeMove && !OnlineActive();
   h.root.Set(h.movement, inputAdapter.keys.Movement(), {0, -100}, {.5f, 1}, {.5f, .5f}, wasd ? 1.f : 0.f);
-  // 발 차례 버튼은 위젯 파일 화면(WidgetLogic/Hud/FootTurnView)이 그린다. 그 화면을
-  // 못 쓰거나 개발자 도구 '옛 HUD 화면'이 켜져 있으면 아래 옛 버튼을 그린다.
-  const bool widgetFeet = UpdateFootTurnScreen(elapsed, hudFade, !wasd);
+  // 발 차례 버튼은 위젯 파일 화면(WidgetLogic/Hud/FootTurnView)이 그린다.
+  UpdateFootTurnScreen(elapsed, hudFade, !wasd);
   // 초반 조작 안내(발 버튼 위 판). 새 게임에서만 뜨고, WASD 자유 이동에는 뜨지 않는다.
   UpdateTutorialScreen(elapsed, hudFade, !wasd);
-  for (int i = 0; !widgetFeet && i < 2; ++i) {
-    Key key = i == 0 ? inputAdapter.keys[GameKeyBindings::LeftFoot] : inputAdapter.keys.RightFoot(soloControls);
-    // 설정 "발 차례 안내 표시"를 끄면 차례 강조(색 · 흐림) 없이 두 버튼을 똑같이 보여 준다.
-    const bool turn = !footHint || next < 0 || next == i;
-    h.root.Set(h.feet[i], KeyImage(key), {-68.f + i * 80, -100}, {56, 56},
-               {.5f, 1}, wasd ? 0.f : turn ? 1.f : .18f,
-               !footHint ? White : i == 0 ? P1 : P2);
-    h.root.Set(h.footLabels[i],GameKeyBindings::Name(key),{-40.f+i*80,-88},{.5f,1},{.5f,0},
-               !wasd && KeyImage(key).empty() ? (turn ? 1.f:.18f) : 0.f);
-  }
   // 숨는 책상 아래: 화면 외곽에 검은 그라데이션을 0.35초에 걸쳐 깔고 나오면 걷어 낸다.
   const bool hiding = player->GetMode() == PlayerMode::Hidden;
   h.hideShadeAlpha = std::clamp(h.hideShadeAlpha + (hiding ? elapsed : -elapsed) / .35f, 0.f, 1.f);
@@ -105,7 +91,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
     h.lastCard = cardID;
   }
   const bool card = cardID != 0;
-  std::string cardIcon = KeycardImage(legacyHudUi);
+  std::string cardIcon = KeycardImage();
   for (const auto &v : contentScene->gameplay)
     if (card && !v.item.inventoryIcon.empty() &&
         (cardRole.empty() ? v.item.keyID == cardID : v.item.role == cardRole)) {
@@ -155,18 +141,11 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
         source = *radio + Vector3{0, RadioLift, 0};
       }
       if (source)
-        if (auto p = ProjectToHud(*camera, *source, h.root.CanvasSize())) {
-          if (legacyHudUi) {
-            // 옛 모양: 26px 고정, 외곽선 없음.
-            auto text = BabyDoll::HudRoot::Typed(s.radioSay, age, speed);
-            text = BabyDoll::HudRoot::Wrap(*h.radio.view, text, 420, maxLines);
-            h.root.Set(h.radio, text, *p, {}, {.5f, 1});
-          } else
-            // 아트 견본 모양: 거리별 크기, 검은 외곽선, 줄마다 가운데(RadioSubtitleHud).
-            h.radioSubtitle.Draw(h.root, s.radioSay, size_t(age * speed), *p,
-                                 PrototypeMath::Distance(player->GetPosition(), *radio),
-                                 maxLines);
-        }
+        if (auto p = ProjectToHud(*camera, *source, h.root.CanvasSize()))
+          // 아트 견본 모양: 거리별 크기, 검은 외곽선, 줄마다 가운데(RadioSubtitleHud).
+          h.radioSubtitle.Draw(h.root, s.radioSay, size_t(age * speed), *p,
+                               PrototypeMath::Distance(player->GetPosition(), *radio),
+                               maxLines);
     }
   }
   if (respawnWaiting)
@@ -177,28 +156,8 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   if (toastTime > 0)
     h.root.Set(h.toast, BabyDoll::HudRoot::Wrap(*h.toast.view, toast, 1000, 2),
                {0, -340}, {.5f, 1}, {.5f, 1}, .8f);
-  // 후방 CCTV는 위젯 파일 화면(WidgetLogic/Hud/RearCamView)이 그린다. 그 화면을 못 쓰거나
-  // 개발자 도구 '옛 HUD 화면'이 켜져 있으면 아래 옛 화면을 그린다.
-  const bool widgetRear = UpdateRearCamScreen(hudFade);
-  if (!widgetRear && rearView->IsVisible()) {
-    // 오른쪽 위 모서리 앵커 기준.
-    h.root.Set(h.rear, {-436, 48}, {388, 258}, .8f, Red, {1, 0});
-    // The video stops while paused; the frame and captions stay.
-    auto *capture = rearView->GetCapture();
-    h.root.SetRenderTarget(h.rearVideo,
-                           capture ? capture->GetRenderTarget() : nullptr,
-                           {-434, 82}, {384, 216}, {1, 0},
-                           capture && !paused ? 1.f : 0.f);
-    h.root.Set(h.rearTitle,
-               std::fmod(gameTime, 1.f) < .6f ? "후방 카메라   ● 녹화"
-                                              : "후방 카메라     녹화",
-               {-420, 52}, {1, 0}, {}, 1, White);
-    std::snprintf(
-        b, sizeof(b), "그것과의 거리 %04.1f m",
-        PrototypeMath::Distance(player->GetPosition(), brain->GetPosition()) /
-            100);
-    h.root.Set(h.rearDistance, b, {-56, 300}, {1, 0}, {1, 1});
-  }
+  // 후방 CCTV는 위젯 파일 화면(WidgetLogic/Hud/RearCamView)이 그린다.
+  UpdateRearCamScreen(hudFade);
   if (player->GetMode() == PlayerMode::Hidden && occupiedTable >= 0 &&
       occupiedTable < int(tables.size())) {
     const auto *table = tables[occupiedTable];

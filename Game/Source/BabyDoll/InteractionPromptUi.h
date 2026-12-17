@@ -57,8 +57,6 @@ struct InteractionPromptState {
   std::string interactSubAction;
   // 게임 진행 중이라 안내를 띄울 수 있는 프레임이면 true다. 누른 모양(Press)은 이때만 그린다.
   bool gameplay = false;
-  // 개발자 도구 '옛 HUD 화면': Kenney 키 그림과 옛 글자색으로 그리고 누른 모양은 없다.
-  bool legacyLook = false;
   // 지금 게임 시각(초, 일시정지 동안 멈춘다). 누른 모양의 시간을 잰다.
   float time = 0.0f;
   // 누른 모양을 붙잡아 보이는 초(맵 수치 interactPressSeconds). 그 시간 동안 pressGrow만큼

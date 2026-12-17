@@ -2271,7 +2271,6 @@ void BabyDollApplication::UpdateInteractionPrompt()
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
 	// 아트 모양(2026-12-16): 누른 순간 눌린 키캡을 보이는 초와 그동안 커지는 비율은 맵 수치다.
 	state.gameplay = gameplay;
-	state.legacyLook = legacyHudUi;
 	state.time = gameTime;
 	state.pressSeconds = levelScenario ? levelScenario->Tune("interactPressSeconds", 0.1f) : 0.1f;
 	state.pressGrow = levelScenario ? levelScenario->Tune("interactPressGrow", 0.18f) : 0.18f;
@@ -2470,7 +2469,7 @@ void BabyDollApplication::Shutdown() noexcept
 	footTurnScreen.Hide();
 	tutorialScreen.Hide();
 	rearCamScreen.Hide();
-	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->hud.Detach(); playerUi->levelFade.Detach(); playerUi.reset(); }
+	if (playerUi) { playerUi->game.root.Detach(); playerUi->modal.root.Detach(); playerUi->levelFade.Detach(); playerUi.reset(); }
 	// 빌린 Play World는 앱보다 오래 살 수 있으므로 메시에 남긴 외곽선 색을 지운다.
 	if (world) { interactionHighlight.HideAll(); interactionHighlight.Apply(*world); }
 	world.reset();

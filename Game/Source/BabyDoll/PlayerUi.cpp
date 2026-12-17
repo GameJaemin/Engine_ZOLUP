@@ -14,27 +14,6 @@ PlayerUi::PlayerUi() {
   levelFadeText = levelFade.AddText(20);
   deathTitle = levelFade.AddText(72, true);
   deathText = levelFade.AddText(24);
-  shade = hud.AddImage();
-  title = hud.AddText(108, true);
-  notice = hud.AddText(20);
-  hint = hud.AddText(20);
-  for (auto &r : rows)
-    r = hud.AddText();
-  for (auto &v : values)
-    v = hud.AddText();
-  for (auto &t : tabs)
-    t = hud.AddText();
-  for (auto &g : groups)
-    g = hud.AddText(20);
-  tabLine = hud.AddImage();
-  for (auto &k : keys)
-    k = hud.AddImage();
-  for (auto &label : keyLabels)
-    label = hud.AddText(20);
-  for (auto &v : sliderTracks)
-    v = hud.AddImage();
-  for (auto &v : sliderHandles)
-    v = hud.AddImage();
 }
 void PlayerUi::Load() {
   if (loaded)

@@ -7,13 +7,11 @@ const char *BodyFont() {
 const char *TitleFont() {
   return "Game/Content/BabyDoll/UI/ThirdParty/Creepster/Creepster-Regular.ttf";
 }
-const char *TitleShade() { return "Game/Content/BabyDoll/UI/title_shade.png"; }
 const char *SliderTrack() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyUI/slider_track.png"; }
 const char *SliderHandle() { return "Game/Content/BabyDoll/UI/ThirdParty/KenneyUI/slider_handle.png"; }
-// 카드키 칸 그림: 12-14 시안 DesignStudies_20261213의 CardKey_LV01을 복사해 쓴다. 옛 HUD 화면은 옛 회색 카드.
-const char *KeycardImage(bool legacy) {
-  return legacy ? "Game/Content/BabyDoll/UI/keycard.png"
-                : "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/CardKey_LV01.png";
+// 카드키 칸 그림: 12-14 시안 DesignStudies_20261213의 CardKey_LV01을 복사해 쓴다.
+const char *KeycardImage() {
+  return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/CardKey_LV01.png";
 }
 // 심박 판·⚠ 아이콘: 12-14 시안 DesignStudies_20261213에서 같은 이름으로 복사.
 const char *HeartPlateImage() { return "Game/Content/BabyDoll/UI/WidgetLogic/Hud/Textures/Heart_Plate_Danger_280x110.png"; }

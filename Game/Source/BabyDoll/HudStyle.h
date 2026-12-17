@@ -75,12 +75,11 @@ const char *TitleFont();
 std::string KeyImage(Key key);
 const char *MouseLookImage();
 std::string PanelImage(int row, int column);
-const char *TitleShade();
 const char *SliderTrack();
 const char *SliderHandle();
 const char *MistakeImage(int foot);
-// 카드키 칸 그림. legacy면 개발자 도구 '옛 HUD 화면'용 옛 그림.
-const char *KeycardImage(bool legacy = false);
+// 카드키 칸 그림.
+const char *KeycardImage();
 // 숨는 책상 아래에서 화면 외곽을 어둡게 하는 그라데이션(흰색+알파, 검정으로 칠해 쓴다).
 const char *HideVignetteImage();
 const char *InteractDotImage();

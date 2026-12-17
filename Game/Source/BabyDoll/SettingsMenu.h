@@ -61,14 +61,4 @@ std::vector<std::array<int, 2>> WindowSizes();
 void ApplyDisplay(const PlayerUi &ui, bool loading);
 // 저장되는 설정을 처음 값으로 되돌린다. 플레이 모드(솔로·협동)와 솔로 이동 방식은 유지한다.
 void ResetDefaults(PlayerUi &ui);
-
-// 1920×1080 캔버스 위 배치.
-inline constexpr float TabX = 100, TabY = 300, TabStep = 180, TabWidth = 150;
-inline constexpr float RowX = 100, RowY = 380, RowStep = 52, RowWidth = 900;
-inline constexpr float ValueX = 620, SliderWidth = 280;
-int TabAt(Vector2 point);
-// 항목 줄(0부터)을 찾는다. 없으면 -1.
-int RowAt(Vector2 point, int count);
-// 슬라이더 칸 위면 0~1 위치.
-std::optional<float> SliderAt(Vector2 point, int row);
 } // namespace SettingsMenu
