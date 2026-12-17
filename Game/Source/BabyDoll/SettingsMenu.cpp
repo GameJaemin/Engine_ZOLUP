@@ -28,7 +28,7 @@ const std::vector<Item> &Items(int tab) {
                         Item::MistakeFlash, Item::RearCam,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::MusicVolume, Item::EffectsVolume, Item::HeartSound},
-      std::vector<Item>{Item::MinigameDifficulty, Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
+      std::vector<Item>{Item::MinigameDifficulty, Item::NavGuide, Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
   return tabs[std::clamp(tab, 0, TabCount - 1)];
 }
 int TabOf(Item item) {
@@ -74,6 +74,7 @@ std::string Label(Item item) {
   case Item::MusicVolume: return "배경음 볼륨";
   case Item::EffectsVolume: return "효과음 볼륨";
   case Item::MinigameDifficulty: return "미니게임 난이도";
+  case Item::NavGuide: return "길 안내 표시";
   case Item::Assist: return "시연용 도움 기능";
   case Item::GodMode: return "무적 모드 (개발자)";
   }
@@ -120,6 +121,7 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
   case Item::StitchFur: return OnOff(ui.stitchFur);
   case Item::VSync: return OnOff(ui.vsync);
   case Item::SmashShake: return OnOff(ui.smashShake);
+  case Item::NavGuide: return OnOff(ui.navGuide);
   case Item::SoundRingOcclusion: {
     constexpr const char *styles[] = {"점선", "흐린 윤곽", "점 입자", "기본 (벽 뒤 숨김)"};
     return styles[std::clamp(ui.soundRingOcclusion, 0, 3)];
@@ -192,6 +194,7 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::StitchFur: ui.stitchFur = !ui.stitchFur; return true;
   case Item::VSync: ui.vsync = !ui.vsync; return true;
   case Item::SmashShake: ui.smashShake = !ui.smashShake; return true;
+  case Item::NavGuide: ui.navGuide = !ui.navGuide; return true;
   case Item::SoundRingOcclusion:
     ui.soundRingOcclusion = (ui.soundRingOcclusion + (sign < 0 ? 3 : 1)) % 4;
     return true;
@@ -269,6 +272,7 @@ void ResetDefaults(PlayerUi &ui) {
   ui.playerFur = defaults.playerFur;
   ui.stitchFur = defaults.stitchFur;
   ui.smashShake = defaults.smashShake;
+  ui.navGuide = defaults.navGuide;
   ui.soundRingOcclusion = defaults.soundRingOcclusion;
   ui.disableAssist = defaults.disableAssist;
   ui.easyMinigame = defaults.easyMinigame;

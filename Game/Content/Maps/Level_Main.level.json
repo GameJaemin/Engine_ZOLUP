@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["1F Navigation", "Actors", "Collision (generated)", "Game Settings", "Gameplay", "Presentation", "Audio", "B1F", "B1F/Lighting", "B1F/B1F_Floor_Lower", "B1F/B1F_Floor_Upper", "B1F/B1F_Wall_Lower", "B1F/B1F_Wall_Upper", "B1F/B1F_Ceiling", "B1F/B1F_DoorFrames", "B1F/B1F_Lighting_RenderMap", "B1F/B1F_Props", "B1F/B1F_Pipes", "B1F/B1F_Lamps", "B1F/B1F_Animated", "B1F/B1F_Ducks", "B1F/Game Settings", "B1F/Actors", "B1F/B1F Props/Gameplay", "B1F/B1 Presentation", "B1F/B1 Navigation", "B1F/Unreal/B1F Exit", "B1F/Unreal/B1F Start", "B1F/Unreal/B1F Belt", "B1F/B1 LV02 V04/Upper", "B1F/B1 LV02 V04/Lower", "B1F/B1 LV02 V04/Triggers", "B1F/B1 LV02 V04/상층부", "B1F/B1 LV02 V04/Art Slots (임시 큐브)", "B1F/B1F Props/Hiding Tables", "B1F/B1 LV02 V04", "B1F/B1F_Props/유리 파편", "B1F/B1F_Props/상자 충돌", "B1F/B1F_PowerFlow", "B1F/Audio", "B1F/B1F_Screens"],
+	"folders": ["1F Navigation", "Actors", "Collision (generated)", "Game Settings", "Gameplay", "Presentation", "Audio", "B1F", "B1F/Lighting", "B1F/B1F_Floor_Lower", "B1F/B1F_Floor_Upper", "B1F/B1F_Wall_Lower", "B1F/B1F_Wall_Upper", "B1F/B1F_Ceiling", "B1F/B1F_DoorFrames", "B1F/B1F_Lighting_RenderMap", "B1F/B1F_Props", "B1F/B1F_Pipes", "B1F/B1F_Lamps", "B1F/B1F_Animated", "B1F/B1F_Ducks", "B1F/Game Settings", "B1F/Actors", "B1F/B1F Props/Gameplay", "B1F/B1 Presentation", "B1F/B1 Navigation", "B1F/Unreal/B1F Exit", "B1F/Unreal/B1F Start", "B1F/Unreal/B1F Belt", "B1F/B1 LV02 V04/Upper", "B1F/B1 LV02 V04/Lower", "B1F/B1 LV02 V04/Triggers", "B1F/B1 LV02 V04/상층부", "B1F/B1 LV02 V04/Art Slots (임시 큐브)", "B1F/B1F Props/Hiding Tables", "B1F/B1 LV02 V04", "B1F/B1F_Props/유리 파편", "B1F/B1F_Props/상자 충돌", "B1F/B1F_PowerFlow", "B1F/Audio", "B1F/B1F_Screens", "Nav Guide"],
 	"objects": [{
 			"id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
 			"name": "Lighting | amber receiving spot",
@@ -64339,6 +64339,650 @@
 						"stage3Moves": false,
 						"stage3Position": [0.0, 0.0, 0.0],
 						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "5d7ddb4f-fb1c-4b2b-9b20-1f6738444c04",
+			"name": "길안내 1F-01 포토존 (커튼 따라)",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [48.0, 0.0, 1773.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 10,
+						"showWhen": "chapter:1",
+						"doneWhen": "fired:TRG01_02",
+						"arriveRadius": 200.0,
+						"markerHeight": 120.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "b8c144f5-c0c0-4502-97db-ea428defc81b",
+			"name": "길안내 1F-02 메인홀 라디오",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-678.0, 104.0, 2652.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 20,
+						"showWhen": "chapter:1",
+						"doneWhen": "fired:TRG01_04",
+						"arriveRadius": 0.0,
+						"markerHeight": 60.0,
+						"key": "",
+						"itemID": "radio.target"
+					}
+				}]
+		}, {
+			"id": "a622a4fd-df7d-45c3-80bc-4223d244420a",
+			"name": "길안내 1F-03 남자화장실 문",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1575.0, 0.0, 1936.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 30,
+						"showWhen": "chapter:1,fired:CREATURE01_ELEVATOR_ENTRANCE",
+						"doneWhen": "toilet.visited",
+						"arriveRadius": 0.0,
+						"markerHeight": 130.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "21f9b1a4-ba7a-43ef-8d1c-00779350e2ca",
+			"name": "길안내 1F-04 청소 캐비닛 통로",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2160.0, 0.0, 2215.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 40,
+						"showWhen": "chapter:1,toilet.visited",
+						"doneWhen": "glass.breached",
+						"arriveRadius": 120.0,
+						"markerHeight": 110.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "46cfe7e2-fb74-4ebc-9672-5253917adaba",
+			"name": "길안내 1F-05 특별 전시실",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1963.0, 0.0, 3011.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 50,
+						"showWhen": "chapter:1,toilet.visited",
+						"doneWhen": "glass.breached",
+						"arriveRadius": 0.0,
+						"markerHeight": 120.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "3a2800dc-9c7a-4296-aafa-d4387bb54e56",
+			"name": "길안내 1F-06 고객 휴게실",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1827.0, 0.0, 5273.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 60,
+						"showWhen": "chapter:1,glass.breached",
+						"doneWhen": "fired:TRG01_09",
+						"arriveRadius": 0.0,
+						"markerHeight": 120.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "0febb848-00bb-4a8d-b36f-fa7958d011f0",
+			"name": "길안내 1F-07 직원실 캐비닛 통로",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1335.0, 0.0, 5535.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 70,
+						"showWhen": "chapter:1,fired:TRG01_09,!playerInside:staff.room",
+						"doneWhen": "card1|staff.opened|stairs.unlocked",
+						"arriveRadius": 0.0,
+						"markerHeight": 110.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "4429b54b-65fb-45a6-b37e-d305448b8be7",
+			"name": "길안내 1F-08 임시 직원 카드",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-925.0, 75.0, 6089.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 80,
+						"showWhen": "chapter:1,fired:TRG01_09",
+						"doneWhen": "card1|staff.opened|stairs.unlocked",
+						"arriveRadius": 0.0,
+						"markerHeight": 50.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "5a67db2d-ef9c-4776-a437-d45bb59a3578",
+			"name": "길안내 1F-09 직원실 안쪽 카드 리더기",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-700.0, 0.0, 5407.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 90,
+						"showWhen": "chapter:1,card1",
+						"doneWhen": "staff.opened|stairs.unlocked",
+						"arriveRadius": 0.0,
+						"markerHeight": 130.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "a389bfde-2ad3-4b91-866e-3d116191e924",
+			"name": "길안내 1F-10 지하 계단 직원통로 문 (카드)",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-434.0, 0.0, 4898.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 120,
+						"showWhen": "chapter:1,staff.opened",
+						"doneWhen": "stairs.unlocked",
+						"arriveRadius": 0.0,
+						"markerHeight": 130.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "40375943-993a-4d22-98f3-3de3ed9e4c41",
+			"name": "길안내 1F-11 지하로 내려가는 계단",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [342.0, -96.0, 5148.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 130,
+						"showWhen": "chapter:1,stairs.unlocked",
+						"doneWhen": "chapter:2",
+						"arriveRadius": 0.0,
+						"markerHeight": 120.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "880cb80e-71be-4448-81e6-65f0346ce676",
+			"name": "길안내 B1-01 배터리 커넥터",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-637.0, -2231.0, 359.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 200,
+						"showWhen": "chapter:2",
+						"doneWhen": "upper.power",
+						"arriveRadius": 0.0,
+						"markerHeight": 50.0,
+						"key": "",
+						"itemID": "upper.battery"
+					}
+				}]
+		}, {
+			"id": "5635cd69-22dc-4d16-aac8-7e85d5ee6dab",
+			"name": "길안내 B1-02 상층 연결부",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-471.0, -2215.0, 863.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 210,
+						"showWhen": "chapter:2",
+						"doneWhen": "upper.power",
+						"arriveRadius": 0.0,
+						"markerHeight": 40.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "00a1b21c-ddfe-4a46-9e08-311e861e180f",
+			"name": "길안내 B1-03 상층 발전기",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1250.0, -2300.0, 537.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 220,
+						"showWhen": "chapter:2,upper.power",
+						"doneWhen": "upper.generator.on",
+						"arriveRadius": 0.0,
+						"markerHeight": 180.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "bb5ae2a8-03c9-46c4-a000-d5535828ccbb",
+			"name": "길안내 B1-04 LV2 카드키",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-782.0, -2221.0, 371.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 230,
+						"showWhen": "chapter:2,upper.generator.on",
+						"doneWhen": "conveyor.open",
+						"arriveRadius": 0.0,
+						"markerHeight": 50.0,
+						"key": "",
+						"itemID": "card.lv2"
+					}
+				}]
+		}, {
+			"id": "ed91ec5e-2a32-43fb-9e35-3a33ac2f2ca6",
+			"name": "길안내 B1-05 컨베이어 출입문 리더기",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2677.0, -2256.0, 390.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 240,
+						"showWhen": "chapter:2,upper.generator.on",
+						"doneWhen": "conveyor.open",
+						"arriveRadius": 0.0,
+						"markerHeight": 40.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "cfc1fd09-411a-4999-a16c-bafcda4a7f4f",
+			"name": "길안내 B1-06 하행 벨트",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2830.0, -2300.0, 840.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 250,
+						"showWhen": "chapter:2,conveyor.open",
+						"doneWhen": "doll.alarm|power",
+						"arriveRadius": 0.0,
+						"markerHeight": 120.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "2ead3b4a-bdd1-47e4-b4f1-42b92fa0ecec",
+			"name": "길안내 B1-07 인형창고 → 제어실 통로",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2175.0, -3000.0, -3475.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 260,
+						"showWhen": "chapter:2,playerInside:doll.room",
+						"doneWhen": "power",
+						"arriveRadius": 0.0,
+						"markerHeight": 80.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "2d671a79-2070-4cc5-97fd-32875c717a6e",
+			"name": "길안내 B1-08 하층 커넥터",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1440.0, -3000.0, -2686.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 270,
+						"showWhen": "chapter:2",
+						"doneWhen": "power",
+						"arriveRadius": 0.0,
+						"markerHeight": 60.0,
+						"key": "",
+						"itemID": "L2:connector"
+					}
+				}]
+		}, {
+			"id": "1cbdc9fb-1a1b-4a26-ba2c-dcc4cc9d7e07",
+			"name": "길안내 B1-09 제어실 → 동력제어실 통로",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [781.0, -3000.0, -3471.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 280,
+						"showWhen": "chapter:2",
+						"doneWhen": "power",
+						"arriveRadius": 130.0,
+						"markerHeight": 80.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "2af36d49-de5a-43a2-939f-22aa7fc695ee",
+			"name": "길안내 B1-10 하층 연결부",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-759.0, -3000.0, -3865.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 290,
+						"showWhen": "chapter:2",
+						"doneWhen": "power",
+						"arriveRadius": 0.0,
+						"markerHeight": 110.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "f8841c67-e02f-4423-8ff5-23d7aefecf33",
+			"name": "길안내 B1-11 지하홀 발전기",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [669.0, -3000.0, 75.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 300,
+						"showWhen": "chapter:2,power",
+						"doneWhen": "elevator.power",
+						"arriveRadius": 0.0,
+						"markerHeight": 180.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "6785d5b9-1dcd-4586-a1d5-7e9e46ae3ded",
+			"name": "길안내 B1-12 경비실 환기구",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1551.0, -3000.0, -50.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 310,
+						"showWhen": "chapter:2,elevator.power,!playerInside:L2:4mdwkhn7m0wov",
+						"doneWhen": "card2",
+						"arriveRadius": 0.0,
+						"markerHeight": 70.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "f933dd51-61d8-437d-880e-d29b716f28a7",
+			"name": "길안내 B1-13 LV3 카드키",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2176.0, -2900.0, 106.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 320,
+						"showWhen": "chapter:2,elevator.power",
+						"doneWhen": "card2",
+						"arriveRadius": 0.0,
+						"markerHeight": 40.0,
+						"key": "",
+						"itemID": "L2:cardkey"
+					}
+				}]
+		}, {
+			"id": "595ca621-a7b0-42cb-a373-2a9f540b627b",
+			"name": "길안내 B1-14 컨베이어 제어판",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1439.0, -3000.0, -3802.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 330,
+						"showWhen": "chapter:2,card2",
+						"doneWhen": "belt.up",
+						"arriveRadius": 0.0,
+						"markerHeight": 150.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "c6d42a98-deb8-472b-81f7-cc69379ec4ef",
+			"name": "길안내 B1-15 제어실 → 인형창고 통로",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1850.0, -3000.0, -3475.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 335,
+						"showWhen": "chapter:2,belt.up,!playerInside:doll.room",
+						"doneWhen": "belt.arrived",
+						"arriveRadius": 130.0,
+						"markerHeight": 80.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "b8ba7298-f7e3-403e-9f68-b61b4fd8f52b",
+			"name": "길안내 B1-16 상자 계단 상행 벨트",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2600.0, -2923.0, -3700.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 340,
+						"showWhen": "chapter:2,belt.up",
+						"doneWhen": "belt.arrived",
+						"arriveRadius": 0.0,
+						"markerHeight": 100.0,
+						"key": "",
+						"itemID": ""
+					}
+				}]
+		}, {
+			"id": "a0f30970-f578-4b23-aad1-f5e6846fba94",
+			"name": "길안내 B1-17 화물엘베 카드 리더기",
+			"folder": "Nav Guide",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1583.0, -2190.0, 866.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "NavGuidePointComponent",
+					"fields": {
+						"order": 350,
+						"showWhen": "chapter:2,belt.arrived",
+						"doneWhen": "head.severed",
+						"arriveRadius": 0.0,
+						"markerHeight": 40.0,
+						"key": "",
+						"itemID": ""
 					}
 				}]
 		}]

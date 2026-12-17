@@ -68,6 +68,8 @@ void PlayerUi::Load() {
     stitchFur = d["stitchFur"].GetBool();
   if (d.HasMember("smashShake") && d["smashShake"].IsBool())
     smashShake = d["smashShake"].GetBool();
+  if (d.HasMember("navGuide") && d["navGuide"].IsBool())
+    navGuide = d["navGuide"].GetBool();
   if (d.HasMember("invertY") && d["invertY"].IsBool())
     invertY = d["invertY"].GetBool();
   if (d.HasMember("footHint") && d["footHint"].IsBool())
@@ -132,6 +134,7 @@ bool PlayerUi::Save() const {
     << ",\"playerFur\":" << (playerFur ? "true" : "false")
     << ",\"stitchFur\":" << (stitchFur ? "true" : "false")
     << ",\"smashShake\":" << (smashShake ? "true" : "false")
+    << ",\"navGuide\":" << (navGuide ? "true" : "false")
     << ",\"invertY\":" << (invertY ? "true" : "false")
     << ",\"footHint\":" << (footHint ? "true" : "false")
     << ",\"soundRingOcclusion\":" << soundRingOcclusion

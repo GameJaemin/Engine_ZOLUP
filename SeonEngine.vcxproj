@@ -658,6 +658,8 @@
     <ClInclude Include="Game\Source\BabyDoll\SoundVariation.h" />
     <ClInclude Include="Game\Source\BabyDoll\ConditionGlowComponent.h" />
     <ClInclude Include="Game\Source\BabyDoll\LightStageComponent.h" />
+    <ClInclude Include="Game\Source\BabyDoll\NavGuidePointComponent.h" />
+    <ClInclude Include="Game\Source\BabyDoll\NavGuideHud.h" />
     <ClInclude Include="Game\Source\BabyDoll\EmergencyBeaconComponent.h" />
     <ClInclude Include="Game\Source\BabyDoll\SoundscapeMix.h" />
     <ClInclude Include="Game\Source\BabyDoll\BabyDollApplication.h" />
@@ -812,6 +814,9 @@
     <ClCompile Include="Game\Source\BabyDoll\ScreenVideoComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\ConditionGlowComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\LightStageComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\NavGuidePointComponent.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\NavGuideHud.cpp" />
+    <ClCompile Include="Game\Source\BabyDoll\BabyDollNavGuide.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\EmergencyBeaconComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\CameraCeilingComponent.cpp" />
     <ClCompile Include="Game\Source\BabyDoll\SceneryCollision.cpp" />

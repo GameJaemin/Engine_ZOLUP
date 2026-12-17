@@ -553,6 +553,11 @@ private:
 	void ApplyRestartPrelude(std::size_t firstRun);
 	void FollowScenarioProps();
 	void FollowLightStages();
+	// 길 안내(NavGuidePointComponent): 지금 안내할 지점을 고르고 도착을 기록한다. 설정이 꺼져 있어도 도착은 기록한다.
+	void FollowNavGuide(float dt);
+	bool NavGuideCondition(const std::string &text) const;
+	// 길 안내 마커와 거리. 설정이 꺼져 있거나 고른 지점이 없으면 숨긴다.
+	void DrawNavGuide(float elapsed);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
 	void PresentScenarioCamera();
@@ -793,6 +798,20 @@ private:
 	bool rearCamEnabled = true;
 	// 설정 "내려치기 화면 흔들림"(PlayerUi::smashShake). 기본 켜짐.
 	bool smashShakeEnabled = true;
+	// 설정 "길 안내 표시"(PlayerUi::navGuide). 기본 꺼짐.
+	bool navGuideEnabled = false;
+	// 지금 안내하는 지점: 위치(바닥), 마커 높이, 남은 거리, 경로를 다시 찾을 때까지 남은 시간, 화면 페이드.
+	struct NavGuideTarget {
+		bool active = false;
+		const void *point = nullptr;
+		const void *shown = nullptr; // 페이드 중인 지점 (바뀌면 다시 페이드 인)
+		Vector3 position;
+		float markerHeight = 100.0f;
+		float distanceCm = 0.0f;
+		float repath = 0.0f;
+		std::vector<Vector3> path;
+		float alpha = 0.0f;
+	} navGuide;
 	// 설정 "플레이어 털"·"스티치 털"(PlayerUi::playerFur · stitchFur). 기본 켜짐.
 	// ...Shown은 지금 모델에 적용된 상태다. 모델을 새로 만들면 비워서 다음 프레임에 다시 적용한다.
 	bool playerFurEnabled = true, stitchFurEnabled = true;

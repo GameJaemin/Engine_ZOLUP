@@ -1595,6 +1595,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                    !glow->reverseCondition.empty() && ScenarioCondition(glow->reverseCondition));
   // Lights that change with the story (B1F: start → upper generator → doll-room alarm).
   FollowLightStages();
+  // Next place to guide the player to (setting "길 안내 표시"); records arrivals.
+  FollowNavGuide(dt);
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
   for (auto &b : contentScene->gameplay)

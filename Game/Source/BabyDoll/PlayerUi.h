@@ -42,6 +42,8 @@ struct PlayerUi {
   bool playerFur = true, stitchFur = true;
   // 스티치가 테이블·라디오·오리·문을 내려칠 때의 화면 흔들림. 기본은 켜짐.
   bool smashShake = true;
+  // 길 안내 표시: 다음에 갈 곳에 목표 마커와 남은 거리(m). 기본은 꺼짐.
+  bool navGuide = false;
   // UI 기획서 v2 24장 필수 설정: 마우스 상하 반전, 발 차례 안내 표시.
   bool invertY = false, footHint = true;
   // 벽 뒤 링: 0 점선, 1 흐린 윤곽, 2 점 입자, 3 기본(가려짐).

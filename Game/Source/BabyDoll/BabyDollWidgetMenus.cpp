@@ -157,7 +157,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   auto &ui = *playerUi;
   soloControls = ui.soloControls;
   freeMove = soloControls && ui.soloWasd;
-  rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
+  rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; navGuideEnabled = ui.navGuide; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
   config.mouseSensitivity = ui.sensitivity;
   config.invertMouseY = ui.invertY;
   if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
@@ -222,7 +222,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   const auto applySettings = [&] {
     soloControls = ui.soloControls;
     freeMove = soloControls && ui.soloWasd;
-    rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
+    rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; navGuideEnabled = ui.navGuide; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
     config.mouseSensitivity = ui.sensitivity;
     config.invertMouseY = ui.invertY;
     if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)

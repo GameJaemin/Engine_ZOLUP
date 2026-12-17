@@ -9,6 +9,7 @@ PlayerGameHud::PlayerGameHud() : bodyHeart(root) {
   held = root.AddText(20);
   subtitle = root.AddText();
   radioSubtitle.Build(root);
+  navGuide.Build(root);
   respawn = root.AddText(40);
   objective = root.AddText(20);
   exitArrow = root.AddText(40);

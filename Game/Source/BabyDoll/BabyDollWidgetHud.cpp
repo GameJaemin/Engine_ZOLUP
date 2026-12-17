@@ -176,6 +176,7 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
                                 h.root.CanvasSize()))
         h.root.Set(h.exitArrow, "↑", *p, {}, {.5f, .5f});
   }
+  DrawNavGuide(elapsed);
   h.root.Fade(hudFade);
   // 컷 자막은 연출 중에도 보여야 하므로 연출 값을 빼고 기존 페이드만 걸어 다시 그린다
   // (Fade는 그 프레임에 Set한 알파에 곱하므로 뒤에서 Set하면 덮어쓴다).
