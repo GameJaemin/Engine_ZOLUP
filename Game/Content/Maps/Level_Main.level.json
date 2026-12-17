@@ -9749,6 +9749,7 @@
 		}, {
 			"id": "127e5fec-ad34-5d7f-a9ad-67857b7cf2dd",
 			"name": "LV01 Art | Gift Shop A",
+			"active": false,
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -34985,40 +34986,6 @@
 					"value": false
 				}]
 		}, {
-			"id": "cdd63370-bf2d-42e2-8c9a-26b40c269e72",
-			"name": "LV01 12-10 | Windup_Duck",
-			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
-			"transform": {
-				"position": [-1416.5228, -3.1493754, 4516.994],
-				"rotation": [0.0, 0.37460658, 0.0, 0.92718387],
-				"scale": [2.0, 2.0, 2.0]
-			},
-			"overrides": [{
-					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
-					"targetName": "Windup Duck · 기능",
-					"component": "LureContentComponent",
-					"field": "designID",
-					"value": "L1:lv6spsc3lkr2a"
-				}, {
-					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
-					"targetName": "Windup Duck · 기능",
-					"component": "LureContentComponent",
-					"field": "identityOwner",
-					"value": "15d94efe-88d4-abca-9d29-63a323133298"
-				}, {
-					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
-					"targetName": "LureLight",
-					"component": "SpotLightComponent",
-					"field": "enabled",
-					"value": true
-				}, {
-					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
-					"targetName": "LureLight",
-					"component": "SpotLightComponent",
-					"field": "castShadow",
-					"value": false
-				}]
-		}, {
 			"id": "0c4a37b0-c46a-421a-b7ec-e3729f4f2ee9",
 			"name": "LV01 12-10 | Windup_Duck",
 			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
@@ -35141,6 +35108,12 @@
 					"component": "LureContentComponent",
 					"field": "identityOwner",
 					"value": "15d94efe-88d4-abca-9d29-63a323133298"
+				}, {
+					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
+					"targetName": "Art (replaceable)",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, -19.999998, 0.0]
 				}, {
 					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
 					"targetName": "LureLight",
@@ -36552,40 +36525,6 @@
 			"transform": {
 				"position": [-753.0723, 110.56576, 4876.819],
 				"rotation": [0.0, -0.8012538, 0.0, 0.5983246],
-				"scale": [2.0, 2.0, 2.0]
-			},
-			"overrides": [{
-					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
-					"targetName": "Windup Duck · 기능",
-					"component": "LureContentComponent",
-					"field": "designID",
-					"value": "L1:lv6spsc3lkr2a"
-				}, {
-					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
-					"targetName": "Windup Duck · 기능",
-					"component": "LureContentComponent",
-					"field": "identityOwner",
-					"value": "15d94efe-88d4-abca-9d29-63a323133298"
-				}, {
-					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
-					"targetName": "LureLight",
-					"component": "SpotLightComponent",
-					"field": "enabled",
-					"value": true
-				}, {
-					"target": "1aa9e063-85ba-5580-a3e5-e841d052da4f",
-					"targetName": "LureLight",
-					"component": "SpotLightComponent",
-					"field": "castShadow",
-					"value": false
-				}]
-		}, {
-			"id": "f1f52eb5-e068-4073-934d-02855e038d5a",
-			"name": "LV01 12-10 | Windup_Duck",
-			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
-			"transform": {
-				"position": [-764.0886, 10.763948, 4906.0234],
-				"rotation": [0.0, -0.8808907, 0.0, 0.47331968],
 				"scale": [2.0, 2.0, 2.0]
 			},
 			"overrides": [{
@@ -40090,7 +40029,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-8.368215, 29.082893, -16.914299],
+						"position": [-8.368214, 29.082886, -16.925293],
 						"rotationQuaternion": [0.7678403, 0.0, 0.036935404, 0.6395757],
 						"scale": [2.25, 0.16959892, 2.25]
 					}
@@ -45235,67 +45174,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			}
 		}, {
-			"id": "0b9d5a0a-a5ce-c9f4-4d94-ff05e8ff116c",
-			"name": "태엽 오리 | Duck_064",
-			"folder": "B1F/B1F_Ducks",
-			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
-			"transform": {
-				"position": [241.5616, -3000.0, -4088.4883],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "37a67500-c8ec-5b9a-8cf6-443c9850272a",
-					"targetName": "Windup Duck · 기능",
-					"component": "LureContentComponent",
-					"field": "identityOwner",
-					"value": "81547d0a-d390-d6a8-806b-95da177dc310"
-				}, {
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"component": "StaticMeshComponent",
-					"field": "mesh",
-					"value": null
-				}],
-			"addedObjects": [{
-					"target": "660b6ac2-9ba1-5292-a8f4-b74750fa7244",
-					"targetName": "Art (replaceable)",
-					"children": ["50138ee5-ead7-59ca-a55f-d5fd31078cb4"]
-				}]
-		}, {
-			"id": "50138ee5-ead7-59ca-a55f-d5fd31078cb4",
-			"name": "태엽 오리 | Duck_064 · 아트",
-			"children": ["b01f7325-93d7-5dc6-83b4-1006ea91d4e3"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.0, 0.0, 0.0],
-						"rotationQuaternion": [0.0, -0.7071068, 0.0, 0.7071068],
-						"scale": [0.432, 0.432, 0.432]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "b01f7325-93d7-5dc6-83b4-1006ea91d4e3",
-			"name": "태엽 오리 | Duck_064 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
 			"id": "a849a9a2-3a5f-d78a-bd49-208a668dc378",
 			"name": "태엽 오리 | Duck_065",
 			"folder": "B1F/B1F_Ducks",
@@ -45540,210 +45418,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			}
 		}, {
-			"id": "36bd57a2-b165-598e-a495-1aa5f706b3c0",
-			"name": "태엽 오리 | Duck_Display_01",
-			"folder": "B1F/B1F_Ducks",
-			"children": ["6b4fdc9d-f7dd-5779-9bf9-cccdc6d5602a"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2360.0, -3000.0, -3295.0],
-						"rotationQuaternion": [0.0, -0.2588191, 0.0, 0.9659258],
-						"scale": [0.7344, 0.7344, 0.7344]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "6b4fdc9d-f7dd-5779-9bf9-cccdc6d5602a",
-			"name": "태엽 오리 | Duck_Display_01 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "dfba3350-8520-5d5d-8c06-81d1268d79ad",
-			"name": "태엽 오리 | Duck_Display_02",
-			"folder": "B1F/B1F_Ducks",
-			"children": ["c887bff8-8e24-504d-99ea-888ca36e06d7"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2270.0, -3000.0, -2695.0],
-						"rotationQuaternion": [0.0, -0.7071068, 0.0, 0.7071068],
-						"scale": [0.7344, 0.7344, 0.7344]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "c887bff8-8e24-504d-99ea-888ca36e06d7",
-			"name": "태엽 오리 | Duck_Display_02 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "8747be4c-4f4e-5353-889a-b229bf6c5377",
-			"name": "태엽 오리 | Duck_Display_03",
-			"folder": "B1F/B1F_Ducks",
-			"children": ["bae651e5-80ae-5aa7-96d0-4886947fe885"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2480.0, -3000.0, -2755.0],
-						"rotationQuaternion": [0.0, -0.7071068, 0.0, 0.7071068],
-						"scale": [0.7344, 0.7344, 0.7344]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "bae651e5-80ae-5aa7-96d0-4886947fe885",
-			"name": "태엽 오리 | Duck_Display_03 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "a8ecabc3-76d4-5bf9-8603-8578b3a86e8b",
-			"name": "태엽 오리 | Duck_Display_04",
-			"folder": "B1F/B1F_Ducks",
-			"children": ["9634ddaf-ce46-5bc9-abca-995cb740dcd2"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2570.0, -3000.0, -3205.0],
-						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
-						"scale": [0.7344, 0.7344, 0.7344]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "9634ddaf-ce46-5bc9-abca-995cb740dcd2",
-			"name": "태엽 오리 | Duck_Display_04 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "864fe92f-63d3-5605-a404-41b83e452760",
-			"name": "태엽 오리 | Duck_Display_05",
-			"folder": "B1F/B1F_Ducks",
-			"children": ["50e792af-71e6-5a14-b684-1450e15cf486"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2240.0, -3000.0, -3445.0],
-						"rotationQuaternion": [0.0, -0.5, 0.0, 0.8660254],
-						"scale": [0.7344, 0.7344, 0.7344]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "50e792af-71e6-5a14-b684-1450e15cf486",
-			"name": "태엽 오리 | Duck_Display_05 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
-			"id": "782d7e45-2022-5f98-b840-d410711dccef",
-			"name": "태엽 오리 | Duck_Display_06",
-			"folder": "B1F/B1F_Ducks",
-			"children": ["1f5c7efa-0df0-596f-9687-abe6b9ff1fdb"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2240.0, -3000.0, -3205.0],
-						"rotationQuaternion": [0.0, 0.9659258, 0.0, 0.2588192],
-						"scale": [0.7344, 0.7344, 0.7344]
-					}
-				}, {
-					"type": "PropAnimationComponent",
-					"fields": {
-						"clip": "WindUp_KeySpin",
-						"trigger": 0,
-						"condition": "",
-						"hiddenUntil": false,
-						"loop": true,
-						"replay": false,
-						"radiusCm": 300.0,
-						"verticalCm": 300.0
-					}
-				}]
-		}, {
-			"id": "1f5c7efa-0df0-596f-9687-abe6b9ff1fdb",
-			"name": "태엽 오리 | Duck_Display_06 | Model",
-			"prefab": "Game/Content/BabyDoll/B1F/Props/B1F_WindupDuck/B1F_WindupDuck.gltf",
-			"transform": {
-				"position": [0.0, 0.0, 0.0],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			}
-		}, {
 			"id": "b4d8ce49-2153-5464-a5ea-d65202e2808b",
 			"name": "태엽 오리 | Duck_Display_07",
 			"folder": "B1F/B1F_Ducks",
@@ -45953,7 +45627,7 @@
 			"folder": "B1F/B1F_Ducks",
 			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
 			"transform": {
-				"position": [432.9935, -2931.8, -1777.2424],
+				"position": [432.9935, -3001.63, -1777.2424],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -57116,7 +56790,7 @@
 			"folder": "B1F/B1F Props/Gameplay",
 			"prefab": "Game/Content/Prefabs/Common/Items/Radio Lure.prefab.json",
 			"transform": {
-				"position": [1442.194, -2924.601, -1686.95],
+				"position": [1442.194, -3001.63, -1686.95],
 				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -57139,7 +56813,7 @@
 			"folder": "B1F/B1F Props/Gameplay",
 			"prefab": "Game/Content/Prefabs/Common/Items/Radio Lure.prefab.json",
 			"transform": {
-				"position": [679.089, -2978.0, -1077.656],
+				"position": [679.089, -3001.63, -1077.656],
 				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -57821,7 +57495,7 @@
 			"folder": "B1F/B1F Props/Gameplay",
 			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
 			"transform": {
-				"position": [1442.194, -2924.601, -1933.044],
+				"position": [1442.194, -3001.63, -1933.044],
 				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -58022,7 +57696,7 @@
 			"folder": "B1F/B1F Props/Gameplay",
 			"prefab": "Game/Content/Prefabs/Common/Items/Windup Duck.prefab.json",
 			"transform": {
-				"position": [679.089, -2978.0, -831.562],
+				"position": [679.089, -3001.63, -831.562],
 				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
 				"scale": [1.0, 1.0, 1.0]
 			},
