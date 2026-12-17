@@ -16726,12 +16726,6 @@
 					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
 					"targetName": "Hiding Spot · 기능",
 					"component": "HidingContentComponent",
-					"field": "hidingEntryMask",
-					"value": 15
-				}, {
-					"target": "2a3521c1-767b-48a0-bd82-b8d542ea24d6",
-					"targetName": "Hiding Spot · 기능",
-					"component": "HidingContentComponent",
 					"field": "halfExtents",
 					"value": [96.0, 45.0, 69.0]
 				}, {
@@ -21179,6 +21173,7 @@
 						"tentacleCloseSpeed": 0.55,
 						"titleCameraBlendSeconds": 1.8,
 						"titleCameraEasePower": 2.0,
+						"titleBrightness": 1.05,
 						"runSpeed": 680.0,
 						"minimumWalkSpeed": 200.0,
 						"patrol1": 170.0,
@@ -21190,8 +21185,8 @@
 						"monsterRadius": 28.0,
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
-						"lureSpeed": 50.0,
-						"lureDistance": 500.0,
+						"lureSpeed": 200.0,
+						"lureDistance": 1000.0,
 						"fixedCamBlendTime": 0.5,
 						"pickupSeconds": 1.2,
 						"radioDuration": 10.0,
@@ -64306,90 +64301,45 @@
 			"id": "90de96cc-3032-490b-92aa-65cf60dccec5",
 			"name": "엘리베이터 카드 리더기 스포트라이트",
 			"folder": "B1F/B1F_Lighting",
-			"components": [
-				{
+			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [
-							1583,
-							-1990,
-							760
-						],
-						"rotationQuaternion": [
-							0.436017,
-							0,
-							0,
-							0.899939
-						],
-						"scale": [
-							1,
-							1,
-							1
-						]
+						"position": [1583.0, -1990.0, 760.0],
+						"rotationQuaternion": [0.436017, 0.0, 0.0, 0.899939],
+						"scale": [1.0, 1.0, 1.0]
 					}
-				},
-				{
+				}, {
 					"type": "SpotLightComponent",
 					"fields": {
-						"color": [
-							1,
-							0.93,
-							0.82
-						],
+						"color": [1.0, 0.93, 0.82],
 						"intensity": 2.5,
 						"enabled": false,
 						"castShadow": false,
-						"rangeCm": 600,
-						"outerConeAngleDegrees": 35
+						"rangeCm": 600.0,
+						"outerConeAngleDegrees": 35.0
 					}
-				},
-				{
+				}, {
 					"type": "LightStageComponent",
 					"fields": {
 						"stage2Condition": "belt.arrived",
 						"stage2On": true,
 						"stage2Intensity": 2.5,
-						"stage2RangeCm": 600,
-						"stage2Color": [
-							1,
-							0.93,
-							0.82
-						],
-						"stage2OuterConeDegrees": 35,
+						"stage2RangeCm": 600.0,
+						"stage2Color": [1.0, 0.93, 0.82],
+						"stage2OuterConeDegrees": 35.0,
 						"stage2Moves": false,
-						"stage2Position": [
-							0,
-							0,
-							0
-						],
-						"stage2Rotation": [
-							0,
-							0,
-							0
-						],
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
 						"stage3Condition": "",
 						"stage3On": false,
 						"stage3Intensity": 2.5,
-						"stage3RangeCm": 600,
-						"stage3Color": [
-							1,
-							0.93,
-							0.82
-						],
-						"stage3OuterConeDegrees": 35,
+						"stage3RangeCm": 600.0,
+						"stage3Color": [1.0, 0.93, 0.82],
+						"stage3OuterConeDegrees": 35.0,
 						"stage3Moves": false,
-						"stage3Position": [
-							0,
-							0,
-							0
-						],
-						"stage3Rotation": [
-							0,
-							0,
-							0
-						]
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
-				}
-			]
+				}]
 		}]
 }
