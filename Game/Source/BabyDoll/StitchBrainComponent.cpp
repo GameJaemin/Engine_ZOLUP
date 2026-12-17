@@ -43,7 +43,7 @@ void StitchBrainComponent::Reset(const Vector3& spawn)
 	patrolIndex = 0;
 	resumeAfterRoar = brokeTable = caught = false;
 	insideRoarRange = false;
-	ignorePlayerTime = shortOfPlayerTime = 0.0f;
+	ignorePlayerTime = shortOfPlayerTime = stuckSearchTime = 0.0f;
 	deferredSound.reset();
 }
 
@@ -190,7 +190,21 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 		// the agent stands in front of it forever; give up after a moment and
 		// listen (or move on to the next patrol point) as if it had arrived.
 		const bool unreachable = state != StitchState::Chase && movement.GetPath().empty() && actionTime > 2.0f;
-		const bool arrived = movement.HasArrived() || unreachable;
+		// Searching a place he cannot get to (a desk's hiding spot off his grid,
+		// a sound behind furniture, a restored checkpoint goal): standing still
+		// for searchTimeout counts as having arrived, so he listens, looks and
+		// goes back to patrol (hidden: once her heart has calmed). Walking
+		// forever short of it kept him searching for good (B1F desks). A patrol
+		// point he is stuck short of moves him on to the next one the same way.
+		if (state != StitchState::Chase)
+		{
+			const bool stuck = movement.GetPath().empty() || movement.GetSpeed() < 10.0f;
+			stuckSearchTime = stuck ? stuckSearchTime + deltaTime : 0.0f;
+		}
+		else { stuckSearchTime = 0.0f; }
+		const bool stuckSearching = state != StitchState::Chase && stuckSearchTime >= config.searchTimeout;
+		if (stuckSearching) { stuckSearchTime = 0.0f; }
+		const bool arrived = movement.HasArrived() || unreachable || stuckSearching;
 		if (arrived)
 		{
 			if (state == StitchState::Patrol) { BeginAction(StitchAction::Waiting); }

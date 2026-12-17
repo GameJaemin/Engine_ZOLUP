@@ -49,6 +49,25 @@
 
 namespace
 {
+	// Content items carry world poses (read with GetWorldTransform). A placed
+	// object under a parent (the points of a Patrol Route) stores a local pose,
+	// so writing the world pose there applied the parent twice: the B1 patrol
+	// points (route at y -3000, turned 90 degrees) ended at y -6000 and turned
+	// 180, Stitch had no route to any of them and stood still after a chase.
+	void SetWorldPose(GameObject& object, const Transform& world)
+	{
+		auto* transform = object.GetComponent<TransformComponent>();
+		const GameObject* parent = object.GetParent();
+		Matrix4x4 inverse;
+		if (!parent || !parent->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(inverse))
+		{
+			transform->SetTransform(world);
+			return;
+		}
+		Transform local = Transform::CreateFromMatrix(world.ToMatrix() * inverse);
+		transform->SetTransform(local);
+	}
+
 	// Double-door art (B1F_DoorBreak): each leaf hangs on a bone (L_Root / R_Root)
 	// at its centre. Swing both on their outer edges (the side away from the
 	// other leaf) by yaw * opening, towards side (+1/-1 along the art's local z).
@@ -634,7 +653,7 @@ bool BabyDollApplication::ApplyContentScene()
 			if (root)
 			{
 				e.runtimeRoots[i.id] = root->GetObjectID();
-				root->GetComponent<TransformComponent>()->SetTransform(i.transform);
+				SetWorldPose(*root, i.transform);
 				if (root == keyVisual)
 				{
 					brassKeyEnabled = i.enabled;
@@ -894,7 +913,7 @@ bool BabyDollApplication::ApplyContentScene()
 			else if (added)
 			{
 				e.runtimeRoots[i.id] = added->GetObjectID();
-				added->GetComponent<TransformComponent>()->SetTransform(i.transform);
+				SetWorldPose(*added, i.transform);
 				if (!authoredLight) { LightSettings(*added, i); }
 			}
 			if (i.collision && (i.kind == ContentKind::Box || i.kind == ContentKind::Model || i.kind == ContentKind::Obstacle))
@@ -1896,8 +1915,9 @@ void BabyDollApplication::StepContentGameplay(float dt)
 			if(auto* lightObject=GameRig::FindPart(root,"LureLight"))if(auto* light=lightObject->GetComponent<SpotLightComponent>()){
 				if(item.role=="radio")light->SetEnabled(!binding.destroyed&&(held||binding.lureRemaining>0||(levelScenario&&item.designID=="radio.target"&&(levelScenario->Flag("radio.static")||levelScenario->Flag("radio.broadcast")))));
 				else{
-					// Off in the hand; once put down it lights the floor ahead of the lure until picked up again.
-					light->SetEnabled(!binding.destroyed&&!held&&binding.lurePlaced);
+					// Off in the hand; once put down it lights the floor ahead of the lure while it still runs
+					// (QA INT-04: a spent duck goes dark).
+					light->SetEnabled(!binding.destroyed&&!held&&binding.lurePlaced&&binding.lureRemaining>0);
 					lightObject->GetComponent<TransformComponent>()->SetRotation({45.f,0,0});
 				}
 			}

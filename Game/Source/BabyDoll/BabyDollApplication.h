@@ -231,6 +231,8 @@ private:
 	void EnterBasementChapter();
 	// B1F patrol route and speeds (EnterBasementChapter, and a chapter 2 checkpoint restore).
 	void ApplyBasementPatrol();
+	// patrol|<spec>: a placed PatrolRoute ID or a comma list of point IDs. Remembers spec in the scenario state for checkpoints.
+	void ApplyScenarioPatrolRoute(const std::string& spec);
 	void FinishFloorTransition();
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
@@ -462,6 +464,8 @@ private:
 	// 대본이 튼 컷신이 그 객체를 움직이는 중이다(위치, 방향, 자세는 컷신이 정한다). 재생이 끝나거나 멈추면 false다.
 	bool sequenceDrivesMonster = false;
 	bool sequenceDrivesPlayer = false;
+	// 컷신이 플레이어를 움직이기 직전의 위치와 방향. 컷신이 끝나면 플레이어를 여기로 되돌린다(컷신 트랙의 고정 좌표에 남지 않게).
+	std::optional<std::pair<Vector3, float>> sequencePlayerReturn;
 	// 대본이 튼 컷신이 밝기를 정하는 맵 조명(ProximityLightComponent가 있는 연결 객체)이다. 재생 중에는 게임 근접 반응을 멈추고,
 	// 끝날 때 밝기가 0인 것은 lightoff 플래그로 넘겨받는다. 재생이 끝나거나 멈추면 비운다.
 	std::vector<ObjectID> sequenceLights;

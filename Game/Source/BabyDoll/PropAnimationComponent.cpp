@@ -10,6 +10,7 @@
 #include "Component/TransformComponent.h"
 #include "Core/Log.h"
 
+#include <algorithm>
 #include <cmath>
 #include <format>
 #include <optional>
@@ -33,6 +34,36 @@ int PlayUnder(GameObject &node, const std::string &name, bool loop) {
     if (!child->IsPendingDestroy())
       started += PlayUnder(*child, name, loop);
   return started;
+}
+
+std::shared_ptr<const AnimationClip> FindClip(const AnimationComponent &animation, const std::string &name) {
+  if (const auto &model = animation.GetModel())
+    for (const auto &candidate : model->animations)
+      if (candidate && (name.empty() || candidate->GetName() == name))
+        return candidate;
+  return nullptr;
+}
+
+// Longest duration of clip name among the models below node (0: none).
+float ClipLengthUnder(GameObject &node, const std::string &name) {
+  float length = 0.0f;
+  if (const auto *animation = node.GetComponent<AnimationComponent>())
+    if (const auto chosen = FindClip(*animation, name))
+      length = chosen->duration;
+  for (auto *child : node.GetChildren())
+    if (!child->IsPendingDestroy())
+      length = (std::max)(length, ClipLengthUnder(*child, name));
+  return length;
+}
+
+// Holds every model below node at clipTime of clip name (the closing door plays its open clip backwards).
+void SampleUnder(GameObject &node, const std::string &name, float clipTime) {
+  if (auto *animation = node.GetComponent<AnimationComponent>())
+    if (const auto chosen = FindClip(*animation, name))
+      animation->SampleClip(chosen, clipTime);
+  for (auto *child : node.GetChildren())
+    if (!child->IsPendingDestroy())
+      SampleUnder(*child, name, clipTime);
 }
 
 // Stops every clip below node and puts its nodes back to the model's rest pose.
@@ -69,6 +100,8 @@ int PropAnimationComponent::Fire() {
   if (!owner)
     return 0;
   fired = true;
+  playedTime = 0.0f;
+  reverseTime = 0.0f;
   const int started = PlayUnder(*owner, clip, loop);
   if (started == 0)
     Log::Write(LogLevel::Warning, "PropAnimation",
@@ -87,6 +120,14 @@ void PropAnimationComponent::Follow(bool holds) {
     Fire();
   } else if (!holds && fired) {
     fired = false;
+    // QA EVT-03: a door closes by playing its open clip backwards from where
+    // it got to. Looping props and hidden-until parts snap back as before.
+    const float length = (loop || hiddenUntil) ? 0.0f : ClipLengthUnder(*owner, clip);
+    if (length > 0.0f && playedTime > 0.0f) {
+      reverseTime = (std::min)(playedTime, length);
+      SampleUnder(*owner, clip, reverseTime);
+      return;
+    }
     RewindUnder(*owner);
     if (hiddenUntil)
       ShowChildren(*owner, false);
@@ -97,6 +138,8 @@ void PropAnimationComponent::BeginPlay() {
   Component::BeginPlay();
   inside = false;
   fired = false;
+  playedTime = 0.0f;
+  reverseTime = 0.0f;
   if (trigger == 2 && hiddenUntil)
     if (GameObject *owner = GetGameObject())
       ShowChildren(*owner, false);
@@ -107,6 +150,20 @@ void PropAnimationComponent::BeginPlay() {
 void PropAnimationComponent::Tick(float deltaTime) {
   Component::Tick(deltaTime);
   GameObject *owner = GetGameObject();
+  if (HasBegunPlay() && trigger == 2 && owner) {
+    if (fired) {
+      playedTime += deltaTime;
+    } else if (reverseTime > 0.0f) {
+      reverseTime -= deltaTime;
+      if (reverseTime > 0.0f)
+        SampleUnder(*owner, clip, reverseTime);
+      else {
+        reverseTime = 0.0f;
+        RewindUnder(*owner);
+      }
+    }
+    return;
+  }
   if (!HasBegunPlay() || trigger != 1 || !owner || (fired && !replay))
     return;
   const auto player = PlayerPosition(owner->GetWorld());

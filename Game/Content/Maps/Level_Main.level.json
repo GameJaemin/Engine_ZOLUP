@@ -17503,6 +17503,12 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
+					"field": "monsterCannotOpen",
+					"value": true
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
 					"field": "designID",
 					"value": "L1:y7l0dho7oqxdq"
 				}, {
@@ -19327,7 +19333,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|5\nflag|radio.broadcast|0\nflag|radio.static|0\nflag|radio.attack|0\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet"
+					"value": "stage|5\nflag|radio.broadcast|0\nflag|radio.static|0\nflag|radio.attack|0\nsmashloop|radio.target|0\nflag|toilet.chase|1\nheart|max\nobjective|Open a toilet door and escape through the cabinet\nbreak|radio.target\npatrol|1f.hall"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20135,12 +20141,6 @@
 					"component": "TriggerContentComponent",
 					"field": "triggerTarget",
 					"value": "exhibit.smash"
-				}, {
-					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
-					"targetName": "Trigger",
-					"component": "TriggerContentComponent",
-					"field": "triggerCondition",
-					"value": ""
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -21104,7 +21104,7 @@
 					"targetName": "Floor Transition",
 					"component": "BoxColliderComponent",
 					"field": "localHalfExtents",
-					"value": [120.0, 120.0, 120.0]
+					"value": [120.0, 120.0, 253.73]
 				}]
 		}, {
 			"id": "c2dbfde5-78cf-56be-bfb3-6820f0f7a452",
@@ -38299,26 +38299,8 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
-					"field": "interactionRadius",
-					"value": 1.0
-				}, {
-					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
-					"targetName": "Door · 기능",
-					"component": "DoorContentComponent",
 					"field": "openYaw",
 					"value": 0.0
-				}, {
-					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
-					"targetName": "Door · 기능",
-					"component": "DoorContentComponent",
-					"field": "requiredKeyID",
-					"value": 0
-				}, {
-					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
-					"targetName": "Door · 기능",
-					"component": "DoorContentComponent",
-					"field": "initiallyLocked",
-					"value": false
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -38355,12 +38337,6 @@
 					"component": "DoorContentComponent",
 					"field": "identityOwner",
 					"value": "641acb62-6c0e-19a5-e24c-691a4c41207c"
-				}, {
-					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
-					"targetName": "Door · 기능",
-					"component": "DoorContentComponent",
-					"field": "role",
-					"value": "fixedDoor"
 				}],
 			"removedObjects": [{
 					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
@@ -41166,7 +41142,7 @@
 			"id": "1fbaeaaa-5c39-32ad-c0d4-5de9f5f3e941",
 			"name": "하층 조명",
 			"folder": "B1F/B1F_Lighting_RenderMap",
-			"children": ["1f3e2dc1-15ef-4394-89a3-c51711986c07", "2918311e-43ef-4041-94d5-ec27045443f5", "66e60fd9-4104-4c9e-846d-5d5a562b6448", "4f326590-115e-4ea7-a68a-5bd950230c70", "e693376b-79c3-5f43-9877-11ede14a00b2", "351b7aea-9feb-5450-ba89-c31c257650df", "a5fccc24-7a2e-5375-9a93-d65bddc929a5", "875d0e51-8230-532e-abfa-c1bfb43e6e84", "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce", "54d98b54-d299-5ddb-b0a4-45e9c8631a46", "7344deae-1b53-5bc1-8b95-50d3fc232520", "32a9f652-14cc-58cf-bd84-63094a5357bc", "29f34249-2bda-5295-a885-8d860e902eba", "a4c941bf-786e-51c1-b735-58eeb762a524", "20e6a190-e1d3-567c-afec-6d1b605ae228", "5e315d35-bf0e-589d-8643-34ca03effd71", "06cb9bf6-0acb-5d8b-99f2-90f3966e8b97", "80f17cea-2c66-5bc0-8e98-a44fb6102978", "06fc442a-445e-5886-a7b0-15185e9c456e", "0db4fe87-7c3d-45b1-84d1-0332de47f075", "c6deee7a-6d65-47e5-9e3b-c838bd85a26b", "c1d3a040-986c-4617-ae82-d817cf2efe73", "f6865bb9-680e-4f6d-ab2e-bbc928bb9fb4", "36ece640-a9a6-41d1-a630-34ee51248374", "57b85756-c2ab-4164-8dae-5f466f81336a", "3ea0c975-d373-45a4-865c-55bc4552b447", "ca812738-d196-45e8-b404-ee289b3af6d4", "21468d39-3da1-4317-be81-1206937ec369", "28f73dc7-0c7c-4df6-806c-406b8c291acc", "cfe651f1-b26b-404c-8190-c258b48e411c"],
+			"children": ["1f3e2dc1-15ef-4394-89a3-c51711986c07", "2918311e-43ef-4041-94d5-ec27045443f5", "66e60fd9-4104-4c9e-846d-5d5a562b6448", "4f326590-115e-4ea7-a68a-5bd950230c70", "a5fccc24-7a2e-5375-9a93-d65bddc929a5", "875d0e51-8230-532e-abfa-c1bfb43e6e84", "fdb2d725-4a85-5b8d-8f81-be68c9abe6ce", "54d98b54-d299-5ddb-b0a4-45e9c8631a46", "7344deae-1b53-5bc1-8b95-50d3fc232520", "32a9f652-14cc-58cf-bd84-63094a5357bc", "29f34249-2bda-5295-a885-8d860e902eba", "a4c941bf-786e-51c1-b735-58eeb762a524", "20e6a190-e1d3-567c-afec-6d1b605ae228", "5e315d35-bf0e-589d-8643-34ca03effd71", "06cb9bf6-0acb-5d8b-99f2-90f3966e8b97", "80f17cea-2c66-5bc0-8e98-a44fb6102978", "06fc442a-445e-5886-a7b0-15185e9c456e", "0db4fe87-7c3d-45b1-84d1-0332de47f075", "c1d3a040-986c-4617-ae82-d817cf2efe73", "f6865bb9-680e-4f6d-ab2e-bbc928bb9fb4", "36ece640-a9a6-41d1-a630-34ee51248374", "57b85756-c2ab-4164-8dae-5f466f81336a", "3ea0c975-d373-45a4-865c-55bc4552b447", "ca812738-d196-45e8-b404-ee289b3af6d4", "21468d39-3da1-4317-be81-1206937ec369", "28f73dc7-0c7c-4df6-806c-406b8c291acc", "cfe651f1-b26b-404c-8190-c258b48e411c"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -44324,76 +44300,6 @@
 				"scale": [1.0, 1.0, 1.0]
 			}
 		}, {
-			"id": "e693376b-79c3-5f43-9877-11ede14a00b2",
-			"name": "Lighting017",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [200.0, 675.5, -624.5],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
-						"intensity": 0.15,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 171.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.22,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "351b7aea-9feb-5450-ba89-c31c257650df",
-			"name": "Lighting019",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [950.0, 565.5, -1626.5],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [0.27058825, 0.8352941, 1.0],
-						"intensity": 0.3,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 175.5
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.22,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
 			"id": "a5fccc24-7a2e-5375-9a93-d65bddc929a5",
 			"name": "Lighting012",
 			"components": [{
@@ -45158,42 +45064,6 @@
 						"castShadow": true,
 						"rangeCm": 500.0,
 						"outerConeAngleDegrees": 41.5
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.22,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "4eac98e5-fa50-52be-9986-bcaca298e316",
-			"name": "Lighting | RM_붉은점_01",
-			"folder": "B1F/B1F_Lighting_RenderMap",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1295.8905, -2081.1892, 533.2711],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [0.97, 0.2, 0.2],
-						"intensity": 0.4,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 200.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -47161,42 +47031,6 @@
 						"stage3Moves": false,
 						"stage3Position": [0.0, 0.0, 0.0],
 						"stage3Rotation": [0.0, 0.0, 0.0]
-					}
-				}]
-		}, {
-			"id": "c6deee7a-6d65-47e5-9e3b-c838bd85a26b",
-			"name": "Lighting004",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [2338.6912, 650.0, -2712.721],
-						"rotationQuaternion": [0.38394675, 0.0, 0.0, 0.92335534],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.0, 0.0],
-						"intensity": 10.95,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 691.0,
-						"outerConeAngleDegrees": 37.5
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 1500.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.22,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
 					}
 				}]
 		}, {
@@ -54084,77 +53918,6 @@
 			"removedObjects": [{
 					"target": "68099763-f1f3-4d82-862d-aa2dabbdec00",
 					"targetName": "Art B1 readable prototype (replaceable)"
-				}]
-		}, {
-			"id": "fd647b42-e55f-5133-bb0a-2ff369823489",
-			"name": "상층 발전기 이머전시 경고등",
-			"folder": "B1F/B1 LV02 V04/Upper",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Status Light.prefab.json",
-			"transform": {
-				"position": [-1250.1361, -2070.0, 536.6342],
-				"rotation": [0.0, 0.0, 0.0, 1.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "color",
-					"value": [1.0, 0.06, 0.02]
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "halfExtents",
-					"value": [1.0, 1.0, 1.0]
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "intensity",
-					"value": 0.8
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "range",
-					"value": 240.0
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "designID",
-					"value": "presentation.b1.upper.generator.alarm"
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "fd647b42-e55f-5133-bb0a-2ff369823489"
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PrototypePlacementComponent",
-					"field": "role",
-					"value": "generatorAlarm"
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PointLightComponent",
-					"field": "color",
-					"value": [1.0, 0.06, 0.02]
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PointLightComponent",
-					"field": "intensity",
-					"value": 0.8
-				}, {
-					"target": "92a80ce5-e641-4ecd-ab90-58a6139d3b9f",
-					"targetName": "Status Light",
-					"component": "PointLightComponent",
-					"field": "rangeCm",
-					"value": 240.0
 				}]
 		}, {
 			"id": "797d3e09-164a-5880-965c-3493fa8a1d09",

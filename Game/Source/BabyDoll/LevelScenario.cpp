@@ -259,6 +259,7 @@ auto LevelScenario::Encode() const -> std::string {
     w.EndArray();
     w.Key("alarmSource");w.String(alarmSource.c_str());
     w.Key("objectiveTarget");w.String(objectiveTarget.c_str());
+    w.Key("patrolRoute");w.String(patrolRoute.c_str());
     w.Key("deviceMisses");w.StartObject();for(const auto&[id,count]:deviceMisses){w.Key(id.c_str());w.Int(count);}w.EndObject();
     w.Key("deviceProgress");w.StartObject();for(const auto&[id,count]:deviceProgress){w.Key(id.c_str());w.Int(count);}w.EndObject();
     w.EndObject();
@@ -409,6 +410,7 @@ auto LevelScenario::Decode(const std::string &json) -> bool {
           perm != expected || std::any_of(t.mini.colors.begin(),t.mini.colors.end(),[](int c){return c!=0&&c!=1;}))
         return false;
       t.alarmSource.clear();t.deviceMisses.clear();t.deviceProgress.clear();
+      t.patrolRoute.clear();if(d.HasMember("patrolRoute")){if(!d["patrolRoute"].IsString())return false;t.patrolRoute=d["patrolRoute"].GetString();}
       t.objectiveTarget.clear();if(d.HasMember("objectiveTarget")){if(!d["objectiveTarget"].IsString())return false;t.objectiveTarget=d["objectiveTarget"].GetString();}
       if(d.HasMember("alarmSource")){if(!d["alarmSource"].IsString())return false;t.alarmSource=d["alarmSource"].GetString();}
       if(d.HasMember("deviceMisses")){

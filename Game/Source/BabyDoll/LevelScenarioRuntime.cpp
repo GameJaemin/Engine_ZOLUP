@@ -837,7 +837,9 @@ Vector3 BabyDollApplication::SafeScenarioRestart(const Vector3 &monster, const V
     if (const auto *route = object->GetComponent<PatrolRouteComponent>(); route && !object->IsPendingDestroy())
       for (const auto &p : PatrolRouteAuthoring::Collect(*route).points)
         candidates.push_back(p);
-  for (const char *id : {"monster.1", "monster.2"})
+  // Not monster.1: the 1F start is inside the elevator, whose door he can
+  // never open or break, so a restart there would shut him in for good.
+  for (const char *id : {"monster.2"})
     if (const auto *start = levelScenario->Find(id))
       candidates.push_back(start->transform.position);
   // Prefer his floor (stairs and lifts are long detours), then any floor.
@@ -1036,6 +1038,9 @@ bool BabyDollApplication::StartScenarioSequence(const std::string &name, bool to
   }
   // The player is stopped here, so a false return means the sequence has no
   // such slot: that game object is not part of this cutscene.
+  // The player track only frames the shot: when it ends the player goes back
+  // to where the cutscene found them (QA EVT-02).
+  sequencePlayerReturn = std::pair{player->GetPosition(), player->GetYaw()};
   sequenceDrivesMonster = found->SetBindingOverride(ScenarioSequenceStitchSlot, monsterObject->GetComponent<TransformComponent>());
   sequenceDrivesPlayer = found->SetBindingOverride(ScenarioSequencePlayerSlot, playerObject->GetComponent<TransformComponent>());
   for (const auto &[slot, bound] : {std::pair{ScenarioSequenceStitchSlot, sequenceDrivesMonster}, std::pair{ScenarioSequencePlayerSlot, sequenceDrivesPlayer}})
@@ -1094,6 +1099,7 @@ void BabyDollApplication::StopScenarioSequence() {
       player->ResetBindingOverrides();
     }
   scenarioSequence.reset();
+  sequencePlayerReturn.reset();
   sequenceDrivesMonster = sequenceDrivesPlayer = false;
   // The restored flags decide which lights are off.
   sequenceLights.clear();
@@ -1132,6 +1138,13 @@ void BabyDollApplication::FollowScenarioSequence() {
       if (const auto *light = lightObject->GetComponent<LightComponent>(); light && light->GetIntensity() <= 0.0f)
         levelScenario->flags["lightoff:" + id.ToString()] = true;
   sequenceLights.clear();
+  if (sequenceDrivesPlayer && sequencePlayerReturn) {
+    player->Teleport(sequencePlayerReturn->first);
+    player->SetYaw(sequencePlayerReturn->second);
+    previousPlayerPosition = player->GetPosition();
+    previousPlayerYaw = player->GetYaw();
+  }
+  sequencePlayerReturn.reset();
   scenarioSequence.reset();
   sequenceDrivesMonster = sequenceDrivesPlayer = false;
 }
@@ -1372,6 +1385,19 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // 설정 '미니게임 난이도'를 반영한 성공 수·판정 폭·컨베이어 시간. 화면(UpdateMinigameScreens)도 같은 값을 쓴다.
   const auto tuning=LevelDesign::TuneMiniGame(device,playerUi&&playerUi->easyMinigame);
   std::vector<std::pair<std::string,std::string>> emittedEvents;
+  // A solved generator / control panel stays on screen in its finished (green)
+  // state for a moment, then closes and sends its signal (QA UI-01/02).
+  constexpr float SolvedHoldSeconds = 0.8f;
+  const auto completeDevice = [&] {
+    const bool generator = M.mode == "generator";
+    M.mode.clear();
+    M.result = 0;
+    M.resultTime = 0;
+    s.readID.clear();
+    if(device.reusableDevice&&!device.completionFlag.empty())s.flags[device.completionFlag]=true;
+    ScenarioEvent("signal", device.reusableDevice?device.successSignal:(generator?"generator.done":"belt.done"));
+    SetCaptured(true);
+  };
   config.catchDistance = s.Tune(s.chapter == 1 ? "catchDistance1" : "catchDistance2",130.f);
   config.patrolSpeed = s.Tune(s.chapter == 1 ? "patrol1" : "patrol2",
                               170.f);
@@ -1530,8 +1556,12 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   for (auto &intent : intents) {
     auto parts = LevelDesign::Split(intent);
     auto op = parts[0];
-    if (op == "close") {
+    if (op == "close" && M.result == 1) {
+      completeDevice(); // closing during the green hold keeps the success
+    } else if (op == "close") {
       CloseScenarioRead();
+    } else if (M.result == 1 && (op == "press" || op == "color")) {
+      // solved: further presses do nothing while it shows green
     } else if (op == "shutter" && parts.size() > 1) {
       auto *b = ScenarioBinding(parts[1]);
       if (b && b->item.role == "shutter") {
@@ -1559,11 +1589,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           PlayReplicatedCue("puzzle_complete", player->GetPosition());
           PlayReplicatedCue("generator_start", device.transform.position);
           s.deviceProgress.erase(M.source);
-          M.mode.clear();
-          s.readID.clear();
-          if(device.reusableDevice&&!device.completionFlag.empty())s.flags[device.completionFlag]=true;
-          ScenarioEvent("signal", device.reusableDevice?device.successSignal:"generator.done");
-          SetCaptured(true);
+          M.result = 1;
+          M.resultTime = SolvedHoldSeconds;
         }
       } else
         PlayReplicatedCue("puzzle_wrong", player->GetPosition());
@@ -1580,11 +1607,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       if (result == 1) {
         PlayReplicatedCue("puzzle_complete", player->GetPosition());
         PlayReplicatedCue("control_panel_power", device.transform.position);
-        M.mode.clear();
-        s.readID.clear();
-        if(device.reusableDevice&&!device.completionFlag.empty())s.flags[device.completionFlag]=true;
-        ScenarioEvent("signal", device.reusableDevice?device.successSignal:"belt.done");
-        SetCaptured(true);
+        M.result = 1;
+        M.resultTime = SolvedHoldSeconds;
       }
       if (result == -2) {
         s.alarmTime = device.alarmSeconds;s.alarmSource=M.source;
@@ -1593,7 +1617,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       }
     }
   }
-  if (!s.readID.empty()) {
+  if (!s.readID.empty() && M.result == 1) {
+    // Solved and showing green: no input, no timer, no alarm; close when the hold ends.
+    if (command.interact)
+      s.intents.push_back("close");
+    command = {};
+    M.resultTime -= dt;
+    if (M.resultTime <= 0)
+      completeDevice();
+  } else if (!s.readID.empty()) {
     // 발전기: P1의 발 버튼(왼발, S)이 판정이고 사용 키(T)는 닫기다
     // (UI 기획 '미니게임 화면 ① 발전기').
     if (M.mode == "generator")
@@ -2214,16 +2246,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
           if (k.starts_with("smashloop:"))
             v = false;
         s.smashLoopTime = -1;
-        // patrol|<routeID> uses a placed PatrolRouteComponent; otherwise the
-        // argument is the legacy comma list of point IDs.
-        if (auto placedRoute = PatrolRouteAuthoring::Find(*world, a(1)))
-          brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
-        else {
-          std::vector<Vector3> route;
-          for (auto &id : LevelDesign::Split(a(1), ','))
-            route.push_back(point(id));
-          brain->SetPatrolRoute(route);
-        }
+        ApplyScenarioPatrolRoute(a(1));
         brain->ChangeState(StitchState::Patrol);
         auto patrol = brain->Capture();
         patrol.action = StitchAction::Moving;
@@ -3305,6 +3328,23 @@ void BabyDollApplication::EnterBasementChapter() {
   s.objective = "복도 끝 불빛이 있는 발전기로 가자";
 }
 
+void BabyDollApplication::ApplyScenarioPatrolRoute(const std::string &spec) {
+  auto &s = *levelScenario;
+  s.patrolRoute = spec;
+  // <routeID> uses a placed PatrolRouteComponent; otherwise the argument is
+  // the legacy comma list of point IDs.
+  if (auto placedRoute = PatrolRouteAuthoring::Find(*world, spec)) {
+    brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
+    return;
+  }
+  std::vector<Vector3> route;
+  for (auto &id : LevelDesign::Split(spec, ','))
+    if (const auto *item = s.Find(id))
+      route.push_back(item->transform.position);
+  if (!route.empty())
+    brain->SetPatrolRoute(route);
+}
+
 void BabyDollApplication::ApplyBasementPatrol() {
   if (!levelScenario || genericContentMode)
     return;
@@ -3313,9 +3353,10 @@ void BabyDollApplication::ApplyBasementPatrol() {
     auto *i = s.Find(id);
     return i ? i->transform.position : player->GetPosition();
   };
-  if (auto placedRoute = PatrolRouteAuthoring::Find(*world, "b1.patrol"))
-    brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
-  else { // legacy maps: loose patrol2 points
+  if (PatrolRouteAuthoring::Find(*world, "b1.patrol"))
+    ApplyScenarioPatrolRoute("b1.patrol");
+  else {
+    s.patrolRoute.clear(); // legacy maps: loose patrol2 points
     std::vector<const ContentItem *> nodes;
     for (auto &i : contentScene->document.items)
       if (i.role == "patrol2")
@@ -3370,6 +3411,11 @@ void BabyDollApplication::BeginFloorTransition(const std::string &arrival, int c
 void BabyDollApplication::FinishFloorTransition() {
   const LevelTransitionState done = std::exchange(levelTransition, {});
   auto &s = *levelScenario;
+  // TRG01_12's stair shot (shot|stairs.door|2) starts on the same step as this
+  // fade: end it here so the fade-in shows the player on B1F, not the rest of
+  // the 1F shot followed by a cut.
+  s.cut = 0;
+  s.cameraID.clear();
   if (done.chapter == 2 && s.chapter != 2) {
     s.stage = 1;
     EnterBasementChapter(); // b1.start, Stitch 2, B1F patrol, closes the stair shutter

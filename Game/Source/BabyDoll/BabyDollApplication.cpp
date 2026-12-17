@@ -1016,6 +1016,12 @@ void BabyDollApplication::RestoreCheckpoint()
 		// A checkpoint saved where Stitch caught the player (B1 master card) put
 		// him right beside the respawn, still chasing: every restart was another
 		// death. Restart him in patrol, away from the respawn when too close.
+		// QA AI-04: the brain snapshot has no route; put him back on the one the checkpoint was saved with.
+		if(!levelScenario->patrolRoute.empty()&&!levelScenario->Flag("smashloop:radio.target"))ApplyScenarioPatrolRoute(levelScenario->patrolRoute);
+		// The comment above is the rule: a restart is a fresh patrol. The brain snapshot is the chase or search of
+		// the moment the checkpoint was saved; left as it was he could search a goal he never reaches and never
+		// patrol again. Scripted control (smash loop, knock, script, alarm) keeps its own state.
+		if(levelScenario->visible&&CurrentStitchControl()==StitchControl::Brain&&!levelScenario->Flag("smashloop:radio.target")&&brain->GetState()!=StitchState::Patrol){levelScenario->flags["chase"]=false;brain->ChangeState(StitchState::Patrol);}
 		monsterPlaced=levelScenario->visible;
 		if(monsterPlaced){const Vector3 safe=SafeScenarioRestart(brain->GetPosition(),checkpoint.playerPosition);if(PrototypeMath::Distance(safe,brain->GetPosition())>1)brain->Reset(safe);}
 		// "restart" triggers replay what the save was taken after (e.g. repair + knock the B1 doll-room door).
@@ -1437,6 +1443,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	const bool sameDoorFloor = std::abs(brain->GetPosition().y - layout.doorPosition.y) < 100.0f;
 	const bool monsterAtDoor = doorEnabled && aiEnabled && monsterPlaced && sameDoorFloor && PrototypeMath::Distance(brain->GetPosition(), layout.doorPosition) < 370.0f;
 	bool waitDoor = false;
+	std::string diagWaitDoor; // DIAG
 	const bool monsterPatrolling = brain->GetState() == StitchState::Patrol;
 	if (contentScene && levelScenario && aiEnabled && monsterPlaced)
 	{
@@ -1447,8 +1454,15 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 			// Only the door his route runs through (or the one he is knocking on);
 			// a stall door beside the toilet entrance is not in his way.
 			const bool knocking = !levelScenario->knockID.empty() && binding.item.designID == levelScenario->knockID;
-			if (knocking || brain->GetPath().empty() || StitchDoorOnPath(binding)) { waitDoor=UseScenarioDoor(binding,deltaTime)||waitDoor; }
+			if (knocking || brain->GetPath().empty() || StitchDoorOnPath(binding)) { const bool w=UseScenarioDoor(binding,deltaTime); if(w&&diagWaitDoor.empty())diagWaitDoor=binding.item.designID; waitDoor=w||waitDoor; } // DIAG id
 		}
+	}
+	{ // DIAG Stitch state trace (temporary, remove after the B1F desk check)
+		static std::string last; static float beat=0; beat+=deltaTime;
+		const int control=levelScenario?int(CurrentStitchControl()):-1;
+		char line[512]; std::snprintf(line,sizeof(line),"ctl=%d state=%d action=%d waitDoor=%s hidden=%d bpm>=100:%d chase=%d path=%zu",control,int(brain->GetState()),int(brain->GetAction()),diagWaitDoor.empty()?"-":diagWaitDoor.c_str(),int(hidden),int(heart->GetBPM()>=config.heartAudible),levelScenario?int(levelScenario->Flag("chase")):0,brain->GetPath().size());
+		if(line!=last||(hidden&&beat>=3.0f)){beat=0;last=line;const Vector3 m=brain->GetPosition(),p=player->GetPosition();char pos[400];std::snprintf(pos,sizeof(pos)," speed=%.0f stitch=(%.0f,%.0f,%.0f) player=(%.0f,%.0f,%.0f) bpm=%.0f table=%d route=%zu dest=(%.0f,%.0f,%.0f) sp=%s",brain->GetSpeed(),m.x,m.y,m.z,p.x,p.y,p.z,heart->GetBPM(),occupiedTable,brain->GetPatrolRoute(m.y).size(),brain->GetDestination().x,brain->GetDestination().y,brain->GetDestination().z,levelScenario?levelScenario->patrolRoute.c_str():"");Log::Write(LogLevel::Info,"DIAG",std::string(line)+pos);}
+		diagWaitDoor.clear();
 	}
 	StepContentGameplay(deltaTime);
 	objectSounds->Step(deltaTime, *hearing, config);
@@ -1679,8 +1693,11 @@ void BabyDollApplication::Present(float deltaTime)
 	const Vector3 playerPosition = Vector3::Lerp(previousPlayerPosition, player->GetPosition(), interpolation);
 	const Vector3 monsterPosition = Vector3::Lerp(previousMonsterPosition, brain->GetPosition(), interpolation);
 	audio.UpdateMonsterPosition(monsterPosition);
-	if (inspect || player->GetMode() == PlayerMode::Caught || !rearCamEnabled) { rearView->Clear(); }
-	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && (levelScenario->Flag("chase") || levelScenario->monsterBelt >= 0.0f)), previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
+	// QA UI-03: while Stitch rides the belt up to the player (or a trigger sets cctv.force), the rear CCTV shows
+	// even with the "추격 CCTV 화면" setting off, so his climb can be seen without headphones.
+	const bool forcedRear = levelScenario && (levelScenario->monsterBelt >= 0.0f || levelScenario->Flag("cctv.force"));
+	if (inspect || player->GetMode() == PlayerMode::Caught || (!rearCamEnabled && !forcedRear)) { rearView->Clear(); }
+	else if (progress.stage != EscapeStage::Cleared && !rearView->Step(brain->GetState() == StitchState::Chase || (levelScenario && (levelScenario->Flag("chase") || levelScenario->monsterBelt >= 0.0f)) || forcedRear, previewRear, playerPosition, monsterPosition, brain->GetYaw(), paused ? 0.0f : deltaTime, config, space))
 	{
 		toast = "후방 카메라를 준비하지 못했다"; toastTime = 3.0f;
 	}

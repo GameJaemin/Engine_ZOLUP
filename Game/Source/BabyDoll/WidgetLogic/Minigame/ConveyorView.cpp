@@ -160,7 +160,8 @@ bool ConveyorView::Show(World *world, const ConveyorFrame &f) {
     const bool shown = i < count;
     const float alpha = shown ? 1.f : 0.f;
     // 왼쪽 i번 판: 이미 자른 것은 Correct, 지금 차례에서 틀렸으면 Wrong.
-    const bool done = m.running && i < m.index;
+    // 다 자른 뒤 창이 닫히기 전 잠깐(규칙의 result)은 모든 판이 Correct(초록)다(QA UI-02).
+    const bool done = (m.running || m.result == 1) && i < m.index;
     const bool wrong = !done && m.running && i == m.index && wrongFlash;
     r.inputPlate->SetSprite(done ? inputCorrect : wrong ? inputWrong : inputIdle);
     r.inputPlate->SetAlpha(alpha);

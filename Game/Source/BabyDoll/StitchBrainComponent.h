@@ -106,6 +106,9 @@ private:
 	// Seconds standing short of a doll in plain sight he cannot reach. Not
 	// reset by the chase/suspicious flips between her sounds (transient).
 	float shortOfPlayerTime = 0.0f;
+	// Seconds searching (Suspicious, walking) without getting anywhere: path
+	// gone or standing still. At searchTimeout he counts as arrived (transient).
+	float stuckSearchTime = 0.0f;
 	bool resumeAfterRoar = false;
 	bool brokeTable = false;
 	bool caught = false;

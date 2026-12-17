@@ -5,7 +5,11 @@ void HideTableComponent::Enter(bool chasing, const Vector3 &entry) {
   entryPosition = entry;
   occupied = true;
   breakableOccupancy = breakable && remainingUses == 0;
-  if (breakable && chasing && remainingUses > 0) {
+  // QA AI-06: every hide uses the table up, chased or not ("여기는 이미 한 번
+  // 숨었던 곳이다"). Counting only chased hides let a calm player hide in the
+  // gallery exit table again and again and it never became breakable.
+  (void)chasing;
+  if (breakable && remainingUses > 0) {
     --remainingUses;
   }
 }

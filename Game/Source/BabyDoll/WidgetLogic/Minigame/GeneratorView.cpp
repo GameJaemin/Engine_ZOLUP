@@ -115,7 +115,8 @@ bool GeneratorView::Show(World *world, const GeneratorFrame &f) {
                            gridRect.top + f.cursor.y * gridRect.bottom, cursor.art.right,
                            cursor.art.bottom});
   cursor.view->SetAlpha(f.drawCursor && !onDot ? 1.f : 0.f);
-  completed->SetAlpha(0);
+  // 성공한 뒤 창이 닫히기 전 잠깐(규칙의 result) 초록 완료 그림을 보인다(QA UI-01).
+  completed->SetAlpha(m.result == 1 ? 1.f : 0.f);
 
   // 배터리: 판정 성공마다 한 칸. 필요 수가 칸 수보다 적으면 남는 칸은 숨기고,
   // 보이는 칸을 넓혀 틀을 채운다(아트는 5칸 배치뿐이라 정한 모양, SOURCE.md).

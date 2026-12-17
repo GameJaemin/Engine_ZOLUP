@@ -47,6 +47,10 @@ struct MiniGame {
         ballY = .5f, vx = .33f, vy = .21f;
   std::vector<int> permutation{0, 1, 2, 3, 4}, colors=std::vector<int>(5);
   unsigned random = 0x6d2b79f5u;
+  // QA UI-01/02: 1 while the solved puzzle stays on screen (green) for
+  // resultTime more seconds before it closes and signals. Not saved.
+  int result = 0;
+  float resultTime = 0;
   unsigned Next();
   void Start(float seconds,int count=5);
   // 0: ongoing/start, 1: solved, -1: mistake, -2: alarm after third mistake.
@@ -133,6 +137,10 @@ struct LevelScenario {
   std::map<std::string,int> deviceMisses;
   std::map<std::string,int> deviceProgress; // generator steps kept after closing the puzzle
   std::string alarmSource;
+  // The route Stitch was last put on by patrol|<route> (or the B1F route). Saved
+  // with the checkpoint so a respawn does not keep the route of where he was
+  // when the player died (QA AI-04).
+  std::string patrolRoute;
   std::string objectiveTarget;
   std::map<std::string, LevelDesign::Shutter> shutters;
   std::set<std::string> fired, inside;
