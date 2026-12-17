@@ -18,7 +18,13 @@ float3 FurShade(float3 P, float3 N, float3 V, float3 albedo, float ao)
 
     [unroll]
     for (uint i = 0; i < 8; i++)
-        color += ShadeLocalLight(ObjLightId(i), P, N, V, albedo, 1.0f, 0.0f, preset, presetMask);
+    {
+        const uint lightId = ObjLightId(i);
+        const float3 lightColor = LocalLightColor(lightId, P, N, V, albedo, 1.0f, 0.0f);
+
+        if (any(lightColor))
+            color += lightColor * LocalShadowSoft(lightId, P, N, preset, presetMask, FUR_SHADOW_TAPS, FUR_SHADOW_RADIUS_TEXELS);
+    }
 
     const float3 envDiffuse = g_EnvDiffuse.SampleLevel(g_SamplerLinearClamp, EnvDirection(N), ENV_DIFFUSE_LOD).rgb * g_EnvIntensity;
     color += (g_LAmb.rgb + envDiffuse) * albedo * ao;

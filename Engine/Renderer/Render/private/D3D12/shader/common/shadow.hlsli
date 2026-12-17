@@ -192,14 +192,14 @@ uint2 PresetLightMask(uint preset)
     return mask;
 }
 
-float LocalShadow(uint lightId, float3 P, uint preset, uint2 presetMask)
+bool FindLocalShadowEntry(uint lightId, uint preset, uint2 presetMask, out uint index)
 {
+    index = preset * SHADOW_PRESET_ENTRY_MAX;
+
     const uint bits = lightId < 32 ? presetMask.x : presetMask.y;
 
     if (lightId >= 64 || ((bits >> (lightId & 31)) & 1) == 0)
-        return 1.0f;
-
-    uint index = preset * SHADOW_PRESET_ENTRY_MAX;
+        return false;
 
     [loop]
     for (uint k = 0; k < SHADOW_PRESET_LOCAL_MAX; k++)
@@ -211,7 +211,74 @@ float LocalShadow(uint lightId, float3 P, uint preset, uint2 presetMask)
         }
     }
 
+    return true;
+}
+
+float LocalShadow(uint lightId, float3 P, uint preset, uint2 presetMask)
+{
+    uint index;
+
+    if (!FindLocalShadowEntry(lightId, preset, presetMask, index))
+        return 1.0f;
+
     return PresetShadow(index, P);
+}
+
+float LocalShadowTexel(uint index, float3 P)
+{
+    float2 atlasSize;
+    g_ShadowLocal.GetDimensions(atlasSize.x, atlasSize.y);
+
+    float3 pos = P;
+
+    if (g_ShadowPresets[index].type == 1)
+    {
+        uint face;
+        pos = PointShadowFace(P - g_Lights[min(g_ShadowPresets[index].lightSlot, 63)].l_Pos, face);
+    }
+
+    return ShadowTexelWorld(pos, g_ShadowPresets[index].vp, g_ShadowPresets[index].tile.x, atlasSize.x);
+}
+
+float LocalShadowSoft(uint lightId, float3 P, float3 N, uint preset, uint2 presetMask, int taps, float radiusTexels)
+{
+    uint index;
+
+    if (!FindLocalShadowEntry(lightId, preset, presetMask, index))
+        return 1.0f;
+
+    const float radius = LocalShadowTexel(index, P) * radiusTexels;
+
+    if (taps <= 1 || !(radius > 0.0f) || !any(N))
+        return PresetShadow(index, P);
+
+    const float3 n = normalize(N);
+    const float3 toLight = g_Lights[min(lightId, 63)].l_Pos - P;
+    const float3 L = dot(toLight, toLight) > 1e-8f ? normalize(toLight) : n;
+    const float NdotL = dot(n, L);
+
+    float3 T = L - n * NdotL;
+    T = dot(T, T) > 1e-6f ? normalize(T) : normalize(cross(abs(n.y) < 0.99f ? float3(0.0f, 1.0f, 0.0f) : float3(1.0f, 0.0f, 0.0f), n));
+    const float3 B = cross(n, T);
+
+    const float stretch = 1.0f / max(abs(NdotL), SHADOW_SOFT_MIN_COS);
+
+    float sum = 0.0f;
+
+    for (int i = 0; i < taps; i++)
+    {
+        const float r = sqrt(((float)i + 0.5f) / (float)taps) * radius;
+        const float a = (float)i * SHADOW_SOFT_GOLDEN_ANGLE;
+
+        sum += PresetShadow(index, P + (T * (cos(a) * stretch) + B * sin(a)) * r);
+    }
+
+    return sum / (float)taps;
+}
+
+float LocalShadowSoft(uint lightId, float3 P, float3 N, uint preset, uint2 presetMask)
+{
+    return LocalShadowSoft(lightId, P, N, preset, presetMask, SHADOW_SOFT_TAPS, SHADOW_SOFT_RADIUS_TEXELS);
 }
 
 #endif

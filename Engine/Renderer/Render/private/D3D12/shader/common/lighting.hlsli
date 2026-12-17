@@ -131,7 +131,7 @@ float3 ShadeLocalLight(uint lightId, float3 P, float3 N, float3 V, float3 albedo
     if (!any(lightColor))
         return lightColor;
 
-    return lightColor * LocalShadow(lightId, P, preset, presetMask);
+    return lightColor * LocalShadowSoft(lightId, P, any(Ng) ? Ng : N, preset, presetMask);
 }
 
 float3 ShadeLocalLight(uint lightId, float3 P, float3 N, float3 V, float3 albedo, float rough, float metal, uint preset, uint2 presetMask, float3 energy)
