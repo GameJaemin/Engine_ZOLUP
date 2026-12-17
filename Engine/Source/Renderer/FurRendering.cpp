@@ -69,6 +69,24 @@ namespace
 		return false;
 	}
 
+	// 포워드 OPQ에서 셸을 그리는 설정이다. 셸 설정과 같고 깊이만 EQUAL, 쓰기 없음이다.
+	// LESS_EQUAL이면 프리패스에서 잘려 나간 바깥 셸도 남은 깊이보다 앞이라 통과해 PS를 다 돈다. EQUAL이면 프리패스에서 살아남은 한 장만 칠한다.
+	// 프리패스와 OPQ는 같은 VS 바이너리를 써서 깊이 값이 비트까지 같다.
+	constexpr const char* ShellOpaqueEqualDrawPropName = "Fur_Shell_OPQEqual";
+	constexpr const char* ShellToonOpaqueEqualDrawPropName = "Fur_Shell_Toon_OPQEqual";
+
+	/** drawProp이 셸 설정이면 OPQ용 EQUAL 짝을, 아니면 drawProp을 그대로 반환한다. 짝이 없으면 drawProp이다. */
+	Hakko::DataHub::DrawPropID FindOpaqueEqualTwin(Hakko::DataHub::DrawPropID drawProp)
+	{
+		const char* twinName = nullptr;
+		if (drawProp == Hakko::DataHub::GetDrawPropId(FurRendering::ShellDrawPropName)) { twinName = ShellOpaqueEqualDrawPropName; }
+		else if (drawProp == Hakko::DataHub::GetDrawPropId(FurRendering::ShellToonDrawPropName)) { twinName = ShellToonOpaqueEqualDrawPropName; }
+		if (twinName == nullptr) { return drawProp; }
+
+		const Hakko::DataHub::DrawPropID twin = Hakko::DataHub::GetDrawPropId(twinName);
+		return twin != 0 ? twin : drawProp;
+	}
+
 	/** opaque를 칸 FurParamsSlot에 furParamsId를 꽂아 layer의 불투명 액션에 보낸다. 디퍼드는 GBuffer, 포워드는 EarlyZ와 OPQ다. 레이어가 없으면 false다. */
 	bool SendOpaqueWithFurParams(const Hakko::DataHub::RTB_DrawOPQ& opaque, Hakko::DataHub::DataBoxID furParamsId, std::uint8_t layer)
 	{
@@ -84,8 +102,19 @@ namespace
 			Hakko::DataHub::SendRTB(request, target.actionGBuffer);
 			return true;
 		}
-		if (target.actionEarlyZ.output.useDS) { Hakko::DataHub::SendRTB(request, target.actionEarlyZ); }
-		Hakko::DataHub::SendRTB(request, target.actionOPQ);
+		if (!target.actionEarlyZ.output.useDS)
+		{
+			Hakko::DataHub::SendRTB(request, target.actionOPQ);
+			return true;
+		}
+
+		// 프리패스가 깊이를 다 써 두었으므로 OPQ의 셸은 그 깊이와 같은 조각만 칠한다.
+		Hakko::DataHub::SendRTB(request, target.actionEarlyZ);
+		Hakko::DataHub::RTB_DrawOPQ equalOpaque = opaque;
+		equalOpaque.drawProp = FindOpaqueEqualTwin(opaque.drawProp);
+		Hakko::DataHub::RTB_DrawRequest equalRequest = Hakko::DataHub::MakeDrawRequest(equalOpaque);
+		equalRequest.dataBoxIds[FurRendering::FurParamsSlot] = furParamsId;
+		Hakko::DataHub::SendRTB(equalRequest, target.actionOPQ);
 		return true;
 	}
 }
@@ -121,6 +150,11 @@ namespace FurRendering
 		Hakko::DataHub::DrawProp shellToon = shell;
 		shellToon.PSId = shellToonPS;
 
+		Hakko::DataHub::DrawProp shellOpaqueEqual = shell;
+		shellOpaqueEqual.depthUsage = Hakko::DataHub::DrawProp_DepthUsage_Equal;
+		Hakko::DataHub::DrawProp shellToonOpaqueEqual = shellToon;
+		shellToonOpaqueEqual.depthUsage = Hakko::DataHub::DrawProp_DepthUsage_Equal;
+
 		Hakko::DataHub::DrawProp shellShadow = shell;
 		shellShadow.VSId = shadowVS;
 		shellShadow.depthBias = Hakko::DataHub::DrawProp_DepthBias_ShadowCaster;
@@ -143,6 +177,8 @@ namespace FurRendering
 		// 실패한 것을 모두 로그로 남기려고 &&가 아니라 &로 이어 모두 만들어 본다.
 		const bool created = CreateFurDrawProp(ShellDrawPropName, shell)
 			& CreateFurDrawProp(ShellToonDrawPropName, shellToon)
+			& CreateFurDrawProp(ShellOpaqueEqualDrawPropName, shellOpaqueEqual)
+			& CreateFurDrawProp(ShellToonOpaqueEqualDrawPropName, shellToonOpaqueEqual)
 			& CreateFurDrawProp(ShellShadowDrawPropName, shellShadow)
 			& CreateFurDrawProp(PlainToonDrawPropName, plainToon)
 			& CreateFurDrawProp(PlainToonSkinnedDrawPropName, plainToonSkinned);
