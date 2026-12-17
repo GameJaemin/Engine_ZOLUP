@@ -611,6 +611,9 @@ int Engine::RunFrameLoop(IApplication& application)
 			widgetRenderer.Submit(widgetDrawList, rendered.layer, outputToLayerScale);
 		}
 
+		// 화면 출력 설정의 원본은 DisplaySettings다. 렌더러 값(생성 기본값 true)은 사본이라 Present 전에 매 프레임 맞춘다.
+		renderer->SetVSync(displaySettings.ShouldPresentWithVSync());
+
 		// 장면이 없어도 같은 프레임의 자원 요청과 GUI를 처리한다.
 		renderer->Sketch();
 		renderer->Render();

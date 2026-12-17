@@ -14,7 +14,7 @@ struct ScreenResolution
 };
 
 /**
- * 게임 코드가 원하는 화면 출력 설정(창 모드, 창 모드 해상도, 밝기 감마)이다. Engine이 소유하고 창에 적용하며, 파일 저장은 하지 않는다(저장은 게임이 한다).
+ * 게임 코드가 원하는 화면 출력 설정(창 모드, 창 모드 해상도, 밝기 감마, 수직 동기화)이다. Engine이 소유하고 창에 적용하며, 파일 저장은 하지 않는다(저장은 게임이 한다).
  * Engine이 있는 동안 Get은 항상 객체를 돌려주고 값은 언제나 저장된다. 실제 창에는 창을 가진 앱이 Engine::SetDisplaySettingsAllowed(true)로
  * 허용한 동안만 적용한다. 에디터는 허용하지 않으므로 에디터 Play에서는 값만 남고 에디터 창은 바뀌지 않는다.
  * 메인 스레드에서 사용한다.
@@ -71,6 +71,10 @@ public:
 	static constexpr float MinDisplayGamma = 0.5f;
 	static constexpr float MaxDisplayGamma = 1.5f;
 
+	/** 수직 동기화를 켤지 정한다. 기본은 꺼짐이다. 창 적용이 허용된 동안 다음 프레임의 화면 출력부터 적용하고, 허용되지 않으면 값만 남고 꺼진 채로 그린다. */
+	void SetVSyncEnabled(bool enabled) { vsyncEnabled = enabled; }
+	bool IsVSyncEnabled() const { return vsyncEnabled; }
+
 private:
 	friend class Engine;
 
@@ -80,6 +84,8 @@ private:
 	bool ChangeWindowMode(WindowMode mode);
 	/** 창 적용이 허용되어 있고 지금 Windowed일 때 정한 해상도가 있으면 적용한다. */
 	void ApplyWindowedResolution();
+	/** 이번 프레임 렌더러에 줄 수직 동기화 값이다. 허용되지 않았으면(에디터) 저장값과 상관없이 false다. Engine이 매 프레임 부른다. */
+	bool ShouldPresentWithVSync() const { return isAllowed && vsyncEnabled; }
 
 	// Engine에서 이 객체보다 먼저 선언되어 더 오래 산다.
 	WindowsApplication& windowsApplication;
@@ -90,4 +96,6 @@ private:
 	int windowedHeight = 0;
 	// 톤맵 뒤 0~1 색에 pow(색, 1 / displayGamma)로 적용한다.
 	float displayGamma = 1.0f;
+	// 게임 코드가 원하는 값이다. 실제 적용은 ShouldPresentWithVSync가 정한다.
+	bool vsyncEnabled = false;
 };

@@ -97,6 +97,8 @@ void PlayerUi::Load() {
     soundRingOcclusion = std::clamp(d["soundRingOcclusion"].GetInt(), 0, 3);
   if (d.HasMember("borderlessWindow") && d["borderlessWindow"].IsBool())
     borderlessWindow = d["borderlessWindow"].GetBool();
+  if (d.HasMember("vsync") && d["vsync"].IsBool())
+    vsync = d["vsync"].GetBool();
   if (d.HasMember("windowSize") && d["windowSize"].IsArray() &&
       d["windowSize"].Size() == 2 && d["windowSize"][0].IsInt() &&
       d["windowSize"][1].IsInt()) {
@@ -157,6 +159,7 @@ bool PlayerUi::Save() const {
     << ",\"borderlessWindow\":" << (borderlessWindow ? "true" : "false")
     << ",\"windowSize\":[" << windowSize[0] << ',' << windowSize[1]
     << "],\"brightness\":" << brightness
+    << ",\"vsync\":" << (vsync ? "true" : "false")
     << ",\"keyBindings\":[";
   for (int i = 0; i < GameKeyBindings::Count; ++i) {
     if (i)

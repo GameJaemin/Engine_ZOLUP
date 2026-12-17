@@ -78,6 +78,8 @@ struct PlayerUi {
   std::array<int, 2> windowSize{0, 0};
   // 화면 밝기 감마. 1이면 그대로, 클수록 어두운 부분이 밝아진다. 엔진 DisplaySettings::SetDisplayGamma로 넘긴다.
   float brightness = 1;
+  // 수직 동기화. 엔진 DisplaySettings::SetVSyncEnabled로 넘기며 게임 실행에서만 적용된다. 기본은 꺼짐.
+  bool vsync = false;
   // 예전 설정 파일의 "resolution" 번호가 가리키던 크기다. 읽을 때만 쓴다.
   static constexpr std::array<std::array<int, 2>, 5> LegacyResolutions{
       {{0, 0}, {1280, 720}, {1920, 1080}, {2560, 1440}, {3840, 2160}}};
