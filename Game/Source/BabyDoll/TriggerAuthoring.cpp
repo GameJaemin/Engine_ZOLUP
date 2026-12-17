@@ -221,7 +221,7 @@ auto PrototypeTriggerVolumeComponent::Actions() const -> std::vector<std::string
         {"objective", "목표 안내 변경"},
         {"say", "자막 표시"},
         {"radiosay", "라디오 자막 (라디오 위 타이핑)"},
-        {"lightoff", "조명 끄기 (오브젝트 ID, 쉼표로 여러 개, 0이면 켜기)"},
+        {"lightoff", "조명 끄기 (오브젝트 ID, 쉼표로 여러 개, 0이면 켜기, 넷째 칸은 꺼질 때 소리 큐: 비우면 lamp_burst, none이면 없음)"},
         {"skylight", "스카이라이트(HDRI) 세기 변경"},
         {"fog", "포그 밀도 변경"},
         {"noise", "소음 발생"},

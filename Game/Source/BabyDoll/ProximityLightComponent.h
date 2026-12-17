@@ -64,8 +64,8 @@ public:
 	/** 같은 월드의 발광 메시를 연결한다. 재질 순서는 소등/약광/점등이며 상태 변경 때만 교체한다. */
 	bool BindEmissiveVisual(GameObject& visual, const std::array<std::shared_ptr<const Material>, 3>& materials);
 	/**
-	 * 아트 메시를 연결한다: 이 오브젝트와 자식의 StaticMesh, 그리고 부모 오브젝트 자신의 StaticMesh.
-	 * 켜짐은 아트가 넣은 원래 재질, 꺼짐·깜빡임은 Off Material. 연결한 메시 수를 반환한다.
+	 * 아트 메시를 연결한다: 이 오브젝트와 자식, 부모 자신과 부모의 다른 자식 중 발광 재질 칸이 있는 StaticMesh.
+	 * 꺼짐과 깜빡임에서는 발광 칸만 Off Material로, 비었으면 발광을 0으로 둔 원래 재질 사본으로 바꾼다. 연결한 메시 수를 반환한다.
 	 */
 	int BindArtVisual();
 	bool HasVisual() const { return !visualMeshes.empty(); }
@@ -115,6 +115,8 @@ public:
 	bool BindSpark();
 	/** 지난 갱신에서 스파크를 튀겼으면 true를 한 번 돌려준다(스파크 소리용). */
 	bool TakeSparkFired() { const bool fired = sparkFired; sparkFired = false; return fired; }
+	/** 다음 갱신에서 스파크를 한 번 터뜨린다(시나리오 lightoff로 꺼지는 순간). "spark" 소리는 내지 않는다. */
+	void RequestSparkBurst() { sparkBurstRequested = true; }
 
 private:
 	std::uint32_t FlickerSeed() const;
@@ -122,6 +124,7 @@ private:
 	bool sparks = true;
 	bool sparkLit = true;
 	bool sparkFired = false;
+	bool sparkBurstRequested = false;
 	bool proximityEnabled=true;
 	void ApplyOutput();
 	/** 깜빡임·소등을 시작하기 전에 조명의 현재 세기를 평소 세기로 잡아 두고, 이후 조명 세기를 이 컴포넌트가 쓴다. */
@@ -129,9 +132,11 @@ private:
 	// true인 동안만 조명 세기를 덮어쓴다. 평소에는 조명의 Intensity를 그대로 둔다(인스펙터 수정이 바로 보인다).
 	bool driving = false;
 	std::vector<ObjectID> visualMeshes;
-	// 3재질 모드(그레이박스 램프)면 visualMaterials, 아트 모드면 메시별 원래 덮어쓴 재질 목록(artOnMaterials, 원소는 슬롯 순서).
+	// 3재질 모드(그레이박스 램프)면 visualMaterials, 아트 모드면 메시별 원래 덮어쓴 재질 목록(artOnMaterials, 원소는 슬롯 순서)과
+	// 발광 칸만 꺼진 재질로 바꾼 목록(artOffMaterials). 아트 모드의 visualMeshes에는 발광 칸이 있는 메시만 든다.
 	std::array<std::shared_ptr<const Material>, 3> visualMaterials;
 	std::vector<std::vector<std::shared_ptr<const Material>>> artOnMaterials;
+	std::vector<std::vector<std::shared_ptr<const Material>>> artOffMaterials;
 	bool artVisual = false;
 	int appliedVisualLevel = -1;
 	ProximityLightMode mode = ProximityLightMode::Radius;

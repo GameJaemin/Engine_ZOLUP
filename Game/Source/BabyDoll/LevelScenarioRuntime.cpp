@@ -1299,8 +1299,12 @@ void BabyDollApplication::StepSmashLoop(float dt) {
   if (before < last) {
     for (float hit : {config.smashStrikeTime, last})
       if (before < hit && s.smashLoopTime >= hit) {
-        if (hit < last) // only the first strike of each swing thuds
+        if (hit < last) { // only the first strike of each swing thuds
           StitchImpactShake(at, 0.75f);
+          // 타격 순간에 맞출 연출용(예: Level_Main 메인홀 소등). 신호는 "smash.strike:<대상 designID>"이고 대본 attack의 타격도 같다.
+          // 휘두를 때마다 나가므로 받는 트리거는 한 번만 실행으로 둔다.
+          ScenarioEvent("signal", "smash.strike:" + target->designID);
+        }
         PlayReplicatedCue("door_knock", at);
       }
     auto strike = brain->Capture();
@@ -1597,6 +1601,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if (t)
           at = t->item.transform.position;
         StitchImpactShake(at, 0.75f);
+        // smashloop 타격과 같은 신호(타격 순간 연출용, 대상 designID를 붙인다).
+        ScenarioEvent("signal", "smash.strike:" + s.moveID);
         // A hiding table takes the first blow like the AI's smash: its damaged
         // look and a cracking thud; the break| that follows splits it.
         if (t && t->table >= 0 && !t->destroyed && !tables[t->table]->IsBroken()) {
@@ -2045,15 +2051,23 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // lights them again. Object ids, since light names hold '|'. Kept as
         // flags so checkpoints restore them. Every other light keeps the
         // Stitch proximity flicker.
+        // 네 번째 칸 <cue>는 켜져 있던 조명이 꺼지는 순간 낼 AudioCues 이름이다(lightoff|<ids>|1|spark).
+        // 비우면 lamp_burst(전구 터짐, 엑셀 A4 스파크 폭발), none이면 소리를 내지 않는다.
+        const std::string cue = a(3).empty() ? "lamp_burst" : a(3);
         for (const auto &id : LevelDesign::Split(a(1), ','))
           if (!id.empty()) {
             const bool off = a(2) != "0";
-            // 켜져 있던 조명이 꺼지는 순간 전구가 터지는 소리 (엑셀 A4 스파크 폭발). 컷신 건너뛰기 중에는 내지 않는다.
+            // 컷신 건너뛰기 중에는 소리와 스파크를 내지 않는다.
             if (off && !s.Flag("lightoff:" + id) && !run.skipping)
               if (const auto object = ObjectID::Parse(id))
-                if (auto *light = world->FindGameObject(*object))
-                  if (const auto *transform = light->GetComponent<TransformComponent>())
-                    PlayReplicatedCue("lamp_burst", transform->GetWorldTransform().position);
+                if (auto *light = world->FindGameObject(*object)) {
+                  if (cue != "none")
+                    if (const auto *transform = light->GetComponent<TransformComponent>())
+                      PlayReplicatedCue(cue, transform->GetWorldTransform().position);
+                  // 같은 순간 그 조명의 스파크 VFX도 한 번 터뜨린다(호스트 화면만).
+                  if (auto *lamp = light->GetComponent<ProximityLightComponent>())
+                    lamp->RequestSparkBurst();
+                }
             s.flags["lightoff:" + id] = off;
           }
       } else if (op == "lightsout" || op == "darken") {

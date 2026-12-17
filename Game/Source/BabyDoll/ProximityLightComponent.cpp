@@ -18,7 +18,6 @@ namespace
 	// 방 영역은 바닥에 놓인다. 바닥 조금 아래부터 한 층 높이 안을 그 방으로 본다(층 간격 640cm).
 	constexpr float RoomBelow = 60.0f;
 	constexpr float RoomStorey = 600.0f;
-	constexpr const char* DefaultOffMaterial = "Game/Content/BabyDoll/Materials/LampOff.material.json";
 	// 임시 스파크. 에디터로 놓은 ParticleSystemComponent가 없을 때만 쓴다.
 	constexpr const char* TempSparkEffect = "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json";
 
@@ -196,6 +195,7 @@ bool ProximityLightComponent::BindEmissiveVisual(GameObject& visual, const std::
 	visualMeshes = std::move(meshes);
 	visualMaterials = materials;
 	artOnMaterials.clear();
+	artOffMaterials.clear();
 	artVisual = false;
 	appliedVisualLevel = -1;
 	ApplyOutput();
@@ -210,29 +210,56 @@ int ProximityLightComponent::BindArtVisual()
 	{
 		visualMeshes.clear();
 		artOnMaterials.clear();
+		artOffMaterials.clear();
 		artVisual = false;
 		return 0;
 	}
-	if (!offMaterial) { offMaterial = AssetManager::Get().LoadMaterial(DefaultOffMaterial); }
-	if (!offMaterial) { return 0; }
 	std::vector<GameObject*> objects{ self };
 	for (std::size_t index = 0; index < objects.size(); ++index)
 	{
 		const auto& children = objects[index]->GetChildren();
 		objects.insert(objects.end(), children.begin(), children.end());
 	}
-	// 아트가 램프 메시 아래에 조명을 붙인 경우: 부모 오브젝트 자신의 메시만 (형제는 아님).
-	if (GameObject* parent = self->GetParent()) { objects.push_back(parent); }
+	// 아트가 램프 메시 아래에 조명을 붙인 경우: 부모 자신과 부모의 다른 자식(갓 같은 형제 메시)도 본다.
+	if (GameObject* parent = self->GetParent())
+	{
+		objects.push_back(parent);
+		for (GameObject* sibling : parent->GetChildren())
+		{
+			if (sibling != self) { objects.push_back(sibling); }
+		}
+	}
 	visualMeshes.clear();
 	artOnMaterials.clear();
+	artOffMaterials.clear();
 	for (GameObject* object : objects)
 	{
 		if (object->IsPendingDestroy()) { continue; }
-		if (const StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>())
+		const StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>();
+		if (!mesh) { continue; }
+		// 발광하는 칸만 꺼진 재질로 바꾼다. Off Material이 있으면 그것을, 없으면 원래 재질에서 발광만 0으로 둔 사본을 쓴다.
+		std::vector<std::shared_ptr<const Material>> off = mesh->GetMaterials();
+		bool emissive = false;
+		for (std::size_t slot = 0; slot < mesh->GetMaterialSlotCount(); ++slot)
 		{
-			visualMeshes.push_back(object->GetObjectID());
-			artOnMaterials.push_back(mesh->GetMaterials());
+			const std::shared_ptr<const Material>& source = mesh->GetActiveMaterial(slot);
+			if (!source || !(source->parameters.emissiveStrength > 0.0f)) { continue; }
+			std::shared_ptr<const Material> dark = offMaterial;
+			if (!dark)
+			{
+				// 경로는 원본 그대로 둔다(플레이 중 월드를 직렬화할 때 재질 경로가 있어야 한다).
+				auto copy = std::make_shared<Material>(source->GetName(), source->GetPath(), source->parameters);
+				copy->parameters.emissiveStrength = 0.0f;
+				dark = std::move(copy);
+			}
+			if (off.size() <= slot) { off.resize(slot + 1); }
+			off[slot] = std::move(dark);
+			emissive = true;
 		}
+		if (!emissive) { continue; }
+		visualMeshes.push_back(object->GetObjectID());
+		artOnMaterials.push_back(mesh->GetMaterials());
+		artOffMaterials.push_back(std::move(off));
 	}
 	artVisual = !visualMeshes.empty();
 	appliedVisualLevel = -1;
@@ -289,12 +316,15 @@ void ProximityLightComponent::ApplyOutput()
 	}
 	if (spark.IsValid())
 	{
-		// 깜빡임 중 다시 켜지는 순간(꺼짐→켜짐)과 완전히 꺼지는 순간에만 한 프레임 방출한다.
+		// 스티치 근접 깜빡임 중 다시 켜지는 순간(꺼짐->켜짐), 또는 시나리오가 요청한 순간(RequestSparkBurst)에 한 프레임 방출한다.
 		// 에셋의 Burst 간격이 아주 짧아 그 프레임에 한 번 터진다.
 		const bool lit = !driving || outputIntensity >= baseIntensity * 0.5f;
-		const bool fire = driving && lit && !sparkLit;
+		const bool flickerFire = driving && lit && !sparkLit;
+		const bool fire = flickerFire || sparkBurstRequested;
 		sparkLit = lit;
-		sparkFired = sparkFired || fire;
+		sparkBurstRequested = false;
+		// 시나리오 스파크는 lamp_burst가 소리를 맡으므로 "spark" 소리는 근접 깜빡임에만 낸다.
+		sparkFired = sparkFired || flickerFire;
 		if (GameObject* object = GetGameObject()->GetWorld().FindGameObject(spark))
 		{
 			if (ParticleSystemComponent* emitter = object->GetComponent<ParticleSystemComponent>())
@@ -317,9 +347,8 @@ void ProximityLightComponent::ApplyOutput()
 			if (!object || object->IsPendingDestroy()) { continue; }
 			if (StaticMeshComponent* mesh = object->GetComponent<StaticMeshComponent>())
 			{
-				// 켜짐은 원래 덮어쓴 재질 목록으로 되돌리고, 꺼짐은 아트 메시의 모든 슬롯을 끈 재질로 바꾼다.
-				if (level == 2) { mesh->SetMaterials(artOnMaterials[index]); }
-				else { SetAllMaterialSlots(*mesh, offMaterial); }
+				// 켜짐은 원래 덮어쓴 재질 목록으로 되돌리고, 꺼짐은 발광 칸만 바꾼 목록(BindArtVisual에서 만듦)으로 바꾼다.
+				mesh->SetMaterials(level == 2 ? artOnMaterials[index] : artOffMaterials[index]);
 			}
 		}
 		appliedVisualLevel = level;
