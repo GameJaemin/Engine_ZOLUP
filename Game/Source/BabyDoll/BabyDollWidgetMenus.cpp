@@ -12,6 +12,7 @@
 #include "PlayerUi.h"
 #include "PoseAnimatorComponent.h"
 #include "SettingsMenu.h"
+#include "TraversalComponent.h"
 #include "UI/TextBlock.h"
 #include <algorithm>
 #include <cstdio>
@@ -88,6 +89,25 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
   orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0},
                player->GetYaw(), config);
 }
+void BabyDollApplication::PlacePlayerAt(const ContentItem &spot) {
+  // 숨기와 오르내리기 상태를 먼저 풀어야 새 위치에서 바로 걸을 수 있다.
+  if (occupiedTable >= 0) {
+    tables[occupiedTable]->Leave();
+    occupiedTable = -1;
+  }
+  // Reset은 스태미나도 채우므로 오르내리는 중일 때만 부른다.
+  if (traversal->IsActive()) {
+    traversal->Reset(config.hangDuration);
+  }
+  player->SetMode(PlayerMode::Moving);
+  player->Teleport(spot.transform.position);
+  player->SetYaw(spot.transform.rotation.ToEulerAngles().yaw);
+  // 그리기는 이전 위치와 현재 위치를 섞으므로, 순간 이동은 이전 위치도 맞춰야 바로 새 자리에 보인다.
+  previousPlayerPosition = player->GetPosition();
+  previousPlayerYaw = player->GetYaw();
+  orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0},
+               player->GetYaw(), config);
+}
 bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
                                            float elapsed) {
   if (!levelScenario)
@@ -123,9 +143,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
     }
     // Arrive where the level step asked (a marker or start in this map).
     if (const auto *spot = arrivalID.empty() ? nullptr : levelScenario->Find(arrivalID)) {
-      player->Teleport(spot->transform.position);
-      player->SetYaw(spot->transform.rotation.ToEulerAngles().yaw);
-      orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0}, player->GetYaw(), config);
+      PlacePlayerAt(*spot);
     }
     arrivalFade = ArrivalFadeSeconds;
     paused = false;
