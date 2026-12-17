@@ -69,6 +69,17 @@ namespace
 		return true;
 	}
 
+	int GetCameraTonemapCurve(const CameraComponent& camera)
+	{
+		return static_cast<int>(camera.GetTonemapCurve());
+	}
+
+	/** int 값을 톤맵 곡선으로 쓴다. 범위 검사는 SetTonemapCurve가 한다. */
+	bool SetCameraTonemapCurve(CameraComponent& camera, int value)
+	{
+		return camera.SetTonemapCurve(static_cast<TonemapCurve>(value));
+	}
+
 	/** 하늘빛 재료를 int로 읽는다. 0은 Cubemap, 1은 Color다. */
 	int GetSkyLightSourceType(const SkyLightComponent& skyLight)
 	{
@@ -388,6 +399,18 @@ bool RegisterEngineComponentTypes(TypeRegistry<Component>& registry)
 	if (!registry.AddField<CameraComponent>("nearClipDistance", &CameraComponent::GetNearClipDistance, &CameraComponent::SetNearClipDistance, { .displayName = "Near Clip (cm)", .dragSpeed = 0.1f, .minValue = 0.01f, .maxValue = FLT_MAX, .category = "Projection" }, true)) { return false; }
 	if (!registry.AddField<CameraComponent>("farClipDistance", &CameraComponent::GetFarClipDistance, &CameraComponent::SetFarClipDistance, { .displayName = "Far Clip (cm)", .dragSpeed = 100.0f, .category = "Projection" }, true)) { return false; }
 	if (!registry.AddField<CameraComponent>("saturation", &CameraComponent::GetSaturation, &CameraComponent::SetSaturation, { .displayName = "Saturation", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Post Process" })) { return false; }
+	// 파일에는 정수로 저장하므로 TonemapCurve의 순서와 이름 목록의 순서가 같아야 한다.
+	if (!registry.AddField<CameraComponent>("tonemapCurve", &GetCameraTonemapCurve, &SetCameraTonemapCurve, { .displayName = "Tonemap", .enumNames = { "ACES", "AgX", "Neutral", "GT", "Reinhard", "Clamp" }, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("exposure", &CameraComponent::GetExposure, &CameraComponent::SetExposure, { .displayName = "Exposure", .dragSpeed = 0.01f, .minValue = -10.0f, .maxValue = 10.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("contrast", &CameraComponent::GetContrast, &CameraComponent::SetContrast, { .displayName = "Contrast", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 3.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("vibrance", &CameraComponent::GetVibrance, &CameraComponent::SetVibrance, { .displayName = "Vibrance", .dragSpeed = 0.01f, .minValue = -1.0f, .maxValue = 1.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("temperature", &CameraComponent::GetTemperature, &CameraComponent::SetTemperature, { .displayName = "Temperature", .dragSpeed = 0.01f, .minValue = -1.0f, .maxValue = 1.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("tint", &CameraComponent::GetTint, &CameraComponent::SetTint, { .displayName = "Tint", .dragSpeed = 0.01f, .minValue = -1.0f, .maxValue = 1.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("colorGain", &CameraComponent::GetColorGain, &CameraComponent::SetColorGain, { .displayName = "Color Gain", .isColor = true, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("shadows", &CameraComponent::GetShadows, &CameraComponent::SetShadows, { .displayName = "Shadows", .dragSpeed = 0.01f, .minValue = -1.0f, .maxValue = 1.0f, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("midtones", &CameraComponent::GetMidtones, &CameraComponent::SetMidtones, { .displayName = "Midtones", .isColor = true, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("highlights", &CameraComponent::GetHighlights, &CameraComponent::SetHighlights, { .displayName = "Highlights", .isColor = true, .category = "Post Process" })) { return false; }
+	if (!registry.AddField<CameraComponent>("sharpness", &CameraComponent::GetSharpness, &CameraComponent::SetSharpness, { .displayName = "Sharpness", .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f, .category = "Post Process" })) { return false; }
 	if (!registry.AddField<CameraComponent>("postProcessShaderPath", &CameraComponent::GetPostProcessShaderPath, &CameraComponent::SetPostProcessShaderPath, { .displayName = "Post Process Shader", .category = "Post Process" })) { return false; }
 	if (!registry.AddField<CameraComponent>("postProcessParameters", &CameraComponent::GetPostProcessParameters, &CameraComponent::SetPostProcessParameters, { .displayName = "Post Process Parameters", .canResize = true, .category = "Post Process" })) { return false; }
 

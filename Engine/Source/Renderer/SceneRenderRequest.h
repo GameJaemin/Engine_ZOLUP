@@ -17,7 +17,49 @@ class TextureRenderTarget2D;
 // 후처리 하나에 넘길 수 있는 값의 최대 개수다. 렌더러의 액션 데이터 칸 수와 같다.
 inline constexpr std::size_t MaxPostProcessParameters = 64;
 
-/** 내장 후처리(톤맵, FXAA) 뒤에 실행할 화면 전체 후처리 하나다. */
+/** 톤맵 곡선이다. 파일에는 정수로 저장하므로 순서가 파일 약속이다. 순서를 바꾸면 저장된 파일의 뜻이 바뀐다. */
+enum class TonemapCurve
+{
+	ACES,
+	// 밝은 원색이 틀어지지 않고 하양으로 빠진다.
+	AgX,
+	// 재질의 기본 색을 거의 그대로 둔다. 어두운 쪽이 조금 내려간다.
+	Neutral,
+	// 중간 톤은 입력 그대로 두고 밝은 쪽만 누른다.
+	GT,
+	Reinhard,
+	// 곡선 없이 0~1로 자르기만 한다.
+	Clamp
+};
+
+/** 톤맵 칸에서 함께 적용하는 노출과 색 보정 값이다. 기본값은 ACES 곡선에 보정 없음이다. 채도는 SceneView::saturation이다. */
+struct ColorGradingSettings
+{
+	TonemapCurve curve = TonemapCurve::ACES;
+
+	// 노출이며 단위는 스톱이다. +1이면 2배, -1이면 절반이다.
+	float exposure = 0.0f;
+
+	// 색온도와 틴트다. 0이 그대로이고 -1~1이다. 색온도는 +가 따뜻하게, 틴트는 +가 자홍, -가 초록이다.
+	float temperature = 0.0f;
+	float tint = 0.0f;
+
+	// 채널별 배율이다. 색온도와 틴트에 곱해진다.
+	Vector3 colorGain = { 1.0f, 1.0f, 1.0f };
+
+	// 1이 그대로다. 중간 회색(0.18)을 기준으로 벌리거나 좁힌다.
+	float contrast = 1.0f;
+
+	// 연한 색일수록 더 올리는 채도다. 0이 그대로이고 -1~1이다.
+	float vibrance = 0.0f;
+
+	// 곡선 뒤에 적용한다. shadows는 어두운 쪽에 더하는 색(0이 그대로), midtones는 채널별 감마(1이 그대로), highlights는 채널별 배율(1이 그대로)이다.
+	Vector3 shadows = { 0.0f, 0.0f, 0.0f };
+	Vector3 midtones = { 1.0f, 1.0f, 1.0f };
+	Vector3 highlights = { 1.0f, 1.0f, 1.0f };
+};
+
+/** 내장 후처리(블룸, 톤맵, FXAA, 선명도) 뒤에 실행할 화면 전체 후처리 하나다. */
 struct PostProcessPass
 {
 	// 저장소 루트 기준 픽셀 셰이더 경로다. 셰이더는 g_SR0으로 이전 결과를, g_SR8로 장면 깊이를 읽고 결과 색 하나를 출력한다.
@@ -48,6 +90,12 @@ struct SceneView
 
 	// true면 DisplaySettings의 밝기 감마를 적용한다. 게임 카메라 시점과 장면 캡처만 켜고, 에디터 카메라와 미리보기는 원래 색으로 둔다.
 	bool usesDisplayGamma = false;
+
+	// 톤맵 곡선과 색 보정이다. 언릿이면 쓰지 않는다.
+	ColorGradingSettings colorGrading;
+
+	// FXAA 뒤에 적용하는 선명도다. 0이면 끄고 1이 가장 강하다. 언릿이면 쓰지 않는다.
+	float sharpness = 0.0f;
 
 	// 내장 후처리 뒤에 순서대로 실행한다. 비어 있으면 추가 후처리가 없다.
 	std::vector<PostProcessPass> postProcessPasses;

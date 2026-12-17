@@ -45,7 +45,7 @@ float3 FurShadeToon(float3 P, float3 N, float3 V, float3 albedo, float ao, float
         float3 toLight;
         const float reach = LocalLightAtten(light, P, lightDir, toLight);
         const float facing = smoothstep(threshold - softness, threshold + softness, dot(N, lightDir));
-        const float3 lightColor = light.l_Col * (reach * facing) * LocalShadow(lightId, P, preset, presetMask);
+        const float3 lightColor = light.l_Col * (reach * facing) * LocalShadowSoft(lightId, P, N, preset, presetMask, FUR_SHADOW_TAPS, FUR_SHADOW_RADIUS_TEXELS);
 
         color += albedo * lightColor;
         localLight += lightColor;
