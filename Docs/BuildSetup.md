@@ -32,7 +32,7 @@ Debug, Release의 추가 포함 디렉터리에 `$(ProjectDir)Engine\Source`와 
 
 ## 게임 배포 구성
 
-`ReleaseGame`은 Release와 같은 최적화 설정으로 에디터를 빼고 빌드하는 게임 배포 구성입니다. 배포 패키지(`Tools/AssetPipeline/PackageBabyDoll.ps1`, `UpdateBabyDoll.ps1`)는 이 구성의 출력을 씁니다.
+`ReleaseGame`은 Release와 같은 최적화 설정으로 에디터를 빼고 빌드하는 게임 배포 구성입니다.
 
 - 전처리 정의 `SE_WITH_EDITOR`는 Debug, Release에서 `1`, `ReleaseGame`에서 `0`입니다. 에디터 실행 경로(`GameMain.cpp`, `GameLaunch.h`, `GameLaunchApplications.cpp`)는 `#if SE_WITH_EDITOR`로 감쌉니다. `GameLaunch.h`는 정의가 없으면 컴파일 오류를 냅니다.
 - `ReleaseGame`은 `Editor/Source`의 모든 cpp와 게임의 에디터 전용 소스(`Game/Source/GameEditorRegistration.cpp`, `Game/Source/BabyDoll/InteractionVolumeVisualizer.cpp`)를 빌드하지 않습니다. 목록은 `SeonEngine.vcxproj` 맨 끝의 `ExcludedFromBuild` 항목입니다.
