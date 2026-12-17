@@ -1580,19 +1580,17 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   }
   FollowScenarioProps();
   // Card readers that stay green once their step is done (V04 card reader lights).
-  for (const auto &object : world->GetGameObjects())
-    if (auto *reader = object->GetComponent<CardReaderComponent>();
-        reader && !reader->greenCondition.empty() && !object->IsPendingDestroy())
+  // 매 프레임 도는 곳이라 월드 전체 대신 World의 타입별 목록을 훑는다.
+  for (CardReaderComponent *reader : world->GetComponentsOfType<CardReaderComponent>())
+    if (!reader->greenCondition.empty() && !reader->GetGameObject()->IsPendingDestroy())
       reader->Hold(ScenarioCondition(reader->greenCondition));
   // Monitor screens that start their video once a scenario condition holds.
-  for (const auto &object : world->GetGameObjects())
-    if (auto *screen = object->GetComponent<ScreenVideoComponent>();
-        screen && !screen->condition.empty() && !object->IsPendingDestroy())
+  for (ScreenVideoComponent *screen : world->GetComponentsOfType<ScreenVideoComponent>())
+    if (!screen->condition.empty() && !screen->GetGameObject()->IsPendingDestroy())
       screen->Follow(ScenarioCondition(screen->condition));
   // Meshes that glow while a scenario condition holds (pipes carrying current).
-  for (const auto &object : world->GetGameObjects())
-    if (auto *glow = object->GetComponent<ConditionGlowComponent>();
-        glow && !glow->condition.empty() && !object->IsPendingDestroy())
+  for (ConditionGlowComponent *glow : world->GetComponentsOfType<ConditionGlowComponent>())
+    if (!glow->condition.empty() && !glow->GetGameObject()->IsPendingDestroy())
       glow->Follow(ScenarioCondition(glow->condition),
                    !glow->reverseCondition.empty() && ScenarioCondition(glow->reverseCondition));
   // Lights that change with the story (B1F: start → upper generator → doll-room alarm).
@@ -3171,22 +3169,27 @@ void BabyDollApplication::CacheScenarioVisuals() {
 // the door breaks must not rewind the break clip its child starts that frame.
 void BabyDollApplication::FollowScenarioProps() {
   for (const bool holds : {false, true})
-    for (const auto &object : world->GetGameObjects())
-      if (auto *prop = object->GetComponent<PropAnimationComponent>();
-          prop && prop->trigger == 2 && !prop->condition.empty() && !object->IsPendingDestroy() &&
+    for (PropAnimationComponent *prop : world->GetComponentsOfType<PropAnimationComponent>())
+      if (prop->trigger == 2 && !prop->condition.empty() && !prop->GetGameObject()->IsPendingDestroy() &&
           ScenarioCondition(prop->condition) == holds)
         prop->Follow(holds);
 }
 // 조명 단계: 성립한 단계 값으로 조명을 즉시 바꾼다. 진행 상태에서 매번 고르므로 체크포인트 복원에도 맞는다.
 void BabyDollApplication::FollowLightStages() {
-  for (const auto &object : world->GetGameObjects())
-    if (auto *stage = object->GetComponent<LightStageComponent>(); stage && !object->IsPendingDestroy()) {
-      // QA B1-03: lights of the other floor stay off (ApplyFloorFog); a stage change must not light them.
-      if (std::find(floorLightsOff.begin(), floorLightsOff.end(), object->GetObjectID()) != floorLightsOff.end())
-        continue;
-      stage->Follow(stage->Pick(!stage->stage2Condition.empty() && ScenarioCondition(stage->stage2Condition),
-                                !stage->stage3Condition.empty() && ScenarioCondition(stage->stage3Condition)));
-    } else if (auto *beacon = object->GetComponent<EmergencyBeaconComponent>(); beacon && !object->IsPendingDestroy())
+  for (LightStageComponent *stage : world->GetComponentsOfType<LightStageComponent>()) {
+    const GameObject *object = stage->GetGameObject();
+    if (object->IsPendingDestroy())
+      continue;
+    // ApplyFloorFog에서 끈 다른 층 조명은 단계가 바뀌어도 꺼진 상태로 둔다.
+    if (std::find(floorLightsOff.begin(), floorLightsOff.end(), object->GetObjectID()) != floorLightsOff.end())
+      continue;
+    stage->Follow(stage->Pick(!stage->stage2Condition.empty() && ScenarioCondition(stage->stage2Condition),
+                              !stage->stage3Condition.empty() && ScenarioCondition(stage->stage3Condition)));
+  }
+  // 같은 객체에 조명 단계가 있으면 그쪽이 조명을 정하므로 경광등은 따르지 않는다.
+  for (EmergencyBeaconComponent *beacon : world->GetComponentsOfType<EmergencyBeaconComponent>())
+    if (const GameObject *object = beacon->GetGameObject();
+        !object->IsPendingDestroy() && object->GetComponent<LightStageComponent>() == nullptr)
       beacon->Follow(!beacon->condition.empty() && ScenarioCondition(beacon->condition) &&
                      !(!beacon->stopCondition.empty() && ScenarioCondition(beacon->stopCondition)));
 }
@@ -3623,8 +3626,8 @@ void BabyDollApplication::PresentScenarioDeviceSounds(bool live) {
   audio.UpdateLoop(generatorAlarm ? "alarm_generator" : "alarm_panel", alarm ? alarm->transform.position : Vector3{},
                    live && alarm, 1.0f, {}, "device.alarm");
   // 비상 경광등: 도는 동안 경보음(기본: 동력 발전기 경보)을 경광등 위치에서 반복한다.
-  for (const auto &object : world->GetGameObjects())
-    if (const auto *beacon = object->GetComponent<EmergencyBeaconComponent>(); beacon && !beacon->soundCue.empty())
+  for (const EmergencyBeaconComponent *beacon : world->GetComponentsOfType<EmergencyBeaconComponent>())
+    if (const GameObject *object = beacon->GetGameObject(); !beacon->soundCue.empty())
       audio.UpdateLoop(beacon->soundCue, object->GetComponent<TransformComponent>()->GetWorldPosition(),
                        live && beacon->IsActive() && !object->IsPendingDestroy(), beacon->soundVolume, {},
                        "beacon:" + object->GetObjectID().ToString());

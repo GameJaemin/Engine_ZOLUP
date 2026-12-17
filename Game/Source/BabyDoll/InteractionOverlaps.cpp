@@ -145,8 +145,9 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 	// level geometry, like the old Kit boxes they replaced; they do not take
 	// the trigger allowance, or no interaction trigger could ever switch on.
 	std::size_t bodies=0;
-	for(const auto& o:impl->world.GetGameObjects())if(!SceneryCollision::IsScenery(*o))for(const auto& c:o->GetComponents())
-		if(auto* collider=dynamic_cast<ColliderComponent*>(c.get());collider&&(collider->HasStaticBody()||collider->HasDynamicBody()))++bodies;
+	// 매 프레임 도는 곳이라 월드 전체 대신 World의 콜라이더 목록(파생 타입 포함)을 훑는다.
+	for(const ColliderComponent* collider:impl->world.GetComponentsOfType<ColliderComponent>())
+		if((collider->HasStaticBody()||collider->HasDynamicBody())&&!SceneryCollision::IsScenery(*collider->GetGameObject()))++bodies;
 	// Engine triggers hold a body only while the player is within NearMargin of
 	// the authored box. Membership itself still comes only from overlap events.
 	for(auto& sensor:impl->sensors)

@@ -1,5 +1,6 @@
 #pragma once
 #include "Core/Math/Vector2.h"
+#include "CreditsView.h"
 #include "GuideView.h"
 #include "KeyMappingView.h"
 #include "MenuFrame.h"
@@ -22,8 +23,8 @@ public:
 
   // frame.page 화면을 띄우고 나머지는 내린다. 새 화면으로 그렸으면 true다.
   // page가 None이거나 위젯 파일을 못 읽었으면 false이고, 그때는 부른 쪽이
-  // 옛 화면을 그린다.
-  bool Update(World *world, const MenuFrame &frame);
+  // 옛 화면을 그린다. elapsed(초)는 시작 메뉴와 클리어 화면의 이름 띠를 흘린다.
+  bool Update(World *world, const MenuFrame &frame, float elapsed);
   void Hide();
   // 지난 Update에서 띄운 화면. 판정은 그 화면의 마지막 배치로 한다.
   MenuPage Shown() const { return shown; }
@@ -48,6 +49,8 @@ private:
   SettingsView settings;
   KeyMappingView keyMapping;
   GuideView guide;
+  // 시작 메뉴와 클리어 화면 위에 함께 띄우는 이름 띠.
+  CreditsView credits;
   MenuPage shown = MenuPage::None;
   bool justShown = false;
   MenuFrame last;

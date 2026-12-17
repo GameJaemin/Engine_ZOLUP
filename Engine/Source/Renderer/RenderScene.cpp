@@ -37,6 +37,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -49,7 +50,9 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <type_traits>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -384,17 +387,33 @@ namespace
 		lights.swap(selected);
 	}
 
-	float EstimateLightContribution(const Hakko::DataHub::DataBox_RenderLight& light, const AABB& bounds)
+	/** 조명 범위의 최솟값(cm)을 적용한 값이다. 0 범위로 나누지 않게 한다. 거리 검사와 조명 격자가 같은 값을 써야 후보가 빠지지 않는다. */
+	float LightTestRange(const Hakko::DataHub::DataBox_RenderLight& light)
 	{
-		const Vector3 center = bounds.GetCenter();
+		return (std::max)(light.range, 1e-4f);
+	}
+
+	/** 중심 center, 반 크기 extents인 경계 상자에서 조명까지 가장 가까운 거리의 제곱이다. */
+	float NearestDistanceSquared(const Hakko::DataHub::DataBox_RenderLight& light, const Vector3& center, const Vector3& extents)
+	{
+		const float dx = (std::max)(std::abs(center.x - light.position.x) - extents.x, 0.0f);
+		const float dy = (std::max)(std::abs(center.y - light.position.y) - extents.y, 0.0f);
+		const float dz = (std::max)(std::abs(center.z - light.position.z) - extents.z, 0.0f);
+		return dx * dx + dy * dy + dz * dz;
+	}
+
+	/** 중심 center, 반 크기 extents인 경계 상자에 조명이 주는 대략의 기여도다. 범위 밖이면 0이다. */
+	float EstimateLightContribution(const Hakko::DataHub::DataBox_RenderLight& light, const Vector3& center, const Vector3& extents)
+	{
 		const Vector3 centerOffset{ center.x - light.position.x, center.y - light.position.y, center.z - light.position.z };
-		const Vector3 extents = bounds.GetExtents();
-		const Vector3 nearestOffset{
-			(std::max)(std::abs(centerOffset.x) - extents.x, 0.0f),
-			(std::max)(std::abs(centerOffset.y) - extents.y, 0.0f),
-			(std::max)(std::abs(centerOffset.z) - extents.z, 0.0f)
-		};
-		const float ratio = std::sqrt(nearestOffset.Dot(nearestOffset)) / (std::max)(light.range, 1e-4f);
+
+		// sqrt(d) / r < 1과 d < r * r는 같은 조건이라 제곱끼리 비교한다. 호출자가 먼저 걸러도 계약을 지키려고 남긴다.
+		const float range = LightTestRange(light);
+		const float distanceSquared = NearestDistanceSquared(light, center, extents);
+		if (!(distanceSquared < range * range)) { return 0.0f; }
+
+		const float ratio = std::sqrt(distanceSquared) / range;
+		// 경계에서 반올림으로 1이 될 수 있어 기존 검사를 남긴다. 1 - ratio * ratio가 음수면 powf가 NaN이 된다.
 		if (!(ratio < 1.0f)) { return 0.0f; }
 
 		// RenderScene은 셰이더 기본 범위 창 감쇠를 사용한다.
@@ -419,7 +438,10 @@ namespace
 		return LightBrightness(light) * attenuation;
 	}
 
-	void FillAffectLights(std::span<const RenderSceneLocalLight> lights, const AABB& bounds, std::uint32_t (&slots)[8])
+	// 조명 번호를 격자의 64비트 묶음에 담으므로 한 레이어의 조명 수가 그보다 많으면 안 된다.
+	static_assert(RENDER_LIGHT_MAX - 1 <= LocalLightGrid::MaxLights, "Local lights must fit in the light grid bit mask");
+
+	void FillAffectLights(const RenderSceneLayerLightData& layerLights, const AABB& bounds, std::uint32_t (&slots)[8])
 	{
 		struct RankedLight
 		{
@@ -429,9 +451,23 @@ namespace
 
 		std::array<RankedLight, RENDER_LIGHT_MAX - 1> ranked{};
 		std::size_t count = 0;
-		for (std::size_t index = 0; index < lights.size(); ++index)
+		// 조명마다 같은 값이라 물체마다 한 번만 계산한다.
+		const Vector3 center = bounds.GetCenter();
+		const Vector3 extents = bounds.GetExtents();
+		// 격자가 고른 후보를 작은 번호부터 꺼내므로 모든 조명을 차례로 볼 때와 같은 순서로 점수를 매긴다.
+		const std::vector<RenderSceneLocalLight>& lights = layerLights.lights;
+		for (std::uint64_t candidates = layerLights.grid.FindCandidates(bounds); candidates != 0; candidates &= candidates - 1)
 		{
-			const float score = EstimateLightContribution(lights[index].data, bounds);
+			const std::size_t index = static_cast<std::size_t>(std::countr_zero(candidates));
+			// 격자는 lights와 함께 다시 만들어 번호가 항상 목록 안이지만, 어긋나도 목록 밖을 읽지 않게 멈춘다.
+			if (index >= lights.size()) { break; }
+
+			const Hakko::DataHub::DataBox_RenderLight& light = lights[index].data;
+			// 격자 후보는 칸 단위라 넉넉하다. 범위 밖 조명이 대부분이다. 비싼 기여도 함수는 입구에서 레지스터를 많이 저장하므로 부르기 전에 거리 제곱으로 거른다.
+			const float range = LightTestRange(light);
+			if (!(NearestDistanceSquared(light, center, extents) < range * range)) { continue; }
+
+			const float score = EstimateLightContribution(light, center, extents);
 			if (score > 0.0f)
 			{
 				ranked[count++] = { static_cast<std::uint32_t>(index + 1), score };
@@ -493,6 +529,36 @@ namespace
 		}
 		return boneData;
 	}
+
+	/** 뼈 행렬 결과를 같이 쓸 수 있는 연결의 키다. 모델, 스킨 번호, 포즈, 메시 노드 역행렬이 같으면 뼈 행렬도 같다. */
+	struct SharedBoneKey
+	{
+		const Model* model = nullptr;
+		std::size_t skinIndex = 0;
+		// nullptr면 모델 배치표의 원래 값을 포즈로 쓴다.
+		const AnimationComponent* pose = nullptr;
+		// 값을 비트 그대로 비교한다. 같은 부모와 같은 값에서 나온 행렬만 같다고 본다.
+		Matrix4x4 meshModelInverse;
+
+		bool operator==(const SharedBoneKey& other) const
+		{
+			return model == other.model && skinIndex == other.skinIndex && pose == other.pose
+				&& std::memcmp(meshModelInverse.m, other.meshModelInverse.m, sizeof(meshModelInverse.m)) == 0;
+		}
+	};
+
+	struct SharedBoneKeyHash
+	{
+		std::size_t operator()(const SharedBoneKey& key) const
+		{
+			std::size_t hash = std::hash<const void*>{}(key.model);
+			const auto combine = [&hash](std::size_t value) { hash ^= value + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2); };
+			combine(key.skinIndex);
+			combine(std::hash<const void*>{}(key.pose));
+			combine(std::hash<std::string_view>{}(std::string_view(reinterpret_cast<const char*>(key.meshModelInverse.m), sizeof(key.meshModelInverse.m))));
+			return hash;
+		}
+	};
 
 	/** 원본 큐브의 구운 환경을 Hakko에 준비해 outIBL의 반사와 확산 ID를 채운다. 구운 환경이 없거나 준비에 실패하면 outIBL을 바꾸지 않고 false다. */
 	bool PrepareBakedIBL(const TextureCube& cubemap, Hakko::DataHub::Layer_IBL& outIBL)
@@ -2050,6 +2116,14 @@ bool RenderScene::PrepareLocalLights(const CameraViewInfo& cameraViewInfo, const
 		Hakko::DataHub::SendRTB(request, layer);
 	}
 
+	// 물체마다 조명 후보를 빠르게 찾도록 같은 조명으로 격자를 만든다. 범위는 FillAffectLights의 거리 검사와 같은 값이다.
+	std::vector<LightSphere> spheres;
+	spheres.reserve(lights.size());
+	for (const RenderSceneLocalLight& light : lights)
+	{
+		spheres.push_back({ { light.data.position.x, light.data.position.y, light.data.position.z }, LightTestRange(light.data) });
+	}
+	layerData.grid.Build(spheres);
 	layerData.lights = std::move(lights);
 	return true;
 }
@@ -2136,6 +2210,10 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	// 털 셸에 넘길 보기 비트다. 마스크 보기가 언릿보다 먼저다.
 	const std::uint32_t furViewFlags = (view.showFurMask ? FurFlag_ShowMask : 0U) | (isUnlit ? FurFlag_Unlit : 0U);
 
+	// 이번 호출에서 뼈 행렬을 계산해 올린 DataBox다. 키가 같은 스킨 연결(예: 한 모델의 여러 메시 파트)은 계산과 복사 없이 이 ID를 같이 쓴다.
+	// 호출마다 비우므로, 먼저 계산한 연결이 사라지면 다음 호출에서 남은 연결이 자기 DataBox로 계산한다.
+	std::unordered_map<SharedBoneKey, Hakko::DataHub::DataBoxID, SharedBoneKeyHash> sharedBoneIds;
+
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
@@ -2200,52 +2278,71 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 
 		const DirectX::XMMATRIX shaderWorldMatrix = ToShaderMatrix(worldMatrix);
 
-		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나다.
+		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나이고,
+		// 결과가 같은 다른 컴포넌트가 이번 호출에서 먼저 올렸으면 그 DataBox를 같이 쓴다.
 		Hakko::DataHub::DataBoxID boneDataId = 0;
 		if (isSkinned)
 		{
-			// 기본은 단위 행렬이라 SkinComponent가 없거나 계산할 수 없으면 메시를 원래 모양으로 그린다.
-			Hakko::DataHub::DataBox_Render3DOptional boneData = CreateIdentityBoneData();
-
 			const SkinComponent* skin = component->GetGameObject()->GetComponent<SkinComponent>();
-			std::vector<Matrix4x4> boneMatrices;
-			if (skin != nullptr && skin->CalculateBoneMatrices(boneMatrices))
+			Matrix4x4 meshModelInverse;
+			std::optional<SharedBoneKey> sharedKey;
+			if (skin != nullptr && skin->CalculateMeshModelInverse(meshModelInverse))
 			{
-				// 셰이더의 뼈 행렬 배열보다 뼈가 많으면 정점이 배열 밖을 읽는다.
-				if (boneMatrices.size() > SKIN_BONE_MAX)
+				// CalculateMeshModelInverse가 true면 노드 번호와 스킨 번호가 유효하다.
+				const Model& model = *skin->GetModel();
+				sharedKey = SharedBoneKey{ &model, *model.sceneNodes[skin->GetNodeIndex()].skin, skin->GetAnimation(), meshModelInverse };
+
+				const auto shared = sharedBoneIds.find(*sharedKey);
+				if (shared != sharedBoneIds.end()) { boneDataId = shared->second; }
+			}
+
+			if (boneDataId == 0)
+			{
+				// 기본은 단위 행렬이라 SkinComponent가 없거나 계산할 수 없으면 메시를 원래 모양으로 그린다.
+				Hakko::DataHub::DataBox_Render3DOptional boneData = CreateIdentityBoneData();
+
+				std::vector<Matrix4x4> boneMatrices;
+				const bool calculated = sharedKey.has_value() && skin->CalculateBoneMatrices(meshModelInverse, boneMatrices);
+				if (calculated)
 				{
-					Log::Write(LogLevel::Error, "RenderScene", "Skinned mesh has more joints than the renderer supports: " + path);
+					// 셰이더의 뼈 행렬 배열보다 뼈가 많으면 정점이 배열 밖을 읽는다.
+					if (boneMatrices.size() > SKIN_BONE_MAX)
+					{
+						Log::Write(LogLevel::Error, "RenderScene", "Skinned mesh has more joints than the renderer supports: " + path);
+						ClearDrawRequests(layer);
+						return false;
+					}
+
+					for (std::size_t i = 0; i < boneMatrices.size(); ++i)
+					{
+						boneData.boneTransforms[i] = ToShaderMatrix(boneMatrices[i]);
+					}
+				}
+
+				// 객체 데이터처럼 처음에는 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
+				if (!boneDataIds.contains(component))
+				{
+					const Hakko::DataHub::DataBoxID newBoneDataId = Hakko::DataHub::AddDataBox(boneData);
+					if (newBoneDataId == 0)
+					{
+						Log::Write(LogLevel::Error, "RenderScene", "Failed to register skinned mesh bone data");
+						ClearDrawRequests(layer);
+						return false;
+					}
+
+					boneDataIds.emplace(component, newBoneDataId);
+				}
+				else if (!Hakko::DataHub::UpdateDataBox(boneDataIds.at(component), boneData))
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Failed to update skinned mesh bone data");
 					ClearDrawRequests(layer);
 					return false;
 				}
 
-				for (std::size_t i = 0; i < boneMatrices.size(); ++i)
-				{
-					boneData.boneTransforms[i] = ToShaderMatrix(boneMatrices[i]);
-				}
+				boneDataId = boneDataIds.at(component);
+				// 단위 행렬로 대신 그린 결과는 같이 쓰지 않는다.
+				if (calculated) { sharedBoneIds.emplace(*sharedKey, boneDataId); }
 			}
-
-			// 객체 데이터처럼 처음에는 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
-			if (!boneDataIds.contains(component))
-			{
-				const Hakko::DataHub::DataBoxID newBoneDataId = Hakko::DataHub::AddDataBox(boneData);
-				if (newBoneDataId == 0)
-				{
-					Log::Write(LogLevel::Error, "RenderScene", "Failed to register skinned mesh bone data");
-					ClearDrawRequests(layer);
-					return false;
-				}
-
-				boneDataIds.emplace(component, newBoneDataId);
-			}
-			else if (!Hakko::DataHub::UpdateDataBox(boneDataIds.at(component), boneData))
-			{
-				Log::Write(LogLevel::Error, "RenderScene", "Failed to update skinned mesh bone data");
-				ClearDrawRequests(layer);
-				return false;
-			}
-
-			boneDataId = boneDataIds.at(component);
 		}
 
 		// 조명 선택은 메시 전체 경계 상자 기준이라 섹션마다 같다. 필요한 섹션이 처음 나올 때 한 번 계산한다.
@@ -2287,7 +2384,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 			{
 				if (!hasObjectLights)
 				{
-					FillAffectLights(localLightsByLayer[layer].lights, worldBounds, affectLights);
+					FillAffectLights(localLightsByLayer[layer], worldBounds, affectLights);
 					hasObjectLights = true;
 				}
 				std::copy(std::begin(affectLights), std::end(affectLights), std::begin(objectData.affectLights));
@@ -2454,6 +2551,8 @@ void RenderScene::ReleaseLightData()
 			id = 0;
 		}
 		layerData.lights.clear();
+		// 빈 조명으로 다시 만들어 격자가 지운 조명 번호를 돌려주지 않게 한다.
+		layerData.grid.Build({});
 	}
 
 	if (furBodyShadowPresetId != 0)

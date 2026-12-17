@@ -145,6 +145,10 @@ public:
 	void DrawDeveloperGui();
 	/** Tab: 개발자 도구를 켜고 끈다. 켤 때 잡힌 커서를 풀어 버튼을 누를 수 있게 하고, 끌 때 켜기 전에 잡혀 있었으면 다시 잡는다. */
 	void ToggleDeveloperTools();
+	/** 플레이어를 spot의 위치와 방향에 놓고 카메라를 그 뒤로 맞춘다. 진행 상태는 바꾸지 않는다. */
+	void PlacePlayerAt(const ContentItem& spot);
+	/** 개발자 도구: 대본 상태(장, 단계, 실행 중 줄, 플래그, 발동한 트리거)를 그린다. 플래그는 눌러서 켜고 끄는 요청을 넣는다. */
+	void DrawScenarioState();
 	/** 게임 화면에서 클릭하면 마우스를 잡아도 되는 상태면 true다. 메뉴, 읽기 화면, 일시정지 중에는 false다. */
 	bool CanCaptureOnClick() const;
 	void Shutdown() noexcept;
@@ -168,7 +172,8 @@ private:
 	bool HandleWidgetMenu(const InputState& input, float elapsed);
 	void UpdateWidgetMenus(const InputState& input, float elapsed);
 	// 메뉴 화면(WidgetLogic/Menu)을 띄운다. rows는 시작·Esc·클리어 메뉴 줄이다.
-	void UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows);
+	// elapsed(초)는 시작 메뉴와 클리어 화면의 이름 띠를 흘린다.
+	void UpdateMenuScreens(const InputState& input, bool menu, float fade, const std::vector<std::string>& rows, float elapsed);
 	void UpdateWidgetHud(float elapsed);
 	// 발 차례 버튼(WidgetLogic/Hud)을 HUD 페이드 fade로 맞춘다. shown이 false면 숨긴다.
 	void UpdateFootTurnScreen(float elapsed, float fade, bool shown);
@@ -579,6 +584,12 @@ private:
 	bool devCheckpointsDirty = true;
 	// 비어 있지 않으면 다음 Update에서 이 경로의 세이브 포인트로 복구한다.
 	std::string devCheckpointRequest;
+	// 비어 있지 않으면 다음 Update에서 이 designID의 배치 지점으로 플레이어를 옮긴다.
+	std::string devTeleportRequest;
+	// 대본 상태 보기의 플래그, 트리거 이름 검색어다. 개발자 도구 화면에만 쓴다.
+	std::string devScenarioFilter;
+	// 개발자 도구가 넣은 대본 줄(예: "flag|power|1")이다. 다음 Update에서 실행 하나로 넣고 비운다.
+	std::vector<std::string> devScenarioRequests;
 	PrototypeInputAdapter inputAdapter;
 	InteractionPromptUi interactionPrompt;
 	BabyDoll::WidgetLogic::MinigameScreens minigameScreens;
@@ -772,6 +783,8 @@ private:
 	bool physicsHealthy = true;
 	bool dropPropsRequested = false;
 	bool showDebug = false;
+	// 개발자 도구를 열었을 때 화면 왼쪽의 소리 값(속도, 심장, 발소리 반경 등)을 보일지다.
+	bool showSoundValues = true;
 	// 개발자 도구를 켤 때 커서가 잡혀 있었는지다. 끌 때 되돌리는 데만 쓴다.
 	bool capturedBeforeDeveloperTools = false;
 	bool aiEnabled = true;

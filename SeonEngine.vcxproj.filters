@@ -388,6 +388,9 @@
     <ClCompile Include="Engine\Source\Renderer\RenderScene.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Renderer\LocalLightGrid.cpp">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\Renderer\FurMaterialFields.cpp">
       <Filter>Engine\Source\Renderer</Filter>
     </ClCompile>
@@ -555,6 +558,9 @@
     </ClCompile>
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp">
       <Filter>Engine\Source\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Engine\Source\ComponentTypeIndex.cpp">
+      <Filter>Engine\Source</Filter>
     </ClCompile>
     <ClCompile Include="Engine\Source\GameObject.cpp">
       <Filter>Engine\Source</Filter>
@@ -954,6 +960,9 @@
     <ClInclude Include="Engine\Source\Renderer\ParticleSettingsFields.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
+    <ClInclude Include="Engine\Source\Renderer\LocalLightGrid.h">
+      <Filter>Engine\Source\Renderer</Filter>
+    </ClInclude>
     <ClInclude Include="Engine\Source\Renderer\RenderScene.h">
       <Filter>Engine\Source\Renderer</Filter>
     </ClInclude>
@@ -1202,6 +1211,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h">
       <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\ComponentTypeIndex.h">
+      <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\GameObject.h">
       <Filter>Engine\Source</Filter>
@@ -1603,6 +1615,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\GuideView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\KeyMappingView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\CreditsView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\CreditsView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuListView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Menu\MenuParts.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Menu</Filter></ClCompile>

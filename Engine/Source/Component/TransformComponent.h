@@ -16,8 +16,8 @@ public:
 	void SetTransform(const Transform& newTransform);
 
 	/**
-	 * 부모들의 변환을 모두 합친 월드 행렬을 계산해 반환한다. 행 벡터 규칙을 따른다.
-	 * 부를 때마다 부모를 따라 올라가며 계산한다. 부모가 없으면 GetTransform().ToMatrix()와 같다.
+	 * 부모들의 변환을 모두 합친 월드 행렬을 반환한다. 행 벡터 규칙을 따른다.
+	 * 값을 바꾸거나 부모가 바뀔 때 미리 계산해 둔 값이라 부를 때 계산하지 않는다. 부모가 없으면 GetTransform().ToMatrix()와 같다.
 	 */
 	Matrix4x4 GetWorldMatrix() const;
 
@@ -77,7 +77,18 @@ public:
 	 */
 	void SetScale(const Vector3& newScale);
 
+	/** 소속 객체가 정해지면 부모를 반영해 월드 행렬을 다시 계산한다. */
+	void OnRegister() override;
+
+	/**
+	 * 부모가 바뀐 뒤 부른다. 값 설정 함수는 스스로 부르므로 따로 부르지 않아도 된다.
+	 * 자기와 자손의 월드 행렬을 다시 계산한다. 자손은 각 객체의 첫 TransformComponent만 갱신한다.
+	 */
+	void UpdateWorldMatrix();
+
 private:
 	// 부모 기준 값이다. 부모가 없으면 월드 값과 같다.
 	Transform transform;
+	// transform과 부모의 worldMatrix를 곱한 값이다. 설정 함수, OnRegister, UpdateWorldMatrix가 갱신한다.
+	Matrix4x4 worldMatrix;
 };

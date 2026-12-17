@@ -617,7 +617,9 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 		const SkinComponent* skin = object->GetComponent<SkinComponent>();
 		const StaticMeshComponent* meshComponent = object->GetComponent<StaticMeshComponent>();
 		std::vector<Matrix4x4> bones;
-		if (!skin || !meshComponent || !meshComponent->GetStaticMesh() || !skin->CalculateBoneMatrices(bones)) { continue; }
+		Matrix4x4 meshModelInverse;
+		if (!skin || !meshComponent || !meshComponent->GetStaticMesh()
+			|| !skin->CalculateMeshModelInverse(meshModelInverse) || !skin->CalculateBoneMatrices(meshModelInverse, bones)) { continue; }
 		const StaticMesh& mesh = *meshComponent->GetStaticMesh();
 		if (mesh.skinWeights.size() != mesh.vertices.size()) { continue; }
 		const Matrix4x4 matrix = object->GetComponent<TransformComponent>()->GetWorldMatrix();
@@ -2156,6 +2158,19 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		devCheckpointRequest.clear();
 		if (LoadCheckpoint(path)) { inspect = paused = respawnWaiting = false; }
 		else { toast = "세이브 포인트를 불러오지 못했다"; toastTime = 3.0f; }
+	}
+	if (!devTeleportRequest.empty())
+	{
+		// 위치만 옮긴다. designID로 다시 찾으므로 그 사이 맵이 바뀌었으면 아무것도 하지 않는다.
+		const std::string id = std::move(devTeleportRequest);
+		devTeleportRequest.clear();
+		if (const ContentItem* spot = levelScenario ? levelScenario->Find(id) : nullptr) { PlacePlayerAt(*spot); }
+	}
+	if (!devScenarioRequests.empty() && levelScenario)
+	{
+		// 대본과 같은 경로로 실행한다. flag|chase 같은 특별 처리도 같게 일어난다.
+		levelScenario->runs.push_back({"dev", std::move(devScenarioRequests)});
+		devScenarioRequests.clear();
 	}
 	if (previewCaughtRequested)
 	{

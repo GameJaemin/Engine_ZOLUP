@@ -22,6 +22,7 @@
 #include "Core/Math/Vector3.h"
 
 #include <imgui.h>
+#include <imgui_stdlib.h>
 #include <Windows.h>
 
 #include <algorithm>
@@ -33,6 +34,7 @@ void BabyDollApplication::DrawPanelContents()
 	// Framerate는 ImGui가 최근 프레임 평균으로 내는 값이라 숫자가 프레임마다 떨리지 않는다.
 	const ImGuiIO& io = ImGui::GetIO();
 	ImGui::Text("프레임 %.2f ms (%.0f FPS)", io.Framerate > 0.0f ? 1000.0f / io.Framerate : 0.0f, io.Framerate);
+	ImGui::Checkbox("소리 값 표시", &showSoundValues);
 	ImGui::SeparatorText("플레이 모드");
 	ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
 	ImGui::Checkbox("목표 문구 표시", &scenarioShowObjective);
@@ -47,6 +49,23 @@ void BabyDollApplication::DrawPanelContents()
 		for (const DevCheckpointSlot& slot : devCheckpoints)
 		{
 			if (ImGui::Selectable(slot.label.c_str())) { devCheckpointRequest = slot.path; }
+		}
+		ImGui::EndCombo();
+	}
+	ImGui::EndDisabled();
+	// 진행 상태는 두고 위치만 옮긴다(devTeleportRequest). 층(챕터)은 바뀌지 않는다.
+	ImGui::BeginDisabled(!levelScenario || OnlineActive());
+	if (ImGui::BeginCombo("위치 이동", "배치 지점 고르기"))
+	{
+		// 시작 위치, 체크포인트, 안내 마커만 보인다. 펼쳤을 때만 목록을 돈다.
+		for (const auto& [id, item] : levelScenario->authored)
+		{
+			const char* kind = item->kind == ContentKind::PlayerStart ? "시작"
+				: item->kind == ContentKind::Checkpoint ? "체크포인트"
+				: item->role == "marker" ? "마커" : nullptr;
+			if (!kind) { continue; }
+			const std::string label = std::string(kind) + "  " + id;
+			if (ImGui::Selectable(label.c_str())) { devTeleportRequest = id; }
 		}
 		ImGui::EndCombo();
 	}
@@ -69,6 +88,72 @@ void BabyDollApplication::DrawPanelContents()
 	else { ImGui::Checkbox("복셀 Stitch / 가져온 Scissorman", &useVoxelStitch); }
 	if (ImGui::Button("물리 소품 다시 떨어뜨리기")) { dropPropsRequested = true; }
 	if (ImGui::Button("처음 상태로 초기화")) { resetRequested = true; }
+	DrawScenarioState();
+}
+
+void BabyDollApplication::DrawScenarioState()
+{
+	// 접어 두면 아무것도 돌지 않는다. levelScenario가 없는 맵은 건너뛴다.
+	if (!levelScenario || !ImGui::CollapsingHeader("대본 상태")) { return; }
+	const LevelScenario& s = *levelScenario;
+	ImGui::Text("%d장 %d단계  시간 %.1f초  순찰 %s", s.chapter, s.stage, s.time, s.patrolRoute.empty() ? "-" : s.patrolRoute.c_str());
+	ImGui::TextWrapped("목표: %s", s.objective.c_str());
+
+	ImGui::SeparatorText("실행 중인 대본");
+	if (s.runs.empty()) { ImGui::TextDisabled("없음"); }
+	for (const LevelDesign::Run& run : s.runs)
+	{
+		// next는 아직 실행하지 않은 줄이다. wait가 남아 있으면 그 시간 뒤에 실행한다.
+		const char* next = run.next < run.lines.size() ? run.lines[run.next].c_str() : "(끝)";
+		ImGui::BulletText("%s  %zu/%zu  대기 %.1f초", run.source.c_str(), run.next, run.lines.size(), run.wait);
+		ImGui::Indent();
+		ImGui::TextWrapped("다음: %s", next);
+		ImGui::Unindent();
+	}
+
+	ImGui::SetNextItemWidth(-1.0f);
+	ImGui::InputTextWithHint("##ScenarioFilter", "플래그, 트리거 이름 검색", &devScenarioFilter);
+	const auto matches = [&](const std::string& name) { return devScenarioFilter.empty() || name.find(devScenarioFilter) != std::string::npos; };
+	const ImU32 offColor = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+
+	ImGui::SeparatorText("플래그 (누르면 켜고 끔, 꺼짐은 회색)");
+	// 한 번도 바뀐 적 없는 플래그는 목록에 없으므로 검색어 이름으로 켠다. '|'는 대본 칸 구분자라 받지 않는다.
+	if (!devScenarioFilter.empty() && !s.flags.contains(devScenarioFilter) && devScenarioFilter.find('|') == std::string::npos)
+	{
+		const std::string label = "\"" + devScenarioFilter + "\" 켜기";
+		if (ImGui::Button(label.c_str())) { devScenarioRequests.push_back("flag|" + devScenarioFilter + "|1"); }
+	}
+	// 목록이 길어도 창이 늘어나지 않게 고정 높이 스크롤 칸에 넣는다.
+	if (ImGui::BeginChild("##ScenarioFlags", ImVec2(0.0f, 180.0f), ImGuiChildFlags_Borders))
+	{
+		for (const auto& [name, on] : s.flags)
+		{
+			if (!matches(name)) { continue; }
+			// 값은 바로 바꾸지 않고 대본 줄로 요청한다. 체크 표시는 다음 Update 뒤 실제 값을 따라간다.
+			bool checked = on;
+			if (!on) { ImGui::PushStyleColor(ImGuiCol_Text, offColor); }
+			if (ImGui::Checkbox(name.c_str(), &checked)) { devScenarioRequests.push_back("flag|" + name + (checked ? "|1" : "|0")); }
+			if (!on) { ImGui::PopStyleColor(); }
+		}
+	}
+	ImGui::EndChild();
+
+	ImGui::SeparatorText("발동한 트리거");
+	if (ImGui::BeginChild("##ScenarioFired", ImVec2(0.0f, 120.0f), ImGuiChildFlags_Borders))
+	{
+		for (const std::string& name : s.fired)
+		{
+			if (matches(name)) { ImGui::TextUnformatted(name.c_str()); }
+		}
+	}
+	ImGui::EndChild();
+
+	ImGui::SeparatorText("지금 안에 있는 볼륨");
+	if (s.inside.empty()) { ImGui::TextDisabled("없음"); }
+	for (const std::string& name : s.inside)
+	{
+		if (matches(name)) { ImGui::BulletText("%s", name.c_str()); }
+	}
 }
 
 void BabyDollApplication::UpdateScenarioWidgets()
@@ -80,7 +165,7 @@ void BabyDollApplication::UpdateScenarioWidgets()
 void BabyDollApplication::DrawDeveloperGui()
 {
 	if (!world || !player || !brain || !showDebug) { return; }
-	DrawSoundDebug();
+	if (showSoundValues) { DrawSoundDebug(); }
 	ImGui::Begin("개발자 도구");
 	DrawPanelContents();
 	ImGui::End();

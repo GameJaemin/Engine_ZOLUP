@@ -5,6 +5,7 @@
 #include "DataHub_RTB.h"
 #include "DataHub_Types.h"
 #include "Renderer/FurRendering.h"
+#include "Renderer/LocalLightGrid.h"
 #include "Renderer/ParticleRendering.h"
 #include "Renderer/SceneShadowAtlases.h"
 
@@ -67,6 +68,8 @@ struct RenderSceneLayerLightData
 	// 슬롯 0은 빈 조명이다. 인덱스 i의 ID와 조명은 슬롯 i + 1에 대응한다.
 	std::array<Hakko::DataHub::DataBoxID, RENDER_LIGHT_MAX - 1> ids{};
 	std::vector<RenderSceneLocalLight> lights;
+	// lights와 같은 순서의 조명으로 만든다. lights를 바꾸는 PrepareLocalLights와 ReleaseLightData가 함께 다시 만든다.
+	LocalLightGrid grid;
 };
 
 /**

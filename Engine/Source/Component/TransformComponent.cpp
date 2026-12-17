@@ -14,27 +14,38 @@ Transform TransformComponent::GetTransform() const
 void TransformComponent::SetTransform(const Transform& newTransform)
 {
 	transform = newTransform;
+	UpdateWorldMatrix();
+}
+
+void TransformComponent::OnRegister()
+{
+	UpdateWorldMatrix();
+}
+
+void TransformComponent::UpdateWorldMatrix()
+{
+	// 자기 행렬에 부모의 월드 행렬을 오른쪽에 곱한다. 부모의 값은 이미 최신이다.
+	worldMatrix = transform.ToMatrix();
+
+	// 부착 전이라 소속 객체가 없으면 부모와 자식도 없다.
+	GameObject* owner = GetGameObject();
+	if (owner == nullptr) { return; }
+
+	if (const GameObject* parent = owner->GetParent())
+	{
+		// 모든 GameObject는 생성자에서 TransformComponent를 붙인다.
+		worldMatrix = worldMatrix * parent->GetComponent<TransformComponent>()->worldMatrix;
+	}
+
+	// 자식의 월드 행렬은 이 값에 기대므로 이어서 다시 계산한다.
+	for (GameObject* child : owner->GetChildren())
+	{
+		child->GetComponent<TransformComponent>()->UpdateWorldMatrix();
+	}
 }
 
 Matrix4x4 TransformComponent::GetWorldMatrix() const
 {
-	// 자기 행렬에 부모, 조부모의 행렬을 차례로 오른쪽에 곱하면 월드 행렬이 된다.
-	Matrix4x4 worldMatrix = transform.ToMatrix();
-
-	// 부착 전이라 소속 객체가 없으면 부모도 없다.
-	const GameObject* owner = GetGameObject();
-	if (owner == nullptr) { return worldMatrix; }
-
-	const GameObject* parent = owner->GetParent();
-	while (parent != nullptr)
-	{
-		// 모든 GameObject는 생성자에서 TransformComponent를 붙인다.
-		const TransformComponent* parentTransform = parent->GetComponent<TransformComponent>();
-		worldMatrix = worldMatrix * parentTransform->GetTransform().ToMatrix();
-
-		parent = parent->GetParent();
-	}
-
 	return worldMatrix;
 }
 
@@ -57,6 +68,7 @@ Vector3 TransformComponent::GetPosition() const
 void TransformComponent::SetPosition(const Vector3& newPosition)
 {
 	transform.position = newPosition;
+	UpdateWorldMatrix();
 }
 
 bool TransformComponent::SetWorldPosition(const Vector3& newWorldPosition)
@@ -66,6 +78,7 @@ bool TransformComponent::SetWorldPosition(const Vector3& newWorldPosition)
 	if (parent == nullptr)
 	{
 		transform.position = newWorldPosition;
+		UpdateWorldMatrix();
 		return true;
 	}
 
@@ -73,6 +86,7 @@ bool TransformComponent::SetWorldPosition(const Vector3& newWorldPosition)
 	Matrix4x4 parentInverse;
 	if (!parent->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(parentInverse)) { return false; }
 	transform.position = parentInverse.TransformPoint(newWorldPosition);
+	UpdateWorldMatrix();
 	return true;
 }
 
@@ -84,6 +98,7 @@ EulerAngles TransformComponent::GetRotation() const
 void TransformComponent::SetRotation(const EulerAngles& newRotation)
 {
 	transform.rotation = Quaternion::CreateFromEulerAngles(newRotation);
+	UpdateWorldMatrix();
 }
 
 Quaternion TransformComponent::GetRotationQuaternion() const
@@ -103,6 +118,7 @@ bool TransformComponent::SetRotationQuaternion(const Quaternion& newRotation)
 	if (unitLengthError > UnitLengthTolerance) { return false; }
 
 	transform.rotation = newRotation;
+	UpdateWorldMatrix();
 	return true;
 }
 
@@ -113,6 +129,7 @@ void TransformComponent::SetWorldRotation(const Quaternion& newWorldRotation)
 	if (parent == nullptr)
 	{
 		transform.rotation = newWorldRotation;
+		UpdateWorldMatrix();
 		return;
 	}
 
@@ -120,6 +137,7 @@ void TransformComponent::SetWorldRotation(const Quaternion& newWorldRotation)
 	const Quaternion parentRotation = parent->GetComponent<TransformComponent>()->GetWorldTransform().rotation;
 	const Matrix4x4 localRotation = Matrix4x4::CreateFromQuaternion(newWorldRotation) * Matrix4x4::CreateFromQuaternion(parentRotation.GetInverse());
 	transform.rotation = Quaternion::CreateFromRotationMatrix(localRotation);
+	UpdateWorldMatrix();
 }
 
 Vector3 TransformComponent::GetForwardVector() const
@@ -146,4 +164,5 @@ Vector3 TransformComponent::GetScale() const
 void TransformComponent::SetScale(const Vector3& newScale)
 {
 	transform.scale = newScale;
+	UpdateWorldMatrix();
 }
