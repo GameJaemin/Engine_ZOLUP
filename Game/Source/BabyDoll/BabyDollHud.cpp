@@ -31,63 +31,96 @@
 
 void BabyDollApplication::DrawPanelContents()
 {
-	// Framerate는 ImGui가 최근 프레임 평균으로 내는 값이라 숫자가 프레임마다 떨리지 않는다.
-	const ImGuiIO& io = ImGui::GetIO();
-	ImGui::Text("프레임 %.2f ms (%.0f FPS)", io.Framerate > 0.0f ? 1000.0f / io.Framerate : 0.0f, io.Framerate);
-	ImGui::Checkbox("소리 값 표시", &showSoundValues);
-	ImGui::SeparatorText("플레이 모드");
-	ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
-	ImGui::Checkbox("목표 문구 표시", &scenarioShowObjective);
-	ImGui::Checkbox("힌트", &scenarioHints);
-	ImGui::SeparatorText("시험 도구");
-	if (progress.stage != EscapeStage::Cleared && ImGui::Button("점프 스케어 미리 보기", ImVec2(-1.0f, 28.0f))) { previewCaughtRequested = true; }
-	if (devCheckpointsDirty) { RefreshDevCheckpoints(); }
-	// 펼친 목록에서 고르면 다음 Update에서 그 지점으로 복구한다(devCheckpointRequest).
-	ImGui::BeginDisabled(devCheckpoints.empty());
-	if (ImGui::BeginCombo("세이브 포인트", devCheckpoints.empty() ? "지난 체크포인트 없음" : "골라서 복구"))
+	if (ImGui::CollapsingHeader("플레이 안내"))
 	{
-		for (const DevCheckpointSlot& slot : devCheckpoints)
-		{
-			if (ImGui::Selectable(slot.label.c_str())) { devCheckpointRequest = slot.path; }
-		}
-		ImGui::EndCombo();
+		ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
+		ImGui::Checkbox("목표 문구 표시", &scenarioShowObjective);
+		ImGui::Checkbox("길 안내 표시", &navGuideEnabled);
+		// 새 게임을 다시 하지 않고 초반 조작 안내를 시험한다(맵 수치 tutorialDelay 뒤에 뜬다).
+		if (ImGui::Button("초반 조작 안내 다시 띄우기")) { StartTutorialGuide(); }
 	}
-	ImGui::EndDisabled();
-	// 진행 상태는 두고 위치만 옮긴다(devTeleportRequest). 층(챕터)은 바뀌지 않는다.
-	ImGui::BeginDisabled(!levelScenario || OnlineActive());
-	if (ImGui::BeginCombo("위치 이동", "배치 지점 고르기"))
+
+	if (ImGui::CollapsingHeader("진행과 이동"))
 	{
-		// 시작 위치, 체크포인트, 안내 마커만 보인다. 펼쳤을 때만 목록을 돈다.
-		for (const auto& [id, item] : levelScenario->authored)
+		if (devCheckpointsDirty) { RefreshDevCheckpoints(); }
+		// 펼친 목록에서 고르면 다음 Update에서 그 지점으로 복구한다(devCheckpointRequest).
+		ImGui::BeginDisabled(devCheckpoints.empty());
+		if (ImGui::BeginCombo("세이브 포인트", devCheckpoints.empty() ? "지난 체크포인트 없음" : "골라서 복구"))
 		{
-			const char* kind = item->kind == ContentKind::PlayerStart ? "시작"
-				: item->kind == ContentKind::Checkpoint ? "체크포인트"
-				: item->role == "marker" ? "마커" : nullptr;
-			if (!kind) { continue; }
-			const std::string label = std::string(kind) + "  " + id;
-			if (ImGui::Selectable(label.c_str())) { devTeleportRequest = id; }
+			for (const DevCheckpointSlot& slot : devCheckpoints)
+			{
+				if (ImGui::Selectable(slot.label.c_str())) { devCheckpointRequest = slot.path; }
+			}
+			ImGui::EndCombo();
 		}
-		ImGui::EndCombo();
+		ImGui::EndDisabled();
+
+		// 선택한 지점의 위치로 이동하고 현재 챕터 진행 상태는 유지한다.
+		ImGui::BeginDisabled(!levelScenario || OnlineActive());
+		if (ImGui::BeginCombo("위치 이동", "배치 지점 고르기"))
+		{
+			ImGui::Checkbox("전체 마커 보기", &showAllDevTeleportMarkers);
+			ImGui::Separator();
+			for (const auto& [id, item] : levelScenario->authored)
+			{
+				const bool hasDisplayName = !item->devTeleportLabel.empty();
+				if (!hasDisplayName && !showAllDevTeleportMarkers) { continue; }
+
+				const char* kind = item->kind == ContentKind::PlayerStart ? "시작"
+					: item->kind == ContentKind::Checkpoint ? "체크포인트"
+					: item->role == "marker" ? "마커" : nullptr;
+				if (!kind) { continue; }
+				const std::string label = hasDisplayName
+					? item->devTeleportLabel : std::string(kind) + "  " + id;
+				const std::string selectableLabel = label + "###" + id;
+				if (ImGui::Selectable(selectableLabel.c_str()))
+				{
+					devTeleportRequest = id;
+					devCheckpointTeleportError = nullptr;
+				}
+				ImGui::SetItemTooltip("%s", id.c_str());
+			}
+			ImGui::SeparatorText("저장된 체크포인트");
+			if (devCheckpoints.empty()) { ImGui::TextDisabled("저장된 체크포인트 없음"); }
+			for (const DevCheckpointSlot& slot : devCheckpoints)
+			{
+				const std::string label = slot.label + "###" + slot.path;
+				if (ImGui::Selectable(label.c_str())) { devCheckpointTeleportRequest = slot.path; }
+			}
+			ImGui::EndCombo();
+		}
+		ImGui::EndDisabled();
+		if (devCheckpointTeleportError) { ImGui::TextWrapped("%s", devCheckpointTeleportError); }
+		if (ImGui::Button("처음 상태로 초기화")) { resetRequested = true; }
 	}
-	ImGui::EndDisabled();
-	ImGui::SeparatorText("입력과 카메라");
-	if (ImGui::Checkbox("자유 이동 (WASD / Shift)", &freeMove)) { player->SetMode(PlayerMode::Moving); occupiedTable = -1; }
-	ImGui::SliderFloat("마우스 감도", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
-	ImGui::SliderFloat("카메라 따라가기", &config.cameraFollow, 5.0f, 30.0f, "%.0f");
-	ImGui::SliderFloat("시점 반응", &config.cameraLookResponse, 12.0f, 70.0f, "%.0f");
-	ImGui::SliderFloat("모델 방향 보정", &visualYawOffset, -180.0f, 180.0f, "%.0f");
-	ImGui::SeparatorText("시험 옵션");
-	ImGui::Checkbox("AI 켜기", &aiEnabled);
-	ImGui::Checkbox("잡혀도 무시", &godMode);
-	// 새 게임을 다시 하지 않고 초반 조작 안내를 시험한다(맵 수치 tutorialDelay 뒤에 뜬다).
-	if (ImGui::Button("초반 조작 안내 다시 띄우기")) { StartTutorialGuide(); }
-	ImGui::Checkbox("CCTV 미리 보기", &previewRear);
-	ImGui::SliderFloat("CCTV 채도", &config.rearSaturation, 0.0f, 1.0f, "%.2f");
-	ImGui::Checkbox("근접 조명", &lightsEnabled);
-	if (stitchCharacter.IsCustom()) { ImGui::TextUnformatted("Stitch는 맵에 지정한 캐릭터 모델을 씁니다."); }
-	else { ImGui::Checkbox("복셀 Stitch / 가져온 Scissorman", &useVoxelStitch); }
-	if (ImGui::Button("물리 소품 다시 떨어뜨리기")) { dropPropsRequested = true; }
-	if (ImGui::Button("처음 상태로 초기화")) { resetRequested = true; }
+
+	if (ImGui::CollapsingHeader("입력과 카메라"))
+	{
+		if (ImGui::Checkbox("자유 이동 (WASD / Shift)", &freeMove)) { player->SetMode(PlayerMode::Moving); occupiedTable = -1; }
+		ImGui::SliderFloat("마우스 감도", &config.mouseSensitivity, 0.03f, 0.30f, "%.2f");
+		ImGui::SliderFloat("카메라 따라가기", &config.cameraFollow, 5.0f, 30.0f, "%.0f");
+		ImGui::SliderFloat("시점 반응", &config.cameraLookResponse, 12.0f, 70.0f, "%.0f");
+		ImGui::SliderFloat("모델 방향 보정", &visualYawOffset, -180.0f, 180.0f, "%.0f");
+	}
+
+	if (ImGui::CollapsingHeader("게임플레이 테스트"))
+	{
+		ImGui::Checkbox("AI 켜기", &aiEnabled);
+		ImGui::Checkbox("잡혀도 무시", &godMode);
+		if (progress.stage != EscapeStage::Cleared && ImGui::Button("점프 스케어 미리 보기", ImVec2(-1.0f, 28.0f))) { previewCaughtRequested = true; }
+		if (stitchCharacter.IsCustom()) { ImGui::TextUnformatted("Stitch는 맵에 지정한 캐릭터 모델을 씁니다."); }
+		else { ImGui::Checkbox("복셀 Stitch / 가져온 Scissorman", &useVoxelStitch); }
+		if (ImGui::Button("물리 소품 다시 떨어뜨리기")) { dropPropsRequested = true; }
+	}
+
+	if (ImGui::CollapsingHeader("소리와 화면"))
+	{
+		ImGui::Checkbox("소리 값 표시", &showSoundValues);
+		ImGui::Checkbox("CCTV 미리 보기", &previewRear);
+		ImGui::SliderFloat("CCTV 채도", &config.rearSaturation, 0.0f, 1.0f, "%.2f");
+		ImGui::Checkbox("근접 조명", &lightsEnabled);
+	}
+
 	DrawScenarioState();
 }
 
@@ -166,8 +199,18 @@ void BabyDollApplication::DrawDeveloperGui()
 {
 	if (!world || !player || !brain || !showDebug) { return; }
 	if (showSoundValues) { DrawSoundDebug(); }
-	ImGui::Begin("개발자 도구");
-	DrawPanelContents();
+	ImGui::SetNextWindowSize(ImVec2(420.0f, 320.0f), ImGuiCond_FirstUseEver);
+	if (ImGui::Begin("개발자 도구"))
+	{
+		// Framerate는 ImGui가 최근 프레임 평균으로 내는 값이다.
+		const ImGuiIO& io = ImGui::GetIO();
+		ImGui::Text("프레임 %.2f ms (%.0f FPS)", io.Framerate > 0.0f ? 1000.0f / io.Framerate : 0.0f, io.Framerate);
+		if (ImGui::BeginChild("##DeveloperSections"))
+		{
+			DrawPanelContents();
+		}
+		ImGui::EndChild();
+	}
 	ImGui::End();
 }
 

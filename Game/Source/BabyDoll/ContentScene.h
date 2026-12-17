@@ -51,6 +51,7 @@ struct ContentItem
 	std::string id, name, source, asset;
 	// Stable design identity and authorable scenario; transforms own trigger volumes.
 	std::string designID, role, triggerEvent, triggerTarget, triggerCondition, triggerActions;
+	std::string devTeleportLabel;
 	bool triggerOnce = true;
 	float mechanismSeconds = 10.0f, mechanismRadius = 1500.0f;
 	// Wind-up lure (doll / duck), per placement. -1 = the map GameRules value

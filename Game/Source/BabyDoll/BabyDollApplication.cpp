@@ -2166,6 +2166,12 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		devTeleportRequest.clear();
 		if (const ContentItem* spot = levelScenario ? levelScenario->Find(id) : nullptr) { PlacePlayerAt(*spot); }
 	}
+	if (!devCheckpointTeleportRequest.empty())
+	{
+		const std::string path = std::move(devCheckpointTeleportRequest);
+		devCheckpointTeleportRequest.clear();
+		devCheckpointTeleportError = MoveToDevCheckpoint(path);
+	}
 	if (!devScenarioRequests.empty() && levelScenario)
 	{
 		// 대본과 같은 경로로 실행한다. flag|chase 같은 특별 처리도 같게 일어난다.

@@ -8,6 +8,7 @@
 #include "Paths.h"
 #include "Core/Log.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 
@@ -57,6 +58,45 @@ bool BabyDollApplication::LoadCheckpoint(const std::string& file)
     if (candidate.tables.size()!=tables.size()||candidate.props.size()!=physicsProps.GetCount() || !restoredSpace.IsFree(candidate.playerPosition,config.playerRadius,config.playerHeight)
 		||!restoredSpace.GroundHeight(candidate.playerPosition,candidate.playerPosition.y)||candidate.heart.bpm<config.heartRest||candidate.heart.bpm>config.heartMaximum) { return false; }
 	checkpoint=std::move(candidate); if(contentScene&&!checkpoint.checkpointID.empty())contentScene->activatedCheckpoints.insert(checkpoint.checkpointID); RestoreCheckpoint(); return true;
+}
+
+const char* BabyDollApplication::MoveToDevCheckpoint(const std::string& file)
+{
+	if (!levelScenario || !contentScene || OnlineActive())
+	{
+		return "현재 세션에서는 체크포인트 위치로 이동할 수 없습니다.";
+	}
+	if (player->GetMode() != PlayerMode::Moving || traversal->IsActive() || respawnWaiting ||
+		levelTransition.Active() || levelScenario->ride > 0)
+	{
+		return "플레이어를 자유롭게 움직일 수 있을 때 다시 시도하세요.";
+	}
+
+	std::filesystem::path path;
+	PrototypeCheckpoint saved;
+	if (!Paths::GetAbsolutePath(file, path) || !ReadPrototypeCheckpoint(path, saved))
+	{
+		return "체크포인트 파일을 읽을 수 없습니다.";
+	}
+	if (saved.contentRevision != contentScene->contentRevision)
+	{
+		return "현재 맵 버전에서 저장된 체크포인트가 아닙니다.";
+	}
+
+	physicsProps.SyncSpace(*world, space);
+	const Vector3& position = saved.playerPosition;
+	if (!space.IsFree(position, config.playerRadius, config.playerHeight))
+	{
+		return "체크포인트 도착점이 막혀 있어 이동할 수 없습니다.";
+	}
+	const auto ground = space.GroundHeight(position, position.y);
+	if (!ground || std::abs(*ground - position.y) > 1.0f)
+	{
+		return "체크포인트 도착점에 발을 디딜 바닥이 없습니다.";
+	}
+
+	ApplyPlayerPlacement(position, saved.facingYaw);
+	return nullptr;
 }
 
 std::string BabyDollApplication::DevCheckpointFolder() const

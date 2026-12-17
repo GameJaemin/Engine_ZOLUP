@@ -19004,6 +19004,12 @@
 					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
 					"targetName": "Player",
 					"component": "PlayerStartContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 게임 시작 위치"
+				}, {
+					"target": "cd448e76-a252-4f63-a769-d47189fe7feb",
+					"targetName": "Player",
+					"component": "PlayerStartContentComponent",
 					"field": "identityOwner",
 					"value": "59fb003d-6624-4e91-9b85-b072aa4d83bd"
 				}, {
@@ -20542,6 +20548,12 @@
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",
 					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 전시실 바리케이드 앞"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
 					"field": "identityOwner",
 					"value": "430c5d84-840e-4112-ba7a-c3d5ccd9fc41"
 				}]
@@ -20840,8 +20852,84 @@
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",
 					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 계단 카드키 문 앞"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
 					"field": "identityOwner",
 					"value": "d81c2418-cc5b-4951-95e5-ff3b172abeb7"
+				}]
+		}, {
+			"id": "09db1571-2785-4876-93e0-35294fc22658",
+			"name": "1F - 화장실 복도 입구",
+			"folder": "1F Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [-1400.0, 0.0, 1535.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.restroom.hall"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 화장실 복도 입구"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "09db1571-2785-4876-93e0-35294fc22658"
+				}]
+		}, {
+			"id": "3f0ea4d1-cf6e-46c5-855e-e319b4612bb3",
+			"name": "1F - 포토존 커튼 앞",
+			"folder": "1F Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [130.0, 0.0, 1220.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.photo.curtain"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 포토존 커튼 앞"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "3f0ea4d1-cf6e-46c5-855e-e319b4612bb3"
 				}]
 		}, {
 			"id": "26dd3af0-d43e-4c36-8dd4-ace75ce7d8a9",
@@ -51447,6 +51535,12 @@
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",
 					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 계단 도착 지점"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
 					"field": "identityOwner",
 					"value": "d0d8bb4c-f751-4a22-b6cd-f4ef39acddab"
 				}]
@@ -51552,6 +51646,12 @@
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",
 					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 벨트 하차 지점"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
 					"field": "identityOwner",
 					"value": "cea49035-c7e4-420c-a3bb-1b8bab19a1e2"
 				}]
@@ -51583,6 +51683,12 @@
 					"component": "MarkerContentComponent",
 					"field": "designID",
 					"value": "b1.top"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 상행 벨트에서 내리는 곳"
 				}, {
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",
@@ -53303,6 +53409,12 @@
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",
 					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 화물 엘리베이터 출구"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
 					"field": "identityOwner",
 					"value": "e6507ca4-8285-5a2b-8ba0-a73b4e34756f"
 				}]
@@ -54318,6 +54430,12 @@
 					"component": "MarkerContentComponent",
 					"field": "designID",
 					"value": "doll.door.front"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 인형창고 강화문 앞"
 				}, {
 					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
 					"targetName": "Marker",

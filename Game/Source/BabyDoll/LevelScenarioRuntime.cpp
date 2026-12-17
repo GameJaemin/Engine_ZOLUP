@@ -1595,7 +1595,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                    !glow->reverseCondition.empty() && ScenarioCondition(glow->reverseCondition));
   // Lights that change with the story (B1F: start → upper generator → doll-room alarm).
   FollowLightStages();
-  // Next place to guide the player to (setting "길 안내 표시"); records arrivals.
+  // Next place to guide the player to (developer tools "길 안내 표시"); records arrivals.
   FollowNavGuide(dt);
   // Door unlock condition (Inspector field): the door stays locked until the
   // condition holds, then unlocks once for good. The flag survives checkpoints.
@@ -3229,7 +3229,9 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     bool inactive = (SplitFloorsByHeight() && (s.chapter == 1 ? visualY < -100 : visualY > -100)) ||
                     (endingSet != s.Flag("ending"));
     if(genericContentMode)inactive=false;
-    if (auto *b = ScenarioBinding(item.designID)) {
+    // 아래 루트 크기 결정에서도 쓰므로 블록 밖에 둔다.
+    auto *b = ScenarioBinding(item.designID);
+    if (b) {
       bool enabled=!s.Flag("disabled:"+item.designID);
       if(b->item.enabled!=enabled){b->item.enabled=enabled;if(b->table>=0)deletedTables[b->table]=!enabled;if(b->obstacle<space.obstacles.size())space.obstacles[b->obstacle].enabled=enabled&&!(b->door&&b->door->IsPassable())&&!b->destroyed;}
       if (b->item.behavior == ContentBehavior::Lure && b->acquired) {
@@ -3272,7 +3274,11 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     const bool logicVolume = item.triggerEvent == "enter" || item.role == "trigger" ||
                              item.role == "marker" || item.role == "patrol2" ||
                              item.role == "room" || item.role == "oneway";
-    if (logicVolume)
+    // 켜진 상호작용 물체의 루트 Transform은 같은 프레임 뒤에 StepContentGameplay가 정한다.
+    // 여기서 크기를 바꾸면 곧 덮어써지면서 자손까지 두 번 다시 계산하므로 건드리지 않는다.
+    // designID가 비어 다른 물체의 바인딩을 찾았을 수 있어 같은 루트인지도 확인한다.
+    const bool ownedByGameplay = b && b->item.enabled && b->root == it->second;
+    if (logicVolume || ownedByGameplay)
       ;
     else if (hide)
       root->GetComponent<TransformComponent>()->SetScale(

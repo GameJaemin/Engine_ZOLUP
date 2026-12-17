@@ -13,7 +13,7 @@ bool NavGuidePointComponent::Register(TypeRegistry<Component> &r) {
   using C = NavGuidePointComponent;
   bool ok = r.Register<C, Component>(
       "NavGuidePointComponent",
-      {.description = "길 안내 지점 · 설정 \"길 안내 표시\"를 켜면 조건이 맞는 지점 중 order가 가장 작은 곳에 "
+      {.description = "길 안내 지점 · 개발자 도구 \"길 안내 표시\"를 켜면 조건이 맞는 지점 중 order가 가장 작은 곳에 "
                       "목표 마커와 남은 거리(m)를 띄운다. 도착 반경에 들어오면 다음 지점으로 넘어간다"});
   const auto text = [&](const char *name, std::string C::*field, const char *label) {
     return r.AddField<C>(

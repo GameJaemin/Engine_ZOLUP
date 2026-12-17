@@ -214,6 +214,10 @@ bool RegisterPrototypeMapComponents(TypeRegistry<Component> &registry)
 	ok=ContentFieldViews::Expose(registry, "consumeOnUse",[](const C& c){return c.item.consumeOnUse;},[](C& c,bool v){c.item.consumeOnUse=v;},{.displayName="카드 / 리더기에 쓰면 카드 칸에서 사라짐"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "inventoryIcon",[](const C& c){return c.item.inventoryIcon;},[](C& c,std::string v){c.item.inventoryIcon=std::move(v);},{.displayName="인벤토리 / 들고 있을 때 이미지 (png, 예: Game/Content/BabyDoll/UI/Key.png)"})&&ok;
 	ok=ContentFieldViews::Expose(registry, "designID",[](const C& c){return c.item.designID;},[](C& c,std::string id){c.item.designID=id;if(c.GetGameObject())c.identityOwner=c.GetGameObject()->GetObjectID().ToString();},{.displayName="식별 ID (비우면 자동 / 복제 시 새 ID)"})&&ok;
+	ok = ContentFieldViews::Expose(registry, "devTeleportLabel",
+		[](const C& c) { return c.item.devTeleportLabel; },
+		[](C& c, std::string label) { c.item.devTeleportLabel = std::move(label); },
+		{.displayName = "이동 목록 표시 이름"}) && ok;
 	ok=ContentFieldViews::Expose(registry, "identityOwner",[](const C& c){return c.identityOwner.empty()&&c.GetGameObject()?c.GetGameObject()->GetObjectID().ToString():c.identityOwner;},[](C& c,std::string id){c.identityOwner=id;},{.visibility=FieldVisibility::Hidden})&&ok;
 	FIELD(role); FIELD(triggerEvent); FIELD(triggerTarget);
 	const std::vector<std::string> eventCodes={"","enter","start","interact","pickup","hide","exit","open","close","signal","readClose","restart","mistake"};

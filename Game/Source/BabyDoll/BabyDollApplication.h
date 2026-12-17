@@ -356,6 +356,9 @@ private:
 	std::string DevCheckpointFolder() const;
 	void SaveDevCheckpoint();
 	void RefreshDevCheckpoints();
+	/** 저장된 위치와 방향을 적용한다. 이동에 실패하면 개발자 도구에 표시할 이유를 반환한다. */
+	const char* MoveToDevCheckpoint(const std::string& path);
+	void ApplyPlayerPlacement(const Vector3& position, float yaw);
 	ContentSceneState* contentScene = nullptr;
 	std::map<std::string,float> nativeRuleOverrides;
 	std::unique_ptr<ContentSceneState> nativeScene;
@@ -441,7 +444,7 @@ private:
  std::array<std::string, 3> Lv02Stage();
  std::string Lv02CheckpointLabel() const;
  // Presentation/practice only: deliberately excluded from checkpoints and LAN.
- bool scenarioHints = false, scenarioMoreControls = false;
+ bool scenarioMoreControls = false;
  bool scenarioShowObjective = false;
  bool scenarioDeveloper = false, scenarioPracticeError = false;
  // v5 4.11: Esc opens the menu while the game keeps running (local play only).
@@ -556,10 +559,10 @@ private:
 	void ApplyRestartPrelude(std::size_t firstRun);
 	void FollowScenarioProps();
 	void FollowLightStages();
-	// 길 안내(NavGuidePointComponent): 지금 안내할 지점을 고르고 도착을 기록한다. 설정이 꺼져 있어도 도착은 기록한다.
+	// 길 안내(NavGuidePointComponent): 지금 안내할 지점을 고르고 도착을 기록한다. 표시가 꺼져 있어도 도착은 기록한다.
 	void FollowNavGuide(float dt);
 	bool NavGuideCondition(const std::string &text) const;
-	// 길 안내 마커와 거리. 설정이 꺼져 있거나 고른 지점이 없으면 숨긴다.
+	// 길 안내 마커와 거리. 표시가 꺼져 있거나 고른 지점이 없으면 숨긴다.
 	void DrawNavGuide(float elapsed);
 	void RefreshScenarioVisuals();
 	void DrawScenario();
@@ -594,6 +597,9 @@ private:
 	std::string devCheckpointRequest;
 	// 비어 있지 않으면 다음 Update에서 이 designID의 배치 지점으로 플레이어를 옮긴다.
 	std::string devTeleportRequest;
+	bool showAllDevTeleportMarkers = false;
+	std::string devCheckpointTeleportRequest;
+	const char* devCheckpointTeleportError = nullptr;
 	// 대본 상태 보기의 플래그, 트리거 이름 검색어다. 개발자 도구 화면에만 쓴다.
 	std::string devScenarioFilter;
 	// 개발자 도구가 넣은 대본 줄(예: "flag|power|1")이다. 다음 Update에서 실행 하나로 넣고 비운다.
@@ -793,7 +799,7 @@ private:
 	bool dropPropsRequested = false;
 	bool showDebug = false;
 	// 개발자 도구를 열었을 때 화면 왼쪽의 소리 값(속도, 심장, 발소리 반경 등)을 보일지다.
-	bool showSoundValues = true;
+	bool showSoundValues = false;
 	// 개발자 도구를 켤 때 커서가 잡혀 있었는지다. 끌 때 되돌리는 데만 쓴다.
 	bool capturedBeforeDeveloperTools = false;
 	bool aiEnabled = true;
@@ -802,7 +808,7 @@ private:
 	bool rearCamEnabled = true;
 	// 설정 "내려치기 화면 흔들림"(PlayerUi::smashShake). 기본 켜짐.
 	bool smashShakeEnabled = true;
-	// 설정 "길 안내 표시"(PlayerUi::navGuide). 기본 꺼짐.
+	// 개발자 도구 "길 안내 표시" 체크. 저장하지 않으며 실행할 때마다 꺼진 상태로 시작한다.
 	bool navGuideEnabled = false;
 	// 지금 안내하는 지점: 위치(바닥), 마커 높이, 남은 거리, 경로를 다시 찾을 때까지 남은 시간, 화면 페이드.
 	struct NavGuideTarget {

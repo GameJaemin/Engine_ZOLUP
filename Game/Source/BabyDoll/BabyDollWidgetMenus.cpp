@@ -100,8 +100,12 @@ void BabyDollApplication::PlacePlayerAt(const ContentItem &spot) {
     traversal->Reset(config.hangDuration);
   }
   player->SetMode(PlayerMode::Moving);
-  player->Teleport(spot.transform.position);
-  player->SetYaw(spot.transform.rotation.ToEulerAngles().yaw);
+  ApplyPlayerPlacement(spot.transform.position, spot.transform.rotation.ToEulerAngles().yaw);
+}
+
+void BabyDollApplication::ApplyPlayerPlacement(const Vector3 &position, float yaw) {
+  player->Teleport(position);
+  player->SetYaw(yaw);
   // 그리기는 이전 위치와 현재 위치를 섞으므로, 순간 이동은 이전 위치도 맞춰야 바로 새 자리에 보인다.
   previousPlayerPosition = player->GetPosition();
   previousPlayerYaw = player->GetYaw();
@@ -157,7 +161,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   auto &ui = *playerUi;
   soloControls = ui.soloControls;
   freeMove = soloControls && ui.soloWasd;
-  rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; navGuideEnabled = ui.navGuide; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
+  rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
   config.mouseSensitivity = ui.sensitivity;
   config.invertMouseY = ui.invertY;
   if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)
@@ -222,7 +226,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   const auto applySettings = [&] {
     soloControls = ui.soloControls;
     freeMove = soloControls && ui.soloWasd;
-    rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; navGuideEnabled = ui.navGuide; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
+    rearCamEnabled = ui.rearCam; smashShakeEnabled = ui.smashShake; playerFurEnabled = ui.playerFur; stitchFurEnabled = ui.stitchFur;
     config.mouseSensitivity = ui.sensitivity;
     config.invertMouseY = ui.invertY;
     if (auto *worldAudio = world ? world->GetAudioSystem() : nullptr)

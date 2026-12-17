@@ -80,7 +80,9 @@ inline Names Profile(std::string_view type) {
     return join({&Common(), &Steps()}, {"interactionRadius"});
   if (type == "ReadableContentComponent")
     return join({&Common(), &Steps()}, {"interactionRadius"});
-  if (type == "PlayerStartContentComponent" || type == "EnemyStartContentComponent")
+  if (type == "PlayerStartContentComponent")
+    return {"designID", "resolvedID", "enabled", "devTeleportLabel"};
+  if (type == "EnemyStartContentComponent")
     return {"designID", "resolvedID", "enabled"};
   if (type == "PatrolContentComponent")
     return {"designID", "resolvedID", "enabled", "order"};
@@ -96,13 +98,13 @@ inline Names Profile(std::string_view type) {
   if (type == "AreaContentComponent")
     return join({&Common()}, {"monsterBlocked"});
   if (type == "MarkerContentComponent")
-    return join({&Common()}, {});
+    return join({&Common()}, {"devTeleportLabel"});
   if (type == "TitleCameraContentComponent")
     return {"designID", "resolvedID", "enabled"};
   if (type == "GroundContentComponent")
     return join({&Common()}, {"groundRise"});
   if (type == "CheckpointContentComponent")
-    return join({&Common()}, {"respawnOffset", "spawnFacing"});
+    return join({&Common()}, {"respawnOffset", "spawnFacing", "devTeleportLabel"});
   if (type == "CollisionContentComponent")
     return join({&Common()}, {"soundPassThrough"});
   if (type == "SoundEmitterContentComponent")

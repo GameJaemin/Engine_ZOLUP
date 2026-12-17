@@ -12,7 +12,7 @@ struct PlayerGameHud {
   BabyDoll::HeartMonitorHud heartMonitor;
   // 라디오 자막(거리별 크기, 검은 외곽선).
   BabyDoll::RadioSubtitleHud radioSubtitle;
-  // 길 안내 마커와 거리(설정 "길 안내 표시").
+  // 길 안내 마커와 거리(개발자 도구 "길 안내 표시").
   BabyDoll::NavGuideHud navGuide;
   BabyDoll::HudRoot::Text held, subtitle, respawn, objective, exitArrow, toast, movement;
   // 숨는 중 화면 외곽 검은 그라데이션. 다른 HUD보다 먼저 만들어 뒤에 그린다.

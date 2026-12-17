@@ -1,4 +1,4 @@
-// 길 안내(설정 "길 안내 표시"): 맵에 놓은 NavGuidePointComponent 중 지금 갈 곳을 고르고,
+// 길 안내(개발자 도구 "길 안내 표시"): 맵에 놓은 NavGuidePointComponent 중 지금 갈 곳을 고르고,
 // 그 자리에 목표 마커와 남은 거리(m)를 띄운다.
 #include "BabyDollApplication.h"
 
