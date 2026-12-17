@@ -19,20 +19,60 @@ namespace
 	constexpr std::uint8_t BloomFirstSlot = 0;
 	constexpr std::uint8_t TonemapSlot = BloomFirstSlot + BloomLevelCount * 2;
 	constexpr std::uint8_t FxaaSlot = TonemapSlot + 1;
-	// 사용자 후처리는 톤맵과 FXAA 결과를 읽는다.
-	constexpr std::size_t FirstCustomSlot = FxaaSlot + 1;
+	// 선명도는 FXAA가 편 가장자리를 다시 세우지 않도록 FXAA 뒤에 둔다.
+	constexpr std::uint8_t SharpenSlot = FxaaSlot + 1;
+	// 사용자 후처리는 톤맵, FXAA와 선명도 결과를 읽는다.
+	constexpr std::size_t FirstCustomSlot = SharpenSlot + 1;
 
 	static_assert(BloomLevelCount <= RENDER_BLOOM_LEVEL_MAX, "블룸 단계 수가 렌더러 한도를 넘음");
 	static_assert(FirstCustomSlot < RENDER_BUILTIN_PP_MAX, "사용자 후처리 칸이 없음");
 	static_assert(MaxPostProcessParameters == RENDER_EDIT_CUSTOM_VALUE_MAX, "후처리 값 최대 개수가 렌더러 액션 데이터 칸 수와 다름");
 
-	// saturation은 0이면 흑백, 1이면 기본 채도다. gamma는 1이면 그대로, 클수록 어두운 부분이 밝아진다.
-	void ConfigureTonemap(std::uint8_t layer, Hakko::DataHub::Tonemap_Mode mode, float saturation, float gamma)
+	Hakko::DataHub::Tonemap_Mode ToTonemapMode(TonemapCurve curve)
+	{
+		switch (curve)
+		{
+		case TonemapCurve::AgX: return Hakko::DataHub::Tonemap_Mode_AgX;
+		case TonemapCurve::Neutral: return Hakko::DataHub::Tonemap_Mode_Neutral;
+		case TonemapCurve::GT: return Hakko::DataHub::Tonemap_Mode_GT;
+		case TonemapCurve::Reinhard: return Hakko::DataHub::Tonemap_Mode_Reinhard;
+		case TonemapCurve::Clamp: return Hakko::DataHub::Tonemap_Mode_None;
+		case TonemapCurve::ACES:
+		default: return Hakko::DataHub::Tonemap_Mode_ACES;
+		}
+	}
+
+	DirectX::XMFLOAT3 ToFloat3(const Vector3& value)
+	{
+		return { value.x, value.y, value.z };
+	}
+
+	// 언릿은 곡선과 색 보정 없이 0~1로 자르기만 한다. gamma는 1이면 그대로, 클수록 어두운 부분이 밝아진다.
+	void ConfigureTonemap(std::uint8_t layer, const SceneView& view, bool isUnlit, float gamma)
 	{
 		Hakko::DataHub::RTB_SetTonemap tonemap{};
 		tonemap.ppSlot = TonemapSlot;
-		tonemap.mode = mode;
-		tonemap.saturation = saturation;
+		if (isUnlit)
+		{
+			tonemap.mode = Hakko::DataHub::Tonemap_Mode_None;
+			Hakko::DataHub::SendRTB(tonemap, layer);
+			return;
+		}
+
+		const ColorGradingSettings& grading = view.colorGrading;
+		tonemap.mode = ToTonemapMode(grading.curve);
+		tonemap.exposureEV = grading.exposure;
+		tonemap.temperature = grading.temperature;
+		tonemap.tint = grading.tint;
+		tonemap.gainR = grading.colorGain.x;
+		tonemap.gainG = grading.colorGain.y;
+		tonemap.gainB = grading.colorGain.z;
+		tonemap.contrast = grading.contrast;
+		tonemap.saturation = view.saturation;
+		tonemap.vibrance = grading.vibrance;
+		tonemap.shadows = ToFloat3(grading.shadows);
+		tonemap.midtones = ToFloat3(grading.midtones);
+		tonemap.highlights = ToFloat3(grading.highlights);
 		tonemap.gamma = gamma;
 		Hakko::DataHub::SendRTB(tonemap, layer);
 	}
@@ -62,13 +102,20 @@ void PostProcessPasses::Configure(std::uint8_t layer, const SceneView& view, flo
 	bloom.chain = Hakko::DataHub::BloomChain{ bloomName, BloomLevelCount, width, height };
 	Hakko::DataHub::SendRTB(bloom, layer);
 
-	// 언릿은 톤맵 곡선과 색 보정 없이 0~1로 자르기만 하고 사용자 후처리를 건너뛴다. FXAA는 그대로 둔다.
-	if (isUnlit) { ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_None, 1.0f, 1.0f); }
-	else { ConfigureTonemap(layer, Hakko::DataHub::Tonemap_Mode_ACES, view.saturation, view.usesDisplayGamma ? displayGamma : 1.0f); }
+	// 언릿은 톤맵 곡선과 색 보정 없이 0~1로 자르기만 하고 선명도와 사용자 후처리를 건너뛴다. FXAA는 그대로 둔다.
+	ConfigureTonemap(layer, view, isUnlit, !isUnlit && view.usesDisplayGamma ? displayGamma : 1.0f);
 
-	Hakko::DataHub::RTB_SetFXAA antialiasing{};
+	// 가장자리를 따라 찾아가는 품질판이다. 완만한 사선의 긴 계단까지 편다.
+	Hakko::DataHub::RTB_SetFXAAQuality antialiasing{};
 	antialiasing.ppSlot = FxaaSlot;
 	Hakko::DataHub::SendRTB(antialiasing, layer);
+
+	// 끄면 칸을 비워 노드가 생기지 않게 한다.
+	Hakko::DataHub::RTB_SetSharpen sharpen{};
+	sharpen.enable = !isUnlit && view.sharpness > 0.0f;
+	sharpen.ppSlot = SharpenSlot;
+	sharpen.sharpness = view.sharpness;
+	Hakko::DataHub::SendRTB(sharpen, layer);
 
 	// 깊이 입력을 마지막에 정하므로, 칸 설정을 기본값으로 되돌리는 후처리 설정은 모두 이보다 먼저 보낸다.
 	static const std::vector<PostProcessPass> NoPasses;
