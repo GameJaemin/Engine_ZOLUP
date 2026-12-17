@@ -3176,6 +3176,9 @@ void BabyDollApplication::FinishBeltRide(bool up, const Vector3 *at) {
     s.flags["belt.exited"] = true;
 }
 void BabyDollApplication::CacheScenarioVisuals() {
+  // 캐시를 다시 만들므로 아이템이 가리키던 항목을 먼저 끊는다.
+  for (auto &entry : scenarioVisualItems)
+    entry.visual = nullptr;
   scenarioVisualCache.clear();
   cameraCeiling.Clear();
   crawlLids.clear(); // a new level: new objects
@@ -3211,7 +3214,38 @@ void BabyDollApplication::CacheScenarioVisuals() {
         nodes.push_back(child);
     }
   }
+  for (auto &entry : scenarioVisualItems) {
+    const auto cached = scenarioVisualCache.find(contentScene->document.items[entry.item].designID);
+    entry.visual = cached != scenarioVisualCache.end() ? &cached->second : nullptr;
+  }
   RefreshScenarioVisuals();
+}
+void BabyDollApplication::BuildScenarioVisualItems() {
+  scenarioVisualItems.clear();
+  const auto &items = contentScene->document.items;
+  for (std::size_t i = 0; i < items.size(); ++i) {
+    const ContentItem &item = items[i];
+    const auto found = contentScene->runtimeRoots.find(item.id);
+    if (found == contentScene->runtimeRoots.end())
+      continue;
+    ScenarioVisualItem entry;
+    entry.item = i;
+    entry.root = found->second;
+    if (const ContentGameplayBinding *b = ScenarioBinding(item.designID))
+      entry.binding = static_cast<int>(b - contentScene->gameplay.data());
+    entry.brokenFlag = "broken:" + item.designID;
+    entry.disabledFlag = "disabled:" + item.designID;
+    entry.alwaysHidden = item.role == "trigger" || item.role == "marker" ||
+                         item.role == "patrol2" || item.role == "room" ||
+                         item.role == "oneway";
+    // Logic volumes (enter triggers, markers, rooms, patrol points) are placed
+    // objects whose Transform is the volume itself: hide only their meshes.
+    // Shrinking them would also shrink the enter sensor attached to them.
+    entry.logicVolume = entry.alwaysHidden || item.triggerEvent == "enter";
+    if (const auto *root = world->FindGameObject(entry.root))
+      entry.hasPointLight = root->GetComponent<PointLightComponent>() != nullptr;
+    scenarioVisualItems.push_back(std::move(entry));
+  }
 }
 // Animated props that follow the scenario (a door's break or open clip).
 // Rewinds go first, then starts: a door's open clip (parent) that stops as
@@ -3256,18 +3290,16 @@ void BabyDollApplication::RefreshScenarioVisuals() {
   if (scenarioAssistVisual)
     scenarioAssistVisual->GetComponent<TransformComponent>()->SetScale(
         Vector3{.00001f, .00001f, .00001f});
-  for (const auto &item : contentScene->document.items) {
-    auto it = contentScene->runtimeRoots.find(item.id);
-    if (it == contentScene->runtimeRoots.end())
-      continue;
-    auto *root = world->FindGameObject(it->second);
+  // 아이템별 루트, 바인딩, 플래그 이름은 맵을 읽은 뒤 BuildScenarioVisualItems가 한 번 구해 둔다.
+  for (const ScenarioVisualItem &entry : scenarioVisualItems) {
+    const ContentItem &item = contentScene->document.items[entry.item];
+    auto *root = world->FindGameObject(entry.root);
     if (!root)
       continue;
-    bool hide = item.role == "trigger" || item.role == "marker" ||
-                item.role == "patrol2" || item.role == "room" ||
-                item.role == "oneway" ||
-                (s.Flag("broken:" + item.designID) && item.behavior != ContentBehavior::Hiding &&
-                 !KeepsBrokenArt(item.designID)) ||
+    const bool keepsBrokenArt = entry.visual && entry.visual->keepBroken;
+    bool hide = entry.alwaysHidden ||
+                (s.Flag(entry.brokenFlag) && item.behavior != ContentBehavior::Hiding &&
+                 !keepsBrokenArt) ||
                 (item.role == "endingArt" && !s.Flag("ending")) ||
                 (item.role == "headProp" && !s.Flag("head.severed"));
     if (item.role == "stateVisual" && !ScenarioCondition(item.triggerCondition)) hide = true;
@@ -3277,10 +3309,10 @@ void BabyDollApplication::RefreshScenarioVisuals() {
                     (endingSet != s.Flag("ending"));
     if(genericContentMode)inactive=false;
     // 아래 루트 크기 결정에서도 쓰므로 블록 밖에 둔다.
-    auto *b = ScenarioBinding(item.designID);
+    auto *b = entry.binding >= 0 ? &contentScene->gameplay[entry.binding] : nullptr;
     if (b) {
       // 개발자 도구가 끈 루트는 상호작용도 끈다. designID가 비어 다른 물체의 바인딩일 수 있어 같은 루트일 때만 본다.
-      bool enabled=!s.Flag("disabled:"+item.designID)&&(b->root!=it->second||root->IsActiveInHierarchy());
+      bool enabled=!s.Flag(entry.disabledFlag)&&(b->root!=entry.root||root->IsActiveInHierarchy());
       if(b->item.enabled!=enabled){b->item.enabled=enabled;if(b->table>=0)deletedTables[b->table]=!enabled;if(b->obstacle<space.obstacles.size())space.obstacles[b->obstacle].enabled=enabled&&!(b->door&&b->door->IsPassable())&&!b->destroyed;}
       if (b->item.behavior == ContentBehavior::Lure && b->acquired) {
         visualY = inventory->Holds(b->item.keyID) ? player->GetPosition().y
@@ -3290,7 +3322,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       }
       // A door with break art (PropAnimation broken:<id>) stays visible once
       // broken: its Door_Break clip plays and the fallen leaves remain.
-      if (b->destroyed && b->table<0 && !KeepsBrokenArt(item.designID))
+      if (b->destroyed && b->table<0 && !keepsBrokenArt)
         hide = true;
       if ((item.role == "card1" || item.role == "card2") && b->acquired)
         hide = true;
@@ -3307,26 +3339,19 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       }
       if(!enabled&&b->obstacle<space.obstacles.size())space.obstacles[b->obstacle].enabled=false;
     }
-    hide = hide || inactive || s.Flag("disabled:"+item.designID);
-    if (auto cached = scenarioVisualCache.find(item.designID);
-        cached != scenarioVisualCache.end() && cached->second.visible == hide) {
-      for (auto &[id, original] : cached->second.meshes)
+    hide = hide || inactive || s.Flag(entry.disabledFlag);
+    if (entry.visual && entry.visual->visible == hide) {
+      for (auto &[id, original] : entry.visual->meshes)
         if (auto *node = world->FindGameObject(id))
           if (auto *mesh = node->GetComponent<StaticMeshComponent>())
             mesh->SetStaticMesh(hide ? nullptr : original);
-      cached->second.visible = !hide;
+      entry.visual->visible = !hide;
     }
-    // Logic volumes (enter triggers, markers, rooms, patrol points) are placed
-    // objects whose Transform is the volume itself: hide only their meshes.
-    // Shrinking them would also shrink the enter sensor attached to them.
-    const bool logicVolume = item.triggerEvent == "enter" || item.role == "trigger" ||
-                             item.role == "marker" || item.role == "patrol2" ||
-                             item.role == "room" || item.role == "oneway";
     // 켜진 상호작용 물체의 루트 Transform은 같은 프레임 뒤에 StepContentGameplay가 정한다.
     // 여기서 크기를 바꾸면 곧 덮어써지면서 자손까지 두 번 다시 계산하므로 건드리지 않는다.
     // designID가 비어 다른 물체의 바인딩을 찾았을 수 있어 같은 루트인지도 확인한다.
-    const bool ownedByGameplay = b && b->item.enabled && b->root == it->second;
-    if (logicVolume || ownedByGameplay)
+    const bool ownedByGameplay = b && b->item.enabled && b->root == entry.root;
+    if (entry.logicVolume || ownedByGameplay)
       ;
     else if (hide)
       root->GetComponent<TransformComponent>()->SetScale(
@@ -3347,7 +3372,7 @@ void BabyDollApplication::RefreshScenarioVisuals() {
       if(s.Flag("belt.up"))t=1-t;
       root->GetComponent<TransformComponent>()->SetPosition(BeltPath::Position(a,b,t)+Vector3{0,15,0});
     }
-    if (auto *light = root->GetComponent<PointLightComponent>()) {
+    if (auto *light = entry.hasPointLight ? root->GetComponent<PointLightComponent>() : nullptr) {
       if(item.role=="securityIndicator")light->SetEnabled(true);
       else if(item.role=="generatorAlarm"){
         // 가장 가까운 발전기가 가동을 마치면(완료 플래그) 그 뒤로도 켜 둔다.

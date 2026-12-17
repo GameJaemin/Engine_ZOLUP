@@ -418,6 +418,20 @@ private:
    bool keepBroken=false;
  };
  std::map<std::string,ScenarioVisualEntry> scenarioVisualCache;
+ /** 표시 갱신이 매 프레임 다시 찾지 않도록 맵을 읽은 뒤 아이템마다 한 번 구해 둔 값이다.
+     ApplyContentScene 뒤에 만들고, 콘텐츠를 비울 때 같이 비운다. */
+ struct ScenarioVisualItem {
+   std::size_t item = 0;                    // contentScene->document.items 번호
+   ObjectID root;                           // runtimeRoots[item.id]
+   int binding = -1;                        // ScenarioBinding(designID)의 gameplay 번호, 없으면 -1
+   ScenarioVisualEntry* visual = nullptr;   // CacheScenarioVisuals가 채운다. 그 전에는 nullptr
+   std::string brokenFlag, disabledFlag;    // "broken:" + designID, "disabled:" + designID
+   bool alwaysHidden = false;               // trigger, marker, patrol2, room, oneway
+   bool logicVolume = false;                // 크기를 바꾸지 않고 메시만 숨기는 논리 상자
+   bool hasPointLight = false;              // 루트에 PointLightComponent가 있었는가
+ };
+ std::vector<ScenarioVisualItem> scenarioVisualItems;
+ void BuildScenarioVisualItems();
  bool KeepsBrokenArt(const std::string& designID) const;
  /** 카메라 팔이 뚫지 않도록 모은 천장(playCeiling) 삼각형. orbit이 참조한다. */
  CameraCeiling cameraCeiling;

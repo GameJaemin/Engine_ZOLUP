@@ -835,6 +835,7 @@ bool BabyDollApplication::Initialize()
 	devCheckpointWriter = std::make_unique<CheckpointWriter>();
 	InitializeContentScene();
 	if (!ApplyContentScene()) { Log::Write(LogLevel::Error, "MapPrototype", contentScene->status); return false; }
+	BuildScenarioVisualItems();
 	CollectAuthoredSounds();
 	ResetRun(false);
 	if (!InitializeScenario()) { return false; }
@@ -2486,6 +2487,7 @@ void BabyDollApplication::Shutdown() noexcept
 	online.reset();
 	StopContentAudio();
 	if(contentScene) { contentScene->bases.clear();contentScene->gameplay.clear();contentScene->runtimeRoots.clear(); }
+	scenarioVisualItems.clear();
 	authoringRoots.clear();contentBuildObjects.clear();doorEnabled=monsterPlaced=exitGoalEnabled=true;brassKeyEnabled=silverKeyEnabled=true;silverKeyPosition={1200,640,1200};deletedTables.assign(2,false);deletedLamps.clear();space=GameplaySpace{};
 	physicsProps = {};
 	if (checkpointWriter) { checkpointWriter->Shutdown(); checkpointWriter.reset(); }
