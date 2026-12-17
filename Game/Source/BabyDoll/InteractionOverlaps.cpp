@@ -4,7 +4,7 @@
 #include "GameRig.h"
 #include "PrototypeMapComponent.h"
 #include "Component/BoxColliderComponent.h"
-#include "SceneryCollision.h"
+#include "Physics/JoltPhysicsScene.h"
 #include "Component/TransformComponent.h"
 #include "GameObject.h"
 #include "World.h"
@@ -18,12 +18,9 @@ namespace
 {
 // World cm around an engine trigger inside which it holds a physics body.
 constexpr float NearMargin = 200.0f;
-// Non-scenery physics bodies allowed before a nearby trigger is left off. The
-// engine World holds 4096 Jolt bodies (JoltPhysicsScene MaxBodies); keep a
-// wide margin for bodies other systems create. The old cap of 56 (from the
-// 64-body engine) was reached by Level_Main (1F + B1F scenario triggers), so
-// interaction triggers the player walked up to never switched on.
-constexpr std::size_t TriggerBodyBudget = 3584;
+// 트리거가 물리 바디를 받을 때 엔진 상한(JoltPhysicsScene::GetMaxBodyCount)에서 남겨 두는 수다.
+// 동적 소품, 캐릭터처럼 다른 시스템이 만들 바디 몫이다. 예전 예산 3584(상한 4096)와 같은 여유다.
+constexpr std::uint32_t ReservedBodies = 512;
 bool NearTrigger(const GameObject& owner, const BoxColliderComponent& box, const Vector3& player)
 {
 	const auto* transform = owner.GetComponent<TransformComponent>();
@@ -139,15 +136,10 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 			sensor.component->UnregisterStaticBody();
 		}
 	}
-	// All authored OBBs remain authoritative, but only nearby sensors consume
-	// physics bodies, within TriggerBodyBudget.
-	// Map art colliders (SceneryCollision: walls, floors, props) are static
-	// level geometry, like the old Kit boxes they replaced; they do not take
-	// the trigger allowance, or no interaction trigger could ever switch on.
-	std::size_t bodies=0;
-	// 매 프레임 도는 곳이라 월드 전체 대신 World의 콜라이더 목록(파생 타입 포함)을 훑는다.
-	for(const ColliderComponent* collider:impl->world.GetComponentsOfType<ColliderComponent>())
-		if((collider->HasStaticBody()||collider->HasDynamicBody())&&!SceneryCollision::IsScenery(*collider->GetGameObject()))++bodies;
+	// 저작된 상자 판정은 위에서 모두 했다. 물리 바디는 플레이어 가까운 트리거만, 엔진 상한에서
+	// ReservedBodies를 남긴 범위 안에서 받는다. 배경 콜라이더를 포함한 실제 바디 수로 판단한다.
+	JoltPhysicsScene& physics=impl->world.GetPhysicsScene();
+	const auto hasRoom=[&physics]{ return physics.GetBodyCount()+ReservedBodies<physics.GetMaxBodyCount(); };
 	// Engine triggers hold a body only while the player is within NearMargin of
 	// the authored box. Membership itself still comes only from overlap events.
 	for(auto& sensor:impl->sensors)
@@ -158,22 +150,19 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 		const bool on=sensor.component->GetResponseToChannel(CollisionChannel::Pawn)==CollisionResponse::Overlap;
 		if(!near&&on)
 		{
-			if(sensor.component->HasStaticBody()&&bodies>0)--bodies;
 			InteractionTrigger::SetOn(*sensor.component,false);
 			impl->state->touching.erase(sensor.item.id);
 		}
-		else if(near&&!on&&bodies<TriggerBodyBudget)
+		else if(near&&!on&&hasRoom())
 		{
 			InteractionTrigger::SetOn(*sensor.component,true);
-			if(sensor.component->SyncStaticBody())++bodies;
-			else InteractionTrigger::SetOn(*sensor.component,false);
+			if(!sensor.component->SyncStaticBody())InteractionTrigger::SetOn(*sensor.component,false);
 		}
 	}
-	for(const auto& sensor:impl->sensors)if(!sensor.engine&&impl->state->touching.contains(sensor.item.id)&&!sensor.component->HasStaticBody()&&bodies<TriggerBodyBudget)
+	for(const auto& sensor:impl->sensors)if(!sensor.engine&&impl->state->touching.contains(sensor.item.id)&&!sensor.component->HasStaticBody()&&hasRoom())
 	{
 		sensor.component->SetResponseToChannel(CollisionChannel::Pawn,CollisionResponse::Overlap);
-		if(sensor.component->SyncStaticBody())++bodies;
-		else { sensor.component->SetResponseToChannel(CollisionChannel::Pawn,CollisionResponse::Ignore);sensor.component->UnregisterStaticBody(); }
+		if(!sensor.component->SyncStaticBody()) { sensor.component->SetResponseToChannel(CollisionChannel::Pawn,CollisionResponse::Ignore);sensor.component->UnregisterStaticBody(); }
 	}
 }
 bool InteractionOverlaps::Contains(const std::string& id) const { return impl->state->touching.contains(id); }

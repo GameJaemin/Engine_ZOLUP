@@ -1018,6 +1018,16 @@ std::vector<OverlapResult> JoltPhysicsScene::OverlapShape(const PhysicsBodySetti
 	return results;
 }
 
+std::uint32_t JoltPhysicsScene::GetBodyCount() const
+{
+	return state->physicsSystem.GetNumBodies();
+}
+
+std::uint32_t JoltPhysicsScene::GetMaxBodyCount() const
+{
+	return state->physicsSystem.GetMaxBodies();
+}
+
 Vector3 JoltPhysicsScene::GetGravity() const
 {
 	const JPH::Vec3 gravity = state->physicsSystem.GetGravity();

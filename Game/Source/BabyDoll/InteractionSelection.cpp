@@ -17,8 +17,7 @@ BabyDollApplication::SelectInteraction(float previewRange) const {
   if (player->GetMode() != PlayerMode::Moving) {
     return selected;
   }
-  if (interactionOverlaps)
-    interactionOverlaps->Synchronize(player->GetPosition());
+  // 겹침 상태는 부르는 쪽이 먼저 맞춘다(StepScenario, UseHand, Update). 여기서는 읽기만 한다.
   // A held item yields to the selected pickup/device as well as doors,
   // hiding places and passages. With no target, use places it on the floor.
   const Matrix4x4 matrix = camera->GetGameObject()

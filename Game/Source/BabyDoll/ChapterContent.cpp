@@ -159,6 +159,8 @@ void BabyDollApplication::UseHand(int hand)
 {
 	if (hand != 1) { return; }
 	if(playerActionLockRemaining>0)return;
+	// 같은 스텝의 대본이 플레이어를 순간이동시켰을 수 있으니 누른 위치로 겹침을 다시 맞춘다.
+	if (interactionOverlaps) { interactionOverlaps->Synchronize(player->GetPosition()); }
 	const auto target = SelectInteraction();
 	const bool keepCarry = inventory->Get(1) > 0 && target.kind == InteractionKind::Authored &&
 		contentScene && target.index >= 0 && target.index < static_cast<int>(contentScene->gameplay.size()) &&

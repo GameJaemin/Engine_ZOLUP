@@ -2273,6 +2273,8 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	UpdateWidgetMenus(input, elapsed);
 	ApplyFurSettings();
 	UpdateWidgetLevelFade(elapsed);
+	// 알림은 고정 스텝 뒤 플레이어 위치로 고른다. 활성 대상과 미리보기 두 조회가 이 한 번을 같이 쓴다.
+	if (interactionOverlaps) { interactionOverlaps->Synchronize(player->GetPosition()); }
 	UpdateInteractionPrompt();
 	// 화면 카메라가 리그 카메라가 아니면(시퀀스 카메라 컷 같은 World::PushCamera 요청) 화면과 소리가 맞게 그 카메라 위치와 방향에서 듣는다.
 	// 꺼진 객체의 카메라는 게임 뷰포트가 그리지 않으므로 리그 카메라일 때처럼 듣는다.

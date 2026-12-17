@@ -185,6 +185,12 @@ public:
 	 */
 	std::vector<OverlapResult> OverlapShape(const PhysicsBodySettings& settings, CollisionChannel channel, const GameObject* ignoredGameObject = nullptr) const;
 
+	/** 지금 등록된 바디 수다. 정적, 동적, 키네마틱 바디를 모두 센다. */
+	std::uint32_t GetBodyCount() const;
+
+	/** 등록할 수 있는 바디 수의 상한이다. 이 수에 이르면 AddBody가 실패한다. */
+	std::uint32_t GetMaxBodyCount() const;
+
 	/** 바디에 적용하는 중력 가속도(cm/s^2)다. */
 	Vector3 GetGravity() const;
 
