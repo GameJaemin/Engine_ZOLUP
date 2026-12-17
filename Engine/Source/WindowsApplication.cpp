@@ -149,8 +149,23 @@ namespace
 		inputState.RecordMousePosition(x, y);
 	}
 
-	/** 포커스가 있는 창의 마우스 상대 이동량만 기록한다. */
-	void RecordRawMouseInput(HWND windowHandle, InputState& inputState, LPARAM lParam)
+	/** Raw Input의 절대 좌표(0~65535)를 화면 픽셀 좌표로 바꾼다. */
+	POINT ToScreenPixel(const RAWMOUSE& mouse)
+	{
+		const bool virtualDesktop = (mouse.usFlags & MOUSE_VIRTUAL_DESKTOP) != 0;
+		const LONG left = virtualDesktop ? GetSystemMetrics(SM_XVIRTUALSCREEN) : 0;
+		const LONG top = virtualDesktop ? GetSystemMetrics(SM_YVIRTUALSCREEN) : 0;
+		const LONGLONG width = GetSystemMetrics(virtualDesktop ? SM_CXVIRTUALSCREEN : SM_CXSCREEN);
+		const LONGLONG height = GetSystemMetrics(virtualDesktop ? SM_CYVIRTUALSCREEN : SM_CYSCREEN);
+
+		return POINT{ static_cast<LONG>(mouse.lLastX * width / 65535) + left, static_cast<LONG>(mouse.lLastY * height / 65535) + top };
+	}
+
+	/**
+	 * 포커스가 있는 창의 마우스 이동량을 기록한다.
+	 * 절대 좌표 입력은 lastAbsolutePosition과의 차이를 이동량으로 쓰고, 그 위치를 다음 기준으로 저장한다.
+	 */
+	void RecordRawMouseInput(HWND windowHandle, InputState& inputState, std::optional<POINT>& lastAbsolutePosition, LPARAM lParam)
 	{
 		if (GetFocus() != windowHandle) { return; }
 
@@ -168,8 +183,17 @@ namespace
 
 		const RAWMOUSE& mouse = rawInput.data.mouse;
 
-		// 절대 좌표를 상대 이동량으로 해석하지 않는다.
-		if ((mouse.usFlags & MOUSE_MOVE_ABSOLUTE) != 0) { return; }
+		// 원격 데스크톱과 펜 태블릿은 절대 좌표를 보낸다. 직전 위치와의 차이를 이동량으로 쓴다.
+		if ((mouse.usFlags & MOUSE_MOVE_ABSOLUTE) != 0)
+		{
+			const POINT position = ToScreenPixel(mouse);
+			if (lastAbsolutePosition.has_value())
+			{
+				inputState.AddRawMouseDelta(position.x - lastAbsolutePosition->x, position.y - lastAbsolutePosition->y);
+			}
+			lastAbsolutePosition = position;
+			return;
+		}
 
 		inputState.AddRawMouseDelta(static_cast<int>(mouse.lLastX), static_cast<int>(mouse.lLastY));
 	}
@@ -180,7 +204,7 @@ namespace
 	 * 창 프로시저는 Windows가 호출하므로 예외가 그 밖으로 나가지 않게 noexcept로 둔다.
 	 * 이벤트 목록 할당에 실패하면 std::terminate로 프로그램을 종료한다.
 	 */
-	void RecordInputMessage(HWND windowHandle, InputState& inputState, UINT message, WPARAM wParam, LPARAM lParam) noexcept
+	void RecordInputMessage(HWND windowHandle, InputState& inputState, std::optional<POINT>& lastAbsolutePosition, UINT message, WPARAM wParam, LPARAM lParam) noexcept
 	{
 		switch (message)
 		{
@@ -208,7 +232,7 @@ namespace
 			RecordMouseMove(windowHandle, inputState, lParam);
 			break;
 		case WM_INPUT:
-			RecordRawMouseInput(windowHandle, inputState, lParam);
+			RecordRawMouseInput(windowHandle, inputState, lastAbsolutePosition, lParam);
 			break;
 		case WM_MOUSELEAVE:
 			inputState.InvalidateMousePosition();
@@ -223,6 +247,8 @@ namespace
 		case WM_KILLFOCUS:
 			inputState.ReleaseAllKeys();
 			inputState.ResetMouseInput();
+			// 돌아왔을 때 첫 절대 입력이 큰 이동량이 되지 않게 기준점을 비운다.
+			lastAbsolutePosition.reset();
 			if (GetCapture() == windowHandle) { ReleaseCapture(); }
 			break;
 		case WM_CAPTURECHANGED:
@@ -797,7 +823,7 @@ LRESULT WindowsApplication::WindowProc(HWND windowHandle, UINT message, WPARAM w
 		}
 
 		// 기록 후에도 아래 DefWindowProcW로 넘겨 Alt+F4 같은 시스템 키 처리를 유지한다.
-		RecordInputMessage(windowHandle, windowsApplication->inputState, message, wParam, lParam);
+		RecordInputMessage(windowHandle, windowsApplication->inputState, windowsApplication->lastAbsoluteMousePosition, message, wParam, lParam);
 	}
 
 	if (message == WM_CLOSE && windowsApplication != nullptr)

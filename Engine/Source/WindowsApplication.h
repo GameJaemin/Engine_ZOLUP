@@ -8,6 +8,7 @@
 
 #include <Windows.h>
 
+#include <optional>
 #include <vector>
 
 class WindowsFileDropTarget;
@@ -203,5 +204,8 @@ private:
 	bool cursorClipped = false;
 	// 커서를 보일 때 사용할 모양이다.
 	CursorShape cursorShape = CursorShape::Arrow;
+	// 원격 데스크톱, 펜 태블릿처럼 절대 좌표로 들어온 마지막 마우스 위치(화면 픽셀)다.
+	// 비어 있으면 다음 절대 입력은 이동량 없이 기준점만 잡는다. 포커스를 잃으면 비운다.
+	std::optional<POINT> lastAbsoluteMousePosition;
 };
 
