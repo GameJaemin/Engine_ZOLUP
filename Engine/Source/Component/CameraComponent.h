@@ -3,6 +3,7 @@
 #include "Camera/CameraViewInfo.h"
 #include "Component.h"
 #include "Core/Math/Vector2.h"
+#include "Core/Math/Vector3.h"
 #include "Renderer/SceneRenderRequest.h"
 
 #include <string>
@@ -100,8 +101,57 @@ public:
 	/** 요청에 담을 후처리 목록을 만든다. 경로가 비어 있으면 빈 목록이다. */
 	std::vector<PostProcessPass> MakePostProcessPasses() const;
 
+	/** 톤맵 곡선과 색 보정 값 전체다. 채도는 GetSaturation이다. */
+	const ColorGradingSettings& GetColorGrading() const { return colorGrading; }
+
+	// 아래 색 보정 설정 함수는 모두 유한하고 범위 안인 값만 받는다. 조건을 벗어나면 기존 값을 유지하고 false를 반환한다.
+	TonemapCurve GetTonemapCurve() const { return colorGrading.curve; }
+	bool SetTonemapCurve(TonemapCurve newCurve);
+
+	/** 스톱 단위이며 -10 이상 10 이하다. */
+	float GetExposure() const { return colorGrading.exposure; }
+	bool SetExposure(float newExposure);
+
+	/** -1 이상 1 이하다. */
+	float GetTemperature() const { return colorGrading.temperature; }
+	bool SetTemperature(float newTemperature);
+
+	/** -1 이상 1 이하다. */
+	float GetTint() const { return colorGrading.tint; }
+	bool SetTint(float newTint);
+
+	/** 채널마다 0 이상 4 이하다. */
+	Vector3 GetColorGain() const { return colorGrading.colorGain; }
+	bool SetColorGain(const Vector3& newColorGain);
+
+	/** 0 이상 3 이하다. */
+	float GetContrast() const { return colorGrading.contrast; }
+	bool SetContrast(float newContrast);
+
+	/** -1 이상 1 이하다. */
+	float GetVibrance() const { return colorGrading.vibrance; }
+	bool SetVibrance(float newVibrance);
+
+	/** 채널마다 -1 이상 1 이하다. */
+	Vector3 GetShadows() const { return colorGrading.shadows; }
+	bool SetShadows(const Vector3& newShadows);
+
+	/** 채널마다 0.1 이상 4 이하다. */
+	Vector3 GetMidtones() const { return colorGrading.midtones; }
+	bool SetMidtones(const Vector3& newMidtones);
+
+	/** 채널마다 0 이상 4 이하다. */
+	Vector3 GetHighlights() const { return colorGrading.highlights; }
+	bool SetHighlights(const Vector3& newHighlights);
+
+	/** FXAA 뒤에 적용하는 선명도다. 0이면 끄고 1이 가장 강하다. 0 이상 1 이하만 받는다. */
+	float GetSharpness() const { return sharpness; }
+	bool SetSharpness(float newSharpness);
+
 private:
 	float saturation = 1.0f;
+	ColorGradingSettings colorGrading;
+	float sharpness = 0.0f;
 	std::string postProcessShaderPath;
 	std::vector<float> postProcessParameters;
 
