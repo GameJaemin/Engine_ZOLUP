@@ -27,10 +27,10 @@ void BabyDollApplication::UpdateWidgetHud(float elapsed) {
   h.heartMonitor.Step(heart->GetBPM(), gameTime);
   // 적에게 잡힌 점프스케어 동안에는 HUD를 모두 끈다.
   const bool jumpscare = player->GetMode() == PlayerMode::Caught && !caughtByHazard;
-  // 대본이 튼 컷신(sequence) 동안에는 HUD를 모두 끈다(Unreal bHideHud).
+  // 시퀀스가 화면 카메라를 잡은 동안(컷신)에는 어떤 경로로 틀었든 HUD를 모두 끈다(Unreal bHideHud).
   const bool visible = !StartScreenOpen() && !inspect && !jumpscare &&
                        progress.stage != EscapeStage::Cleared &&
-                       s.readID.empty() && !ScenarioSequencePlaying();
+                       s.readID.empty() && !world->IsRequestedCameraActive();
   h.fade = std::clamp(h.fade + (visible ? elapsed : -elapsed) / .15f, 0.f, 1.f);
   // 연출 중(컷·시작 연출) HUD 숨김(UI 기획서 v2 29장). 위 기존 조건과 따로 계산해서
   // 곱한다. 컷 자막만 예외로 맨 끝에서 기존 페이드만 걸어 다시 그린다.

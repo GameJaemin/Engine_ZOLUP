@@ -1366,6 +1366,13 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		command.feet.clear(); command.forward = command.right = 0.0f;
 		command.run = command.interact = command.interactHeld = false;
 	}
+	// 시퀀스가 화면 카메라를 잡은 동안(컷신)에는 어떤 경로로 틀었든 플레이어 행동 입력을 비운다
+	// (Unreal bDisableMovementInput). 건너뛰기는 남긴다.
+	if (world->IsRequestedCameraActive())
+	{
+		command.feet.clear(); command.forward = command.right = 0.0f;
+		command.run = command.interact = command.interactHeld = command.pulse = false;
+	}
 	wakeLockRemaining = (std::max)(0.0f, wakeLockRemaining - deltaTime);
 	catchGraceRemaining = (std::max)(0.0f, catchGraceRemaining - deltaTime);
 	if(playerActionLockRemaining>0){command.feet.clear();command.forward=command.right=0;command.run=command.interact=command.interactHeld=false;playerActionLockRemaining=(std::max)(0.f,playerActionLockRemaining-deltaTime);}
@@ -2196,7 +2203,8 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 		else if (!inspect) { paused = false; SetCaptured(true); }
 	}
 	if (frame.toggleDiagnostics) { ToggleDeveloperTools(); }
-	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0);
+	// 컷신 중에는 보이지 않는 플레이어 카메라가 돌지 않게 시선 입력도 막는다(Unreal bDisableLookAtInput).
+	const bool orbitInput = captured && !justCaptured && (!playerUi || playerUi->transition <= 0) && !world->IsRequestedCameraActive();
 	if (!scenarioModal && player->GetMode() != PlayerMode::Caught && !traversal->UsesFixedCamera())
 	{
 		orbit->Look(orbitInput ? frame.command.mouseX : 0.0f, orbitInput ? frame.command.mouseY : 0.0f, elapsed, config);
@@ -2277,11 +2285,10 @@ void BabyDollApplication::UpdateInteractionPrompt()
 	// 키를 고른 규칙과 같다: 혼자 하기 키면 Solo, 아니면 협동 P1 키(T).
 	state.actor = soloUse ? InteractionPromptState::Actor::Solo : InteractionPromptState::Actor::P1;
 	// 게임 진행 중에만 보인다. 메뉴(일시정지), 모델 미리보기, 대피도, 읽기·미니게임 창, 연출 중에는 숨긴다.
-	// 연출 중 HUD 숨김(시작 연출·라디오 접근 연출 포함, 맵 수치로 끌 수 있음)과 시퀀스 컷신 재생 중에도 숨긴다.
+	// 연출 중 HUD 숨김(시작 연출·라디오 접근 연출 포함, 맵 수치로 끌 수 있음)과, 어떤 경로로 틀었든 시퀀스가 화면 카메라를 잡은 동안(컷신)에도 숨긴다.
 	const bool scenarioOverlay = (levelScenario &&
-		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f ||
-			ScenarioSequencePlaying())) ||
-		cinematicHide.Hiding();
+		(!levelScenario->readID.empty() || !levelScenario->mini.mode.empty() || levelScenario->cut > 0.0f)) ||
+		world->IsRequestedCameraActive() || cinematicHide.Hiding();
 	const bool gameplay = player && inventory && traversal && !paused && !inspect && !scenarioOverlay &&
 		progress.stage != EscapeStage::Cleared && player->GetMode() != PlayerMode::Caught;
 	// 아트 모양(2026-12-16): 누른 순간 눌린 키캡을 보이는 초와 그동안 커지는 비율은 맵 수치다.

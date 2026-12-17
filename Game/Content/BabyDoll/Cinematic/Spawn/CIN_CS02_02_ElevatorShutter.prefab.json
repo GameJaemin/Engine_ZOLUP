@@ -1,0 +1,25 @@
+{
+	"rootObject": "9ee6256a-71b1-4d0c-acfb-f9f051d5beac",
+	"objects": [{
+			"id": "9ee6256a-71b1-4d0c-acfb-f9f051d5beac",
+			"name": "CIN_CS02_02_ElevatorShutter",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}],
+			"children": ["b82c6476-f20e-462f-9444-ac578de05c56"]
+		}, {
+			"id": "b82c6476-f20e-462f-9444-ac578de05c56",
+			"name": "Shutter",
+			"prefab": "Game/Content/BabyDoll/B1F/CargoElevator/SM_B1F_CargoElevator_Standalone_Box_CenterLED_Signed_Shutter_Standalone.gltf",
+			"transform": {
+				"position": [0.0, 0.0, 0.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			}
+		}]
+}

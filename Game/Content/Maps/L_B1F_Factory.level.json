@@ -25524,5 +25524,25 @@
 						"outerConeAngleDegrees": 30.0
 					}
 				}]
+		}, {
+			"id": "0298c88c-4db3-437a-843f-14f5a918df20",
+			"name": "CIN SEQ_CS02_02_ElevatorHead",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SequencePlayerComponent",
+					"fields": {
+						"sequence": {
+							"path": "Game/Content/BabyDoll/Cinematic/SEQ_CS02_02_ElevatorHead.sequence.json"
+						},
+						"bindings": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+						"autoPlay": false
+					}
+				}]
 		}]
 }
