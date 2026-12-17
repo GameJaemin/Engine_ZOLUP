@@ -130,6 +130,8 @@ struct ToonShadeParameters
 	float rimPower = 3.0f;
 	// 털이 아닌 면(맨살 자리)의 하이라이트와 금속 반사 세기다. 털에는 쓰지 않는다.
 	float specStrength = 0.5f;
+	// 조명과 환경광이 없어도 더해지는 바닥 밝기다. 환경광과 가장자리 빛에 같이 더한다.
+	float ambient = 0.0f;
 };
 
 /** 표면 텍스처와 텍스처 값에 곱할 계수다. 값이라 자유롭게 복사해 다른 재질을 만들 때 쓴다. */

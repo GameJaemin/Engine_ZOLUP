@@ -2080,6 +2080,19 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	highlight.enable = !outlineColorIds.empty();
 	Hakko::DataHub::SendRTB(highlight, layer);
 
+	// 외곽선 깊이 검사. RTB_SetDebugHighlight에 칸이 없어서 마스크 액션의 입출력을 직접 바꾼다. 레이어에 남으므로 매 프레임 넣는다.
+	// 게임 카메라 시점(usesDisplayGamma: 게임 창, 에디터 Play 게임 창, 장면 캡처)만 가려지게 하고, 에디터 카메라와 미리보기는 지금처럼 비쳐 보이게 둔다.
+	// 켜면 Debug의 DS(장면 깊이)를 읽기 전용으로 이어받는다. 채우기 설정이 LESS_EQUAL이라 가려진 곳은 마스크에 안 그려진다.
+	// 끄면 렌더러 기본값(DS 없음, 가려져도 그림)으로 되돌린다.
+	if (layer < Hakko::DataHub::LayerList.size())
+	{
+		const bool depthTest = view.usesDisplayGamma;
+		Hakko::DataHub::RTB_ActionDraw& mask = Hakko::DataHub::LayerList[layer].actionDebugMask;
+		mask.inputs[0].DSInputType = depthTest ? Hakko::DataHub::Action_InputType_NoConvert : Hakko::DataHub::Action_Input_OrderOnly;
+		mask.output.useDS = depthTest;
+		mask.output.depthOpt = depthTest ? Hakko::DataHub::Action_Output_DepthOption_ForceDepthRead : Hakko::DataHub::Action_Output_DepthOption_ByDepthUsage;
+	}
+
 	// 언릿은 그림자를 쓰지 않으므로 그림자 요청을 보내지 않는다. 그림자 맵 준비는 Lit과 같게 두어 비어 있게 한다.
 	const bool isUnlit = view.viewMode == SceneViewMode::Unlit;
 	// 털 셸에 넘길 보기 비트다. 마스크 보기가 언릿보다 먼저다.

@@ -105,7 +105,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -141,8 +141,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage2On": true,
+						"stage2Intensity": 4.37,
+						"stage2RangeCm": 245.0,
+						"stage2Color": [0.88, 0.66, 0.45],
+						"stage2OuterConeDegrees": 30.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -186,7 +208,7 @@
 							"path": "Game/Content/Hdr/night_free_Env.hdr"
 						},
 						"color": [1.0, 1.0, 1.0],
-						"intensity": 1.0
+						"intensity": 0.1
 					}
 				}, {
 					"type": "SkyboxComponent",
@@ -235,8 +257,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage2On": true,
+						"stage2Intensity": 1.36,
+						"stage2RangeCm": 360.0,
+						"stage2Color": [1.0, 0.75, 0.56],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -270,7 +314,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -2717,6 +2761,23 @@
 				}, {
 					"target": "5b24644d-3862-abcd-e2f8-dd4e759f377a",
 					"targetName": "Central_Eight_Arm_Chandelier.001",
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
+					"target": "5b24644d-3862-abcd-e2f8-dd4e759f377a",
+					"targetName": "Central_Eight_Arm_Chandelier.001",
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -3235,6 +3296,138 @@
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
+					"target": "7771857a-a98f-5b2f-9abe-bae90aa4e354",
+					"targetName": "Continuous cubicle head rail.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1919.315, 193.95, -1401.0]
+				}, {
+					"target": "7771857a-a98f-5b2f-9abe-bae90aa4e354",
+					"targetName": "Continuous cubicle head rail.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281792]
+				}, {
+					"target": "252646de-e0cf-1b01-aef8-0a10e5d9aebc",
+					"targetName": "Cubicle jamb.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2161.631, 0.0, -1401.0]
+				}, {
+					"target": "252646de-e0cf-1b01-aef8-0a10e5d9aebc",
+					"targetName": "Cubicle jamb.007",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281792]
+				}, {
+					"target": "9da3ae01-c1be-4d94-b2cb-8dd039e3d29a",
+					"targetName": "Cubicle jamb.008",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1814.189, 0.0, -1401.0]
+				}, {
+					"target": "9da3ae01-c1be-4d94-b2cb-8dd039e3d29a",
+					"targetName": "Cubicle jamb.008",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281792]
+				}, {
+					"target": "2bcc1ab7-caf2-de6d-e435-1cab392280e9",
+					"targetName": "Cubicle jamb.009",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1981.843, 0.0, -1401.0]
+				}, {
+					"target": "2bcc1ab7-caf2-de6d-e435-1cab392280e9",
+					"targetName": "Cubicle jamb.009",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281792]
+				}, {
+					"target": "e100936f-cf14-0d8a-a602-b7ac4fbc3389",
+					"targetName": "Cubicle latch jamb.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1856.787, 0.0, -1401.0]
+				}, {
+					"target": "e100936f-cf14-0d8a-a602-b7ac4fbc3389",
+					"targetName": "Cubicle latch jamb.007",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281789]
+				}, {
+					"target": "f7001dba-c795-82d0-72d4-cc98a955442b",
+					"targetName": "Cubicle latch jamb.008",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2025.419, 0.0, -1401.0]
+				}, {
+					"target": "f7001dba-c795-82d0-72d4-cc98a955442b",
+					"targetName": "Cubicle latch jamb.008",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281789]
+				}, {
+					"target": "25032ade-480a-b068-d14c-4f2d88b15e4a",
+					"targetName": "Cubicle latch jamb.009",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1676.021, 0.0, -1401.0]
+				}, {
+					"target": "25032ade-480a-b068-d14c-4f2d88b15e4a",
+					"targetName": "Cubicle latch jamb.009",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.7601351, 0.9, 1.5281792]
+				}, {
+					"target": "48655c29-e592-de25-800e-02f684cc6906",
+					"targetName": "Cubicle partition 01.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1658.0, 1.1984868, -1351.5]
+				}, {
+					"target": "48655c29-e592-de25-800e-02f684cc6906",
+					"targetName": "Cubicle partition 01.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.1739864, 0.97200006, 1.5281792]
+				}, {
+					"target": "520f2f4b-06f4-68f7-9b62-3ceece4b7806",
+					"targetName": "Cubicle partition 02.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1832.21, 1.1984868, -1351.5]
+				}, {
+					"target": "520f2f4b-06f4-68f7-9b62-3ceece4b7806",
+					"targetName": "Cubicle partition 02.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.1739864, 0.97200006, 1.5281792]
+				}, {
+					"target": "d244f61a-39ba-c926-c674-ee2fe20a6ac7",
+					"targetName": "Cubicle partition 03.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2006.42, 1.1984868, -1351.5]
+				}, {
+					"target": "d244f61a-39ba-c926-c674-ee2fe20a6ac7",
+					"targetName": "Cubicle partition 03.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.1739864, 0.97200006, 1.5281792]
+				}, {
+					"target": "2723ce44-87e2-bff8-76fb-a135e4ca8461",
+					"targetName": "Cubicle partition 04.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2180.63, 1.1984868, -1351.5]
+				}, {
+					"target": "2723ce44-87e2-bff8-76fb-a135e4ca8461",
+					"targetName": "Cubicle partition 04.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [2.1739864, 0.97200006, 1.5281792]
+				}, {
 					"target": "b7262083-74b2-8c0c-1b4b-8c4a8e6a7574",
 					"targetName": "Lamp | opal diffuser.003",
 					"component": "StaticMeshComponent",
@@ -3243,13 +3436,202 @@
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_WallOpal.gltf|MI_PlayCopy_WallOpal_Dim"
 						}]
 				}, {
+					"target": "a2ea96d4-2d3c-6cef-5e65-544f0b9e194a",
+					"targetName": "Oxidized hinge barrel.013",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1677.621, 32.13, -1401.0]
+				}, {
+					"target": "a2ea96d4-2d3c-6cef-5e65-544f0b9e194a",
+					"targetName": "Oxidized hinge barrel.013",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "dcb72d12-8271-ff47-4ef8-43e4e190983a",
+					"targetName": "Oxidized hinge barrel.014",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2027.019, 32.13, -1401.0]
+				}, {
+					"target": "dcb72d12-8271-ff47-4ef8-43e4e190983a",
+					"targetName": "Oxidized hinge barrel.014",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "6605e4f0-c577-2c75-8411-06933774d0ea",
+					"targetName": "Oxidized hinge barrel.015",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1858.387, 134.1, -1401.0]
+				}, {
+					"target": "6605e4f0-c577-2c75-8411-06933774d0ea",
+					"targetName": "Oxidized hinge barrel.015",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "9396f970-1571-0172-5728-afa5ea13f93e",
+					"targetName": "Oxidized hinge barrel.016",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1858.387, 32.13, -1401.0]
+				}, {
+					"target": "9396f970-1571-0172-5728-afa5ea13f93e",
+					"targetName": "Oxidized hinge barrel.016",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "e3a90448-c87d-130e-6732-08609cfbfc88",
+					"targetName": "Oxidized hinge barrel.017",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1677.621, 134.1, -1401.0]
+				}, {
+					"target": "e3a90448-c87d-130e-6732-08609cfbfc88",
+					"targetName": "Oxidized hinge barrel.017",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "e615a4ec-e4fa-dcae-7cea-809dcc1ea2e1",
+					"targetName": "Oxidized hinge barrel.018",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2027.019, 134.1, -1401.0]
+				}, {
+					"target": "e615a4ec-e4fa-dcae-7cea-809dcc1ea2e1",
+					"targetName": "Oxidized hinge barrel.018",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
 					"target": "687fb6bd-6503-5db2-9d8b-bda08cc7227f",
 					"targetName": "Restrooms | continuous ceiling.001",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [1988.5298, 277.5, -1665.7504]
+				}, {
+					"target": "da896dec-3319-6aed-afb0-0fd78dd3212e",
+					"targetName": "Tissue core.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1992.42, 55.8, -1349.0]
+				}, {
+					"target": "da896dec-3319-6aed-afb0-0fd78dd3212e",
+					"targetName": "Tissue core.007",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "2eb72eab-7ef8-8cbd-7f0a-b7efe1da1fa1",
+					"targetName": "Tissue core.008",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1818.21, 55.8, -1349.0]
+				}, {
+					"target": "2eb72eab-7ef8-8cbd-7f0a-b7efe1da1fa1",
+					"targetName": "Tissue core.008",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "4d07b9ff-d120-8044-58ae-31d6b166292c",
+					"targetName": "Tissue core.009",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2166.63, 55.8, -1349.0]
+				}, {
+					"target": "4d07b9ff-d120-8044-58ae-31d6b166292c",
+					"targetName": "Tissue core.009",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "dd3dbed9-0e97-7e93-567c-36023f6b9988",
+					"targetName": "Tissue roll.007",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1992.42, 55.8, -1349.0]
+				}, {
+					"target": "dd3dbed9-0e97-7e93-567c-36023f6b9988",
+					"targetName": "Tissue roll.007",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "2f4ecf36-1158-aeb8-84b2-3f0714d19e17",
+					"targetName": "Tissue roll.008",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2166.63, 55.8, -1349.0]
+				}, {
+					"target": "2f4ecf36-1158-aeb8-84b2-3f0714d19e17",
+					"targetName": "Tissue roll.008",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "31d7712d-3e6f-7a10-d554-8c884aa11b51",
+					"targetName": "Tissue roll.009",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1818.21, 55.8, -1349.0]
+				}, {
+					"target": "31d7712d-3e6f-7a10-d554-8c884aa11b51",
+					"targetName": "Tissue roll.009",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.9, 0.9, 0.9]
+				}, {
+					"target": "6ec4f1be-84d2-c8d1-6a18-85c53d3a297b",
+					"targetName": "WC 01.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1745.105, 31.96406, -1327.0]
+				}, {
+					"target": "6ec4f1be-84d2-c8d1-6a18-85c53d3a297b",
+					"targetName": "WC 01.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2150002, 0.99, 1.1339998]
+				}, {
+					"target": "65c45c82-9ead-ffe5-2927-bd7a2ca2d73e",
+					"targetName": "WC 02.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [1919.315, 31.96406, -1327.0]
+				}, {
+					"target": "65c45c82-9ead-ffe5-2927-bd7a2ca2d73e",
+					"targetName": "WC 02.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2150002, 0.99, 1.1339998]
+				}, {
+					"target": "20d651ba-cd7e-f601-1741-3ffc1e9a9284",
+					"targetName": "WC 03.003",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [2093.525, 31.96406, -1327.0]
+				}, {
+					"target": "20d651ba-cd7e-f601-1741-3ffc1e9a9284",
+					"targetName": "WC 03.003",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [1.2150002, 0.99, 1.1339998]
 				}],
 			"removedObjects": [{
+					"target": "971cb2c3-5273-c5c6-c519-35be4db5366f",
+					"targetName": "Bear door stamp 01.003"
+				}, {
+					"target": "172461b8-65c8-2409-5475-80cdcff84f8a",
+					"targetName": "Bear door stamp 02.003"
+				}, {
+					"target": "11244f42-bf58-7e6f-8b39-4af70cfeb310",
+					"targetName": "Bear door stamp 03.003"
+				}, {
 					"target": "d2e5343a-6971-6e3b-11b5-7e0af73beea3",
 					"targetName": "Cabinet | floor inset.003"
 				}, {
@@ -3357,27 +3739,6 @@
 				}, {
 					"target": "6aa74b93-d2c1-6bf7-9760-26de59bf5ed9",
 					"targetName": "Basin drain.009",
-					"type": "CameraCeilingComponent",
-					"fields": {
-						"blockCamera": true
-					}
-				}, {
-					"target": "971cb2c3-5273-c5c6-c519-35be4db5366f",
-					"targetName": "Bear door stamp 01.003",
-					"type": "CameraCeilingComponent",
-					"fields": {
-						"blockCamera": true
-					}
-				}, {
-					"target": "172461b8-65c8-2409-5475-80cdcff84f8a",
-					"targetName": "Bear door stamp 02.003",
-					"type": "CameraCeilingComponent",
-					"fields": {
-						"blockCamera": true
-					}
-				}, {
-					"target": "11244f42-bf58-7e6f-8b39-4af70cfeb310",
-					"targetName": "Bear door stamp 03.003",
 					"type": "CameraCeilingComponent",
 					"fields": {
 						"blockCamera": true
@@ -3530,31 +3891,11 @@
 						"blockCamera": true
 					}
 				}, {
-					"target": "252646de-e0cf-1b01-aef8-0a10e5d9aebc",
-					"targetName": "Cubicle jamb.007",
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0029],
-						"localHalfExtents": [4.5051, 112.0, 4.4023]
-					}
-				}, {
 					"target": "9da3ae01-c1be-4d94-b2cb-8dd039e3d29a",
 					"targetName": "Cubicle jamb.008",
 					"type": "CameraCeilingComponent",
 					"fields": {
 						"blockCamera": true
-					}
-				}, {
-					"target": "9da3ae01-c1be-4d94-b2cb-8dd039e3d29a",
-					"targetName": "Cubicle jamb.008",
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0],
-						"localHalfExtents": [4.5051, 112.0, 4.3993]
 					}
 				}, {
 					"target": "2bcc1ab7-caf2-de6d-e435-1cab392280e9",
@@ -3564,31 +3905,11 @@
 						"blockCamera": true
 					}
 				}, {
-					"target": "2bcc1ab7-caf2-de6d-e435-1cab392280e9",
-					"targetName": "Cubicle jamb.009",
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0029],
-						"localHalfExtents": [4.5051, 112.0, 4.4023]
-					}
-				}, {
 					"target": "e100936f-cf14-0d8a-a602-b7ac4fbc3389",
 					"targetName": "Cubicle latch jamb.007",
 					"type": "CameraCeilingComponent",
 					"fields": {
 						"blockCamera": true
-					}
-				}, {
-					"target": "e100936f-cf14-0d8a-a602-b7ac4fbc3389",
-					"targetName": "Cubicle latch jamb.007",
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0],
-						"localHalfExtents": [3.6526, 112.0, 3.3982]
 					}
 				}, {
 					"target": "f7001dba-c795-82d0-72d4-cc98a955442b",
@@ -3598,31 +3919,11 @@
 						"blockCamera": true
 					}
 				}, {
-					"target": "f7001dba-c795-82d0-72d4-cc98a955442b",
-					"targetName": "Cubicle latch jamb.008",
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0],
-						"localHalfExtents": [3.6526, 112.0, 3.3982]
-					}
-				}, {
 					"target": "25032ade-480a-b068-d14c-4f2d88b15e4a",
 					"targetName": "Cubicle latch jamb.009",
 					"type": "CameraCeilingComponent",
 					"fields": {
 						"blockCamera": true
-					}
-				}, {
-					"target": "25032ade-480a-b068-d14c-4f2d88b15e4a",
-					"targetName": "Cubicle latch jamb.009",
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0],
-						"localHalfExtents": [3.6526, 112.0, 3.3982]
 					}
 				}, {
 					"target": "48655c29-e592-de25-800e-02f684cc6906",
@@ -6795,7 +7096,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -6831,7 +7132,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -6867,7 +7168,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -6939,7 +7240,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7011,7 +7312,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7047,7 +7348,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7083,7 +7384,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7119,7 +7420,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7155,7 +7456,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7191,13 +7492,61 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage2On": true,
+						"stage2Intensity": 1.05,
+						"stage2RangeCm": 500.0,
+						"stage2Color": [0.53, 0.7, 0.63],
+						"stage2OuterConeDegrees": 39.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "79ad46d2-f599-4c72-9cec-77c705378806",
+			"name": "Gallery pendant 01 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0000014305115, -10.188765, 49.58745],
+						"rotationQuaternion": [-0.6060326, 0.21969159, -0.17914097, 0.743215],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "83428c1b-7ac3-58d7-8706-b5b60b56c2b2",
 			"name": "LV01 Final | Gallery | amber exhibit pool 1",
+			"children": ["79ad46d2-f599-4c72-9cec-77c705378806"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7232,8 +7581,34 @@
 					}
 				}]
 		}, {
+			"id": "2e1d6f34-a0e7-4e3a-88fc-2dce191a7b09",
+			"name": "Gallery pendant 02 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1.1920929e-7, 6.52789, -6.1956987],
+						"rotationQuaternion": [-0.35180455, -0.29198596, 0.11650372, 0.88170564],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "245dd4b2-d1bb-5fc3-a3b5-9e82b9c56b3f",
 			"name": "LV01 Final | Gallery | amber exhibit pool 2",
+			"children": ["2e1d6f34-a0e7-4e3a-88fc-2dce191a7b09"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7268,8 +7643,34 @@
 					}
 				}]
 		}, {
+			"id": "aae721e4-a349-4603-bbe7-bb18cea18f13",
+			"name": "Gallery pendant 03 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-9.536743e-7, -13.436157, 18.66734],
+						"rotationQuaternion": [-0.2913408, 0.6846298, -0.35075647, 0.5686584],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "4f45ce24-1c9b-5258-b732-66c745c2c0aa",
 			"name": "LV01 Final | Gallery | amber exhibit pool 3",
+			"children": ["aae721e4-a349-4603-bbe7-bb18cea18f13"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7304,8 +7705,76 @@
 					}
 				}]
 		}, {
+			"id": "fa7502ff-312a-4482-afee-0764036f8a23",
+			"name": "Gallery pendant 04",
+			"folder": "Art (Architecture)",
+			"children": ["54cbad35-294d-4f75-b961-d18382fed15b"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1910.3225, 267.1, 3678.0],
+						"rotationQuaternion": [0.0, 0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_105"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "54cbad35-294d-4f75-b961-d18382fed15b",
+			"name": "Gallery pendant 04 | Opal diffuser",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 7.4916, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pendant warm diffuser.001 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "4b9dd296-e1c2-4bbd-ac1a-64fa4ca89682",
+			"name": "Gallery pendant 04 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [4.923128, 1.3093272, 28.177723],
+						"rotationQuaternion": [-0.7206336, 0.062413912, 0.059581082, 0.6879257],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "7a59b25c-e640-5cdb-8871-775ea59cec12",
 			"name": "LV01 Final | Gallery | amber exhibit pool 4",
+			"children": ["4b9dd296-e1c2-4bbd-ac1a-64fa4ca89682"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7371,13 +7840,81 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}]
+		}, {
+			"id": "9374af0d-726c-4e6e-b113-269b3fd580e8",
+			"name": "Gallery pendant 05",
+			"folder": "Art (Architecture)",
+			"children": ["89c41868-fd2b-4a0e-9438-98a252bf3f88"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1962.3226, 267.1, 2748.0002],
+						"rotationQuaternion": [0.0, 0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_105"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "89c41868-fd2b-4a0e-9438-98a252bf3f88",
+			"name": "Gallery pendant 05 | Opal diffuser",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 7.4916, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pendant warm diffuser.001 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "3c8c622d-19e3-4ef4-975e-0828277cafe9",
+			"name": "Gallery pendant 05 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-4.7683716e-7, -5.27967, 22.385826],
+						"rotationQuaternion": [-0.19627123, -0.7438401, 0.58881426, 0.24794643],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
 					}
 				}]
 		}, {
 			"id": "d12f1172-170f-5d47-99e0-ff8a46d7bccd",
 			"name": "LV01 Final | Gallery | amber exhibit pool 6",
+			"children": ["3c8c622d-19e3-4ef4-975e-0828277cafe9"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7412,8 +7949,76 @@
 					}
 				}]
 		}, {
+			"id": "c8efd3db-375c-473d-8b58-1faaafdce1d9",
+			"name": "Gallery pendant 06",
+			"folder": "Art (Architecture)",
+			"children": ["0248ee35-713b-4529-b233-07d4204e56ef"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1865.0, 267.1, 3370.0],
+						"rotationQuaternion": [0.0, 0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_105"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "0248ee35-713b-4529-b233-07d4204e56ef",
+			"name": "Gallery pendant 06 | Opal diffuser",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 7.4916, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pendant warm diffuser.001 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "349726cc-85e6-49de-9ddc-4cfa99f910ae",
+			"name": "Gallery pendant 06 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-4.7683716e-7, 5.252, -12.240849],
+						"rotationQuaternion": [-0.36611015, -0.6233808, 0.4108722, 0.55546725],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "a888ba24-22f6-5214-9c76-193cf38d670d",
 			"name": "LV01 Final | Gallery | amber exhibit pool 7",
+			"children": ["349726cc-85e6-49de-9ddc-4cfa99f910ae"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7448,8 +8053,76 @@
 					}
 				}]
 		}, {
+			"id": "d7e195a5-090d-4f5c-8c0a-d85ebca30239",
+			"name": "Gallery pendant 07",
+			"folder": "Art (Architecture)",
+			"children": ["7b35551b-b032-4e6a-8e27-4d42d00be385"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2168.8792, 267.1, 2446.0002],
+						"rotationQuaternion": [0.0, 0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_105"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "7b35551b-b032-4e6a-8e27-4d42d00be385",
+			"name": "Gallery pendant 07 | Opal diffuser",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 7.4916, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pendant warm diffuser.001 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "96511aca-1339-414f-9dca-cbfff92e4190",
+			"name": "Gallery pendant 07 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.00000667572, -9.391481, 41.85033],
+						"rotationQuaternion": [-0.44188341, 0.5520313, -0.4418808, 0.5520344],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "b2fbf97e-34bc-55a0-9198-83142e32ac5a",
 			"name": "LV01 Final | Gallery | painting accent 1",
+			"children": ["96511aca-1339-414f-9dca-cbfff92e4190"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7484,8 +8157,34 @@
 					}
 				}]
 		}, {
+			"id": "31694a55-9948-48db-86be-3a67389efede",
+			"name": "Gallery pendant 08 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [1.1920929e-7, 2.71906, -2.9337204],
+						"rotationQuaternion": [-0.2829466, 0.64802873, -0.2829466, 0.6480288],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "de454d13-907e-5c1f-849e-6a5365ba6ff3",
 			"name": "LV01 Final | Gallery | painting accent 2",
+			"children": ["31694a55-9948-48db-86be-3a67389efede"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7520,8 +8219,34 @@
 					}
 				}]
 		}, {
+			"id": "ec121980-beb6-4a69-a12c-564426881d1f",
+			"name": "Gallery pendant 09 | Spark",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-5.9604645e-8, 2.8455172, -2.811233],
+						"rotationQuaternion": [-0.26861718, 0.65409845, -0.26861715, 0.6540985],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "b0d43dc2-6545-55db-86a2-bc72dfc3d66f",
 			"name": "LV01 Final | Gallery | painting accent 3",
+			"children": ["ec121980-beb6-4a69-a12c-564426881d1f"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -7587,8 +8312,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.393,
+						"stage2RangeCm": 1295.0,
+						"stage2Color": [0.44, 0.65, 0.76],
+						"stage2OuterConeDegrees": 83.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7625,6 +8372,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "df1b6969-1bbb-500a-bbb2-278aeab0a803",
@@ -7660,6 +8429,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "a1fd2814-8be8-55ee-85ac-add87a81cdad",
@@ -7693,8 +8484,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7729,7 +8542,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7765,8 +8578,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 1.356,
+						"stage2RangeCm": 355.0,
+						"stage2Color": [0.79, 0.79, 0.68],
+						"stage2OuterConeDegrees": 27.5,
+						"stage2Moves": true,
+						"stage2Position": [-654.89825, 291.62326, 2623.5403],
+						"stage2Rotation": [90.0, 147.48198, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7801,43 +8636,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "d508a4c5-826c-5441-b6cc-7c1a69f9ae11",
-			"name": "LV01 Final | Atrium | soft threshold falloff",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [89.30393, 269.0, 3301.5725],
-						"rotationQuaternion": [0.21129398, -0.74744666, 0.2799194, 0.56420165],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.42, 0.59, 0.69],
-						"intensity": 8.05,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": false,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7873,7 +8672,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -7909,8 +8708,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7945,8 +8766,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7981,7 +8824,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -8019,6 +8862,28 @@
 						"sparks": true,
 						"offMaterial": null
 					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "63d684ca-e832-5376-9d97-afd53359072f",
@@ -8053,6 +8918,28 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -8123,6 +9010,28 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": true,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -8447,23 +9356,11 @@
 							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/PlayCopy1214_HallSurface.gltf|MI_PlayCopy_HallShade_Dim"
 						}]
 				}, {
-					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
-					"targetName": "Pendant 5.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [699.3224, 259.5084, -5723.0005]
-				}, {
 					"target": "d6f865b4-fe5f-9cf5-bf08-f4e613e329f8",
 					"targetName": "Pendant 6.001",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [2161.3225, 259.5084, -5338.0]
-				}, {
-					"target": "fbe7d212-3149-4db9-693b-bf83627e8a82",
-					"targetName": "Pendant warm diffuser.001",
-					"component": "TransformComponent",
-					"field": "position",
-					"value": [699.3224, 267.0, -5723.0005]
 				}, {
 					"target": "4d04470a-4c23-88a2-bae1-8fcae514998e",
 					"targetName": "Pendant warm diffuser.002",
@@ -8751,6 +9648,12 @@
 					"target": "ad60756a-d8ad-6b2f-a1b5-e0719d6c44e1",
 					"targetName": "Pass-through cabinet West.001"
 				}, {
+					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
+					"targetName": "Pendant 5.001"
+				}, {
+					"target": "fbe7d212-3149-4db9-693b-bf83627e8a82",
+					"targetName": "Pendant warm diffuser.001"
+				}, {
 					"target": "9f2d5be2-85d8-570b-1832-b384a9814746",
 					"targetName": "Staff board frame.001"
 				}, {
@@ -8888,15 +9791,6 @@
 				}, {
 					"target": "6e52d592-9ab2-f114-cdff-7b6c229940ab",
 					"targetName": "Display 01.001_Part2"
-				}, {
-					"target": "83ff2adb-a051-16f4-5efd-d666d1c858b0",
-					"targetName": "Pendant 5.001_Part0"
-				}, {
-					"target": "8c1d5552-204c-a1e6-3a81-995bf4e7ccd4",
-					"targetName": "Pendant 5.001_Part1"
-				}, {
-					"target": "13160e75-e9cd-053b-f987-ab4d93773479",
-					"targetName": "Pendant 5.001_Part2"
 				}, {
 					"target": "7d3acda0-7f8c-ef61-1267-33988f031986",
 					"targetName": "Pendant 6.001_Part0"
@@ -9174,6 +10068,74 @@
 						"localHalfExtents": [249.9999, 10.0, 187.5005]
 					}
 				}, {
+					"target": "fc978c1f-4c08-86e2-084a-36d8cd7d1629",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.004",
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
+					"target": "8cacb5b7-f163-3865-62b5-fe90b1c9f410",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.005",
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
+					"target": "b04ccb93-ac94-742b-b8aa-1c460a15a64c",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.006",
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
+					"target": "6a9fc808-357a-ac4b-7a49-0e1997c81ff8",
+					"targetName": "Museum brass wall light / K16_Wall_Sconce_Lamp_Glass.007",
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"target": "617282c0-c152-8e3d-b1ee-66b587c9c99f",
 					"targetName": "North continuous outer wall.001",
 					"type": "BoxColliderComponent",
@@ -9182,17 +10144,6 @@
 						"customCollision": [],
 						"localCenter": [0.0, 155.5, 0.0],
 						"localHalfExtents": [632.4994, 155.5, 9.0003]
-					}
-				}, {
-					"target": "145a0a3d-507e-4191-16dc-938aab0fa569",
-					"targetName": "Pendant 5.001",
-					"type": "StaticMeshComponent",
-					"fields": {
-						"mesh": {
-							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_104"
-						},
-						"materials": [],
-						"castShadow": true
 					}
 				}, {
 					"target": "d6f865b4-fe5f-9cf5-bf08-f4e613e329f8",
@@ -9474,7 +10425,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -9509,7 +10460,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -9544,7 +10495,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -9579,7 +10530,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -9605,7 +10556,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}, {
@@ -9676,7 +10627,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}, {
@@ -9721,8 +10672,30 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:LIGHT01_TOILET_RELIGHT",
+						"stage2On": true,
+						"stage2Intensity": 0.424,
+						"stage2RangeCm": 350.0,
+						"stage2Color": [1.0, 0.67, 0.38],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -9747,7 +10720,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}, {
@@ -11432,6 +12405,21 @@
 						"position": [0.21104436, 48.804504, 21.2926],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -13176,6 +14164,21 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -13731,6 +14734,21 @@
 						"scale": [0.99999994, 1.0, 0.99999994]
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -14016,9 +15034,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [47.430267, 8.999992, -107.27302],
-						"rotationQuaternion": [0.0, -0.99875677, 0.0, 0.049848925],
-						"scale": [0.8527588, 1.0, 1.6938922]
+						"position": [25.4, 9.0, -54.3],
+						"rotationQuaternion": [0.0, -0.70710677, 0.0, 0.70710677],
+						"scale": [1.8266, 1.0, 1.69389]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -14517,9 +15535,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [47.43029, 8.999992, 107.27239],
-						"rotationQuaternion": [0.0, 0.99875677, 0.0, 0.049849197],
-						"scale": [0.85275894, 1.0, 1.6938925]
+						"position": [25.4, 9.0, 54.3],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [1.8266, 1.0, 1.69389]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -14709,6 +15727,21 @@
 						"position": [0.21092229, 48.804504, 21.292688],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -16454,6 +17487,24 @@
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
+					"field": "keyID",
+					"value": 7302
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "requiredKeyID",
+					"value": 7302
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "initiallyLocked",
+					"value": true
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
 					"field": "designID",
 					"value": "toilet.m"
 				}, {
@@ -16469,11 +17520,48 @@
 					"field": "triggerCondition",
 					"value": "닫힘"
 				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "unlockCondition",
+					"value": "fired:LIGHT01_ELEVATOR_OFF"
+				}, {
+					"target": "354cf672-8f1e-0ee2-aa42-a1fc528bae89",
+					"targetName": "WC_Blue_DoorLeaf_Part2",
+					"component": "StaticMeshComponent",
+					"field": "castShadow",
+					"value": false
+				}, {
 					"target": "0191aca5-5385-ebc9-6735-38ecca69dc6d",
 					"targetName": "WC_Blue_WovenMat_Part0",
 					"component": "TransformComponent",
 					"field": "position",
 					"value": [0.0, -0.001, 0.0]
+				}],
+			"addedComponents": [{
+					"target": "e2a71c94-3b5f-4d08-b6c1-8f4e2d9a7b33",
+					"targetName": "Art Restroom_Blue_Leaf (replaceable)",
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "!fired:LIGHT01_ELEVATOR_OFF,!doorOpen:toilet.m,!broken:toilet.m",
+						"stage2On": true,
+						"stage2Intensity": 1.0,
+						"stage2RangeCm": 1000.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": true,
+						"stage2Position": [0.0, -112.0, -52.25],
+						"stage2Rotation": [0.0, 150.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}]
 		}, {
 			"id": "30bff4b3-a717-03d0-b788-88d51709d096",
@@ -16891,12 +17979,13 @@
 		}, {
 			"id": "6c77547a-5132-745f-d0be-aaf663783691",
 			"name": "Art: Cubicle door 01.003",
+			"children": ["8798796c-9fa9-4e8b-bd55-0625cc962111"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 14.2, -71.6489],
+						"position": [0.0, 12.78, -64.484],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [0.858515, 1.1, 2.67175]
+						"scale": [0.7726635, 0.99, 2.404575]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -16916,8 +18005,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-1673.016, 0.0, 1539.6608],
-				"rotation": [0.0, 0.65967, 0.0, 0.751556],
+				"position": [-1648.621, 0.0, 1509.0],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -16931,25 +18020,25 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [0.0, 98.6305, -71.6489]
+					"value": [0.0, 88.77, -64.484]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxCenter",
-					"value": [0.0, 98.6305, -71.6489]
+					"value": [0.0, 88.77, -64.484]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxHalf",
-					"value": [65.9117, 124.4305, 81.6489]
+					"value": [66.0, 112.0, 72.484]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "openOffset",
-					"value": [0.0, 0.0, 0.0]
+					"value": [-31.968, 0.0, 0.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -16973,7 +18062,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [5.9117, 84.4305, 71.6489]
+					"value": [3.5, 76.0, 65.484]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -16993,12 +18082,13 @@
 		}, {
 			"id": "497e35cd-4e61-8c69-c4b9-345ba808a585",
 			"name": "Art: Cubicle door 02.003",
+			"children": ["c3c4720d-f58b-472c-a2b3-8fd307c6a4af"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 14.2, -64.3645],
+						"position": [0.0, 12.78, -57.928],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.1353, 1.1, 2.40012]
+						"scale": [1.02177, 0.99, 2.160108]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -17018,8 +18108,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-1844.228, 0.0, 1590.1113],
-				"rotation": [0.0, 0.479061, 0.0, 0.877782],
+				"position": [-1829.387, 0.0, 1509.0],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17033,25 +18123,25 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [0.0, 98.6305, -64.3645]
+					"value": [0.0, 88.77, -57.928]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxCenter",
-					"value": [0.0, 98.6305, -64.3645]
+					"value": [0.0, 88.77, -57.928]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxHalf",
-					"value": [67.8176, 124.4305, 74.3645]
+					"value": [66.0, 112.0, 65.928]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "openOffset",
-					"value": [0.0, 0.0, 0.0]
+					"value": [-18.856, 0.0, 0.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17075,7 +18165,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [7.8176, 84.4305, 64.3645]
+					"value": [3.5, 76.0, 58.928]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17095,12 +18185,13 @@
 		}, {
 			"id": "b9a82c73-4c95-c745-fa89-6aca8c34164e",
 			"name": "Art: Cubicle door 03.003",
+			"children": ["b7b9fbac-a5c5-40ad-8b5c-8b33a8c98b1f"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 14.2, -70.562],
+						"position": [0.0, 12.78, -63.506],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [0.907269, 1.1, 2.63122]
+						"scale": [0.8165421, 0.99, 2.368098]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -17120,8 +18211,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-2011.0449, 0.0, 1558.8823],
-				"rotation": [0.0, 0.604442, 0.0, 0.796649],
+				"position": [-1998.019, 0.0, 1509.0],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17135,25 +18226,25 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [0.0, 98.6305, -70.562]
+					"value": [0.0, 88.77, -63.506]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxCenter",
-					"value": [0.0, 98.6305, -70.562]
+					"value": [0.0, 88.77, -63.506]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxHalf",
-					"value": [66.2474, 124.4305, 80.562]
+					"value": [66.0, 112.0, 71.506]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "openOffset",
-					"value": [0.0, 0.0, 0.0]
+					"value": [-30.012, 0.0, 0.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17177,7 +18268,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [6.2474, 84.4305, 70.562]
+					"value": [3.5, 76.0, 64.506]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17197,12 +18288,13 @@
 		}, {
 			"id": "a2bf60bb-e882-93b0-75eb-e0eaee90b5ea",
 			"name": "Art: Cubicle door 01.003",
+			"children": ["042d499e-bf33-4893-8246-1553ff543ce9"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 14.2, -55.9849],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [0.844595, 1.0, 1.69798]
+						"position": [0.0, 12.78, -50.4],
+						"rotationQuaternion": [0.0, 0.020418933, 0.0, 0.9997915],
+						"scale": [0.7601355, 0.9, 1.528182]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -17222,8 +18314,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-1661.905, 0.0, 1901.91],
-				"rotation": [0.0, 0.707107, 0.0, 0.707107],
+				"position": [-1643.545, 0.0, 1884.0],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17237,25 +18329,25 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [0.0, 98.6305, -55.9849]
+					"value": [0.0, 88.77, -50.4]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxCenter",
-					"value": [0.0, 98.6305, -55.9849]
+					"value": [0.0, 88.77, -50.4]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxHalf",
-					"value": [66.7707, 124.4305, 65.9849]
+					"value": [66.0, 112.0, 58.4]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "openOffset",
-					"value": [0.0, 0.0, 0.0]
+					"value": [-3.8, 0.0, 0.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17279,7 +18371,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [6.7707, 84.4305, 55.9849]
+					"value": [3.5, 76.0, 51.4]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17299,12 +18391,13 @@
 		}, {
 			"id": "426c763f-e603-d1d7-b931-389580312f01",
 			"name": "Art: Cubicle door 02.003",
+			"children": ["c45c35cb-da5c-4083-a97b-6599a1ec5341"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 14.2, -49.0961],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [0.844595, 1.0, 1.69798]
+						"position": [0.0, 12.78, -47.5],
+						"rotationQuaternion": [0.0, 0.17467937, 0.0, 0.98462534],
+						"scale": [0.7601355, 0.9, 1.528182]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -17324,8 +18417,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-1771.5339, 0.0, 1914.69],
-				"rotation": [0.0, 0.707107, 0.0, 0.707107],
+				"position": [-1782.335, 0.0, 1884.0],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17339,19 +18432,19 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [0.0, 98.6305, -49.0961]
+					"value": [0.0, 88.77, -47.5]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxCenter",
-					"value": [0.0, 98.6305, -49.0961]
+					"value": [0.0, 88.77, -47.5]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxHalf",
-					"value": [79.4456, 124.4305, 59.0961]
+					"value": [66.0, 112.0, 55.5]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17381,7 +18474,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [19.4456, 84.4305, 49.0961]
+					"value": [3.5, 76.0, 48.5]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17401,12 +18494,13 @@
 		}, {
 			"id": "f20f2867-383a-aa2b-981c-a56588e8d84b",
 			"name": "Art: Cubicle door 03.003",
+			"children": ["fd4ed93a-4dc5-4673-af83-f228681a105d"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [0.0, 14.2, -55.0601],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [0.844595, 1.0, 1.69798]
+						"position": [0.0, 12.78, -49.8],
+						"rotationQuaternion": [0.0, 0.061571155, 0.0, 0.9981027],
+						"scale": [0.7601355, 0.9, 1.528182]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -17426,8 +18520,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
 			"transform": {
-				"position": [-1910.6399, 0.0, 1905.67],
-				"rotation": [0.0, 0.707107, 0.0, 0.707107],
+				"position": [-1915.925, 0.0, 1884.0],
+				"rotation": [0.0, 0.70710677, 0.0, 0.70710677],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17441,25 +18535,25 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "collisionOffset",
-					"value": [0.0, 98.6305, -55.0601]
+					"value": [0.0, 88.77, -49.8]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxCenter",
-					"value": [0.0, 98.6305, -55.0601]
+					"value": [0.0, 88.77, -49.8]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "interactionBoxHalf",
-					"value": [70.5582, 124.4305, 65.0601]
+					"value": [66.0, 112.0, 57.8]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "openOffset",
-					"value": [0.0, 0.0, 0.0]
+					"value": [-2.6, 0.0, 0.0]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17483,7 +18577,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "halfExtents",
-					"value": [10.5582, 84.4305, 55.0601]
+					"value": [3.5, 76.0, 50.8]
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
@@ -17572,8 +18666,8 @@
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Common/Items/Radio Lure.prefab.json",
 			"transform": {
-				"position": [-597.5623, 99.01415, 2869.1516],
-				"rotation": [0.0, 0.9761087, 0.0, 0.21728295],
+				"position": [-677.6654, 103.5, 2652.2075],
+				"rotation": [0.0, 0.9846592, 0.0, 0.17448871],
 				"scale": [1.0, 1.0, 1.0]
 			},
 			"overrides": [{
@@ -17616,6 +18710,31 @@
 					"value": [{
 							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|MI_Radio_Dial_Emissive.001"
 						}]
+				}],
+			"addedComponents": [{
+					"target": "c98e5a70-7684-5d18-8b37-398633e74237",
+					"targetName": "LureLight",
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.5,
+						"stage2RangeCm": 210.0,
+						"stage2Color": [1.0, 1.0, 1.0],
+						"stage2OuterConeDegrees": 38.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
 				}],
 			"addedObjects": [{
 					"target": "e1940d77-367a-546a-902e-d0d493f82ae9",
@@ -17770,6 +18889,12 @@
 					"component": "PassageContentComponent",
 					"field": "halfExtents",
 					"value": [6.75, 100.0, 70.0]
+				}, {
+					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
+					"targetName": "Crawl Passage · 기능",
+					"component": "PassageContentComponent",
+					"field": "enabled",
+					"value": false
 				}, {
 					"target": "acd17a56-3d77-4588-a9fd-1337ef9cee3a",
 					"targetName": "Crawl Passage · 기능",
@@ -18486,7 +19611,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|2\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|1.0\nflag|radio.static|1\nsignal|radio.static.say\nobjective|Follow the radio into the main hall"
+					"value": "stage|2\nskylight|dad8c06b-8fc6-40d2-b3a7-3df8ea2eff27|0.3\nflag|radio.static|1\nsignal|radio.static.say\nobjective|Follow the radio into the main hall"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20457,6 +21582,7 @@
 						"playerRadius": 28.0,
 						"navigationCell": 10.0,
 						"lureSpeed": 50.0,
+						"lureDistance": 500.0,
 						"fixedCamBlendTime": 0.5,
 						"pickupSeconds": 1.2,
 						"radioDuration": 10.0,
@@ -20495,11 +21621,23 @@
 						"interactShowRadius": 400.0,
 						"radioTypeSpeed": 15.0,
 						"radioTextMaxLines": 3.0,
+						"tutorialDelay": 4.5,
+						"tutorialHalfSteps": 4.0,
+						"tutorialHideSteps": 8.0,
+						"hudHideCut": 1.0,
+						"hudHideIntro": 1.0,
+						"hudIntroDelay": 0.0,
+						"footPressSeconds": 0.1,
+						"footCorrectFlashSeconds": 0.15,
+						"footMistakeFlashSeconds": 0.26,
+						"footMistakeShake": 6.0,
 						"respawnWaitForKey": 1.0,
 						"wakeInputLock": 1.0,
 						"hidePushOutDistance": 260.0,
 						"hidePushOutCatchGrace": 1.0,
 						"interactPopTime": 0.1,
+						"interactPressSeconds": 0.1,
+						"interactPressGrow": 0.18,
 						"interactPromptBox": 0.0,
 						"catchDistance2": 130.0,
 						"generatorShutterBreakSeconds": 3.2,
@@ -20750,7 +21888,9 @@
 						"color": [0.1, 0.65, 0.72],
 						"rightColor": [0.85, 0.22, 0.24],
 						"opacity": 0.3,
-						"maxRadius": 400.0
+						"maxRadius": 400.0,
+						"objectColor": [1.0, 0.82, 0.12],
+						"objectOpacity": 0.55
 					}
 				}]
 		}, {
@@ -22226,7 +23366,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -22262,7 +23402,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -22289,7 +23429,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}, {
@@ -22326,7 +23466,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}, {
@@ -22372,7 +23512,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -22408,7 +23548,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -22444,7 +23584,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}]
@@ -23368,8 +24508,34 @@
 					}
 				}]
 		}, {
+			"id": "1693d8d7-1583-4d01-9e64-375e833ccb1e",
+			"name": "Elevator sconce spark 001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1.0847365, 12.579444, 55.65521],
+						"rotationQuaternion": [0.89493436, -0.0000012203806, 0.0000012203806, -0.4461978],
+						"scale": [3.0, 3.0, 3.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "f29b711f-3a54-4f8c-8a8a-78ac11ed456d",
 			"name": "LV01 Final | Elevator wall 001",
+			"children": ["1693d8d7-1583-4d01-9e64-375e833ccb1e"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23391,10 +24557,10 @@
 					"type": "ProximityLightComponent",
 					"fields": {
 						"mode": 0,
-						"darkRadiusCm": 800.0,
+						"darkRadiusCm": 1000.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
@@ -23404,8 +24570,34 @@
 					}
 				}]
 		}, {
+			"id": "ffd9a525-c424-4dc0-897f-b33bb41a13dc",
+			"name": "Elevator sconce spark 002",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2.342003, 51.626637, 49.9995],
+						"rotationQuaternion": [0.79600203, -0.0000012751275, 0.0000012751275, -0.60529405],
+						"scale": [3.0, 3.0, 3.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "6e4a57c8-dcc5-48a6-89c4-edde4f707633",
 			"name": "LV01 Final | Elevator wall 002",
+			"children": ["ffd9a525-c424-4dc0-897f-b33bb41a13dc"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23427,10 +24619,10 @@
 					"type": "ProximityLightComponent",
 					"fields": {
 						"mode": 0,
-						"darkRadiusCm": 800.0,
+						"darkRadiusCm": 1000.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
@@ -23440,8 +24632,34 @@
 					}
 				}]
 		}, {
+			"id": "1bb3734e-a07b-481d-9039-dc0af9c670fe",
+			"name": "Elevator sconce spark 003",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [2.8430867, 51.626613999999996, 49.999496],
+						"rotationQuaternion": [0.79600203, -0.0000012751275, 0.0000012751275, -0.60529405],
+						"scale": [3.0, 3.0, 3.0]
+					}
+				}, {
+					"type": "ParticleSystemComponent",
+					"fields": {
+						"autoActivate": false,
+						"effect": {
+							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
+						},
+						"burstSource": null,
+						"burstPoints": [],
+						"floorBouncePlane": null,
+						"floorBounceRestitution": 0.3,
+						"floorBounceFriction": 0.0,
+						"playAudioOnBurst": false
+					}
+				}]
+		}, {
 			"id": "de846168-f135-4ed8-bcef-919540753ee5",
 			"name": "LV01 Final | Elevator wall 003",
+			"children": ["1bb3734e-a07b-481d-9039-dc0af9c670fe"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -23463,10 +24681,10 @@
 					"type": "ProximityLightComponent",
 					"fields": {
 						"mode": 0,
-						"darkRadiusCm": 800.0,
+						"darkRadiusCm": 1000.0,
 						"flickerTime": 0.6,
 						"switchArt": false,
-						"reactToStitch": false,
+						"reactToStitch": true,
 						"noiseWav": "",
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
@@ -23507,6 +24725,21 @@
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": true,
+						"offMaterial": null
+					}
+				}, {
 					"type": "StaticMeshComponent",
 					"fields": {
 						"mesh": {
@@ -23537,63 +24770,6 @@
 						},
 						"materials": [],
 						"castShadow": true
-					}
-				}]
-		}, {
-			"id": "ca89bb34-4b1d-4dc8-a502-09e5675ec629",
-			"name": "LV01 Final Lighting Restroom Entrance 001",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1139.6842, 410.96912, 1987.1191],
-						"rotationQuaternion": [0.6984726, -0.1284079, -0.11016795, 0.6953491],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.70980394, 0.47058824],
-						"intensity": 0.75,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 785.0,
-						"outerConeAngleDegrees": 60.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": true,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.22,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "4e040ab2-f805-4a3f-9474-0977527ef5f4",
-			"name": "LV01 Final Lighting Restroom Entrance 002",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-987.5547, 459.71323, 2114.5781],
-						"rotationQuaternion": [0.25211117, 0.51216686, -0.63399506, 0.5217042],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.70980394, 0.47058824],
-						"intensity": 1.45,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 885.0,
-						"outerConeAngleDegrees": 23.0
 					}
 				}]
 		}, {
@@ -24970,7 +26146,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -24992,7 +26168,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25036,7 +26212,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25058,7 +26234,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25080,7 +26256,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25102,7 +26278,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25124,7 +26300,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25188,7 +26364,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25210,7 +26386,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -25274,7 +26450,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31317,7 +32493,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31339,7 +32515,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31361,7 +32537,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31467,7 +32643,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31489,7 +32665,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31511,7 +32687,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31533,7 +32709,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31555,7 +32731,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31577,7 +32753,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31599,7 +32775,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31678,7 +32854,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31700,7 +32876,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31722,7 +32898,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31766,7 +32942,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31788,7 +32964,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31830,7 +33006,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31914,7 +33090,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -31936,7 +33112,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32022,7 +33198,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32044,7 +33220,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32161,7 +33337,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32183,7 +33359,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32247,7 +33423,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32269,7 +33445,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32291,7 +33467,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32313,7 +33489,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32357,7 +33533,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32439,7 +33615,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32483,7 +33659,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -32527,7 +33703,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Blue.material.json"
+								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Ivory.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33081,7 +34257,7 @@
 				}]
 		}, {
 			"id": "61d9c95d-0b82-4cdb-9038-652a93a828e6",
-			"name": "PZ | Bear 진열 선반 1 (핑크)",
+			"name": "PZ | Bear 진열 선반 1 (회색)",
 			"folder": "복제 가구 (평면도)",
 			"children": ["cbfe4343-bbe0-40bd-9828-f273622bfd72", "b7be2285-6e87-4dae-bf5e-5302c39330a1", "c1034c73-bd1f-492a-ad7e-cb1b4b3e0fd2", "06dffd94-dc27-43b6-b3b2-60131affc70a", "5efac86a-d75d-4756-823a-832854337c59", "1ef91f57-3465-4089-a79a-e6eb66476cfc", "f1926110-effa-406f-8992-dd9ceff23f5e", "0d0eeb6e-ec0e-4e2c-9027-cdbb959a1ebc", "fc4d79c7-442b-4aae-aab4-39261396d001", "324bb8b7-aa54-47a7-925f-715c14a8d9d0", "50a1b9ca-63eb-4fb6-85ba-73976125dd17", "7de52c30-37b4-4765-ab45-ea32ce86a6c9", "b3eec202-4ed2-4d68-8b81-ba4a776cf048", "74efcf84-44f5-4c26-8f64-e39ab20a0623", "9e041a22-d323-4adf-afa3-50609f465723", "820a7aad-40bd-4ad8-9f91-099a55b415c9", "18ae6148-d43b-4c1a-95eb-81db630f1b8b", "dfcc84d9-728c-47ca-ab34-399262e3d1ee"],
 			"components": [{
@@ -33150,7 +34326,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33172,7 +34348,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33194,7 +34370,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33216,7 +34392,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33238,7 +34414,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33260,7 +34436,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33282,7 +34458,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33304,7 +34480,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33326,7 +34502,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33348,7 +34524,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33370,7 +34546,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33392,7 +34568,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33414,7 +34590,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33436,7 +34612,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33458,7 +34634,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33480,7 +34656,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33502,7 +34678,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33524,7 +34700,7 @@
 							"path": "Game/Content/BabyDoll/LV01_PhotoZone_Vintage/LV01_PhotoZone_Vintage.gltf|tripo_mesh_ef0d03fb_Part0"
 						},
 						"materials": [{
-								"path": "Game/Content/BabyDoll/LightMap_Materials/MI_LightBear_Pink.material.json"
+								"path": "Game/Content/BabyDoll/LevelDesign/GrayboxProp.material.json"
 							}],
 						"castShadow": true
 					}
@@ -33884,7 +35060,7 @@
 				}]
 		}, {
 			"id": "68ed8f08-cebf-4f22-b46a-2d805fdc476e",
-			"name": "PZ | Bear 진열 선반 3 (아이보리)",
+			"name": "PZ | Bear 진열 선반 3 (베이지)",
 			"folder": "복제 가구 (평면도)",
 			"children": ["a51a7c2d-2351-4f20-bd27-13f258246234", "1f7d0234-c896-4fe7-845c-d4314dadbd45", "6390db8a-a44c-4658-a334-edaaa96d205f", "cb330631-010b-4b71-ac94-2c3ca809966d", "28bb5390-008b-47c5-90ec-ec021e80fe05", "dbbbd4be-0439-45bd-a6b2-66abbd6508f8", "b6714d74-8e66-4327-8c91-23ea25e207d1", "124d9f78-ffdb-4455-88f0-1d88e72fcfec", "5f82ea4e-2228-443d-99fe-931f10a4d7ef", "67a4f602-3b1d-4d63-a807-5ed8f83bb596", "6f8fe285-df54-41d4-a3c2-cca8d1cb5643", "16899e28-8783-4b1f-ae26-4bed43db717e", "347c2bde-e193-4531-a9ea-d96286cb5836", "c8b441f8-e83f-4a0c-9ce5-559cb373fb14", "f4eb4704-5a0a-422e-b28b-969f83f7f75d", "0905f19a-f61f-4f7c-b1dd-0f050c4b032d", "ccfc8952-75bf-4839-9791-26e1ac825808"],
 			"components": [{
@@ -34928,7 +36104,20 @@
 				"position": [-1131.648, 274.76266, 4409.9663],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.7, 1.7, 1.7]
-			}
+			},
+			"overrides": [{
+					"target": "68ebdcd8-6bbf-d2b4-9b1c-2a60e74cb538",
+					"targetName": "SM_LV01_Poster_DuckyInstructions",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [156.29858, -28.96698, 0.0]
+				}, {
+					"target": "68ebdcd8-6bbf-d2b4-9b1c-2a60e74cb538",
+					"targetName": "SM_LV01_Poster_DuckyInstructions",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.8, 0.8, 1.0]
+				}]
 		}, {
 			"id": "ddbe2013-2e1a-4283-b6f5-c2537ca2864f",
 			"name": "LV01 Lounge | Poster DuckyInstructions",
@@ -34938,7 +36127,20 @@
 				"position": [-708.8865, 274.76266, 4409.9663],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.7, 1.7, 1.7]
-			}
+			},
+			"overrides": [{
+					"target": "68ebdcd8-6bbf-d2b4-9b1c-2a60e74cb538",
+					"targetName": "SM_LV01_Poster_DuckyInstructions",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [96.51315, -26.284744, 0.0]
+				}, {
+					"target": "68ebdcd8-6bbf-d2b4-9b1c-2a60e74cb538",
+					"targetName": "SM_LV01_Poster_DuckyInstructions",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.8, 0.8, 1.0]
+				}]
 		}, {
 			"id": "237741ff-dceb-437c-9ee1-bb76cc8b0241",
 			"name": "LV01 Lounge | Poster DuckyInstructions",
@@ -34948,7 +36150,20 @@
 				"position": [-216.14848, 274.76266, 4409.9663],
 				"rotation": [0.0, 0.0, 0.0, 1.0],
 				"scale": [1.7, 1.7, 1.7]
-			}
+			},
+			"overrides": [{
+					"target": "68ebdcd8-6bbf-d2b4-9b1c-2a60e74cb538",
+					"targetName": "SM_LV01_Poster_DuckyInstructions",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [26.44825, -27.423615, 0.0]
+				}, {
+					"target": "68ebdcd8-6bbf-d2b4-9b1c-2a60e74cb538",
+					"targetName": "SM_LV01_Poster_DuckyInstructions",
+					"component": "TransformComponent",
+					"field": "scale",
+					"value": [0.8, 0.8, 1.0]
+				}]
 		}, {
 			"id": "ffdf521c-d36b-5849-ab68-78d6501cbb66",
 			"name": "LV01 Lounge | Glass cabinet and sailor doll",
@@ -35131,7 +36346,7 @@
 						"noiseVolume": 0.0,
 						"noiseMinDistanceCm": 200.0,
 						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
+						"sparks": false,
 						"offMaterial": null
 					}
 				}, {
@@ -36145,6 +37360,12 @@
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": "lights.rooms.off"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
 					"field": "triggerOnce",
 					"value": false
 				}, {
@@ -36285,8 +37506,172 @@
 					"targetName": "트리거 실행 단계"
 				}]
 		}, {
-			"id": "975acde9-a6e1-48ff-921c-287ff7df53ea",
+			"id": "ca89bb34-4b1d-4dc8-a502-09e5675ec629",
+			"name": "LV01 Final Lighting Restroom Entrance 001",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1139.6842, 410.96912, 1987.1191],
+						"rotationQuaternion": [0.6984726, -0.1284079, -0.11016795, 0.6953491],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.70980394, 0.47058824],
+						"intensity": 0.55,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 735.0,
+						"outerConeAngleDegrees": 77.5
+					}
+				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": true,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.22,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": false,
+						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.55,
+						"stage2RangeCm": 735.0,
+						"stage2Color": [1.0, 0.70980394, 0.47058824],
+						"stage2OuterConeDegrees": 77.5,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "4e040ab2-f805-4a3f-9474-0977527ef5f4",
 			"name": "LV01 Final Lighting Restroom Entrance 002",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-891.3233, 459.71323, 2318.144],
+						"rotationQuaternion": [-0.39564413, -0.58605945, 0.58605945, -0.39564413],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.70980394, 0.47058824],
+						"intensity": 1.45,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 575.0,
+						"outerConeAngleDegrees": 33.5
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 1.45,
+						"stage2RangeCm": 575.0,
+						"stage2Color": [1.0, 0.70980394, 0.47058824],
+						"stage2OuterConeDegrees": 33.5,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "d677bd3c-9601-4a61-a3b6-048d15551467",
+			"name": "LIGHT01_TOILET_DOOR_OPEN",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1575.3228, 112.0, 1935.5254],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "LIGHT01_TOILET_DOOR_OPEN"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "d677bd3c-9601-4a61-a3b6-048d15551467"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "open"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "toilet.m"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|toilet.m.opened|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "975acde9-a6e1-48ff-921c-287ff7df53ea",
+			"name": "LV01 Final Lighting Restroom Entrance 003",
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -36299,22 +37684,44 @@
 					"fields": {
 						"color": [1.0, 0.70980394, 0.47058824],
 						"intensity": 15.25,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 1685.0,
 						"outerConeAngleDegrees": 39.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": false,
+						"stage2Intensity": 2.65,
+						"stage2RangeCm": 1725.0,
+						"stage2Color": [1.0, 0.70980394, 0.47058824],
+						"stage2OuterConeDegrees": 23.5,
+						"stage2Moves": true,
+						"stage2Position": [-1572.5912, 55.732426, 1934.5557],
+						"stage2Rotation": [14.0, 44.198563, 0.000057],
+						"stage3Condition": "fired:LIGHT01_ELEVATOR_OFF,!doorOpen:toilet.m,!toilet.m.opened,!broken:toilet.m",
+						"stage3On": true,
+						"stage3Intensity": 3.5,
+						"stage3RangeCm": 1685.0,
+						"stage3Color": [1.0, 0.9609859, 0.9288256],
+						"stage3OuterConeDegrees": 18.5,
+						"stage3Moves": true,
+						"stage3Position": [-1658.0427, 45.27682, 1893.4878],
+						"stage3Rotation": [5.0, 52.999897, 0.000049]
 					}
 				}]
 		}, {
 			"id": "30cac62e-7365-4b94-ad53-bd9459e81056",
 			"name": "남자화장실 칸막이 세트",
-			"children": ["042d499e-bf33-4893-8246-1553ff543ce9", "c45c35cb-da5c-4083-a97b-6599a1ec5341", "fd4ed93a-4dc5-4673-af83-f228681a105d", "445ebc87-12ba-4501-b278-79467cea9ee8", "13c83d58-693e-4335-914d-c621afb2d81b", "fb8ffe13-73a8-4dcc-b0e8-fdcdae6ebde3", "2d5a8e1f-e4bc-405f-916d-1c6486fb0b3a", "e3abc38d-3547-4169-a593-2205dfcbd630", "bcdee527-7c90-4e35-99da-530ec0e05286", "9cdd2976-00bf-49ad-9a48-30bae3b32cb9", "931546d0-1efe-4d0f-a41e-89e621a5814d", "31f822ac-9d42-444a-a959-2ae052d41cb7", "9342f9c0-43fc-4daa-8f2c-ecaa777fdfa9", "b19078fa-d81d-4938-9e12-91ffe06b7ad5", "72607ef1-d043-4296-aa6c-4c2d88e50cba", "8837aabb-fc6e-4793-a377-28d4f71f97bf", "ca1bb2a0-d006-4d35-81f6-e0b17fd521b6", "d591feba-c2fe-44e3-a10c-677a28fbf715", "dc8a6936-a0a4-4085-83c2-4b4dab62cb91", "bc8cb596-92cd-4411-ae3b-ddd9d37387eb", "bd7d32b6-b24b-4553-81f8-7a79ec7c449a", "d7e1b691-aa51-497b-9a63-759637b7b306", "e3473fa0-54dc-4942-a64c-6ff9f835c022", "164b23e2-9e29-47ac-9fc4-96eb5bc101c5", "e855a084-e423-433d-ab7d-c54a0a4137c2", "dfaf070b-6ac2-424b-b6a3-22a0ad2f4686", "be651c28-6c54-41e0-b00c-0167f331f2d2"],
+			"children": ["445ebc87-12ba-4501-b278-79467cea9ee8", "13c83d58-693e-4335-914d-c621afb2d81b", "fb8ffe13-73a8-4dcc-b0e8-fdcdae6ebde3", "2d5a8e1f-e4bc-405f-916d-1c6486fb0b3a", "e3abc38d-3547-4169-a593-2205dfcbd630", "bcdee527-7c90-4e35-99da-530ec0e05286", "9cdd2976-00bf-49ad-9a48-30bae3b32cb9", "931546d0-1efe-4d0f-a41e-89e621a5814d", "31f822ac-9d42-444a-a959-2ae052d41cb7", "9342f9c0-43fc-4daa-8f2c-ecaa777fdfa9", "b19078fa-d81d-4938-9e12-91ffe06b7ad5", "72607ef1-d043-4296-aa6c-4c2d88e50cba", "8837aabb-fc6e-4793-a377-28d4f71f97bf", "ca1bb2a0-d006-4d35-81f6-e0b17fd521b6", "d591feba-c2fe-44e3-a10c-677a28fbf715", "dc8a6936-a0a4-4085-83c2-4b4dab62cb91", "bc8cb596-92cd-4411-ae3b-ddd9d37387eb", "bd7d32b6-b24b-4553-81f8-7a79ec7c449a", "d7e1b691-aa51-497b-9a63-759637b7b306", "e3473fa0-54dc-4942-a64c-6ff9f835c022", "164b23e2-9e29-47ac-9fc4-96eb5bc101c5", "e855a084-e423-433d-ab7d-c54a0a4137c2", "dfaf070b-6ac2-424b-b6a3-22a0ad2f4686", "be651c28-6c54-41e0-b00c-0167f331f2d2"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [32.0, 0.0, 108.0],
+						"position": [-173.10976, 0.0, 273.76004],
 						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
-						"scale": [1.0, 1.0, 1.0]
+						"scale": [0.9, 0.9, 0.9]
 					}
 				}]
 		}, {
@@ -36323,9 +37730,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1659.3225, 0.0, -1665.0001],
-						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
-						"scale": [0.8445946, 1.0, 1.6979768]
+						"position": [147.59352, -22.74, 53.288902],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -36348,9 +37755,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1604.3226, 0.0, -1665.0001],
-						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
-						"scale": [0.8445946, 1.0, 1.6979768]
+						"position": [164.83446, -22.74, 146.57137],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -36373,9 +37780,9 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1604.3226, 0.0, -1665.0001],
-						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
-						"scale": [0.8445946, 1.0, 1.6979768]
+						"position": [152.64337, -22.74, 231.75084],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
 					"type": "StaticMeshComponent",
@@ -36398,7 +37805,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1844.7052, 215.5, -1790.0001],
+						"position": [1840.8058, 215.5, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36423,7 +37830,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1903.3772, 0.0, -1789.1555],
+						"position": [1898.6947, 0.0, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36441,14 +37848,6 @@
 					"fields": {
 						"blockCamera": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0029],
-						"localHalfExtents": [4.5051, 112.0, 3.4306]
-					}
 				}]
 		}, {
 			"id": "fb8ffe13-73a8-4dcc-b0e8-fdcdae6ebde3",
@@ -36456,7 +37855,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1752.393, 0.0, -1789.1555],
+						"position": [1750.9281, 0.0, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36474,14 +37873,6 @@
 					"fields": {
 						"blockCamera": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, -0.0029],
-						"localHalfExtents": [4.5051, 112.0, 3.4306]
-					}
 				}]
 		}, {
 			"id": "2d5a8e1f-e4bc-405f-916d-1c6486fb0b3a",
@@ -36489,7 +37880,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [2054.361, 0.0, -1789.1555],
+						"position": [2052.2393, 0.0, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36507,14 +37898,6 @@
 					"fields": {
 						"blockCamera": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0],
-						"localHalfExtents": [4.5051, 112.0, 3.4335]
-					}
 				}]
 		}, {
 			"id": "e3abc38d-3547-4169-a593-2205dfcbd630",
@@ -36522,7 +37905,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1625.7782, 0.0, -1789.1555],
+						"position": [1628.7058, 0.0, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36540,14 +37923,6 @@
 					"fields": {
 						"blockCamera": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0],
-						"localHalfExtents": [3.6526, 112.0, 2.6502]
-					}
 				}]
 		}, {
 			"id": "bcdee527-7c90-4e35-99da-530ec0e05286",
@@ -36555,7 +37930,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1927.7463, 0.0, -1789.1555],
+						"position": [1931.3502, 0.0, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36573,14 +37948,6 @@
 					"fields": {
 						"blockCamera": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, 0.0029],
-						"localHalfExtents": [3.6526, 112.0, 2.6532]
-					}
 				}]
 		}, {
 			"id": "9cdd2976-00bf-49ad-9a48-30bae3b32cb9",
@@ -36588,7 +37955,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1776.7625, 0.0, -1789.1555],
+						"position": [1782.917, 0.0, -1789.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [0.8445946, 1.0, 1.6979768]
 					}
@@ -36606,14 +37973,6 @@
 					"fields": {
 						"blockCamera": true
 					}
-				}, {
-					"type": "BoxColliderComponent",
-					"fields": {
-						"collisionPreset": "SceneryWall",
-						"customCollision": [],
-						"localCenter": [0.0059, 112.0, -0.0029],
-						"localHalfExtents": [3.6526, 112.0, 2.6532]
-					}
 				}]
 		}, {
 			"id": "931546d0-1efe-4d0f-a41e-89e621a5814d",
@@ -36621,7 +37980,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1676.54, 1.331652, -1734.1812],
+						"position": [1614.3225, 1.331652, -1734.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [2.4155405, 1.0800002, 1.3244219]
 					}
@@ -36654,7 +38013,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1768.5509, 1.331652, -1734.1812],
+						"position": [1765.3114, 1.331652, -1734.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [2.4155405, 1.0800002, 1.3244209]
 					}
@@ -36687,7 +38046,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1919.535, 1.331652, -1734.1812],
+						"position": [1916.3003, 1.331652, -1734.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [2.4155405, 1.0800002, 1.3244219]
 					}
@@ -36720,7 +38079,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [2066.546, 1.331652, -1734.1812],
+						"position": [2067.289, 1.331652, -1734.1555],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [2.4155405, 1.0800002, 1.3244238]
 					}
@@ -36753,7 +38112,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1664.209, 0.0, -1642.0469],
+						"position": [1544.6836, 0.0, -1641.4554],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36778,7 +38137,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1726.2732, 0.0, -1642.0469],
+						"position": [1609.9747, 0.0, -1641.4554],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36803,7 +38162,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1726.2732, 113.3, -1642.0469],
+						"position": [1609.9747, 113.3, -1641.4554],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36828,7 +38187,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1877.2573, 0.0, -1642.0469],
+						"position": [1758.4081, 0.0, -1641.4554],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36853,7 +38212,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1664.209, 0.0, -1642.0469],
+						"position": [1544.6836, 0.0, -1641.4554],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36878,7 +38237,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1877.2573, 113.3, -1642.0469],
+						"position": [1758.4081, 113.3, -1641.4554],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36903,7 +38262,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1721.4277, 0.0, -1654.2772],
+						"position": [1732.9667, 0.0, -1662.3777],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36928,7 +38287,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1662.5757, 0.0, -1654.2772],
+						"position": [1666.2958, 0.0, -1662.3777],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36953,7 +38312,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1813.5597, 0.0, -1654.2772],
+						"position": [1817.2847, 0.0, -1662.3777],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -36978,7 +38337,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1964.5441, 0.0, -1654.2772],
+						"position": [1968.2736, 0.0, -1662.3777],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -37003,7 +38362,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1689.118, 35.515697, -1704.4233],
+						"position": [1689.8169, 35.515697, -1706.9332],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -37028,7 +38387,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1840.102, 35.515697, -1704.4233],
+						"position": [1840.8058, 35.515697, -1706.9332],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -37053,7 +38412,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [1991.086, 35.515697, -1704.4233],
+						"position": [1991.7947, 35.515697, -1706.9332],
 						"rotationQuaternion": [0.0, -0.70710665, 0.0, 0.7071069],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -37146,6 +38505,1562 @@
 			"removedObjects": [{
 					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
 					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "3e7d4883-3d29-4d37-86ad-3ecb4f1a9d99",
+			"name": "LV01 Final | Atrium | warm exhibit 006",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-302.03632, 370.8173, 2897.2905],
+						"rotationQuaternion": [-0.08864304, 0.77783364, -0.6194075, -0.058750823],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.79, 0.79, 0.68],
+						"intensity": 0.556,
+						"enabled": false,
+						"castShadow": true,
+						"rangeCm": 455.0,
+						"outerConeAngleDegrees": 33.5
+					}
+				}, {
+					"type": "ProximityLightComponent",
+					"fields": {
+						"mode": 0,
+						"darkRadiusCm": 800.0,
+						"flickerTime": 0.6,
+						"switchArt": false,
+						"reactToStitch": true,
+						"noiseWav": "",
+						"noiseVolume": 0.0,
+						"noiseMinDistanceCm": 200.0,
+						"noiseMaxDistanceCm": 1400.0,
+						"sparks": false,
+						"offMaterial": null
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "fired:TRG01_02,!fired:LIGHT01_ELEVATOR_OFF",
+						"stage2On": true,
+						"stage2Intensity": 0.556,
+						"stage2RangeCm": 455.0,
+						"stage2Color": [0.79, 0.79, 0.68],
+						"stage2OuterConeDegrees": 33.5,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": true,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "558c16dc-bd3b-4748-987c-42b1dd87ed65",
+			"name": "Radio | Walnut side console",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-677.6654, 0.0, 2652.2075],
+						"rotationQuaternion": [0.0, -0.17448871, 0.0, 0.9846592],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RadioConsole/SM_LV01_RadioConsole.gltf|SM_LV01_RadioConsole"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LV01_RadioConsole/SM_LV01_RadioConsole.gltf|BD Dark oak.006"
+							}],
+						"castShadow": true
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryProp",
+						"customCollision": [],
+						"localCenter": [0.0, 51.75, 0.0],
+						"localHalfExtents": [42.0, 51.75, 26.0]
+					}
+				}]
+		}, {
+			"id": "4d89e662-41ee-4fae-8c98-3e02f0bdeef9",
+			"name": "Gallery pendant 04",
+			"folder": "Art (Architecture)",
+			"children": ["68fbc21b-8e43-47de-bb4e-90ecd3cb3976"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1779.869, 259.85327, 5373.9033],
+						"rotationQuaternion": [0.0, 0.7071068, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_RigidAssemblies_20261210/LV01_RigidAssemblies.gltf|Assembly_105"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "68fbc21b-8e43-47de-bb4e-90ecd3cb3976",
+			"name": "Gallery pendant 04 | Opal diffuser",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 7.4916, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Duck_20261209/07_GiftShop_and_Lounges.gltf|Pendant warm diffuser.001 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "92cbfe7e-e249-42d4-87a7-c771895f095d",
+			"name": "BD12 | SM_RopeBarrier (복제 copy-30) 통로",
+			"folder": "복제 가구 (평면도)",
+			"children": ["eb3fa725-08df-46c5-b022-18162fd6cf65"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2067.2964, -1.5380715, 4654.0713],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [3.825, 3.825, 3.825]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "!broken:barrier.gallery3031",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "eb3fa725-08df-46c5-b022-18162fd6cf65",
+			"name": "wwa",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-33.860107, 0.0, -3.6502686],
+						"rotationQuaternion": [0.0, -0.09127145, 0.0, 0.99582607],
+						"scale": [0.7, 1.0, 0.7]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mesh_1541cf8d.001_Part0 Engine_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "c2164ca7-f34f-4996-bf45-4b900a0c631f",
+			"name": "BD12 | SM_RopeBarrier (복제 copy-31) 통로",
+			"folder": "복제 가구 (평면도)",
+			"children": ["05a85a32-2848-48db-b4b8-597bbb9d984a"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2067.5718, -1.5380715, 4377.2383],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [3.825, 3.825, 3.825]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "!broken:barrier.gallery3031",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "05a85a32-2848-48db-b4b8-597bbb9d984a",
+			"name": "wwa",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-33.860107, 0.0, -3.6502686],
+						"rotationQuaternion": [0.0, -0.09127145, 0.0, 0.99582607],
+						"scale": [0.7, 1.0, 0.7]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mesh_1541cf8d.001_Part0 Engine_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "3ff8ebd5-2693-4944-8b9a-30dd1859e25c",
+			"name": "BD12 | 30-31 통로 차단봉 충돌 · 스티치 파손",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Door.prefab.json",
+			"transform": {
+				"position": [-2015.5, 0.0, 4651.45],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "TransformComponent",
+					"field": "position",
+					"value": [0.0, 47.0, 0.0]
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openOffset",
+					"value": [0.0, 450.0, 0.0]
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "interactionRadius",
+					"value": 1.0
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "openYaw",
+					"value": 0.0
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "requiredKeyID",
+					"value": 0
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "initiallyLocked",
+					"value": false
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "halfExtents",
+					"value": [15.0, 47.0, 217.7]
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "doorType",
+					"value": "normal"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "breakKnockCount",
+					"value": 1
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "knockInterval",
+					"value": 0.15
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "designID",
+					"value": "barrier.gallery3031"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "identityOwner",
+					"value": "3ff8ebd5-2693-4944-8b9a-30dd1859e25c"
+				}, {
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"component": "DoorContentComponent",
+					"field": "role",
+					"value": "fixedDoor"
+				}],
+			"removedObjects": [{
+					"target": "7107e57a-a622-4ebb-80ac-b3b2825eb8c1",
+					"targetName": "Art readable blockout (replaceable)"
+				}],
+			"addedComponents": [{
+					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
+					"targetName": "Door · 기능",
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "broken:barrier.gallery3031",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "9c6d5447-504f-4dd7-8dc3-4e7d90919d38",
+			"name": "BD12 | SM_RopeBarrier (복제 copy-30) 통로 · 쓰러짐",
+			"children": ["3b177b51-9eee-40b2-8521-cbb66c52919f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-51.7964, -1.5380715, 2.6213],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [3.825, 3.825, 3.825]
+					}
+				}]
+		}, {
+			"id": "3b177b51-9eee-40b2-8521-cbb66c52919f",
+			"name": "BD12 | 쓰러진 봉과 끈",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-33.860107, 0.0, -3.6502686],
+						"rotationQuaternion": [0.0, -0.09127145, 0.0, 0.99582607],
+						"scale": [0.7, 1.0, 0.7]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mesh_1541cf8d.001_Part0 Engine_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "8a74fabc-d0d1-486e-8830-ca2b92277908",
+			"name": "BD12 | SM_RopeBarrier (복제 copy-31) 통로 · 쓰러짐",
+			"children": ["407d6c50-d6ee-4db6-a474-a4e9fe2a1d1a"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-52.0718, -1.5380715, -274.2117],
+						"rotationQuaternion": [0.0, 0.70710677, 0.0, 0.70710677],
+						"scale": [3.825, 3.825, 3.825]
+					}
+				}]
+		}, {
+			"id": "407d6c50-d6ee-4db6-a474-a4e9fe2a1d1a",
+			"name": "BD12 | 쓰러진 봉과 끈",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-33.860107, 0.0, -3.6502686],
+						"rotationQuaternion": [0.0, -0.09127145, 0.0, 0.99582607],
+						"scale": [0.7, 1.0, 0.7]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_ExhibitProps_20261210/Display_Cases_and_Props_R2.gltf|tripo_mesh_1541cf8d.001_Part0 Engine_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "6fd3fae0-bc7f-4edf-b26f-79569ce51320",
+			"name": "BD12 | Red cord 01",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.6518048, 68.22861, -74.21784],
+						"rotationQuaternion": [0.90072876, 0.0, 0.21419778, 0.37789822],
+						"scale": [2.25, 0.23934385, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "fcb59af9-7de9-4aad-8c88-a590b542005e",
+			"name": "BD12 | Red cord 01",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.6518048, 68.22861, -74.21784],
+						"rotationQuaternion": [0.90072876, 0.0, 0.21419778, 0.37789822],
+						"scale": [2.25, 0.23934385, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "5ca979b7-7f16-43b5-ada2-378bded48d74",
+			"name": "BD12 | Red cord 02",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1.3011068, 59.60992, -66.03205],
+						"rotationQuaternion": [0.8945333, 0.0, 0.18848218, 0.4053205],
+						"scale": [2.25, 0.22543555, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "601fcebf-84ff-410e-8793-f9322e77ad9c",
+			"name": "BD12 | Red cord 02",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1.3011068, 59.60992, -66.03205],
+						"rotationQuaternion": [0.8945333, 0.0, 0.18848218, 0.4053205],
+						"scale": [2.25, 0.22543555, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "e3ca3f6c-a22a-482d-908d-7c8f4170344c",
+			"name": "BD12 | Red cord 03",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-3.032417, 52.000725, -57.847054],
+						"rotationQuaternion": [0.88508, 0.0, 0.16250458, 0.43614864],
+						"scale": [2.25, 0.21247227, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "4dd7dd2f-19bf-4f89-af73-0c5c96a90e4e",
+			"name": "BD12 | Red cord 03",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-3.032417, 52.000725, -57.847054],
+						"rotationQuaternion": [0.88508, 0.0, 0.16250458, 0.43614864],
+						"scale": [2.25, 0.21247227, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "64c0bf7a-641d-4e57-8171-72fa057f4635",
+			"name": "BD12 | Red cord 04",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-4.542244, 45.400494, -49.662548],
+						"rotationQuaternion": [0.87174356, 0.0, 0.1364314, 0.47058433],
+						"scale": [2.25, 0.20064948, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "ade371f6-2b19-47c8-a187-9bdea4314818",
+			"name": "BD12 | Red cord 04",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-4.542244, 45.400494, -49.662548],
+						"rotationQuaternion": [0.87174356, 0.0, 0.1364314, 0.47058433],
+						"scale": [2.25, 0.20064948, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "b9d374ef-078a-4cfc-ab3c-73914fc91d31",
+			"name": "BD12 | Red cord 05",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-5.830698, 39.80874, -41.47796],
+						"rotationQuaternion": [0.8538583, 0.0, 0.110492475, 0.50864273],
+						"scale": [2.25, 0.1901941, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "6736c314-859a-483f-ba3e-ee78cb3ef401",
+			"name": "BD12 | Red cord 05",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-5.830698, 39.80874, -41.47796],
+						"rotationQuaternion": [0.8538583, 0.0, 0.110492475, 0.50864273],
+						"scale": [2.25, 0.1901941, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "7c5cf6e0-3f48-4269-81e2-9252641ab85c",
+			"name": "BD12 | Red cord 06",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-6.8978577, 35.22514, -33.29246],
+						"rotationQuaternion": [0.8308031, 0.0, 0.0849941, 0.55003834],
+						"scale": [2.25, 0.18135986, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "2540b982-4326-4d42-814e-d0b11a8551a2",
+			"name": "BD12 | Red cord 06",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-6.8978577, 35.22514, -33.29246],
+						"rotationQuaternion": [0.8308031, 0.0, 0.0849941, 0.55003834],
+						"scale": [2.25, 0.18135986, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "1042e6ea-c45f-4969-92e1-c99f15a57886",
+			"name": "BD12 | Red cord 07",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.7437315, 31.649685, -25.10498],
+						"rotationQuaternion": [0.80214655, 0.0, 0.060324006, 0.5940722],
+						"scale": [2.25, 0.17441149, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "1d874a60-ce74-4734-9b9e-87731d45d2d1",
+			"name": "BD12 | Red cord 07",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.7437315, 31.649685, -25.10498],
+						"rotationQuaternion": [0.80214655, 0.0, 0.060324006, 0.5940722],
+						"scale": [2.25, 0.17441149, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "239037aa-6ce5-4144-af35-0434812d4375",
+			"name": "BD12 | Red cord 08",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.368215, 29.082893, -16.914299],
+						"rotationQuaternion": [0.7678403, 0.0, 0.036935404, 0.6395757],
+						"scale": [2.25, 0.16959892, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "86340073-3b83-4efd-9c62-a9e005c0aaaa",
+			"name": "BD12 | Red cord 08",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.368215, 29.082893, -16.914299],
+						"rotationQuaternion": [0.7678403, 0.0, 0.036935404, 0.6395757],
+						"scale": [2.25, 0.16959892, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "d0374bfd-e35a-4b79-9023-88cd9177f4b6",
+			"name": "BD12 | Red cord 09",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.771071, 27.525883, -8.719321],
+						"rotationQuaternion": [0.7283987, 0.0, 0.01529834, 0.68498266],
+						"scale": [2.25, 0.167121, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "2a16b84e-1ec9-48be-af54-64eb253c4d82",
+			"name": "BD12 | Red cord 09",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.771071, 27.525883, -8.719321],
+						"rotationQuaternion": [0.7283987, 0.0, 0.01529834, 0.68498266],
+						"scale": [2.25, 0.167121, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "022e057b-ad14-482a-8c3c-97ea4f64ec67",
+			"name": "BD12 | Red cord 10",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.951947, 26.980286, -0.5193861],
+						"rotationQuaternion": [0.68496543, 0.0, -0.0041766344, 0.72856367],
+						"scale": [2.25, 0.16708982, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "d2243819-a43c-4f97-9624-0ce5ad653f14",
+			"name": "BD12 | Red cord 10",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.951947, 26.980286, -0.5193861],
+						"rotationQuaternion": [0.68496543, 0.0, -0.0041766344, 0.72856367],
+						"scale": [2.25, 0.16708982, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "7f49c5f2-3d4c-4513-a549-adebdb6dd4a0",
+			"name": "BD12 | Red cord 11",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.9104395, 27.447935, 7.6855173],
+						"rotationQuaternion": [0.63918203, 0.0, -0.021219404, 0.76876277],
+						"scale": [2.25, 0.1695068, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "cc9d226c-c39d-46d5-9736-56eda00fd087",
+			"name": "BD12 | Red cord 11",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.9104395, 27.447935, 7.6855173],
+						"rotationQuaternion": [0.63918203, 0.0, -0.021219404, 0.76876277],
+						"scale": [2.25, 0.1695068, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "46fc97de-a3f0-439f-b85e-a72475e6426d",
+			"name": "BD12 | Red cord 12",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.646185, 28.930473, 15.894739],
+						"rotationQuaternion": [0.5928817, 0.0, -0.035749678, 0.80449563],
+						"scale": [2.25, 0.17426252, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "66ad51ee-c41c-41bc-b4e9-5bbfaccc9a6a",
+			"name": "BD12 | Red cord 12",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.646185, 28.930473, 15.894739],
+						"rotationQuaternion": [0.5928817, 0.0, -0.035749678, 0.80449563],
+						"scale": [2.25, 0.17426252, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "80d27edb-6235-4b69-a832-42b81bb11dd7",
+			"name": "BD12 | Red cord 13",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.158924, 31.429033, 24.107191],
+						"rotationQuaternion": [0.547738, 0.0, -0.047871422, 0.8352792],
+						"scale": [2.25, 0.18115981, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "1c8d2e6f-d6ec-4520-8919-4735eb3d1aae",
+			"name": "BD12 | Red cord 13",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-8.158924, 31.429033, 24.107191],
+						"rotationQuaternion": [0.547738, 0.0, -0.047871422, 0.8352792],
+						"scale": [2.25, 0.18115981, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "eb0168ed-80e7-453d-9918-915ff680957a",
+			"name": "BD12 | Red cord 14",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.448536, 34.944134, 32.32166],
+						"rotationQuaternion": [0.5050171, 0.0, -0.057823744, 0.8611702],
+						"scale": [2.25, 0.18994966, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "9f2f6b79-8210-4dac-b6ac-98d754f3cf40",
+			"name": "BD12 | Red cord 14",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.448536, 34.944134, 32.32166],
+						"rotationQuaternion": [0.5050171, 0.0, -0.057823744, 0.8611702],
+						"scale": [2.25, 0.18994966, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "bbcd48b1-812b-4abe-9bb3-3c01a99ed816",
+			"name": "BD12 | Red cord 15",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-6.51501, 39.47578, 40.53706],
+						"rotationQuaternion": [0.465497, 0.0, -0.06591387, 0.88259166],
+						"scale": [2.25, 0.20036726, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "02312af2-2997-454f-969f-5f2293e73af3",
+			"name": "BD12 | Red cord 15",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-6.51501, 39.47578, 40.53706],
+						"rotationQuaternion": [0.465497, 0.0, -0.06591387, 0.88259166],
+						"scale": [2.25, 0.20036726, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "9f67fdf0-829d-4e36-a5c8-73529e21274e",
+			"name": "BD12 | Red cord 16",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-5.3584104, 45.023655, 48.752556],
+						"rotationQuaternion": [0.42952222, 0.0, -0.07246003, 0.9001445],
+						"scale": [2.25, 0.21215847, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "3dad3cf9-16d9-4563-8bb7-58163888d7f3",
+			"name": "BD12 | Red cord 16",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-5.3584104, 45.023655, 48.752556],
+						"rotationQuaternion": [0.42952222, 0.0, -0.07246003, 0.9001445],
+						"scale": [2.25, 0.21215847, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "39c53b91-8eef-4b27-b36d-6bdcda9c6ba3",
+			"name": "BD12 | Red cord 17",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-3.9788406, 51.587265, 56.967583],
+						"rotationQuaternion": [0.39711788, 0.0, -0.07775546, 0.9144679],
+						"scale": [2.25, 0.22509535, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "f8fe6f6f-c8da-4893-aac9-b3168d157050",
+			"name": "BD12 | Red cord 17",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-3.9788406, 51.587265, 56.967583],
+						"rotationQuaternion": [0.39711788, 0.0, -0.07775546, 0.9144679],
+						"scale": [2.25, 0.22509535, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "2596c59f-ce50-4db7-afb4-e9ae13d804b0",
+			"name": "BD12 | Red cord 18",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2.376413, 59.166092, 65.18181],
+						"rotationQuaternion": [0.36810982, 0.0, -0.08205161, 0.92615485],
+						"scale": [2.25, 0.23898195, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "6f7434fc-5ecf-4a96-873e-cacf653d1d87",
+			"name": "BD12 | Red cord 18",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2.376413, 59.166092, 65.18181],
+						"rotationQuaternion": [0.36810982, 0.0, -0.08205161, 0.92615485],
+						"scale": [2.25, 0.23898195, 2.25]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/05_East_Restroom.gltf|Cylinder.011_Part0 %7C bottom pivot.002_Part0"
+						},
+						"materials": [{
+								"path": "Game/Content/BabyDoll/LevelDesign/B1Upper/WireRed.material.json"
+							}],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "40b9a1c2-5a70-4ace-92fb-9accdef6e5de",
+			"name": "BD12 | 30-31 빨간 끈",
+			"folder": "복제 가구 (평면도)",
+			"children": ["6fd3fae0-bc7f-4edf-b26f-79569ce51320", "5ca979b7-7f16-43b5-ada2-378bded48d74", "e3ca3f6c-a22a-482d-908d-7c8f4170344c", "64c0bf7a-641d-4e57-8171-72fa057f4635", "b9d374ef-078a-4cfc-ab3c-73914fc91d31", "7c5cf6e0-3f48-4269-81e2-9252641ab85c", "1042e6ea-c45f-4969-92e1-c99f15a57886", "239037aa-6ce5-4144-af35-0434812d4375", "d0374bfd-e35a-4b79-9023-88cd9177f4b6", "022e057b-ad14-482a-8c3c-97ea4f64ec67", "7f49c5f2-3d4c-4513-a549-adebdb6dd4a0", "46fc97de-a3f0-439f-b85e-a72475e6426d", "80d27edb-6235-4b69-a832-42b81bb11dd7", "eb0168ed-80e7-453d-9918-915ff680957a", "bbcd48b1-812b-4abe-9bb3-3c01a99ed816", "9f67fdf0-829d-4e36-a5c8-73529e21274e", "39c53b91-8eef-4b27-b36d-6bdcda9c6ba3", "2596c59f-ce50-4db7-afb4-e9ae13d804b0"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2015.5, 0.0, 4651.45],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "!broken:barrier.gallery3031",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "e9e5fbc8-f122-4ac0-9048-10d6a9be93a8",
+			"name": "BD12 | 30-31 쓰러진 차단봉 · 충돌 없음",
+			"folder": "복제 가구 (평면도)",
+			"children": ["9c6d5447-504f-4dd7-8dc3-4e7d90919d38", "8a74fabc-d0d1-486e-8830-ca2b92277908", "fcb59af9-7de9-4aad-8c88-a590b542005e", "601fcebf-84ff-410e-8793-f9322e77ad9c", "4dd7dd2f-19bf-4f89-af73-0c5c96a90e4e", "ade371f6-2b19-47c8-a187-9bdea4314818", "6736c314-859a-483f-ba3e-ee78cb3ef401", "2540b982-4326-4d42-814e-d0b11a8551a2", "1d874a60-ce74-4734-9b9e-87731d45d2d1", "86340073-3b83-4efd-9c62-a9e005c0aaaa", "2a16b84e-1ec9-48be-af54-64eb253c4d82", "d2243819-a43c-4f97-9624-0ce5ad653f14", "cc9d226c-c39d-46d5-9736-56eda00fd087", "66ad51ee-c41c-41bc-b4e9-5bbfaccc9a6a", "1c8d2e6f-d6ec-4520-8919-4735eb3d1aae", "9f2f6b79-8210-4dac-b6ac-98d754f3cf40", "02312af2-2997-454f-969f-5f2293e73af3", "3dad3cf9-16d9-4563-8bb7-58163888d7f3", "f8fe6f6f-c8da-4893-aac9-b3168d157050", "6f7434fc-5ecf-4a96-873e-cacf653d1d87"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2015.5, 15.0, 4651.45],
+						"rotationQuaternion": [0.0, 0.0, 0.70710677, 0.70710677],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PropAnimationComponent",
+					"fields": {
+						"clip": "",
+						"trigger": 2,
+						"condition": "broken:barrier.gallery3031",
+						"hiddenUntil": true,
+						"loop": false,
+						"replay": false,
+						"radiusCm": 400.0,
+						"verticalCm": 300.0
+					}
+				}]
+		}, {
+			"id": "b2c0bba0-1cf9-41cd-979c-dfe416356047",
+			"name": "여자화장실 세면대 3개 통합 Wall",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1857.58, 47.0, 1746.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [164.0, 47.0, 28.5]
+					}
+				}]
+		}, {
+			"id": "7d4f649d-1dcf-4ceb-a978-133fb8d846b4",
+			"name": "여자화장실 칸막이 경사 모서리 1",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1626.0, 98.0, 1503.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "1ee8d59f-f862-444f-b997-4b3c8a63a9d5",
+			"name": "여자화장실 칸막이 경사 모서리 2",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1800.21, 98.0, 1503.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "51b518ac-01c6-430a-9e1f-8da0044e967a",
+			"name": "여자화장실 칸막이 경사 모서리 3",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1974.42, 98.0, 1503.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "ca5deefe-10cc-471d-b8d6-59a6e2cd039e",
+			"name": "여자화장실 칸막이 경사 모서리 4",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2148.63, 98.0, 1503.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "8798796c-9fa9-4e8b-bd55-0625cc962111",
+			"name": "Art: Bear door stamp 01.003",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.2, 0.59999955, -26.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Bear stall stamp.001_Part0.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "c3c4720d-f58b-472c-a2b3-8fd307c6a4af",
+			"name": "Art: Bear door stamp 02.003",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.2, 0.59999955, -26.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Bear stall stamp.001_Part0.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "b7b9fbac-a5c5-40ad-8b5c-8b33a8c98b1f",
+			"name": "Art: Bear door stamp 03.003",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-7.2, 0.59999955, -26.5],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|Bear stall stamp.001_Part0.001_Part0"
+						},
+						"materials": [],
+						"castShadow": false
+					}
+				}]
+		}, {
+			"id": "97d67393-6095-4a20-b960-7fa40ec29307",
+			"name": "남자화장실 세면대 3개 통합 Wall",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1857.58, 47.0, 2121.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [164.0, 47.0, 28.5]
+					}
+				}]
+		}, {
+			"id": "a7c4d6da-f4d7-4b8b-94c9-5cb70ce0165b",
+			"name": "남자화장실 칸막이 경사 모서리 1",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1626.0, 98.0, 1878.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "4f2a61b8-feaa-4864-8f48-7a1536f4aed1",
+			"name": "남자화장실 칸막이 경사 모서리 2",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1761.89, 98.0, 1878.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "a421129c-81ac-46bf-b3ce-e1d032f346c1",
+			"name": "남자화장실 칸막이 경사 모서리 3",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1897.78, 98.0, 1878.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "f86cf324-ba6e-43b8-8ea4-9fb43b08007a",
+			"name": "남자화장실 칸막이 경사 모서리 4",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2033.67, 98.0, 1878.0],
+						"rotationQuaternion": [0.0, 0.38268343, 0.0, 0.9238795],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [10.7, 98.0, 10.7]
+					}
+				}]
+		}, {
+			"id": "4e747fce-be34-452f-bf61-f533d93b5897",
+			"name": "남자화장실 | 여자화장실 연결 통로 닫힌 문 -1",
+			"folder": "Gameplay",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2209.5227, 3.0, 1880.1],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.672, 0.506, 1.15]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|SM_LockerDoor.002_Part0 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "d3e71a18-319b-42d3-8681-58d3ae019ffb",
+			"name": "남자화장실 | 여자화장실 연결 통로 닫힌 문 1",
+			"folder": "Gameplay",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2110.1226, 3.0, 1880.1],
+						"rotationQuaternion": [0.0, 1.0, 0.0, 0.0],
+						"scale": [1.672, 0.506, 1.15]
+					}
+				}, {
+					"type": "StaticMeshComponent",
+					"fields": {
+						"mesh": {
+							"path": "Game/Content/BabyDoll/LV01_Art_20261209_R2/04_West_Restroom.gltf|SM_LockerDoor.001_Part0 %7C bottom pivot.001_Part0"
+						},
+						"materials": [],
+						"castShadow": true
+					}
+				}]
+		}, {
+			"id": "18720d1a-b3f4-4597-95f9-ba2294c2aa76",
+			"name": "남녀 화장실 | 닫힌 캐비닛 통로 Wall",
+			"folder": "Collision (generated)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-2159.8225, 48.0, 1803.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "BoxColliderComponent",
+					"fields": {
+						"collisionPreset": "SceneryWall",
+						"customCollision": [],
+						"localCenter": [0.0, 0.0, 0.0],
+						"localHalfExtents": [109.7, 48.0, 79.5]
+					}
 				}]
 		}]
 }

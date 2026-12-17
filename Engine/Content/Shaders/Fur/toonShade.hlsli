@@ -1,6 +1,6 @@
 // 재질 툰 명암 공용 (Color 변형 전용): 털 아닌 면 (plainToon_PS) 과 털 껍질의 민둥 자리가 같은 식을 씀
 //   include 하는 쪽이 먼저 준비할 것: common/registers_draw.hlsli, common/lighting.hlsli, 털 설정 CB (FUR_PARAMS)
-//   읽는 털 설정: shade* / rim* / envAmount / specStrength
+//   읽는 털 설정: shade* / rim* / envAmount / specStrength / ambient
 #ifndef TOON_SHADE_HLSLI
 #define TOON_SHADE_HLSLI
 
@@ -49,7 +49,7 @@ float3 PlainShadeToon(float3 P, float3 N, float3 V, float3 albedo, float rough, 
         float3 toLight;
         const float reach = LocalLightAtten(light, P, lightDir, toLight);
         const float facing = smoothstep(threshold - softness, threshold + softness, dot(N, lightDir));
-        const float3 lightColor = light.l_Col * (reach * facing * occlusion) * LocalShadow(lightId, P, preset, presetMask);
+        const float3 lightColor = light.l_Col * (reach * facing * occlusion) * LocalShadowSoft(lightId, P, N, preset, presetMask);
 
         color += diffuseColor * lightColor;
         color += specColor * lightColor * ToonHighlight(N, V, lightDir, rough);
@@ -57,7 +57,7 @@ float3 PlainShadeToon(float3 P, float3 N, float3 V, float3 albedo, float rough, 
     }
 
     const float3 sky = g_EnvDiffuse.SampleLevel(g_SamplerLinearClamp, EnvDirection(N), ENV_DIFFUSE_LOD).rgb * (g_EnvIntensity * fur_EnvAmount);
-    color += diffuseColor * (sky + g_LAmb.rgb) * ao;
+    color += diffuseColor * (sky + g_LAmb.rgb + fur_Ambient) * ao;
 
     float width, height, mipCount;
     g_EnvSpecular.GetDimensions(0, width, height, mipCount);
@@ -68,7 +68,7 @@ float3 PlainShadeToon(float3 P, float3 N, float3 V, float3 albedo, float rough, 
     const float edgeOn = 1.0f - saturate(dot(N, V));
 
     const float rim = pow(edgeOn, max(fur_RimPower, 0.1f)) * fur_RimStrength;
-    color += rim * lerp(albedo, 1.0f.xxx, 0.5f) * (radiance * lit + localLight + sky);
+    color += rim * lerp(albedo, 1.0f.xxx, 0.5f) * (radiance * lit + localLight + sky + fur_Ambient);
 
     return color;
 }

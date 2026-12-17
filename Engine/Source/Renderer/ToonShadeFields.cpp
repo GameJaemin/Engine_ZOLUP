@@ -27,6 +27,7 @@ namespace
 		fields.push_back(MakeMemberField("rimStrength", &Toon::rimStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Toon" }));
 		fields.push_back(MakeMemberField("rimPower", &Toon::rimPower, { .dragSpeed = 0.01f, .minValue = 0.5f, .maxValue = 8.0f, .category = "Toon" }));
 		fields.push_back(MakeMemberField("specStrength", &Toon::specStrength, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Toon" }));
+		fields.push_back(MakeMemberField("ambient", &Toon::ambient, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 2.0f, .category = "Toon" }));
 		return fields;
 	}
 
@@ -62,5 +63,6 @@ std::optional<std::string_view> FindInvalidToonShadeField(const ToonShadeParamet
 	if (!IsFiniteNonNegative(toon.rimStrength)) { return "rimStrength"; }
 	if (!(std::isfinite(toon.rimPower) && toon.rimPower > 0.0f)) { return "rimPower"; }
 	if (!IsFiniteNonNegative(toon.specStrength)) { return "specStrength"; }
+	if (!IsFiniteNonNegative(toon.ambient)) { return "ambient"; }
 	return std::nullopt;
 }

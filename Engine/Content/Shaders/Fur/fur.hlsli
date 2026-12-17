@@ -37,7 +37,7 @@
     float  fur_BackStrength;    \
     float  fur_BackPower;       \
     float  fur_SpecStrength;    \
-    float  fur_Pad2;            \
+    float  fur_Ambient;         \
     float  fur_Pad3;            \
     float  fur_Pad4;
 
