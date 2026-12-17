@@ -40,6 +40,8 @@ World::~World()
 
 	// 객체 파괴 도중 들어오는 ID 조회가 파괴 중인 객체를 돌려주지 않게 인덱스를 먼저 비운다.
 	gameObjectsByID.clear();
+	// 같은 이유로 컴포넌트 색인도 비운다. 이후 객체 소멸 중 RemoveComponent의 빼기는 아무것도 하지 않는다.
+	componentTypeIndex.Clear();
 }
 
 InputDispatcher& World::GetInputDispatcher()
@@ -139,6 +141,20 @@ GameObject* World::RegisterGameObject(std::unique_ptr<GameObject> newGameObject,
 	const bool registeredByID = gameObjectsByID.emplace(objectID, gameObject).second;
 	if (!registeredByID) { return nullptr; }
 
+	// 컴포넌트 색인에 넣다가 할당이 실패하면 넣은 것과 ID 등록을 되돌려 등록 전 상태로 둔다.
+	const std::vector<std::unique_ptr<Component>>& components = gameObject->GetComponents();
+	std::size_t indexedCount = 0;
+	try
+	{
+		for (; indexedCount < components.size(); ++indexedCount) { componentTypeIndex.Add(*components[indexedCount]); }
+	}
+	catch (...)
+	{
+		for (std::size_t i = 0; i < indexedCount; ++i) { componentTypeIndex.Remove(*components[i]); }
+		gameObjectsByID.erase(objectID);
+		throw;
+	}
+
 	gameObject->SetObjectID(objectID);
 	// 공간을 확보했으므로 여기서는 실패하지 않는다.
 	gameObjects.push_back(std::move(newGameObject));
@@ -218,6 +234,7 @@ void World::DestroyPendingGameObjects()
 		if (std::ranges::find(pendingDestroyGameObjects, entry.get()) != pendingDestroyGameObjects.end())
 		{
 			gameObjectsByID.erase(entry->GetObjectID());
+			for (const std::unique_ptr<Component>& component : entry->GetComponents()) { componentTypeIndex.Remove(*component); }
 			removedObjects.push_back(std::move(entry));
 		}
 	}

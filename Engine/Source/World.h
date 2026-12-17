@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Audio/SoundGroupID.h"
+#include "ComponentTypeIndex.h"
 #include "CursorMode.h"
 #include "Input/InputDispatcher.h"
 #include "Input/InputState.h"
@@ -12,11 +13,14 @@
 #include "WeakObjectPtr.h"
 
 #include <array>
+#include <concepts>
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <string>
+#include <typeindex>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -310,6 +314,20 @@ public:
 	 */
 	const std::vector<std::unique_ptr<GameObject>>& GetGameObjects() const noexcept { return gameObjects; }
 
+	/**
+	 * 등록된 객체(삭제 예정 포함)에 붙은 T이거나 T의 파생 타입인 컴포넌트를 빌려준다. 순서는 정해져 있지 않다.
+	 * 파생 타입은 TypeRegistry<Component>에 등록된 부모 관계로만 찾는다.
+	 * 순회 중에는 이 World의 객체에 컴포넌트를 붙이거나 떼거나 객체를 실제로 등록, 삭제하지 않는다. 삭제 요청은 할 수 있다.
+	 * const는 목록에 적용되며 컴포넌트는 수정할 수 있다.
+	 */
+	template <typename T>
+		requires std::derived_from<T, Component>
+	auto GetComponentsOfType() const
+	{
+		return componentTypeIndex.Find(std::type_index(typeid(T)))
+			| std::views::transform([](Component* component) { return static_cast<T*>(component); });
+	}
+
 private:
 	/** 검사한 뒤 목록과 ID 표에 넣기만 한다. 실패 조건과 반환값은 AddGameObject(ID)와 같다. BeginPlay는 넘기지 않는다. */
 	GameObject* RegisterGameObject(std::unique_ptr<GameObject> newGameObject, const ObjectID& objectID);
@@ -327,6 +345,9 @@ private:
 	bool isDestroyingPendingGameObjects = false;
 	// gameObjects가 소유한 객체를 ID로 찾는 비소유 인덱스다. 삭제 예정 객체도 실제 파괴 직전까지 남아 있다.
 	std::unordered_map<ObjectID, GameObject*> gameObjectsByID;
+	// 등록된 객체의 컴포넌트를 타입별로 찾는 비소유 색인이다. gameObjectsByID와 같은 시점에 넣고 뺀다.
+	// gameObjects보다 먼저 선언해 더 늦게 파괴한다. 객체가 소멸하는 동안 RemoveComponent가 색인을 건드릴 수 있어서다.
+	ComponentTypeIndex componentTypeIndex;
 	std::vector<std::unique_ptr<GameObject>> gameObjects;
 
 	// UI

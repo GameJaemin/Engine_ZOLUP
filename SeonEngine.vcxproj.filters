@@ -556,6 +556,9 @@
     <ClCompile Include="Engine\Source\Component\EngineComponentTypes.cpp">
       <Filter>Engine\Source\Component</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\ComponentTypeIndex.cpp">
+      <Filter>Engine\Source</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\GameObject.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
@@ -1202,6 +1205,9 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\EngineComponentTypes.h">
       <Filter>Engine\Source\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\ComponentTypeIndex.h">
+      <Filter>Engine\Source</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\GameObject.h">
       <Filter>Engine\Source</Filter>

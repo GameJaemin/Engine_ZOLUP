@@ -147,6 +147,21 @@ Component* GameObject::AddComponent(std::unique_ptr<Component> newComponent)
 	Component* component = newComponent.get();
 	components.push_back(std::move(newComponent));
 	component->SetGameObject(this);
+
+	// 등록된 객체면 World의 컴포넌트 색인에도 넣는다. 등록 전인 객체는 RegisterGameObject가 한꺼번에 넣는다.
+	if (world.ContainsGameObject(this))
+	{
+		try
+		{
+			world.componentTypeIndex.Add(*component);
+		}
+		catch (...)
+		{
+			// 색인에 넣지 못한 컴포넌트는 붙이지 않은 것으로 되돌린다.
+			components.pop_back();
+			throw;
+		}
+	}
 	component->OnRegister();
 
 	// 이미 BeginPlay를 받은 객체에 붙인 컴포넌트는 바로 받는다. 받기 전인 객체는 자기 BeginPlay가 넘긴다.
@@ -180,6 +195,8 @@ bool GameObject::RemoveComponent(Component* component)
 	// 목록에서 먼저 꺼낸 뒤 파괴한다. 소멸자가 World 등록을 푸는 동안 다른 코드가 목록에서 이 컴포넌트를 찾지 않게 하기 위해서다.
 	std::unique_ptr<Component> removed = std::move(*found);
 	components.erase(found);
+	// 색인에 없으면(등록 전인 객체) 아무것도 하지 않는다.
+	world.componentTypeIndex.Remove(*removed);
 	removed.reset();
 	return true;
 }
