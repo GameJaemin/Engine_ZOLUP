@@ -1719,6 +1719,8 @@ void BabyDollApplication::Present(float deltaTime)
 	ApplyScenarioEnvironment();
 	// 스티치가 있는 방. 조명은 같은 방(또는 방 밖)일 때만 반응해 벽 너머 조명이 깜빡이지 않는다.
 	const int stitchRoom = FindProximityLightRoom(lampRooms, monsterPosition);
+	// 엔딩의 마지막 컷을 유지하는 동안에는 주변 조명도 마지막 밝기에 둔다.
+	const bool holdSequenceLighting = ScenarioSequenceHoldingLastFrame();
 	for (std::size_t index = 0; index < lamps.size(); ++index)
 	{
 		ProximityLightComponent* lamp = lamps[index];
@@ -1727,7 +1729,7 @@ void BabyDollApplication::Present(float deltaTime)
 		bool lampCreature = monsterPlaced;
 		// 대본이 튼 컷신이 밝기를 정하는 조명은 재생 중 근접 반응(밝기, 불꽃, 재질)과 지직거림을 멈춘다.
 		const bool sequenceLamp = std::ranges::find(sequenceLights, lamp->GetGameObject()->GetObjectID()) != sequenceLights.end();
-		if (!sequenceLamp && !(levelScenario && OnlineGuest() && online->hasRemoteCamera))
+		if (!holdSequenceLighting && !sequenceLamp && !(levelScenario && OnlineGuest() && online->hasRemoteCamera))
 		{
 			const int monsterRoom = stitchRoom;
 			const bool lampEnabled = lightsEnabled && !inspect && lampCreature;

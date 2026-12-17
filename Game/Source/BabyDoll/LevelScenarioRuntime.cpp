@@ -1104,7 +1104,7 @@ float ScenarioSequenceYaw(const TransformComponent &root) {
   return std::atan2(forward.x, forward.z) * 57.2957795f;
 }
 }
-bool BabyDollApplication::StartScenarioSequence(const std::string &name, bool toEnd) {
+bool BabyDollApplication::StartScenarioSequence(const std::string &name, bool toEnd, bool holdLastFrame) {
   SequencePlayerComponent *found = nullptr;
   const std::string file = name + ".sequence.json";
   for (const auto &object : world->GetGameObjects())
@@ -1132,7 +1132,7 @@ bool BabyDollApplication::StartScenarioSequence(const std::string &name, bool to
     Log::Write(LogLevel::Warning, "LevelScenario", "sequence: " + file + " drives neither Stitch nor the player");
     return false;
   }
-  if (!found->Play()) {
+  if (!found->Play(holdLastFrame)) {
     found->ResetBindingOverrides();
     sequenceDrivesMonster = sequenceDrivesPlayer = false;
     return false;
@@ -1151,7 +1151,7 @@ bool BabyDollApplication::StartScenarioSequence(const std::string &name, bool to
     s.scriptMonster = true;
   }
   if (toEnd)
-    found->GoToEndAndStop();
+    found->GoToEnd();
   // Play applied the first (or, skipping, the last) values: take the bound
   // objects from there now, not from where the game left them.
   FollowScenarioSequence();
@@ -1164,12 +1164,17 @@ bool BabyDollApplication::ScenarioSequencePlaying() {
   auto *player = object ? object->GetComponent<SequencePlayerComponent>() : nullptr;
   return player && player->IsPlaying();
 }
+bool BabyDollApplication::ScenarioSequenceHoldingLastFrame() const {
+  const auto *object = scenarioSequence ? world->FindGameObject(*scenarioSequence) : nullptr;
+  const auto *sequencePlayer = object ? object->GetComponent<SequencePlayerComponent>() : nullptr;
+  return sequencePlayer && sequencePlayer->IsHoldingLastFrame();
+}
 void BabyDollApplication::SkipScenarioSequence() {
   if (!scenarioSequence)
     return;
   if (GameObject *object = world->FindGameObject(*scenarioSequence))
     if (auto *player = object->GetComponent<SequencePlayerComponent>())
-      player->GoToEndAndStop();
+      player->GoToEnd();
   FollowScenarioSequence();
 }
 void BabyDollApplication::StopScenarioSequence() {
@@ -1210,7 +1215,7 @@ void BabyDollApplication::FollowScenarioSequence() {
   }
   GameObject *object = world->FindGameObject(*scenarioSequence);
   auto *sequencePlayer = object ? object->GetComponent<SequencePlayerComponent>() : nullptr;
-  if (sequencePlayer && sequencePlayer->IsPlaying())
+  if (sequencePlayer && (sequencePlayer->IsPlaying() || sequencePlayer->IsHoldingLastFrame()))
     return;
   if (sequencePlayer)
     sequencePlayer->ResetBindingOverrides();
@@ -1819,7 +1824,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     snap.movement.RestoreMotion(motion);
     brain->Restore(snap);
   };
-  if (command.skip && (s.cut > 0 || (s.moving && s.moveID == "radio.target") || ScenarioSequencePlaying())) {
+  if (command.skip && (s.cut > 0 || (s.moving && s.moveID == "radio.target") || scenarioSequence)) {
     command.pulse = command.interact = false; // Space must not also make noise
     s.cut = 0;
     SkipScenarioSequence();
@@ -2097,7 +2102,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         // (his slot is bound to him) and the run waits for its end; skipping
         // applies its last values at once. Stitch stays the script's until a
         // later line hands him back.
-        if (!StartScenarioSequence(a(1), run.skipping))
+        // sequence|name|holdLastFrame keeps the last shot under the ending fade.
+        if (!StartScenarioSequence(a(1), run.skipping, a(2) == "holdLastFrame"))
           continue;
         if (run.skipping)
           continue;
@@ -2431,6 +2437,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
         if(genericContentMode)continue;
         EnterBasementChapter();
       } else if (op == "clear") {
+        // Finish darkening before releasing the sequence camera, even when skipped.
+        endingBlackout = endingBlackoutSeconds;
+        StopScenarioSequence();
         progress.stage = EscapeStage::Cleared;
         clearTime = gameTime;
         paused = true;
@@ -2958,7 +2967,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
   // designer changes the cinematic route or speed beyond its nominal shot.
-  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || ScenarioSequencePlaying() || (s.ride > 0 && s.ride != 1 && s.ride != 2) ||
+  return s.cut > 0 || (s.moving && s.moveID == "radio.target") || scenarioSequence || (s.ride > 0 && s.ride != 1 && s.ride != 2) ||
          progress.stage == EscapeStage::Cleared;
 }
 // LV02 down belt (design doc 2.3, C1). The player walks on the belt himself.

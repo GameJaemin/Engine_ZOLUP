@@ -52939,7 +52939,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "stage|21\nshot|cargo.reader|2|마스터 카드가 인식되었다\nsequence|SEQ_CS02_02_ElevatorHead_LevelMain\nflag|head.severed|1\nblackout|1.5|ending_tobecontinued\nclear"
+					"value": "stage|21\nshot|cargo.reader|2|마스터 카드가 인식되었다\nsequence|SEQ_CS02_02_ElevatorHead_LevelMain|holdLastFrame\nwait|0.4\nblackout|1.5|ending_tobecontinued\nflag|head.severed|1\nclear"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -53307,23 +53307,6 @@
 					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "6b3749b5-73cc-4a65-bdaa-8fa1740372ad"
-				}]
-		}, {
-			"id": "d695c9cf-b9d7-41f0-a761-93d3b352e04e",
-			"name": "Warehouse reveal light 1",
-			"folder": "B1F",
-			"prefab": "Game/Content/Prefabs/Level_B1F/Ending Reveal Light.prefab.json",
-			"transform": {
-				"position": [-4400.0, -3070.0, -600.0],
-				"rotation": [0.0, -1.0, 0.0, 0.0],
-				"scale": [1.0, 1.0, 1.0]
-			},
-			"overrides": [{
-					"target": "8e51ff11-2995-481e-a0f8-afdc50190272",
-					"targetName": "Ending Reveal Light",
-					"component": "PrototypePlacementComponent",
-					"field": "identityOwner",
-					"value": "d695c9cf-b9d7-41f0-a761-93d3b352e04e"
 				}]
 		}, {
 			"id": "ee2f9dcc-ebb2-4839-a929-8a480df88ceb",

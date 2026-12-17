@@ -63,9 +63,7 @@ SequencePlayerComponent::SequencePlayerComponent()
 void SequencePlayerComponent::SetSequence(std::shared_ptr<const Sequence> newSequence)
 {
 	if (newSequence == sequence) { return; }
-	// 재생을 멈추므로 숨김을 되돌린다. 옛 시퀀스로 만든 객체는 새 시퀀스에서 쓰지 않는다.
-	RestoreHidden();
-	DestroySpawnedObjects();
+	Stop();
 	sequence = std::move(newSequence);
 
 	// 옛 시퀀스의 슬롯 번호는 새 시퀀스에서 뜻이 없으므로 비운다. 연결은 SetBindings로 다시 정한다.
@@ -76,8 +74,6 @@ void SequencePlayerComponent::SetSequence(std::shared_ptr<const Sequence> newSeq
 	floatFields.clear();
 	animationTargets.clear();
 	cameraCutSlots.clear();
-	ReleaseCameraCut();
-	playing = false;
 	currentTime = 0.0f;
 }
 
@@ -95,7 +91,7 @@ bool SequencePlayerComponent::SetBindings(std::vector<TransformComponent*> newBi
 
 bool SequencePlayerComponent::SetBindingOverride(std::string_view slot, TransformComponent* object)
 {
-	if (playing || object == nullptr || !IsAssetUsable(sequence.get())) { return false; }
+	if (playing || IsHoldingLastFrame() || object == nullptr || !IsAssetUsable(sequence.get())) { return false; }
 	const std::vector<SequenceBinding>& slots = sequence->data.bindings;
 	const auto found = std::ranges::find(slots, slot, &SequenceBinding::slot);
 	if (found == slots.end()) { return false; }
@@ -119,7 +115,7 @@ bool SequencePlayerComponent::SetBindingOverride(std::string_view slot, Transfor
 
 bool SequencePlayerComponent::ResetBindingOverrides()
 {
-	if (playing) { return false; }
+	if (playing || IsHoldingLastFrame()) { return false; }
 	for (std::size_t slot = 0; slot < bindingOverrides.size(); ++slot)
 	{
 		if (!bindingOverrides[slot].has_value()) { continue; }
@@ -148,7 +144,7 @@ std::vector<TransformComponent*> SequencePlayerComponent::GetBindings() const
 	return result;
 }
 
-bool SequencePlayerComponent::Play()
+bool SequencePlayerComponent::Play(bool holdLastFrame)
 {
 	if (!IsAssetUsable(sequence.get()))
 	{
@@ -208,6 +204,7 @@ bool SequencePlayerComponent::Play()
 	ReleaseCameraCut();
 
 	hasReportedProblem = false;
+	this->holdLastFrame = holdLastFrame;
 	playing = true;
 	currentTime = 0.0f;
 	Evaluate(currentTime);
@@ -217,12 +214,13 @@ bool SequencePlayerComponent::Play()
 void SequencePlayerComponent::Stop()
 {
 	playing = false;
+	holdLastFrame = false;
 	ReleaseCameraCut();
 	RestoreHidden();
 	DestroySpawnedObjects();
 }
 
-void SequencePlayerComponent::GoToEndAndStop()
+void SequencePlayerComponent::GoToEnd()
 {
 	// 이미 끝까지 간 뒤 멈춰 있으면 다시 적용하지 않는다.
 	if (!playing && IsAssetUsable(sequence.get()) && currentTime >= sequence->data.duration) { return; }
@@ -230,8 +228,7 @@ void SequencePlayerComponent::GoToEndAndStop()
 	if (!playing && !Play()) { return; }
 
 	currentTime = sequence->data.duration;
-	Evaluate(currentTime);
-	Stop();
+	FinishPlayback();
 }
 
 void SequencePlayerComponent::BeginPlay()
@@ -242,9 +239,7 @@ void SequencePlayerComponent::BeginPlay()
 
 void SequencePlayerComponent::EndPlay()
 {
-	ReleaseCameraCut();
-	RestoreHidden();
-	DestroySpawnedObjects();
+	Stop();
 	Component::EndPlay();
 }
 
@@ -255,9 +250,15 @@ void SequencePlayerComponent::Tick(float deltaTime)
 
 	const float duration = sequence->data.duration;
 	currentTime = std::min(currentTime + deltaTime, duration);
+	if (currentTime >= duration) { FinishPlayback(); }
+	else { Evaluate(currentTime); }
+}
+
+void SequencePlayerComponent::FinishPlayback()
+{
 	Evaluate(currentTime);
-	// 마지막 컷이 길이를 넘어 끝나도 여기서 카메라 요청을 뺀다.
-	if (currentTime >= duration) { Stop(); }
+	if (holdLastFrame) { playing = false; }
+	else { Stop(); }
 }
 
 void SequencePlayerComponent::Evaluate(float time)
@@ -302,7 +303,11 @@ void SequencePlayerComponent::Evaluate(float time)
 	}
 
 	// 슬롯 반복 뒤라 같은 프레임에 켜진 카메라 객체를 쓸 수 있다.
-	ApplyCameraCut(time);
+	// 컷 끝은 범위 밖이다. 마지막 프레임을 유지할 때는 끝 바로 전 시각으로 컷을 고른다.
+	const float cameraTime = holdLastFrame && time == data.duration && time > 0.0f
+		? std::nextafter(time, 0.0f)
+		: time;
+	ApplyCameraCut(cameraTime);
 }
 
 void SequencePlayerComponent::ApplyCameraCut(float time)

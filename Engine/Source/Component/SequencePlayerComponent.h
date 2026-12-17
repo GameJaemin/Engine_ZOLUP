@@ -19,8 +19,8 @@ class TransformComponent;
 /**
  * 시퀀스 하나를 재생해 슬롯에 연결한 객체의 Transform, 컴포넌트 실수 필드, 켜고 끄기, 보이기를 시각에 맞춰 바꾼다.
  * 애니메이션 구간은 그 슬롯의 AnimationComponent에 구간 시각의 클립 자세를 넣는다(FindAnimationTarget).
- * 카메라 컷 구간에는 그 슬롯 객체의 CameraComponent를 World 카메라 요청으로 넣고, 구간 밖이나 Stop, EndPlay에서 뺀다.
- * 끝나거나 Stop하면 보이기(숨김)만 Play 직전 값으로 되돌린다(Unreal 레벨 시퀀스 기본 RestoreState). 나머지 바꾼 값은 그대로 둔다.
+ * 카메라 컷 구간에는 그 슬롯 객체의 CameraComponent를 World 카메라 요청으로 넣는다.
+ * 기본 재생이 끝나거나 Stop하면 카메라 요청을 빼고 보이기(숨김)를 Play 직전 값으로 되돌린다.
  */
 class SequencePlayerComponent : public Component
 {
@@ -59,10 +59,11 @@ private:
 public:
 	/**
 	 * 이름이 slot인 슬롯을 다음 Play부터 object로 바꿔 연결한다. 생성 슬롯이어도 객체를 만들지 않고 object를 움직인다(Unreal SetBinding).
-	 * 저장하지 않으며 ResetBindingOverrides 또는 다른 시퀀스로 바꿀 때까지 남는다. 재생 중이거나, 그 이름의 슬롯이 없거나, object가 nullptr면 false다.
+	 * 저장하지 않으며 ResetBindingOverrides 또는 다른 시퀀스로 바꿀 때까지 남는다.
+	 * 재생 또는 마지막 프레임 유지 중이거나 슬롯이나 객체가 없으면 false다.
 	 */
 	bool SetBindingOverride(std::string_view slot, TransformComponent* object);
-	/** 덮어쓴 연결을 모두 지운다. 재생 중이면 false다. */
+	/** 덮어쓴 연결을 모두 지운다. 재생 또는 마지막 프레임 유지 중이면 false다. */
 	bool ResetBindingOverrides();
 
 private:
@@ -79,13 +80,15 @@ public:
 	 * 0초부터 재생하고 0초 값을 바로 적용한다. 시퀀스가 없거나 Missing이면 경고를 남기고 false를 반환한다.
 	 * 생성 슬롯은 객체를 만들어 쓰며, 앞 재생에서 만든 객체가 살아 있으면 그대로 쓴다.
 	 * 비어 있는 슬롯, 만들지 못한 생성 슬롯과 등록부에서 찾지 못한 실수 트랙은 경고를 남기고 건너뛴다.
+	 * holdLastFrame이 true면 끝에서 재생 시각을 멈추고 카메라 요청, 숨김, 생성 슬롯을 Stop까지 유지한다.
 	 */
-	bool Play();
+	bool Play(bool holdLastFrame = false);
 	/** 재생을 멈추고 카메라 요청을 빼고, 숨김을 되돌리고, 생성 슬롯의 객체를 지운다. 연결한 객체의 다른 바뀐 값은 그대로 둔다. */
 	void Stop();
-	/** 끝 시각의 값을 적용하고 멈춘다. 재생 전이면 Play로 준비한 뒤 적용하고, 이미 끝에서 멈춰 있으면 아무것도 하지 않는다. 컷신 건너뛰기에 쓴다. */
-	void GoToEndAndStop();
+	/** 끝 시각을 적용하고 Play에서 선택한 종료 방식을 따른다. 재생 전이면 기본 Play로 준비한다. 컷신 건너뛰기에 쓴다. */
+	void GoToEnd();
 	bool IsPlaying() const { return playing; }
+	bool IsHoldingLastFrame() const { return holdLastFrame && !playing; }
 
 	void BeginPlay() override;
 	/** 재생 중이면 카메라 요청을 빼고, 숨김을 되돌리고, 생성 슬롯의 객체를 지운다. */
@@ -94,6 +97,7 @@ public:
 	void Tick(float deltaTime) override;
 
 private:
+	void FinishPlayback();
 	/** time초의 값을 연결된 객체마다 켜고 끄기, 보이기, Transform, 실수 필드, 애니메이션 구간 순서로 적용한 뒤 카메라 컷을 정한다. */
 	void Evaluate(float time);
 	/** 아직 남기지 않았으면 경고를 한 번 남긴다. Play가 되돌린다. */
@@ -137,6 +141,7 @@ private:
 	std::size_t activeCameraCut = NoCameraCut;
 	bool autoPlay = true;
 	bool playing = false;
+	bool holdLastFrame = false;
 	// 재생 시각(초). 0부터 시퀀스 길이까지다. 저장하지 않는다.
 	float currentTime = 0.0f;
 	bool hasReportedProblem = false;

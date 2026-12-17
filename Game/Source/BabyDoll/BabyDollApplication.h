@@ -488,8 +488,9 @@ private:
 	 * 시퀀스에 없는 슬롯의 객체는 게임이 계속 맡는다. Stitch를 바꿔 끼웠으면 Stitch를 대본이 맡게 한다.
 	 * toEnd면 끝 값까지 적용하고 바로 넘겨받는다(건너뛰기). 재생기가 없거나 두 슬롯이 모두 없으면 경고를 남기고 false다.
 	 */
-	bool StartScenarioSequence(const std::string& name, bool toEnd);
+	bool StartScenarioSequence(const std::string& name, bool toEnd, bool holdLastFrame);
 	bool ScenarioSequencePlaying();
+	bool ScenarioSequenceHoldingLastFrame() const;
 	/** 컷신이 끝까지 가게 한다(건너뛰기). 재생 중이 아니면 아무것도 하지 않는다. */
 	void SkipScenarioSequence();
 	/** 재시작과 체크포인트 복원: 재생 중인 컷신을 그 자리에서 멈추고(값은 되돌리지 않음) 덮어쓰기와 참조를 지운다. */
