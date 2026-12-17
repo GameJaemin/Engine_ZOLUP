@@ -192,6 +192,8 @@ auto PrototypeTriggerVolumeComponent::Conditions() const -> std::vector<std::str
         text = "크리처가 " + NameFor(token.substr(14)) + " 안에 있음";
       else if (token.starts_with("playerInside:"))
         text = "플레이어가 " + NameFor(token.substr(13)) + " 안에 있음";
+      else if (token.starts_with("looking:"))
+        text = "플레이어가 " + NameFor(token.substr(8)) + "을(를) 바라봄";
       else if (token.starts_with("shutterClosed:"))
         text = NameFor(token.substr(14)) + " 셔터가 닫힘";
       else if (token.starts_with("doorOpen:"))

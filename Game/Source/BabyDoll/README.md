@@ -42,7 +42,7 @@ B1F 진행은 `BabyDoll_B1F_LV02_Play.html` 플레이 흐름을 따른다. 급�
 | `designID` | 이벤트·카메라·사물 참조용 고유 ID. 표시 이름과 독립적이며 기존 ID를 유지한다. |
 | `role` / `behavior` | 사물 역할 / 기존 은신·문·소모품·유리 소리 등의 컴포넌트 선택. `Mechanism`은 게임 전용 패널/권한 처리를 선택한다. |
 | `triggerEvent` / `triggerTarget` | `start`, `enter`, `readClose`, `close`, `signal` / 발신 사물 ID 또는 신호 이름. |
-| `triggerCondition` | 쉼표로 AND 결합. `!flag`는 부정, `chasing`은 추격 중, `monsterInside:roomID`는 실제 방 안 검사. 일반 문은 초기 상태인 `열림`, `닫힘`, `잠김`을 저장한다. |
+| `triggerCondition` | 쉼표로 AND 결합. `!flag`는 부정, `chasing`은 추격 중, `monsterInside:roomID`는 실제 방 안 검사, `looking:ID`는 플레이 카메라 화면 가운데(조정 값 `lookScreenRadius`, 기본 0.5)에 그 항목의 중심이 보이고 Pawn을 막는 콜라이더에 가려지지 않음(진입 트리거에서는 들어오는 순간에만 검사). 일반 문은 초기 상태인 `열림`, `닫힘`, `잠김`을 저장한다. |
 | `triggerActions` / `triggerOnce` | 줄마다 명령 하나 / 재발동 허용 여부. `say\|문장`, `objective\|문장`, `flag\|이름\|1`, `wait\|초`, `shot\|대상ID\|초\|자막`, `spawn\|ID`, `move\|ID`, `attack\|ID`, `break\|ID`, `patrol\|ID,ID`, `noise\|ID\|반경`, `heart\|max`, `heart\|normal`, `checkpoint`, `chapter\|2`, `stage\|번호`, `roar`, `clear`를 사용한다. 이동은 실제 도착까지 후속 명령을 기다린다. |
 | `mechanismSeconds` / `mechanismRadius` | 배선 퍼즐 제한 시간 / 소리 반경. |
 | `lureSoundStart` / `lureSoundEnd` / `lureTravelDistance` / `lureNoiseRadius` / `lureMoveSpeed` / `lureWallStopAngle` | 오리(태엽 유인 장난감)마다: 내려놓은 뒤 소리 시작·끝 초, 이동 거리 cm, 소음 범위 cm, 이동 속도 cm/초, 벽 정면 판정 각도. -1이면 GameRules의 `lureDuration`/`lureSpeed`/`lureRadius`를 쓴다. 벽에 비스듬히 닿으면 입사각이 큰 쪽으로 벽을 따라 미끄러지고(속도 × sin 각도), 정면 판정 각도 안이면 소리만 나며 제자리에 멈춘다. 들고 있는 동안 바닥에 초록 반투명 경로 화살표가 깜빡이고, 내려놓으면 앞쪽 스포트라이트(`LureLight`)가 켜진다. 소리 구간에는 `lureSoundInterval`초마다 `soundWav`(비우면 `lure_tick` 큐)를 `soundVolume`으로 재생한다. 오리 프리팹은 `Prefabs/Common/Items/Windup Duck`이다. |

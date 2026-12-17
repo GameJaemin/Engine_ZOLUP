@@ -493,6 +493,10 @@ private:
 	std::vector<ObjectID> floorFogOff;
 	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
+	// True when the play camera sees the point: it projects inside the middle of the
+	// screen (tuning lookScreenRadius) and no collider blocking Pawn hides it.
+	// target is the looked-at item; hits inside its box count as reaching it.
+	bool ScenarioLooking(const ContentItem& target) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);
 	bool UseScenarioInteraction(ContentGameplayBinding& binding);
 	bool UseScenarioDoor(ContentGameplayBinding& binding, float dt);
