@@ -540,27 +540,15 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 	monsterObject = GameRig::FindOrCreate(*world, role, "SCISSORMAN", created);
 	if (!monsterObject) { return false; }
 	brain = Attach<StitchBrainComponent>(*monsterObject);
-	GameObject* frontLight = GameRig::FindOrCreate(*world, "stitchFrontLight", "Stitch red front light", created);
-	if (!frontLight) { return false; }
-	monsterFrontLight = GameRig::Ensure<SpotLightComponent>(*frontLight, attached);
-	monsterFrontLightPlaced = monsterFrontLight->IsEnabled();
-	if (created || attached)
-	{
-		monsterFrontLight->SetColor({1.0f, 0.018f, 0.025f});
-		monsterFrontLight->SetRange(730.0f);
-		monsterFrontLight->SetOuterConeAngleDegrees(38.0f);
-		monsterFrontLight->SetIntensity(2.1f);
-	}
-	GameObject* frontFill = GameRig::FindOrCreate(*world, "stitchFill", "Stitch red close fill", created);
-	if (!frontFill) { return false; }
-	monsterFrontFill = GameRig::Ensure<PointLightComponent>(*frontFill, attached);
-	monsterFrontFillPlaced = monsterFrontFill->IsEnabled();
-	if (created || attached)
-	{
-		monsterFrontFill->SetColor({1.0f, 0.018f, 0.025f});
-		monsterFrontFill->SetRange(235.0f);
-		monsterFrontFill->SetIntensity(0.65f);
-	}
+	// Stitch's red lights are gone (no light, no setting). Maps made before still
+	// place the two rig objects ("stitchFrontLight", "stitchFill"): their lights
+	// stay off (Level_Main has a pair per floor).
+	for (const auto& object : world->GetGameObjects())
+		if (const auto* rig = object->GetComponent<GameRigComponent>(); rig && (rig->role == "stitchFrontLight" || rig->role == "stitchFill"))
+		{
+			if (auto* spot = object->GetComponent<SpotLightComponent>()) { spot->SetEnabled(false); }
+			if (auto* point = object->GetComponent<PointLightComponent>()) { point->SetEnabled(false); }
+		}
 	if (art)
 	{
 		monsterVisual = PlaceCharacterArt(*monsterObject, "Stitch art", stitchCharacter, "Stitch", stitchArtMaterials);
@@ -1767,14 +1755,7 @@ void BabyDollApplication::Present(float deltaTime)
 	const bool showThreat = !inspect && mode != PlayerMode::Caught && progress.stage != EscapeStage::Cleared;
 	const float chaseTarget = chasing && showThreat ? 1.0f : 0.0f;
 	chaseViewWeight += (chaseTarget - chaseViewWeight) * PrototypeMath::Response(chaseTarget > chaseViewWeight ? 10.0f : 4.0f, deltaTime);
-	auto* frontLightTransform = monsterFrontLight->GetGameObject()->GetComponent<TransformComponent>();
-	frontLightTransform->SetPosition(monsterPosition + PrototypeMath::Direction(monsterYaw) * 105.0f + Vector3{0.0f, 165.0f, 0.0f});
-	frontLightTransform->SetRotation({22.0f, monsterYaw, 0.0f});
-	monsterFrontLight->SetEnabled(showThreat && stitchRedLightEnabled && monsterFrontLightPlaced);
 	const float presentedMonsterYaw = mode == PlayerMode::Caught ? caughtCamera->GetFacingYaw() : monsterYaw;
-	auto* frontFillTransform = monsterFrontFill->GetGameObject()->GetComponent<TransformComponent>();
-	frontFillTransform->SetPosition(monsterPosition + PrototypeMath::Direction(presentedMonsterYaw) * 105.0f + Vector3{0.0f, 155.0f, 0.0f});
-	monsterFrontFill->SetEnabled(stitchRedLightEnabled && monsterFrontFillPlaced && (showThreat || (mode == PlayerMode::Caught && !inspect)));
 	monsterObject->GetComponent<TransformComponent>()->SetRotation({ 0.0f, presentedMonsterYaw + visualYawOffset, 0.0f });
 	float playbackRate = 1.0f;
 	// 대본이 튼 컷신이 Stitch를 움직이는 동안 자세는 컷신이 정한다(StartScenarioSequence).
@@ -2087,7 +2068,7 @@ void BabyDollApplication::Present(float deltaTime)
 	}
 	ApplyImpactShake(paused ? 0.0f : deltaTime);
 	caughtLight->SetIntensity(mode == PlayerMode::Caught && !inspect ? 1.5f : 0.0f);
-	if(!monsterPlaced){monsterObject->GetComponent<TransformComponent>()->SetScale({0.00001f,0.00001f,0.00001f});monsterFrontLight->SetEnabled(false);monsterFrontFill->SetEnabled(false);}
+	if(!monsterPlaced){monsterObject->GetComponent<TransformComponent>()->SetScale({0.00001f,0.00001f,0.00001f});}
 	caughtLight->SetRange(voxelMonster?900.0f:400.0f);
 	if (levelScenario && OnlineGuest() && online->hasRemoteCamera)
 	{
@@ -2452,8 +2433,6 @@ void BabyDollApplication::Shutdown() noexcept
 	traversal=nullptr; inventory=nullptr; objectSounds=nullptr; exitDoor=nullptr; stitchVisual=nullptr; stitchVisualObject=nullptr;
 	doorVisual = keyVisual = secondKeyVisual = escapeVisual = nullptr;
 	caughtLight = nullptr;
-	monsterFrontLight = nullptr;
-	monsterFrontFill = nullptr;
 	playerFillLight = nullptr;
 	lamps.clear();
 	lampRooms.clear();

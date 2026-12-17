@@ -51,8 +51,6 @@ struct PlayerUi {
   bool mistakeFlash = false;
   // 스티치 추격 중 화면 오른쪽 위 후방 CCTV 화면 표시.
   bool rearCam = false;
-  // 스티치 앞의 빨간 불(정면 조명 + 보조 조명). 기본은 꺼짐.
-  bool stitchRedLight = false;
   // 플레이어와 스티치의 털(각 Art 프리팹이 덮어쓴 재질). 끄면 모델 원래 재질로 그린다. 기본은 켜짐.
   bool playerFur = true, stitchFur = true;
   // 스티치가 테이블·라디오·오리·문을 내려칠 때의 화면 흔들림. 기본은 켜짐.

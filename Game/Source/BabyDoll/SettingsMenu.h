@@ -25,7 +25,6 @@ enum class Item {
   HeartSound,
   MistakeFlash,
   RearCam,
-  StitchRedLight,
   SmashShake,
   SoundRingOcclusion,
   Volume,

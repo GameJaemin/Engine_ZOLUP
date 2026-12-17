@@ -260,14 +260,19 @@ Vector3 GameplaySpace::Move(const Vector3 &position,
       continue;
     }
     const Vector3 before = result;
-    const Vector3 slideX{desired.x, result.y, result.z};
-    if (IsFree(slideX, radius, height)) {
-      result = slideX;
-    }
-    const Vector3 slideZ{result.x, result.y, desired.z};
-    if (IsFree(slideZ, radius, height)) {
-      result = slideZ;
-    }
+    // 축 미끄러짐도 경사 바닥 높이를 다시 맞춘다. 안 그러면 경사로 옆 벽을 따라갈 때 수평으로 떠서 걸린다.
+    const auto trySlide = [&](Vector3 slide) {
+      if (!groundPatches.empty()) {
+        const auto ground = GroundHeight(slide, result.y);
+        if (!ground)
+          return;
+        slide.y = *ground;
+      }
+      if (IsFree(slide, radius, height))
+        result = slide;
+    };
+    trySlide({desired.x, result.y, result.z});
+    trySlide({result.x, result.y, desired.z});
     if (result.x != before.x || result.z != before.z)
       continue;
     // 비스듬한 면에 막히면 월드 축 미끄러짐이 둘 다 막힐 수 있다. 막은 돌린 박스의 면을 따라 미끄러진다.

@@ -25,7 +25,7 @@ const std::vector<Item> &Items(int tab) {
                         Item::Guide, Item::ResetDefaults},
       // 화면 모드와 창 모드 해상도. 에디터 Play에서도 보이고 값도 저장되지만 엔진이 에디터 창에는 적용하지 않는다.
       std::vector<Item>{Item::WindowMode, Item::Resolution, Item::Brightness, Item::HeartMonitor, Item::HeartVisual,
-                        Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
+                        Item::MistakeFlash, Item::RearCam,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::MusicVolume, Item::EffectsVolume, Item::HeartSound},
       std::vector<Item>{Item::MinigameDifficulty, Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
@@ -65,7 +65,6 @@ std::string Label(Item item) {
   case Item::HeartSound: return "심장 소리";
   case Item::MistakeFlash: return "발 실수 붉은 화면";
   case Item::RearCam: return "추격 CCTV 화면";
-  case Item::StitchRedLight: return "스티치 빨간 불";
   case Item::PlayerFur: return "플레이어 털";
   case Item::StitchFur: return "스티치 털";
   case Item::SmashShake: return "내려치기 화면 흔들림";
@@ -116,7 +115,6 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
   case Item::HeartSound: return OnOff(ui.heartSound);
   case Item::MistakeFlash: return OnOff(ui.mistakeFlash);
   case Item::RearCam: return OnOff(ui.rearCam);
-  case Item::StitchRedLight: return OnOff(ui.stitchRedLight);
   case Item::PlayerFur: return OnOff(ui.playerFur);
   case Item::StitchFur: return OnOff(ui.stitchFur);
   case Item::SmashShake: return OnOff(ui.smashShake);
@@ -188,7 +186,6 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::HeartSound: ui.heartSound = !ui.heartSound; return true;
   case Item::MistakeFlash: ui.mistakeFlash = !ui.mistakeFlash; return true;
   case Item::RearCam: ui.rearCam = !ui.rearCam; return true;
-  case Item::StitchRedLight: ui.stitchRedLight = !ui.stitchRedLight; return true;
   case Item::PlayerFur: ui.playerFur = !ui.playerFur; return true;
   case Item::StitchFur: ui.stitchFur = !ui.stitchFur; return true;
   case Item::SmashShake: ui.smashShake = !ui.smashShake; return true;
@@ -263,7 +260,6 @@ void ResetDefaults(PlayerUi &ui) {
   ui.heartSound = defaults.heartSound;
   ui.mistakeFlash = defaults.mistakeFlash;
   ui.rearCam = defaults.rearCam;
-  ui.stitchRedLight = defaults.stitchRedLight;
   ui.playerFur = defaults.playerFur;
   ui.stitchFur = defaults.stitchFur;
   ui.smashShake = defaults.smashShake;

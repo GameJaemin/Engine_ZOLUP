@@ -642,10 +642,6 @@ private:
 	GameObject* secondKeyVisual = nullptr;
 	GameObject* secondCarriedKey = nullptr;
 	PointLightComponent* caughtLight = nullptr;
-	SpotLightComponent* monsterFrontLight = nullptr;
-	PointLightComponent* monsterFrontFill = nullptr;
-	// 맵(에디터)에서 빨간 불 조명의 Enabled를 켜 두었는지. 게임은 매 프레임 조명을 켜고 끄므로 시작할 때 읽어 둔다.
-	bool monsterFrontLightPlaced = true, monsterFrontFillPlaced = true;
 	PointLightComponent* playerFillLight = nullptr;
 	/** Player local fill as authored on Player.prefab.json (standing pose). Low poses (hidden, crawling)
 	    scale its height and range down. Edits made in the inspector during Play become the new standing values. */
@@ -753,8 +749,6 @@ private:
 	bool godMode = false;
 	// 설정: 추격 중 후방 CCTV 화면을 띄울지. 끄면 캡처도 만들지 않는다.
 	bool rearCamEnabled = true;
-	// 설정 "스티치 빨간 불"(PlayerUi::stitchRedLight). 기본 꺼짐.
-	bool stitchRedLightEnabled = false;
 	// 설정 "내려치기 화면 흔들림"(PlayerUi::smashShake). 기본 켜짐.
 	bool smashShakeEnabled = true;
 	// 설정 "플레이어 털"·"스티치 털"(PlayerUi::playerFur · stitchFur). 기본 켜짐.

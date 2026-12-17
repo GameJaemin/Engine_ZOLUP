@@ -83,8 +83,6 @@ void PlayerUi::Load() {
     mistakeFlash = d["mistakeFlash"].GetBool();
   if (d.HasMember("rearCam") && d["rearCam"].IsBool())
     rearCam = d["rearCam"].GetBool();
-  if (d.HasMember("stitchRedLight") && d["stitchRedLight"].IsBool())
-    stitchRedLight = d["stitchRedLight"].GetBool();
   if (d.HasMember("playerFur") && d["playerFur"].IsBool())
     playerFur = d["playerFur"].GetBool();
   if (d.HasMember("stitchFur") && d["stitchFur"].IsBool())
@@ -150,7 +148,6 @@ bool PlayerUi::Save() const {
     << ",\"heartSound\":" << (heartSound ? "true" : "false")
     << ",\"mistakeFlash\":" << (mistakeFlash ? "true" : "false")
     << ",\"rearCam\":" << (rearCam ? "true" : "false")
-    << ",\"stitchRedLight\":" << (stitchRedLight ? "true" : "false")
     << ",\"playerFur\":" << (playerFur ? "true" : "false")
     << ",\"stitchFur\":" << (stitchFur ? "true" : "false")
     << ",\"smashShake\":" << (smashShake ? "true" : "false")
