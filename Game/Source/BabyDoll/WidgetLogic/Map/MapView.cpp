@@ -40,6 +40,7 @@ struct MapView::FloorScreen {
   Vector2 tip;
   float plateLeft = 0, labelLeft = 0, planWidth = 0;
   KeyGlyph closeKey;
+  Widget *close = nullptr;
   // 층 탭(Tab_<층 id>). 층 번호 순서이고, 위젯에 없는 탭은 nullptr.
   std::vector<Widget *> tabs;
 };
@@ -59,6 +60,7 @@ bool MapView::FloorScreen::Bind() {
   labelSlot = SlotOf(label);
   const auto *pinSlot = SlotOf(pin);
   const auto *planSlot = SlotOf(screen.Find<Widget>("PlanAndLabels"));
+  close = screen.Find<Widget>("CloseMap");
   const bool keyFound = closeKey.Bind(screen, "CloseT");
   if (!location || !pinSlot || !plateSlot || !labelSlot || !planSlot || !keyFound) {
     // 빠진 칸 이름은 FindWidget이 경고로 남겼다.
@@ -144,10 +146,17 @@ int MapView::TabAt(const Vector2 &absolute) const {
       return i;
   return -1;
 }
+
+bool MapView::CloseAt(const Vector2 &absolute) const {
+  if (shownFloor < 0 || shownFloor >= int(floors.size()))
+    return false;
+  const auto &f = *floors[shownFloor];
+  return f.screen.Shown() && f.close && Contains(*f.close, absolute);
+}
 } // namespace BabyDoll::WidgetLogic
 
 // 메인 연결: 안내판·팸플릿을 열면 새 지도 화면을 띄운다. 게임 규칙은 바꾸지 않는다.
-// 열고 닫기(T·Esc)와 일시정지는 옛 화면 때와 같다. ←/→ 층 이동만 여기서 받는다.
+// 층 이동과 닫기 클릭을 판정한다. 닫기 처리는 게임 입력 경로에서 한다.
 bool BabyDollApplication::UpdateMapScreen(const InputState &input) {
   auto &s = *levelScenario;
   const auto *item = s.readID.empty() ? nullptr : s.Find(s.readID);
@@ -167,13 +176,20 @@ bool BabyDollApplication::UpdateMapScreen(const InputState &input) {
   for (const auto &e : input.GetFrameEvents()) {
     if (e.type == KeyEventType::Pressed && (e.key == Key::Left || e.key == Key::Right))
       mapPlan.Step(e.key == Key::Left ? -1 : 1);
-    // 층 탭을 마우스로 눌러도 층을 바꾼다. 그 클릭은 지도 닫기(상호작용)로 쓰지 않는다.
-    if (e.type == KeyEventType::Pressed && e.key == Key::MouseLeft)
-      if (const auto p = input.GetMousePosition())
-        if (const int tab = mapView.TabAt(Vector2{float(p->x), float(p->y)}); tab >= 0) {
-          mapPlan.Select(tab);
-          mapTabClicked = true;
-        }
+    if (e.type != KeyEventType::Pressed || e.key != Key::MouseLeft)
+      continue;
+    const auto p = input.GetMousePosition();
+    if (!p)
+      continue;
+    const Vector2 cursor{float(p->x), float(p->y)};
+    if (mapView.CloseAt(cursor)) {
+      mapClick = MapClick::Close;
+      break;
+    }
+    if (const int tab = mapView.TabAt(cursor); tab >= 0) {
+      mapPlan.Select(tab);
+      mapClick = MapClick::FloorTab;
+    }
   }
   return mapView.Show(GetWidgetWorld(), mapPlan,
                       GameKeyBindings::Name(inputAdapter.Use(soloControls)));

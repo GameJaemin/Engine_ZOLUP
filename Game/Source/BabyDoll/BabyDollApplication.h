@@ -611,7 +611,8 @@ private:
 	std::optional<Vector2> minigameMouse;
 	bool minigameMouseDown = false;
 	BabyDoll::WidgetLogic::MapPlan mapPlan;
-	bool mapTabClicked = false; // this frame's click chose a map floor tab: it does not close the map
+	enum class MapClick { None, FloorTab, Close };
+	MapClick mapClick = MapClick::None;
 	BabyDoll::WidgetLogic::MapView mapView;
 	BabyDoll::WidgetLogic::ReadImageView readImageView;
 	BabyDoll::WidgetLogic::MenuScreens menuScreens;

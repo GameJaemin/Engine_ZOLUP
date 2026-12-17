@@ -2194,12 +2194,13 @@ void BabyDollApplication::Update(const InputState& input, float deltaTime)
 	if (widgetMenuConsumed) { frame.command = {}; frame.togglePause = false; }
 	if (respawnWaiting) { for (const auto& event : input.GetFrameEvents()) { if (event.type == KeyEventType::Pressed) { frame.command.skip = true; frame.togglePause = false; break; } } }
 	UpdateWidgetModals(input, elapsed);
-	if (mapTabClicked) { frame.command.interact = frame.command.interactHeld = false; mapTabClicked = false; }
+	if (mapClick != MapClick::None)
+	{
+		frame.command.interact = mapClick == MapClick::Close;
+		frame.command.interactHeld = false;
+		mapClick = MapClick::None;
+	}
 	if (levelScenario && !OnlineActive() && levelScenario->readID.empty()) {
-		for (const auto& event : input.GetFrameEvents()) {
-			if (event.type != KeyEventType::Pressed) continue;
-			if (showDebug && event.key == Key::H) scenarioHints = !scenarioHints;
-		}
 		if (!captured && paused) for (int foot : frame.command.feet) {
 			scenarioPracticeError = foot == scenarioPracticeLast;
 			if (!scenarioPracticeError) ++scenarioPracticeSteps;

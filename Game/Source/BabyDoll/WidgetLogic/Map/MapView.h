@@ -25,6 +25,8 @@ public:
   // 띄운 층 위젯에서 absolute(뷰포트 픽셀) 아래의 층 탭(Tab_<층 id>)이 가리키는
   // 층 번호(MapPlan::Floors). 탭 밖이거나 띄운 화면이 없으면 -1.
   int TabAt(const Vector2 &absolute) const;
+  // 띄운 층의 닫기 판 전체에 대한 클릭 판정. absolute는 뷰포트 픽셀이다.
+  bool CloseAt(const Vector2 &absolute) const;
 
 private:
   struct FloorScreen;
