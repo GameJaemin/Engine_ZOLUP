@@ -49,7 +49,9 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <type_traits>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -493,6 +495,36 @@ namespace
 		}
 		return boneData;
 	}
+
+	/** 뼈 행렬 결과를 같이 쓸 수 있는 연결의 키다. 모델, 스킨 번호, 포즈, 메시 노드 역행렬이 같으면 뼈 행렬도 같다. */
+	struct SharedBoneKey
+	{
+		const Model* model = nullptr;
+		std::size_t skinIndex = 0;
+		// nullptr면 모델 배치표의 원래 값을 포즈로 쓴다.
+		const AnimationComponent* pose = nullptr;
+		// 값을 비트 그대로 비교한다. 같은 부모와 같은 값에서 나온 행렬만 같다고 본다.
+		Matrix4x4 meshModelInverse;
+
+		bool operator==(const SharedBoneKey& other) const
+		{
+			return model == other.model && skinIndex == other.skinIndex && pose == other.pose
+				&& std::memcmp(meshModelInverse.m, other.meshModelInverse.m, sizeof(meshModelInverse.m)) == 0;
+		}
+	};
+
+	struct SharedBoneKeyHash
+	{
+		std::size_t operator()(const SharedBoneKey& key) const
+		{
+			std::size_t hash = std::hash<const void*>{}(key.model);
+			const auto combine = [&hash](std::size_t value) { hash ^= value + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2); };
+			combine(key.skinIndex);
+			combine(std::hash<const void*>{}(key.pose));
+			combine(std::hash<std::string_view>{}(std::string_view(reinterpret_cast<const char*>(key.meshModelInverse.m), sizeof(key.meshModelInverse.m))));
+			return hash;
+		}
+	};
 
 	/** 원본 큐브의 구운 환경을 Hakko에 준비해 outIBL의 반사와 확산 ID를 채운다. 구운 환경이 없거나 준비에 실패하면 outIBL을 바꾸지 않고 false다. */
 	bool PrepareBakedIBL(const TextureCube& cubemap, Hakko::DataHub::Layer_IBL& outIBL)
@@ -2136,6 +2168,10 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	// 털 셸에 넘길 보기 비트다. 마스크 보기가 언릿보다 먼저다.
 	const std::uint32_t furViewFlags = (view.showFurMask ? FurFlag_ShowMask : 0U) | (isUnlit ? FurFlag_Unlit : 0U);
 
+	// 이번 호출에서 뼈 행렬을 계산해 올린 DataBox다. 키가 같은 스킨 연결(예: 한 모델의 여러 메시 파트)은 계산과 복사 없이 이 ID를 같이 쓴다.
+	// 호출마다 비우므로, 먼저 계산한 연결이 사라지면 다음 호출에서 남은 연결이 자기 DataBox로 계산한다.
+	std::unordered_map<SharedBoneKey, Hakko::DataHub::DataBoxID, SharedBoneKeyHash> sharedBoneIds;
+
 	for (const StaticMeshComponent* component : staticMeshComponents)
 	{
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
@@ -2200,52 +2236,71 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 
 		const DirectX::XMMATRIX shaderWorldMatrix = ToShaderMatrix(worldMatrix);
 
-		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나다.
+		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나이고,
+		// 결과가 같은 다른 컴포넌트가 이번 호출에서 먼저 올렸으면 그 DataBox를 같이 쓴다.
 		Hakko::DataHub::DataBoxID boneDataId = 0;
 		if (isSkinned)
 		{
-			// 기본은 단위 행렬이라 SkinComponent가 없거나 계산할 수 없으면 메시를 원래 모양으로 그린다.
-			Hakko::DataHub::DataBox_Render3DOptional boneData = CreateIdentityBoneData();
-
 			const SkinComponent* skin = component->GetGameObject()->GetComponent<SkinComponent>();
-			std::vector<Matrix4x4> boneMatrices;
-			if (skin != nullptr && skin->CalculateBoneMatrices(boneMatrices))
+			Matrix4x4 meshModelInverse;
+			std::optional<SharedBoneKey> sharedKey;
+			if (skin != nullptr && skin->CalculateMeshModelInverse(meshModelInverse))
 			{
-				// 셰이더의 뼈 행렬 배열보다 뼈가 많으면 정점이 배열 밖을 읽는다.
-				if (boneMatrices.size() > SKIN_BONE_MAX)
+				// CalculateMeshModelInverse가 true면 노드 번호와 스킨 번호가 유효하다.
+				const Model& model = *skin->GetModel();
+				sharedKey = SharedBoneKey{ &model, *model.sceneNodes[skin->GetNodeIndex()].skin, skin->GetAnimation(), meshModelInverse };
+
+				const auto shared = sharedBoneIds.find(*sharedKey);
+				if (shared != sharedBoneIds.end()) { boneDataId = shared->second; }
+			}
+
+			if (boneDataId == 0)
+			{
+				// 기본은 단위 행렬이라 SkinComponent가 없거나 계산할 수 없으면 메시를 원래 모양으로 그린다.
+				Hakko::DataHub::DataBox_Render3DOptional boneData = CreateIdentityBoneData();
+
+				std::vector<Matrix4x4> boneMatrices;
+				const bool calculated = sharedKey.has_value() && skin->CalculateBoneMatrices(meshModelInverse, boneMatrices);
+				if (calculated)
 				{
-					Log::Write(LogLevel::Error, "RenderScene", "Skinned mesh has more joints than the renderer supports: " + path);
+					// 셰이더의 뼈 행렬 배열보다 뼈가 많으면 정점이 배열 밖을 읽는다.
+					if (boneMatrices.size() > SKIN_BONE_MAX)
+					{
+						Log::Write(LogLevel::Error, "RenderScene", "Skinned mesh has more joints than the renderer supports: " + path);
+						ClearDrawRequests(layer);
+						return false;
+					}
+
+					for (std::size_t i = 0; i < boneMatrices.size(); ++i)
+					{
+						boneData.boneTransforms[i] = ToShaderMatrix(boneMatrices[i]);
+					}
+				}
+
+				// 객체 데이터처럼 처음에는 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
+				if (!boneDataIds.contains(component))
+				{
+					const Hakko::DataHub::DataBoxID newBoneDataId = Hakko::DataHub::AddDataBox(boneData);
+					if (newBoneDataId == 0)
+					{
+						Log::Write(LogLevel::Error, "RenderScene", "Failed to register skinned mesh bone data");
+						ClearDrawRequests(layer);
+						return false;
+					}
+
+					boneDataIds.emplace(component, newBoneDataId);
+				}
+				else if (!Hakko::DataHub::UpdateDataBox(boneDataIds.at(component), boneData))
+				{
+					Log::Write(LogLevel::Error, "RenderScene", "Failed to update skinned mesh bone data");
 					ClearDrawRequests(layer);
 					return false;
 				}
 
-				for (std::size_t i = 0; i < boneMatrices.size(); ++i)
-				{
-					boneData.boneTransforms[i] = ToShaderMatrix(boneMatrices[i]);
-				}
+				boneDataId = boneDataIds.at(component);
+				// 단위 행렬로 대신 그린 결과는 같이 쓰지 않는다.
+				if (calculated) { sharedBoneIds.emplace(*sharedKey, boneDataId); }
 			}
-
-			// 객체 데이터처럼 처음에는 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
-			if (!boneDataIds.contains(component))
-			{
-				const Hakko::DataHub::DataBoxID newBoneDataId = Hakko::DataHub::AddDataBox(boneData);
-				if (newBoneDataId == 0)
-				{
-					Log::Write(LogLevel::Error, "RenderScene", "Failed to register skinned mesh bone data");
-					ClearDrawRequests(layer);
-					return false;
-				}
-
-				boneDataIds.emplace(component, newBoneDataId);
-			}
-			else if (!Hakko::DataHub::UpdateDataBox(boneDataIds.at(component), boneData))
-			{
-				Log::Write(LogLevel::Error, "RenderScene", "Failed to update skinned mesh bone data");
-				ClearDrawRequests(layer);
-				return false;
-			}
-
-			boneDataId = boneDataIds.at(component);
 		}
 
 		// 조명 선택은 메시 전체 경계 상자 기준이라 섹션마다 같다. 필요한 섹션이 처음 나올 때 한 번 계산한다.

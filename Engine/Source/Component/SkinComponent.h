@@ -9,6 +9,7 @@
 #include <vector>
 
 class Model;
+struct Skin;
 struct Transform;
 class AnimationComponent;
 
@@ -56,13 +57,22 @@ private:
 	// 뼈 행렬
 public:
 	/**
-	 * joints 순서로 뼈마다 "역바인드 * 뼈의 모델 기준 행렬 * 메시 노드의 모델 기준 행렬의 역"을 계산한다.
-	 * 엔진 좌표계(왼손, cm)와 행 벡터 규칙이며, 셰이더가 메시 객체의 월드 행렬을 뒤에 곱하면 정점이 뼈만 따라간다.
-	 * 연결 전이거나 스킨, 포즈가 맞지 않거나 메시 노드 행렬의 역이 없으면 출력값을 유지하고 false를 반환한다.
+	 * 메시 노드의 모델 기준 행렬의 역을 계산한다. 모델, 스킨, 포즈가 같고 이 값이 같은 연결끼리는 뼈 행렬도 같다.
+	 * true면 nodeIndex는 모델 노드 범위 안이고 그 노드에 스킨이 있다. 연결 전이거나 스킨, 포즈가 맞지 않거나 역이 없으면 출력값을 유지하고 false다.
 	 */
-	bool CalculateBoneMatrices(std::vector<Matrix4x4>& outBoneMatrices) const;
+	bool CalculateMeshModelInverse(Matrix4x4& outInverse) const;
+
+	/**
+	 * joints 순서로 뼈마다 "역바인드 * 뼈의 모델 기준 행렬 * meshModelInverse"를 계산한다. meshModelInverse는 CalculateMeshModelInverse의 결과다.
+	 * 엔진 좌표계(왼손, cm)와 행 벡터 규칙이며, 셰이더가 메시 객체의 월드 행렬을 뒤에 곱하면 정점이 뼈만 따라간다.
+	 * 연결 전이거나 스킨, 포즈가 맞지 않으면 출력값을 유지하고 false를 반환한다.
+	 */
+	bool CalculateBoneMatrices(const Matrix4x4& meshModelInverse, std::vector<Matrix4x4>& outBoneMatrices) const;
 
 private:
+	/** 모델, 메시 노드, 스킨, 포즈가 서로 맞아 뼈 행렬을 계산할 수 있으면 그 스킨이다. 아니면 nullptr다. */
+	const Skin* FindUsableSkin() const;
+
 	/** node의 이번 프레임 부모 기준 값이다. 재생 컴포넌트가 있으면 그 포즈, 없으면 배치표의 원래 값이다. */
 	const Transform& GetNodeTransform(std::size_t node) const;
 

@@ -617,7 +617,9 @@ bool BabyDollApplication::BuildMonster(std::string_view role)
 		const SkinComponent* skin = object->GetComponent<SkinComponent>();
 		const StaticMeshComponent* meshComponent = object->GetComponent<StaticMeshComponent>();
 		std::vector<Matrix4x4> bones;
-		if (!skin || !meshComponent || !meshComponent->GetStaticMesh() || !skin->CalculateBoneMatrices(bones)) { continue; }
+		Matrix4x4 meshModelInverse;
+		if (!skin || !meshComponent || !meshComponent->GetStaticMesh()
+			|| !skin->CalculateMeshModelInverse(meshModelInverse) || !skin->CalculateBoneMatrices(meshModelInverse, bones)) { continue; }
 		const StaticMesh& mesh = *meshComponent->GetStaticMesh();
 		if (mesh.skinWeights.size() != mesh.vertices.size()) { continue; }
 		const Matrix4x4 matrix = object->GetComponent<TransformComponent>()->GetWorldMatrix();

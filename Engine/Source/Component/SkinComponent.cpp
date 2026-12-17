@@ -30,34 +30,47 @@ void SkinComponent::SetAnimation(const AnimationComponent* newAnimation)
 	animation = newAnimation;
 }
 
-bool SkinComponent::CalculateBoneMatrices(std::vector<Matrix4x4>& outBoneMatrices) const
+bool SkinComponent::CalculateMeshModelInverse(Matrix4x4& outInverse) const
 {
-	if (!IsAssetUsable(model) || nodeIndex >= model->sceneNodes.size()) { return false; }
+	if (FindUsableSkin() == nullptr) { return false; }
 
-	const std::optional<std::size_t>& skinIndex = model->sceneNodes[nodeIndex].skin;
-	if (!skinIndex.has_value()) { return false; }
+	Matrix4x4 inverse;
+	if (!CalculateModelMatrix(nodeIndex).GetAffineInverse(inverse)) { return false; }
 
-	// 포즈는 재생 컴포넌트 모델의 노드 번호 순서라, 같은 모델이어야 이 스킨의 노드 번호와 맞는다.
-	const AnimationComponent* poseSource = animation.Get();
-	if (poseSource != nullptr && poseSource->GetModel() != model) { return false; }
+	outInverse = inverse;
+	return true;
+}
 
-	// 스킨 번호와 joints 번호의 범위는 로더가 확인했다.
-	const Skin& skin = *model->skins[*skinIndex];
-
-	// 모든 뼈에 같이 쓰므로 한 번만 구한다.
-	Matrix4x4 meshModelInverse;
-	if (!CalculateModelMatrix(nodeIndex).GetAffineInverse(meshModelInverse)) { return false; }
+bool SkinComponent::CalculateBoneMatrices(const Matrix4x4& meshModelInverse, std::vector<Matrix4x4>& outBoneMatrices) const
+{
+	const Skin* skin = FindUsableSkin();
+	if (skin == nullptr) { return false; }
 
 	std::vector<Matrix4x4> boneMatrices;
-	boneMatrices.reserve(skin.joints.size());
-	for (std::size_t i = 0; i < skin.joints.size(); ++i)
+	boneMatrices.reserve(skin->joints.size());
+	for (std::size_t i = 0; i < skin->joints.size(); ++i)
 	{
 		// 행 벡터 규칙이라 먼저 적용하는 것이 왼쪽이다. 역바인드, 뼈의 모델 기준 행렬, 메시 모델 기준 행렬의 역 순이다.
-		boneMatrices.push_back(skin.inverseBindMatrices[i] * CalculateModelMatrix(skin.joints[i]) * meshModelInverse);
+		boneMatrices.push_back(skin->inverseBindMatrices[i] * CalculateModelMatrix(skin->joints[i]) * meshModelInverse);
 	}
 
 	outBoneMatrices = std::move(boneMatrices);
 	return true;
+}
+
+const Skin* SkinComponent::FindUsableSkin() const
+{
+	if (!IsAssetUsable(model) || nodeIndex >= model->sceneNodes.size()) { return nullptr; }
+
+	const std::optional<std::size_t>& skinIndex = model->sceneNodes[nodeIndex].skin;
+	if (!skinIndex.has_value()) { return nullptr; }
+
+	// 포즈는 재생 컴포넌트 모델의 노드 번호 순서라, 같은 모델이어야 이 스킨의 노드 번호와 맞는다.
+	const AnimationComponent* poseSource = animation.Get();
+	if (poseSource != nullptr && poseSource->GetModel() != model) { return nullptr; }
+
+	// 스킨 번호와 joints 번호의 범위는 로더가 확인했다.
+	return model->skins[*skinIndex].get();
 }
 
 const Transform& SkinComponent::GetNodeTransform(std::size_t node) const
