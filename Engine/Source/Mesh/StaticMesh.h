@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Asset.h"
+#include "Core/Math/AABB.h"
 #include "Mesh/MeshVertex.h"
 
 #include <cstddef>
@@ -9,7 +10,6 @@
 #include <vector>
 
 class Material;
-struct AABB;
 
 /** 한 재질로 그리는 인덱스 구간이다. 렌더러의 SubMesh 하나이며, 렌더러 요청의 subMeshId는 섹션 번호다. */
 struct StaticMeshSection
@@ -20,6 +20,14 @@ struct StaticMeshSection
 	std::uint32_t indexCount = 0;
 	// 재질 슬롯 번호다. StaticMesh::GetMaterialSlotCount()보다 작다.
 	std::uint32_t materialIndex = 0;
+};
+
+/** 스킨 메시에서 뼈 하나가 움직이는 정점(가중치가 0보다 큰 정점)을 감싸는 메시 좌표 상자(cm)다. */
+struct StaticMeshJointBounds
+{
+	// SkinWeights::joints와 같은 번호, 즉 메시를 쓰는 스킨의 joints 배열 번호다.
+	std::uint16_t joint = 0;
+	AABB bounds;
 };
 
 /**
@@ -48,6 +56,12 @@ public:
 
 	/** 모든 정점 위치를 감싸는 로컬 경계 상자(cm)를 계산해 반환한다. 정점이 없으면 크기 0인 원점 상자다. 호출마다 정점 전체를 읽는다. */
 	AABB CalculateLocalBounds() const;
+
+	/**
+	 * 가중치가 0보다 큰 정점이 있는 뼈마다 그 정점들을 감싸는 상자(cm)를 뼈 번호 순서로 계산해 반환한다.
+	 * 스킨 메시가 아니면 비어 있다. 호출마다 정점 전체를 읽는다.
+	 */
+	std::vector<StaticMeshJointBounds> CalculateJointBounds() const;
 
 public:
 	std::vector<MeshVertex> vertices;

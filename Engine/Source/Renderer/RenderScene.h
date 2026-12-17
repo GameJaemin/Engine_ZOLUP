@@ -4,6 +4,7 @@
 #include "Core/Math/Vector3.h"
 #include "DataHub_RTB.h"
 #include "DataHub_Types.h"
+#include "Mesh/StaticMesh.h"
 #include "Renderer/FurRendering.h"
 #include "Renderer/LocalLightGrid.h"
 #include "Renderer/ParticleRendering.h"
@@ -31,7 +32,6 @@ class ReflectionCaptureComponent;
 class SceneCapture2DComponent;
 class SkyboxComponent;
 class SkyLightComponent;
-class StaticMesh;
 class StaticMeshComponent;
 class TransformComponent;
 struct CameraViewInfo;
@@ -103,10 +103,6 @@ public:
 
 	/** component의 파티클과 Burst 대기를 다음 PrepareParticleBuffers에서 버리고 빈 버퍼로 다시 시작하게 한다. 버퍼가 없으면 아무것도 하지 않는다. */
 	void ResetParticleSimulation(const ParticleSystemComponent* component);
-
-private:
-	// 비소유이며 추가한 순서를 유지한다.
-	std::vector<StaticMeshComponent*> staticMeshComponents;
 
 	// 조명
 public:
@@ -349,18 +345,12 @@ private:
 	 */
 	bool PrepareFurDraw(FurBufferEntry& entry, Hakko::DataHub::DataBoxID generalId, Hakko::DataHub::DataBoxID boneDataId, const DirectX::XMMATRIX& shaderWorldMatrix, float deltaSeconds, const ShadowCasterTargets& shadowTargets, bool drawBodyShadow, std::uint32_t furViewFlags, PreComputeSlotAllocator& computeSlots, std::uint8_t layer);
 
-	// 키는 비소유다. 컴포넌트를 제거할 때 버퍼를 해제하고 항목도 지운다. 값은 재질이 처음 나온 섹션 순서다.
-	std::unordered_map<const StaticMeshComponent*, std::vector<FurBufferEntry>> furBuffers;
-
 	/**
 	 * Toon 재질 섹션의 툰 값 상자(DtB_Fur)를 toon 값으로 채우고 정점 종류에 맞는 그리기 설정을 outDrawPropID에 넣는다.
+	 * toonParamsIds는 그 컴포넌트의 툰 값 상자 ID이며 섹션 번호가 칸 번호다. 모자라면 sectionCount까지 늘리고 sectionIndex 칸을 채운다.
 	 * 성공하면 상자 ID를, 그리기 설정이나 상자가 없으면 경고를 남기고 0을 반환한다. 0이면 부르는 쪽이 기본 재질 그리기로 그린다.
 	 */
-	Hakko::DataHub::DataBoxID PrepareToonDraw(const StaticMeshComponent* component, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
-
-	// Toon 재질 섹션의 DtB_Fur ID다. 섹션 번호가 칸 번호이고 0은 아직 만들지 않은 칸이다. 뷰마다 달라지는 값이 없어 레이어로 나누지 않는다.
-	// 키는 비소유다. 객체 데이터처럼 메시를 바꿔 섹션이 줄어도 컴포넌트를 제거할 때까지 보관한다.
-	std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>> toonParamsIds;
+	Hakko::DataHub::DataBoxID PrepareToonDraw(std::vector<Hakko::DataHub::DataBoxID>& toonParamsIds, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID);
 
 	// 털 몸통 자기 그림자 프리셋(DtB_ShadowPreset) ID다. 처음 켤 때 만들고 ReleaseLightData에서 레이어 칸을 비운 뒤 지운다. 0이면 아직 없다.
 	Hakko::DataHub::DataBoxID furBodyShadowPresetId = 0;
@@ -416,8 +406,6 @@ private:
 		std::uint64_t meshInstanceID = 0;
 		std::vector<std::uint64_t> materialInstanceIDs;
 	};
-	// 컴포넌트를 제거할 때 함께 지운다.
-	std::unordered_map<const StaticMeshComponent*, PreparedMaterialResources> preparedMaterialResources;
 
 	// Hakko 카메라 준비
 	/**
@@ -529,15 +517,35 @@ public:
 	void ClearObjectDataIds();
 
 private:
-	// 각 레이어의 객체 데이터에 그 레이어의 조명 슬롯을 저장한다. 컴포넌트 키는 비소유다.
-	// 값은 섹션 번호를 칸 번호로 쓰는 객체 데이터 ID이며, 0은 아직 ID를 받지 않은 칸이다.
-	// 메시를 바꿔 섹션이 줄어도 남은 ID는 컴포넌트를 제거할 때까지 보관한다.
-	std::array<std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>, RENDER_LAYER_MAX> objectDataIdsByLayer;
-	// 스킨 메시 컴포넌트별 뼈 행렬 데이터 ID다. 키는 비소유이며 컴포넌트 제거 시 항목도 제거해야 한다.
-	std::unordered_map<const StaticMeshComponent*, Hakko::DataHub::DataBoxID> boneDataIds;
+	// 메시 컴포넌트 하나의 렌더 상태다. AddStaticMeshComponent가 만들고 RemoveStaticMeshComponent가 DataBox와 버퍼를 반납한 뒤 지운다.
+	// 매 프레임 경로는 이 기록을 차례로 돌며 상태를 바로 읽는다. 기록은 목록 안에서 옮겨질 수 있어 주소를 프레임을 넘겨 들지 않는다.
+	struct MeshRenderRecord
+	{
+		// 비소유다. 컴포넌트는 소멸 전에 RemoveStaticMeshComponent로 기록을 지운다.
+		StaticMeshComponent* component = nullptr;
+		// 레이어마다 섹션 번호를 칸 번호로 쓰는 객체 데이터 ID다. 객체 데이터에 그 레이어의 조명 슬롯을 넣으므로 레이어로 나눈다.
+		// 0은 아직 ID를 받지 않은 칸이다. 메시를 바꿔 섹션이 줄어도 남은 ID는 기록을 지울 때까지 보관한다.
+		std::array<std::vector<Hakko::DataHub::DataBoxID>, RENDER_LAYER_MAX> objectDataIdsByLayer;
+		// 스킨 메시의 뼈 행렬 데이터 ID다. 0이면 아직 만들지 않았다.
+		Hakko::DataHub::DataBoxID boneDataId = 0;
+		// Toon 재질 섹션의 DtB_Fur ID다. 섹션 번호가 칸 번호이고 0은 아직 만들지 않은 칸이다. 뷰마다 달라지는 값이 없어 레이어로 나누지 않는다.
+		std::vector<Hakko::DataHub::DataBoxID> toonParamsIds;
+		// 털 묶음이다. 재질이 처음 나온 섹션 순서이며, 털 재질이 없으면 비어 있다.
+		std::vector<FurBufferEntry> furEntries;
+		// 재질 자원을 준비한 때의 메시와 슬롯별 재질 번호다.
+		PreparedMaterialResources preparedMaterials;
+	};
+
+	/** record가 받은 객체, 뼈 및 툰 데이터 ID와 털 버퍼를 반납하고 비운다. preparedMaterials는 Hakko 자원을 들지 않아 그대로 둔다. */
+	static void ReleaseMeshRecord(MeshRenderRecord& record);
+
+	// 추가한 순서를 유지한다. 그리는 순서가 의미를 가질 수 있어 지울 때도 순서를 지킨다.
+	std::vector<MeshRenderRecord> meshRecords;
 	// 시야 판정, 조명 선택 및 투명 정렬에 쓰는 메시 로컬 경계 상자다. 스킨 메시는 원본 정점 기준이다.
 	// 키는 StaticMesh::GetInstanceID()다. 리임포트로 새 에셋이 되면 새 항목을 만든다.
 	std::unordered_map<std::uint64_t, AABB> meshBounds;
+	// 스킨 메시의 뼈별 정점 상자다. 그릴 때 이번 포즈의 뼈 행렬로 옮겨 합친 상자로 시야를 판정한다. 키는 meshBounds와 같다.
+	std::unordered_map<std::uint64_t, std::vector<StaticMeshJointBounds>> meshJointBounds;
 	// 털 몸통 칸을 받을 털 컴포넌트의 넓힌 월드 상자(cm)다. CollectFurShadowReceivers가 매 프레임 다시 채우며, 할당을 피하려고 멤버로 둔다.
 	std::vector<AABB> furShadowReceivers;
 	// 지난 프레임에 털 몸통 칸을 받은 조명이다. 비교만 하고 역참조하지 않는다. PrepareFurLocalShadows가 다시 채우고, Body 털이 없는 프레임에 비운다.

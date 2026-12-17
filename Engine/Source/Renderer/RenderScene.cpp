@@ -560,6 +560,16 @@ namespace
 		}
 	};
 
+	/** 한 번의 PrepareDrawRequests에서 SharedBoneKey마다 구한 포즈다. 같은 키의 연결은 행렬을 다시 계산하지 않고 먼저 올린 DataBox를 같이 쓴다. */
+	struct SharedBonePose
+	{
+		// joints 순서의 뼈 행렬이다. isCalculated가 false면 비어 있고 원래 모양(단위 행렬)으로 그린다.
+		std::vector<Matrix4x4> matrices;
+		bool isCalculated = false;
+		// 이 포즈를 올린 뼈 DataBox다. 이 키의 연결을 아직 하나도 그리지 않았으면 0이다.
+		Hakko::DataHub::DataBoxID dataId = 0;
+	};
+
 	/** 원본 큐브의 구운 환경을 Hakko에 준비해 outIBL의 반사와 확산 ID를 채운다. 구운 환경이 없거나 준비에 실패하면 outIBL을 바꾸지 않고 false다. */
 	bool PrepareBakedIBL(const TextureCube& cubemap, Hakko::DataHub::Layer_IBL& outIBL)
 	{
@@ -593,56 +603,46 @@ namespace
 void RenderScene::AddStaticMeshComponent(StaticMeshComponent* component)
 {
 	if (component == nullptr) { return; }
-	if (std::find(staticMeshComponents.begin(), staticMeshComponents.end(), component) != staticMeshComponents.end()) { return; }
+	if (std::ranges::find(meshRecords, component, &MeshRenderRecord::component) != meshRecords.end()) { return; }
 
-	staticMeshComponents.push_back(component);
+	meshRecords.push_back({ .component = component });
 }
 
 void RenderScene::RemoveStaticMeshComponent(StaticMeshComponent* component)
 {
-	const auto found = std::find(staticMeshComponents.begin(), staticMeshComponents.end(), component);
-	if (found == staticMeshComponents.end()) { return; }
+	const auto found = std::ranges::find(meshRecords, component, &MeshRenderRecord::component);
+	if (found == meshRecords.end()) { return; }
 
-	for (std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>& objectDataIds : objectDataIdsByLayer)
+	ReleaseMeshRecord(*found);
+	// 그리는 순서가 의미를 가질 수 있으므로 마지막 원소와 바꾸지 않고 순서를 유지해 지운다.
+	meshRecords.erase(found);
+}
+
+void RenderScene::ReleaseMeshRecord(MeshRenderRecord& record)
+{
+	for (std::vector<Hakko::DataHub::DataBoxID>& objectDataIds : record.objectDataIdsByLayer)
 	{
-		const auto objectData = objectDataIds.find(component);
-		if (objectData == objectDataIds.end()) { continue; }
-
-		for (const Hakko::DataHub::DataBoxID dataId : objectData->second)
+		for (const Hakko::DataHub::DataBoxID dataId : objectDataIds)
 		{
 			// ID를 받은 적 없는 칸이다.
 			if (dataId == 0) { continue; }
 			Hakko::DataHub::RemoveDataBox(Hakko::DataHub::DataBoxType_DtB_3DGeneral, dataId);
 		}
-		objectDataIds.erase(objectData);
+		objectDataIds.clear();
 	}
 
-	const auto boneData = boneDataIds.find(component);
-	if (boneData != boneDataIds.end())
+	if (record.boneDataId != 0)
 	{
-		Hakko::DataHub::RemoveDataBox(Hakko::DataHub::DataBoxType_DtB_3DOptional, boneData->second);
-		boneDataIds.erase(boneData);
+		Hakko::DataHub::RemoveDataBox(Hakko::DataHub::DataBoxType_DtB_3DOptional, record.boneDataId);
+		record.boneDataId = 0;
 	}
 
-	const auto toonParams = toonParamsIds.find(component);
-	if (toonParams != toonParamsIds.end())
-	{
-		// 0이면 아무것도 하지 않는다.
-		for (const Hakko::DataHub::DataBoxID id : toonParams->second) { Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_Fur>(id); }
-		toonParamsIds.erase(toonParams);
-	}
+	// 0이면 아무것도 하지 않는다.
+	for (const Hakko::DataHub::DataBoxID id : record.toonParamsIds) { Hakko::DataHub::DataBoxCustomizer::RemoveDataBox<DtB_Fur>(id); }
+	record.toonParamsIds.clear();
 
-	const auto fur = furBuffers.find(component);
-	if (fur != furBuffers.end())
-	{
-		ReleaseFurBufferEntries(fur->second);
-		furBuffers.erase(fur);
-	}
-
-	preparedMaterialResources.erase(component);
-
-	// 그리는 순서가 의미를 가질 수 있으므로 마지막 원소와 바꾸지 않고 순서를 유지해 지운다.
-	staticMeshComponents.erase(found);
+	ReleaseFurBufferEntries(record.furEntries);
+	record.furEntries.clear();
 }
 
 void RenderScene::AddLightComponent(LightComponent* component)
@@ -1374,7 +1374,7 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 	// 그중 해 시점 몸통 맵은 방향광 그림자가 있을 때만 그린다.
 	if (layer == 0U)
 	{
-		const bool hasBodyFur = std::ranges::any_of(furBuffers, [](const auto& item) { return HasFurBodySelfShadow(item.second); });
+		const bool hasBodyFur = std::ranges::any_of(meshRecords, [](const MeshRenderRecord& record) { return HasFurBodySelfShadow(record.furEntries); });
 		// 털 프리셋이 로컬 칸을 복사하므로 로컬 그림자를 먼저 준비한다.
 		PrepareLocalShadows(view.camera, cameraFrustum, shadowAtlases.local, shadowPasses);
 		PrepareFurShadowPreset(hasBodyFur, hasDirectionalShadow ? &furBodyLightViewProj : nullptr, shadowAtlases.local, shadowPasses);
@@ -1410,8 +1410,9 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 
 bool RenderScene::PrepareStaticMeshResources()
 {
-	for (const StaticMeshComponent* component : staticMeshComponents)
+	for (MeshRenderRecord& record : meshRecords)
 	{
+		const StaticMeshComponent* component = record.component;
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 
 		if (!IsAssetUsable(mesh)) { continue; }
@@ -1426,7 +1427,7 @@ bool RenderScene::PrepareStaticMeshResources()
 			return material != nullptr ? material->GetInstanceID() : 0;
 		};
 		const std::size_t slotCount = component->GetMaterialSlotCount();
-		PreparedMaterialResources& prepared = preparedMaterialResources[component];
+		PreparedMaterialResources& prepared = record.preparedMaterials;
 		bool isPrepared = prepared.meshInstanceID == mesh->GetInstanceID() && prepared.materialInstanceIDs.size() == slotCount;
 		for (std::size_t slotIndex = 0; isPrepared && slotIndex < slotCount; ++slotIndex)
 		{
@@ -1460,8 +1461,9 @@ bool RenderScene::PrepareStaticMeshResources()
 
 void RenderScene::PrepareFurBuffers()
 {
-	for (const StaticMeshComponent* component : staticMeshComponents)
+	for (MeshRenderRecord& record : meshRecords)
 	{
+		const StaticMeshComponent* component = record.component;
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 
 		// 이번 프레임에 있어야 할 묶음이다. 재질이 처음 나온 섹션 순서를 따른다.
@@ -1479,27 +1481,23 @@ void RenderScene::PrepareFurBuffers()
 			}
 		}
 
-		const auto found = furBuffers.find(component);
 		const auto isSameGroup = [](const FurBufferEntry& left, const FurBufferEntry& right)
 		{
 			return left.mesh == right.mesh && left.material == right.material && left.sectionIndices == right.sectionIndices;
 		};
-		if (found != furBuffers.end() && std::ranges::equal(found->second, wanted, isSameGroup)) { continue; }
-		if (found == furBuffers.end() && wanted.empty()) { continue; }
+		// 둘 다 비어 있는 경우도 같다고 본다.
+		if (std::ranges::equal(record.furEntries, wanted, isSameGroup)) { continue; }
 
 		// 하나라도 바뀌면 컴포넌트의 묶음을 모두 다시 만든다. 재질 전환이나 메시 교체처럼 드문 일이라 묶음별로 맞추지 않는다.
-		if (found != furBuffers.end())
-		{
-			ReleaseFurBufferEntries(found->second);
-			furBuffers.erase(found);
-		}
+		ReleaseFurBufferEntries(record.furEntries);
+		record.furEntries.clear();
 		if (wanted.empty()) { continue; }
 
 		for (FurBufferEntry& entry : wanted)
 		{
 			entry.buffers = FurRendering::CreateFurBuffers(L"Fur_" + std::to_wstring(nextFurBufferNumber++), *entry.mesh, entry.sectionIndices);
 		}
-		furBuffers.emplace(component, std::move(wanted));
+		record.furEntries = std::move(wanted);
 	}
 }
 
@@ -1525,13 +1523,13 @@ void RenderScene::ResetParticleSimulation(const ParticleSystemComponent* compone
 
 void RenderScene::ResetFurSimulation(const StaticMeshComponent* component)
 {
-	const auto found = furBuffers.find(component);
-	if (found == furBuffers.end()) { return; }
+	const auto found = std::ranges::find(meshRecords, component, &MeshRenderRecord::component);
+	if (found == meshRecords.end()) { return; }
 
-	for (FurBufferEntry& entry : found->second) { entry.needsReset = true; }
+	for (FurBufferEntry& entry : found->furEntries) { entry.needsReset = true; }
 }
 
-Hakko::DataHub::DataBoxID RenderScene::PrepareToonDraw(const StaticMeshComponent* component, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID)
+Hakko::DataHub::DataBoxID RenderScene::PrepareToonDraw(std::vector<Hakko::DataHub::DataBoxID>& toonParamsIds, std::size_t sectionIndex, std::size_t sectionCount, const ToonShadeParameters& toon, bool isSkinned, Hakko::DataHub::DrawPropID& outDrawPropID)
 {
 	outDrawPropID = FurRendering::FindPlainToonDrawProp(isSkinned);
 	if (outDrawPropID == 0)
@@ -1541,9 +1539,8 @@ Hakko::DataHub::DataBoxID RenderScene::PrepareToonDraw(const StaticMeshComponent
 	}
 
 	// 섹션을 건너뛰어도 칸이 어긋나지 않게 섹션 수만큼 미리 늘려 둔다.
-	std::vector<Hakko::DataHub::DataBoxID>& ids = toonParamsIds[component];
-	if (ids.size() < sectionCount) { ids.resize(sectionCount, 0); }
-	Hakko::DataHub::DataBoxID& id = ids[sectionIndex];
+	if (toonParamsIds.size() < sectionCount) { toonParamsIds.resize(sectionCount, 0); }
+	Hakko::DataHub::DataBoxID& id = toonParamsIds[sectionIndex];
 	if (!StoreCustomDataBox(id, FurRendering::MakePlainToonParams(toon)))
 	{
 		Log::Write(LogLevel::Warning, "RenderScene", "Failed to store toon material data, drawing with the default material");
@@ -1840,10 +1837,12 @@ void RenderScene::PrepareFurShadowPreset(bool hasBodyFur, const DirectX::XMMATRI
 void RenderScene::CollectFurShadowReceivers(const SceneView& view, const Frustum& cameraFrustum)
 {
 	furShadowReceivers.clear();
-	for (const auto& [component, entries] : furBuffers)
+	for (const MeshRenderRecord& record : meshRecords)
 	{
-		// PrepareDrawRequests와 같은 기준으로 그리지 않는 객체는 뺀다.
-		if (component == nullptr || view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
+		const StaticMeshComponent* component = record.component;
+		const std::vector<FurBufferEntry>& entries = record.furEntries;
+		// PrepareDrawRequests와 같은 기준으로 그리지 않는 객체와 털이 없는 컴포넌트는 뺀다.
+		if (entries.empty() || view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
 
 		// 몸통 자기 그림자를 고른 털 섹션 중 가장 긴 털 길이다. 음수면 그런 섹션이 없다.
 		float furLength = -1.0f;
@@ -2178,9 +2177,9 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	};
 
 	// 메시에 지정된 외곽선을 먼저 넣고, 뷰포트가 넣은 외곽선이 같은 메시를 덮어쓰게 한다.
-	for (const StaticMeshComponent* component : staticMeshComponents)
+	for (const MeshRenderRecord& record : meshRecords)
 	{
-		if (const std::optional<Vector3>& color = component->GetOutlineColor()) { addOutline(component, *color); }
+		if (const std::optional<Vector3>& color = record.component->GetOutlineColor()) { addOutline(record.component, *color); }
 	}
 	for (const DebugDrawList::MeshOutline& outline : view.debugDraws.meshOutlines)
 	{
@@ -2210,12 +2209,14 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 	// 털 셸에 넘길 보기 비트다. 마스크 보기가 언릿보다 먼저다.
 	const std::uint32_t furViewFlags = (view.showFurMask ? FurFlag_ShowMask : 0U) | (isUnlit ? FurFlag_Unlit : 0U);
 
-	// 이번 호출에서 뼈 행렬을 계산해 올린 DataBox다. 키가 같은 스킨 연결(예: 한 모델의 여러 메시 파트)은 계산과 복사 없이 이 ID를 같이 쓴다.
+	// 이번 호출에서 계산한 뼈 행렬과 올린 DataBox다. 키가 같은 스킨 연결(예: 한 모델의 여러 메시 파트)은 계산과 복사 없이 이 결과를 같이 쓴다.
+	// 시야 판정에도 행렬이 필요해 화면 밖 연결도 행렬은 구하며, DataBox는 처음 그리는 연결이 자기 것에 올린다.
 	// 호출마다 비우므로, 먼저 계산한 연결이 사라지면 다음 호출에서 남은 연결이 자기 DataBox로 계산한다.
-	std::unordered_map<SharedBoneKey, Hakko::DataHub::DataBoxID, SharedBoneKeyHash> sharedBoneIds;
+	std::unordered_map<SharedBoneKey, SharedBonePose, SharedBoneKeyHash> sharedBonePoses;
 
-	for (const StaticMeshComponent* component : staticMeshComponents)
+	for (MeshRenderRecord& record : meshRecords)
 	{
+		const StaticMeshComponent* component = record.component;
 		// 요청이 지정한 객체는 그리지 않는다. 그림자와 외곽선도 이 요청을 따라가므로 함께 빠진다.
 		if (view.hiddenGameObjects.contains(component->GetGameObject()) || !component->IsOwnerVisible()) { continue; }
 
@@ -2228,23 +2229,75 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
 		// HakkoResources::PrepareStaticMesh와 같은 기준이다. 스킨 정점으로 등록한 메시는 스킨용 설정과 뼈 행렬로 그린다.
 		const bool isSkinned = !mesh->skinWeights.empty();
-		const auto furFound = furBuffers.find(component);
+		const bool hasFur = !record.furEntries.empty();
 
-		// 메시 에셋마다 한 번 계산해 둔 로컬 경계 상자를 월드로 옮긴다. 시야 판정, 조명 선택, 투명 정렬이 함께 쓴다.
+		// 메시 에셋마다 한 번 계산해 둔 로컬 경계 상자다. 시야 판정, 조명 선택, 투명 정렬이 함께 쓴다.
+		// 스킨 메시는 아래에서 이번 포즈의 상자로 바꾼다.
 		const auto bounds = meshBounds.try_emplace(mesh->GetInstanceID());
 		if (bounds.second)
 		{
 			bounds.first->second = mesh->CalculateLocalBounds();
 		}
-		const AABB& localBounds = bounds.first->second;
+		AABB localBounds = bounds.first->second;
+
+		// 스킨 메시는 판정 전에 이번 포즈를 구한다. 같은 키의 연결이 이번 호출에서 먼저 구했으면 그 포즈를 같이 쓴다.
+		// 포즈가 없으면(SkinComponent가 없거나 계산할 수 없으면) 원래 모양으로 그리므로 원래 상자를 그대로 쓴다.
+		SharedBonePose* pose = nullptr;
+		bool hasSkinBounds = true;
+		if (isSkinned)
+		{
+			const SkinComponent* skin = component->GetGameObject()->GetComponent<SkinComponent>();
+			Matrix4x4 meshModelInverse;
+			if (skin != nullptr && skin->CalculateMeshModelInverse(meshModelInverse))
+			{
+				// CalculateMeshModelInverse가 true면 노드 번호와 스킨 번호가 유효하다.
+				const Model& model = *skin->GetModel();
+				const SharedBoneKey key{ &model, *model.sceneNodes[skin->GetNodeIndex()].skin, skin->GetAnimation(), meshModelInverse };
+				const auto [shared, isNew] = sharedBonePoses.try_emplace(key);
+				if (isNew) { shared->second.isCalculated = skin->CalculateBoneMatrices(meshModelInverse, shared->second.matrices); }
+				if (shared->second.isCalculated) { pose = &shared->second; }
+			}
+
+			if (pose != nullptr)
+			{
+				// 휜 정점은 뼈마다 옮긴 점을 가중치(0 이상, 합 1)로 섞은 점이라, 뼈별 정점 상자를 그 뼈 행렬로 옮긴 상자들의 합 안에 든다.
+				const auto jointBounds = meshJointBounds.try_emplace(mesh->GetInstanceID());
+				if (jointBounds.second) { jointBounds.first->second = mesh->CalculateJointBounds(); }
+
+				bool isFirst = true;
+				for (const StaticMeshJointBounds& joint : jointBounds.first->second)
+				{
+					// 스킨과 맞지 않는 메시라 뼈 행렬이 없으면 상자를 알 수 없으므로 판정하지 않고 그린다.
+					if (joint.joint >= pose->matrices.size())
+					{
+						hasSkinBounds = false;
+						break;
+					}
+
+					const AABB moved = joint.bounds.Transformed(pose->matrices[joint.joint]);
+					if (isFirst)
+					{
+						localBounds = moved;
+						isFirst = false;
+						continue;
+					}
+					localBounds.minimum.x = (std::min)(localBounds.minimum.x, moved.minimum.x);
+					localBounds.minimum.y = (std::min)(localBounds.minimum.y, moved.minimum.y);
+					localBounds.minimum.z = (std::min)(localBounds.minimum.z, moved.minimum.z);
+					localBounds.maximum.x = (std::max)(localBounds.maximum.x, moved.maximum.x);
+					localBounds.maximum.y = (std::max)(localBounds.maximum.y, moved.maximum.y);
+					localBounds.maximum.z = (std::max)(localBounds.maximum.z, moved.maximum.z);
+				}
+			}
+		}
 		const AABB worldBounds = localBounds.Transformed(worldMatrix);
 
-		// 스킨과 털은 변형된 정점이 원본 정점 상자 밖으로 나갈 수 있어 시야 판정을 하지 않는다.
-		const bool canCull = !isSkinned && furFound == furBuffers.end();
+		// 털은 털끝이 정점 상자 밖으로 나가고 털 계산이 따로 돌아 시야 판정을 하지 않는다.
+		const bool canCull = hasSkinBounds && !hasFur;
 		const bool drawCamera = !canCull || !cameraFrustum.IsOutside(worldBounds);
 		// 컴포넌트가 그림자를 드리울 때 방향광과, 경계 상자가 시야에 닿는 로컬 조명 칸에 그림자 요청을 보낸다.
 		// 해 그림자 캐스케이드도 같은 방식으로 경계 상자가 캐스케이드 조명 시야에 닿는 장에만 보낸다.
-		// 스킨과 털은 카메라 판정과 같은 이유로 조명 시야 판정 없이 모든 칸과 모든 캐스케이드에 보낸다.
+		// 털과 상자를 알 수 없는 스킨은 카메라 판정과 같은 이유로 조명 시야 판정 없이 모든 칸과 모든 캐스케이드에 보낸다.
 		ShadowCasterTargets shadowTargets;
 		if (component->CastsShadow() && !isUnlit)
 		{
@@ -2279,69 +2332,53 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		const DirectX::XMMATRIX shaderWorldMatrix = ToShaderMatrix(worldMatrix);
 
 		// 0은 뼈 행렬 없음이다. 스킨 메시가 아니면 그대로 둔다. 뼈 행렬은 섹션이 나뉘어도 컴포넌트에 하나이고,
-		// 결과가 같은 다른 컴포넌트가 이번 호출에서 먼저 올렸으면 그 DataBox를 같이 쓴다.
+		// 같은 포즈를 쓰는 다른 컴포넌트가 이번 호출에서 먼저 올렸으면 그 DataBox를 같이 쓴다.
 		Hakko::DataHub::DataBoxID boneDataId = 0;
 		if (isSkinned)
 		{
-			const SkinComponent* skin = component->GetGameObject()->GetComponent<SkinComponent>();
-			Matrix4x4 meshModelInverse;
-			std::optional<SharedBoneKey> sharedKey;
-			if (skin != nullptr && skin->CalculateMeshModelInverse(meshModelInverse))
-			{
-				// CalculateMeshModelInverse가 true면 노드 번호와 스킨 번호가 유효하다.
-				const Model& model = *skin->GetModel();
-				sharedKey = SharedBoneKey{ &model, *model.sceneNodes[skin->GetNodeIndex()].skin, skin->GetAnimation(), meshModelInverse };
-
-				const auto shared = sharedBoneIds.find(*sharedKey);
-				if (shared != sharedBoneIds.end()) { boneDataId = shared->second; }
-			}
+			if (pose != nullptr) { boneDataId = pose->dataId; }
 
 			if (boneDataId == 0)
 			{
 				// 기본은 단위 행렬이라 SkinComponent가 없거나 계산할 수 없으면 메시를 원래 모양으로 그린다.
 				Hakko::DataHub::DataBox_Render3DOptional boneData = CreateIdentityBoneData();
-
-				std::vector<Matrix4x4> boneMatrices;
-				const bool calculated = sharedKey.has_value() && skin->CalculateBoneMatrices(meshModelInverse, boneMatrices);
-				if (calculated)
+				if (pose != nullptr)
 				{
 					// 셰이더의 뼈 행렬 배열보다 뼈가 많으면 정점이 배열 밖을 읽는다.
-					if (boneMatrices.size() > SKIN_BONE_MAX)
+					if (pose->matrices.size() > SKIN_BONE_MAX)
 					{
 						Log::Write(LogLevel::Error, "RenderScene", "Skinned mesh has more joints than the renderer supports: " + path);
 						ClearDrawRequests(layer);
 						return false;
 					}
 
-					for (std::size_t i = 0; i < boneMatrices.size(); ++i)
+					for (std::size_t i = 0; i < pose->matrices.size(); ++i)
 					{
-						boneData.boneTransforms[i] = ToShaderMatrix(boneMatrices[i]);
+						boneData.boneTransforms[i] = ToShaderMatrix(pose->matrices[i]);
 					}
 				}
 
 				// 객체 데이터처럼 처음에는 넣어 ID를 받아 두고, 이후 프레임에는 내용만 바꾼다.
-				if (!boneDataIds.contains(component))
+				if (record.boneDataId == 0)
 				{
-					const Hakko::DataHub::DataBoxID newBoneDataId = Hakko::DataHub::AddDataBox(boneData);
-					if (newBoneDataId == 0)
+					record.boneDataId = Hakko::DataHub::AddDataBox(boneData);
+					if (record.boneDataId == 0)
 					{
 						Log::Write(LogLevel::Error, "RenderScene", "Failed to register skinned mesh bone data");
 						ClearDrawRequests(layer);
 						return false;
 					}
-
-					boneDataIds.emplace(component, newBoneDataId);
 				}
-				else if (!Hakko::DataHub::UpdateDataBox(boneDataIds.at(component), boneData))
+				else if (!Hakko::DataHub::UpdateDataBox(record.boneDataId, boneData))
 				{
 					Log::Write(LogLevel::Error, "RenderScene", "Failed to update skinned mesh bone data");
 					ClearDrawRequests(layer);
 					return false;
 				}
 
-				boneDataId = boneDataIds.at(component);
+				boneDataId = record.boneDataId;
 				// 단위 행렬로 대신 그린 결과는 같이 쓰지 않는다.
-				if (calculated) { sharedBoneIds.emplace(*sharedKey, boneDataId); }
+				if (pose != nullptr) { pose->dataId = boneDataId; }
 			}
 		}
 
@@ -2352,14 +2389,14 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		std::uint32_t affectLights[std::extent_v<decltype(Hakko::DataHub::DataBox_Render3DGeneral::affectLights)>] = {};
 
 		// 이 컴포넌트의 털 묶음과 이번 레이어에서 정한 그리는 방식이다. 순서가 같다.
-		std::vector<FurBufferEntry>* furEntries = furFound != furBuffers.end() ? &furFound->second : nullptr;
+		std::vector<FurBufferEntry>* furEntries = hasFur ? &record.furEntries : nullptr;
 		std::vector<FurDrawState> furDrawStates(furEntries != nullptr ? furEntries->size() : 0, FurDrawState::Undecided);
 		// 몸통 자기 그림자를 고른 털 컴포넌트는 털이 아닌 섹션까지 모든 섹션이 털 프리셋을 읽는다(뷰어처럼 모델 단위).
 		const std::uint32_t shadowPreset = shadowPasses.furPreset && furEntries != nullptr && HasFurBodySelfShadow(*furEntries) ? FurBodyShadowPresetSlot : 0U;
 
 		// 섹션마다 재질이 다르므로 객체 데이터(재질 색과 수치)도 섹션마다 하나다. 번호는 섹션 번호다.
 		// 섹션을 건너뛰어도 칸이 어긋나지 않게 미리 늘려 둔다. 0은 아직 ID를 받지 않은 칸이다.
-		std::vector<Hakko::DataHub::DataBoxID>& objectDataIds = objectDataIdsByLayer[layer][component];
+		std::vector<Hakko::DataHub::DataBoxID>& objectDataIds = record.objectDataIdsByLayer[layer];
 		if (objectDataIds.size() < mesh->GetSectionCount()) { objectDataIds.resize(mesh->GetSectionCount(), 0); }
 		for (std::size_t sectionIndex = 0; sectionIndex < mesh->GetSectionCount(); ++sectionIndex)
 		{
@@ -2471,7 +2508,7 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 			{
 				if (material != nullptr && material->parameters.shadingModel == MaterialShadingModel::Toon)
 				{
-					toonParamsId = PrepareToonDraw(component, sectionIndex, mesh->GetSectionCount(), material->parameters.toon, isSkinned, drawPropID);
+					toonParamsId = PrepareToonDraw(record.toonParamsIds, sectionIndex, mesh->GetSectionCount(), material->parameters.toon, isSkinned, drawPropID);
 				}
 				// 실패 이유는 PrepareMaterialDrawProp이 먼저 남긴다.
 				if (toonParamsId == 0 && !HakkoResources::PrepareMaterialDrawProp(material.get(), isSkinned, drawPropID))
@@ -2572,15 +2609,17 @@ void RenderScene::ReleaseLightData()
 
 void RenderScene::ClearObjectDataIds()
 {
-	for (std::unordered_map<const StaticMeshComponent*, std::vector<Hakko::DataHub::DataBoxID>>& objectDataIds : objectDataIdsByLayer)
+	// DataHub 종료가 실제 데이터를 정리하므로 반납하지 않고 ID만 잊는다. 컴포넌트는 소멸할 때 기록을 지운다.
+	for (MeshRenderRecord& record : meshRecords)
 	{
-		objectDataIds.clear();
+		for (std::vector<Hakko::DataHub::DataBoxID>& objectDataIds : record.objectDataIdsByLayer) { objectDataIds.clear(); }
+		record.boneDataId = 0;
+		record.toonParamsIds.clear();
+		record.furEntries.clear();
 	}
-	boneDataIds.clear();
 	particleBuffers.clear();
-	furBuffers.clear();
-	toonParamsIds.clear();
 	meshBounds.clear();
+	meshJointBounds.clear();
 	debugColorIds.clear();
 }
 
