@@ -269,7 +269,7 @@ FurRendering::FurBuffers FurRendering::CreateFurBuffers(std::wstring name, const
 
 	// 실패 이유는 렌더러 보고에 남는다. 만든 것만 되돌린다.
 	Log::Write(LogLevel::Warning, "Fur", "Failed to create fur buffers");
-	if (shellLinked) { Hakko::DataHub::ReleaseMesh(shellName); }
+	if (shellLinked) { HakkoResources::ReleaseMesh(shellName); }
 	if (plainCreated) { Hakko::DataHub::ReleaseComputeBuffer(plainName); }
 	if (shellCreated) { Hakko::DataHub::ReleaseComputeBuffer(shellName); }
 	if (sourceCreated)
@@ -289,8 +289,8 @@ void FurRendering::ReleaseFurBuffers(const FurBuffers& buffers)
 	// 연결 메시를 버퍼보다 먼저 해제한다(FurViewer와 같은 순서).
 	const std::wstring shellName = MakeShellName(buffers.name);
 	const std::wstring plainName = MakePlainName(buffers.name);
-	const bool released = Hakko::DataHub::ReleaseMesh(shellName)
-		& Hakko::DataHub::ReleaseMesh(plainName)
+	const bool released = HakkoResources::ReleaseMesh(shellName)
+		& HakkoResources::ReleaseMesh(plainName)
 		& Hakko::DataHub::ReleaseComputeBuffer(shellName)
 		& Hakko::DataHub::ReleaseComputeBuffer(plainName)
 		& Hakko::DataHub::ReleaseComputeBuffer(MakeSourceName(buffers.name));

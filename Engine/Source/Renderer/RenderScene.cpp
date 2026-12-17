@@ -1407,6 +1407,8 @@ FramePreparationResult RenderScene::PrepareFrame(const SceneView& view, const Vi
 
 bool RenderScene::PrepareStaticMeshResources()
 {
+	// 지난 Render가 메시를 옮겼으면 번호가 바뀌어 아래에서 모든 기록이 ID를 다시 받는다.
+	const std::uint64_t meshIdVersion = HakkoResources::UpdateMeshIdVersion();
 	for (MeshRenderRecord& record : meshRecords)
 	{
 		const StaticMeshComponent* component = record.component;
@@ -1414,7 +1416,15 @@ bool RenderScene::PrepareStaticMeshResources()
 
 		if (!IsAssetUsable(mesh)) { continue; }
 
-		if (!HakkoResources::PrepareStaticMesh(*mesh)) { return false; }
+		// 메시나 번호가 바뀐 기록만 등록하고 ID를 받는다. 둘 다 같으면 지난번 ID를 쓴다.
+		if (record.meshId == 0 || record.meshIdInstanceID != mesh->GetInstanceID() || record.meshIdVersion != meshIdVersion)
+		{
+			const Hakko::DataHub::MeshID meshId = HakkoResources::PrepareStaticMesh(*mesh);
+			if (meshId == 0) { return false; }
+			record.meshId = meshId;
+			record.meshIdInstanceID = mesh->GetInstanceID();
+			record.meshIdVersion = meshIdVersion;
+		}
 
 		// 지난번 준비 때와 메시, 슬롯별 실제 재질이 같으면 건너뛴다. 매 프레임 할당하지 않도록 기록과 바로 비교한다.
 		// 그리기 경로도 보이는 섹션을 다시 준비하므로 여기서 빠져도 그리기는 맞다.
@@ -2316,13 +2326,14 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		if (!drawCamera && !castShadow) { continue; }
 
 		const std::string& path = mesh->GetPath();
-		const Hakko::DataHub::MeshID meshId = HakkoResources::FindStaticMeshId(*mesh);
-		if (meshId == 0)
+		// PrepareStaticMeshResources가 같은 프레임에 이 메시로 받아 둔 ID다.
+		if (record.meshId == 0 || record.meshIdInstanceID != mesh->GetInstanceID())
 		{
 			Log::Write(LogLevel::Error, "RenderScene", "Static mesh is not registered: " + path);
 			ClearDrawRequests(layer);
 			return false;
 		}
+		const Hakko::DataHub::MeshID meshId = record.meshId;
 
 		const DirectX::XMMATRIX shaderWorldMatrix = ToShaderMatrix(worldMatrix);
 

@@ -15,6 +15,7 @@
 #include "DataHub.h"
 #include "DataHub_Interface.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -44,8 +45,13 @@ namespace
 	}
 
 	// StaticMesh 실행 중 번호별 Hakko 등록 이름이다. 번호는 다시 쓰이지 않고 이름은 번호로만 정해지므로 지우지 않는다.
-	// ID는 저장하지 않는다. 메시 해제로 다른 메시의 ID가 옮겨질 수 있어 매번 이 이름으로 현재 ID를 조회한다.
+	// ID는 여기 저장하지 않는다. 메시 해제로 다른 메시의 ID가 옮겨질 수 있어, ID를 보관하는 쪽은 meshIdVersion으로 맞는지 가린다.
 	std::unordered_map<std::uint64_t, std::wstring> staticMeshNames;
+
+	// 해제를 요청했지만 Hakko가 아직 처리하지 않은 메시 이름이다. 처리되면 이름표에서 빠져 GetMeshId가 0이 된다.
+	std::vector<std::wstring> pendingMeshReleases;
+	// 해제 요청한 메시가 실제로 사라진 것을 볼 때마다 오른다. UpdateMeshIdVersion이 돌려준다.
+	std::uint64_t meshIdVersion = 0;
 
 	const std::wstring& GetStaticMeshName(const StaticMesh& mesh)
 	{
@@ -211,10 +217,10 @@ Hakko::DataHub::VertexSkinned HakkoResources::MakeSkinnedVertex(const StaticMesh
 	return renderVertex;
 }
 
-bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
+Hakko::DataHub::MeshID HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 {
 	const std::wstring& name = GetStaticMeshName(mesh);
-	if (Hakko::DataHub::GetMeshId(name) != 0) { return true; }
+	if (const Hakko::DataHub::MeshID existing = Hakko::DataHub::GetMeshId(name); existing != 0) { return existing; }
 
 	// 스킨 메시는 정점마다 뼈 번호와 가중치를 더한 스킨 정점으로 등록한다. skinWeights는 vertices와 같은 개수와 순서다.
 	const bool isSkinned = !mesh.skinWeights.empty();
@@ -249,19 +255,32 @@ bool HakkoResources::PrepareStaticMesh(const StaticMesh& mesh)
 	{
 		Log::Write(LogLevel::Error, "RenderScene", std::format("Failed to register static mesh {} ('{}')", MakeHakkoAssetName("StaticMesh", mesh), mesh.GetPath()));
 
-		return false;
+		return 0;
 	}
 
 	Hakko::DataHub::RTB_UpdateResources upload{};
 	upload.command = Hakko::DataHub::RTBCMD_Upload_Resource;
 	Hakko::DataHub::SendRTB(upload);
 
+	return meshId;
+}
+
+bool HakkoResources::ReleaseMesh(std::wstring_view name)
+{
+	if (!Hakko::DataHub::ReleaseMesh(name)) { return false; }
+	pendingMeshReleases.emplace_back(name);
 	return true;
 }
 
-Hakko::DataHub::MeshID HakkoResources::FindStaticMeshId(const StaticMesh& mesh)
+std::uint64_t HakkoResources::UpdateMeshIdVersion()
 {
-	return Hakko::DataHub::GetMeshId(GetStaticMeshName(mesh));
+	const auto released = std::ranges::remove_if(pendingMeshReleases, [](const std::wstring& name) { return Hakko::DataHub::GetMeshId(name) == 0; });
+	if (!released.empty())
+	{
+		pendingMeshReleases.erase(released.begin(), released.end());
+		++meshIdVersion;
+	}
+	return meshIdVersion;
 }
 
 namespace

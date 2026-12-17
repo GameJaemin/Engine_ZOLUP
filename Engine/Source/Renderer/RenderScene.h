@@ -532,6 +532,11 @@ private:
 		std::vector<Hakko::DataHub::DataBoxID> toonParamsIds;
 		// 털 묶음이다. 재질이 처음 나온 섹션 순서이며, 털 재질이 없으면 비어 있다.
 		std::vector<FurBufferEntry> furEntries;
+		// 등록한 Hakko 메시 ID와, 받을 때의 메시(StaticMesh::GetInstanceID) 및 HakkoResources::UpdateMeshIdVersion 번호다.
+		// 다른 메시를 해제하면 Hakko가 이 ID를 옮길 수 있어, 메시나 번호가 다르면 PrepareStaticMeshResources가 다시 받는다.
+		std::uint64_t meshIdInstanceID = 0;
+		std::uint64_t meshIdVersion = 0;
+		Hakko::DataHub::MeshID meshId = 0;
 		// 재질 자원을 준비한 때의 메시와 슬롯별 재질 번호다.
 		PreparedMaterialResources preparedMaterials;
 	};
