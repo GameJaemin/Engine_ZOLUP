@@ -36,6 +36,9 @@ void BabyDollApplication::DrawPanelContents()
 		ImGui::Checkbox("잠긴 곳 피드백", &lockedFeedback);
 		ImGui::Checkbox("목표 문구 표시", &scenarioShowObjective);
 		ImGui::Checkbox("길 안내 표시", &navGuideEnabled);
+		// 맵 폴더 단위로 켜고 끈다. 적용은 UpdateDevContentFolders가 한다.
+		ImGui::Checkbox("안내 조명 (V2)", &guideLightsEnabled);
+		ImGui::Checkbox("사용설명서 이미지 읽기 (V2)", &readImageManualEnabled);
 		// 새 게임을 다시 하지 않고 초반 조작 안내를 시험한다(맵 수치 tutorialDelay 뒤에 뜬다).
 		if (ImGui::Button("초반 조작 안내 다시 띄우기")) { StartTutorialGuide(); }
 	}

@@ -568,8 +568,14 @@ private:
 	void DrawScenario();
 	void PresentScenarioCamera();
 	void UpdateB1Lighting();
+	// 개발자 도구 체크가 바뀌었을 때만 해당 폴더의 오브젝트를 켜고 끈다.
+	void UpdateDevContentFolders();
+	// 콘텐츠 항목의 실행 루트가 꺼져 있으면 false. 실행 루트가 없는 항목은 true.
+	bool ContentRootActive(const ContentItem& item) const;
 	void PresentB1Tour();
 	int b1LightPhase = -1;
+	// 마지막으로 적용한 개발자 콘텐츠 체크 상태(비트 묶음). -1이면 다음 갱신에서 다시 적용한다.
+	int devContentFolderState = -1;
 	float b1TourDuration = 0;
 	Vector3 b1TourStart{};
 	float b1TourYaw = 0, b1TourPitch = 0;
@@ -811,6 +817,10 @@ private:
 	bool smashShakeEnabled = true;
 	// 개발자 도구 "길 안내 표시" 체크. 저장하지 않으며 실행할 때마다 꺼진 상태로 시작한다.
 	bool navGuideEnabled = false;
+	// 개발자 도구 "안내 조명 (V2)" 체크. 맵의 Gameplay/Guide Lights 폴더를 켠다. 저장하지 않는다.
+	bool guideLightsEnabled = false;
+	// 개발자 도구 "사용설명서 이미지 읽기 (V2)" 체크. 켜면 Read Image 폴더, 끄면 Plain 폴더의 사용설명서를 쓴다.
+	bool readImageManualEnabled = false;
 	// 지금 안내하는 지점: 위치(바닥), 마커 높이, 남은 거리, 경로를 다시 찾을 때까지 남은 시간, 화면 페이드.
 	struct NavGuideTarget {
 		bool active = false;

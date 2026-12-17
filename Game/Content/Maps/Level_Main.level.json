@@ -1,6 +1,6 @@
 {
 	"activeCamera": null,
-	"folders": ["1F Navigation", "Actors", "Collision (generated)", "Game Settings", "Gameplay", "Presentation", "Audio", "B1F", "B1F/Lighting", "B1F/B1F_Floor_Lower", "B1F/B1F_Floor_Upper", "B1F/B1F_Wall_Lower", "B1F/B1F_Wall_Upper", "B1F/B1F_Ceiling", "B1F/B1F_DoorFrames", "B1F/B1F_Lighting_RenderMap", "B1F/B1F_Props", "B1F/B1F_Pipes", "B1F/B1F_Lamps", "B1F/B1F_Animated", "B1F/B1F_Ducks", "B1F/Game Settings", "B1F/Actors", "B1F/B1F Props/Gameplay", "B1F/B1 Presentation", "B1F/B1 Navigation", "B1F/Unreal/B1F Exit", "B1F/Unreal/B1F Start", "B1F/Unreal/B1F Belt", "B1F/B1 LV02 V04/Upper", "B1F/B1 LV02 V04/Lower", "B1F/B1 LV02 V04/Triggers", "B1F/B1 LV02 V04/상층부", "B1F/B1 LV02 V04/Art Slots (임시 큐브)", "B1F/B1F Props/Hiding Tables", "B1F/B1 LV02 V04", "B1F/B1F_Props/유리 파편", "B1F/B1F_Props/상자 충돌", "B1F/B1F_PowerFlow", "B1F/Audio", "B1F/B1F_Screens", "Nav Guide"],
+	"folders": ["1F Navigation", "Actors", "Collision (generated)", "Game Settings", "Gameplay", "Presentation", "Audio", "B1F", "B1F/Lighting", "B1F/B1F_Floor_Lower", "B1F/B1F_Floor_Upper", "B1F/B1F_Wall_Lower", "B1F/B1F_Wall_Upper", "B1F/B1F_Ceiling", "B1F/B1F_DoorFrames", "B1F/B1F_Lighting_RenderMap", "B1F/B1F_Props", "B1F/B1F_Pipes", "B1F/B1F_Lamps", "B1F/B1F_Animated", "B1F/B1F_Ducks", "B1F/Game Settings", "B1F/Actors", "B1F/B1F Props/Gameplay", "B1F/B1 Presentation", "B1F/B1 Navigation", "B1F/Unreal/B1F Exit", "B1F/Unreal/B1F Start", "B1F/Unreal/B1F Belt", "B1F/B1 LV02 V04/Upper", "B1F/B1 LV02 V04/Lower", "B1F/B1 LV02 V04/Triggers", "B1F/B1 LV02 V04/상층부", "B1F/B1 LV02 V04/Art Slots (임시 큐브)", "B1F/B1F Props/Hiding Tables", "B1F/B1 LV02 V04", "B1F/B1F_Props/유리 파편", "B1F/B1F_Props/상자 충돌", "B1F/B1F_PowerFlow", "B1F/Audio", "B1F/B1F_Screens", "Nav Guide", "Gameplay/Guide Lights", "Gameplay/Instruction Manual", "Gameplay/Instruction Manual/Read Image", "Gameplay/Instruction Manual/Plain"],
 	"objects": [{
 			"id": "7d98b5b5-aafb-5683-9056-ebd285edd905",
 			"name": "Lighting | amber receiving spot",
@@ -18327,10 +18327,10 @@
 		}, {
 			"id": "8ce48b4d-b826-43da-b4bb-5879a9de13b1",
 			"name": "사용설명서",
-			"folder": "Gameplay",
+			"folder": "Gameplay/Instruction Manual/Read Image",
 			"prefab": "Game/Content/Prefabs/Level_1F/Instruction Manual.prefab.json",
 			"transform": {
-				"position": [-2109.0225, 57.2, 5593.5],
+				"position": [-1697.8, 57.2, 4965.8],
 				"rotation": [0.0, 1.0, 0.0, 0.0],
 				"scale": [1.0, 1.0, 1.0]
 			},
@@ -18338,12 +18338,1460 @@
 					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
 					"targetName": "Instruction Manual · 기능",
 					"component": "PrototypePlacementComponent",
+					"field": "interactionBoxHalf",
+					"value": [120.0, 120.0, 120.0]
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "entryPoint",
+					"value": [0.0, 40.0, 0.0]
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "interactionRadius",
+					"value": 170.0
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "designID",
+					"value": "lounge.instructions"
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
 					"field": "identityOwner",
 					"value": "2ef769c7-02a6-b63e-3a33-7668fff72eae"
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "role",
+					"value": "sign"
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "triggerActions",
+					"value": "Game/Content/BabyDoll/UI/Duck_Lure_UI_Transparent.png"
+				}, {
+					"target": "d8005316-b3e5-4fc7-9613-a96deff5d600",
+					"targetName": "Instruction Manual · 기능",
+					"component": "PrototypePlacementComponent",
+					"field": "behavior",
+					"value": 10
 				}],
 			"removedObjects": [{
 					"target": "7ca34962-e550-434e-b266-4b78da8e4794",
 					"targetName": "Art (replaceable)"
+				}]
+		}, {
+			"id": "534767c2-597e-4f85-9ad8-1ceda429244c",
+			"name": "사용설명서",
+			"folder": "Gameplay/Instruction Manual/Plain",
+			"prefab": "Game/Content/Prefabs/Level_1F/Instruction Manual.prefab.json",
+			"transform": {
+				"position": [-2109.0225, 57.2, 5593.5],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"removedObjects": [{
+					"target": "7ca34962-e550-434e-b266-4b78da8e4794",
+					"targetName": "Art (replaceable)"
+				}]
+		}, {
+			"id": "7b4db987-60f8-4e28-a272-a6b8c20c814e",
+			"name": "Cone | map stand (until read) (스위치·이동 금지)",
+			"folder": "Gameplay/Guide Lights",
+			"children": ["4beaca3b-22d1-40fe-bfb7-3939fc5a07b1"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-449.5422, -60.0, 2772.3345],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CollisionContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"leafOpenYaw": 0.0,
+						"keyID": 1,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
+						"initiallyLocked": false,
+						"breakable": false,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [10.0, 10.0, 10.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": true,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
+						"inventoryIcon": "",
+						"designID": "light.1F.mapstand.cone",
+						"identityOwner": "7b4db987-60f8-4e28-a272-a6b8c20c814e",
+						"role": "stateVisual",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "map.light.on,!map.stand.used",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"lureSoundStart": 0.0,
+						"lureSoundEnd": -1.0,
+						"lureTravelDistance": -1.0,
+						"lureNoiseRadius": -1.0,
+						"lureMoveSpeed": -1.0,
+						"lureSoundInterval": 1.0,
+						"lureWallStopAngle": 10.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "4beaca3b-22d1-40fe-bfb7-3939fc5a07b1",
+			"name": "Light | map stand (조절용)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [111.39859, 400.42972, 93.895996],
+						"rotationQuaternion": [0.7071068, 0.0, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.55],
+						"intensity": 2.5,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 450.0,
+						"outerConeAngleDegrees": 27.0
+					}
+				}]
+		}, {
+			"id": "67a08bdb-651f-49f0-951d-8556f29403cf",
+			"name": "Cone | radio (after map, until radio used) (스위치·이동 금지)",
+			"folder": "Gameplay/Guide Lights",
+			"children": ["f97caca6-b67d-4998-8e36-70c458b038b0"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-287.1347, -60.0, 3086.2458],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CollisionContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"leafOpenYaw": 0.0,
+						"keyID": 1,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
+						"initiallyLocked": false,
+						"breakable": false,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [10.0, 10.0, 10.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": true,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
+						"inventoryIcon": "",
+						"designID": "light.1F.radio.cone",
+						"identityOwner": "67a08bdb-651f-49f0-951d-8556f29403cf",
+						"role": "stateVisual",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "map.light.on,!radio.picked,!fired:TRG01_04",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"lureSoundStart": 0.0,
+						"lureSoundEnd": -1.0,
+						"lureTravelDistance": -1.0,
+						"lureNoiseRadius": -1.0,
+						"lureMoveSpeed": -1.0,
+						"lureSoundInterval": 1.0,
+						"lureWallStopAngle": 10.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "f97caca6-b67d-4998-8e36-70c458b038b0",
+			"name": "Light | radio (조절용)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-389.88092, 360.0, -466.83472],
+						"rotationQuaternion": [0.68136644, 0.0, 0.0, 0.73194253],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.55],
+						"intensity": 15.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 320.0,
+						"outerConeAngleDegrees": 20.0
+					}
+				}]
+		}, {
+			"id": "fe7cc6e4-0360-4387-a9e6-aa38d24f6805",
+			"name": "Cone | women's toilet door (after radio smash) (스위치·이동 금지)",
+			"folder": "Gameplay/Guide Lights",
+			"children": ["6d5f9b21-8d2b-4a2c-a0c2-158550900ac1"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1379.1539, -60.0, 1518.7158],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CollisionContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"leafOpenYaw": 0.0,
+						"keyID": 1,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
+						"initiallyLocked": false,
+						"breakable": false,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [10.0, 10.0, 10.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": true,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
+						"inventoryIcon": "",
+						"designID": "light.1F.toilet.f.cone",
+						"identityOwner": "fe7cc6e4-0360-4387-a9e6-aa38d24f6805",
+						"role": "stateVisual",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "toilet.f.light,!toilet.m.opened",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"lureSoundStart": 0.0,
+						"lureSoundEnd": -1.0,
+						"lureTravelDistance": -1.0,
+						"lureNoiseRadius": -1.0,
+						"lureMoveSpeed": -1.0,
+						"lureSoundInterval": 1.0,
+						"lureWallStopAngle": 10.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "6d5f9b21-8d2b-4a2c-a0c2-158550900ac1",
+			"name": "Light | women's toilet door (조절용)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-140.45935, 418.8546, 419.20923],
+						"rotationQuaternion": [0.7054542, -0.048334014, -0.048334192, 0.7054517],
+						"scale": [1.0, 1.0, 1.7836825]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.70980394, 0.47058824],
+						"intensity": 2.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 700.0,
+						"outerConeAngleDegrees": 30.0
+					}
+				}]
+		}, {
+			"id": "d2ff8123-d039-4c48-b843-175b4810e0fd",
+			"name": "Cone | lounge instructions (after entering, until read) (스위치·이동 금지)",
+			"folder": "Gameplay/Guide Lights",
+			"children": ["8604b56b-d70e-49d2-8d69-211c66da548c"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1697.8, -60.0, 4965.8],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CollisionContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"leafOpenYaw": 0.0,
+						"keyID": 1,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
+						"initiallyLocked": false,
+						"breakable": false,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [10.0, 10.0, 10.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": true,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
+						"inventoryIcon": "",
+						"designID": "light.1F.instructions.cone",
+						"identityOwner": "d2ff8123-d039-4c48-b843-175b4810e0fd",
+						"role": "stateVisual",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "fired:TRG01_09,!lounge.instructions.read",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"lureSoundStart": 0.0,
+						"lureSoundEnd": -1.0,
+						"lureTravelDistance": -1.0,
+						"lureNoiseRadius": -1.0,
+						"lureMoveSpeed": -1.0,
+						"lureSoundInterval": 1.0,
+						"lureWallStopAngle": 10.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "8604b56b-d70e-49d2-8d69-211c66da548c",
+			"name": "Light | lounge instructions (조절용)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 330.0, 0.0],
+						"rotationQuaternion": [0.7071068, 0.0, 0.0, 0.7071068],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.55],
+						"intensity": 8.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 320.0,
+						"outerConeAngleDegrees": 17.0
+					}
+				}]
+		}, {
+			"id": "7a86e5c3-ae6f-489a-8b58-3db965006d13",
+			"name": "Cone | lounge duck (after instructions, until picked) (스위치·이동 금지)",
+			"folder": "Gameplay/Guide Lights",
+			"children": ["124b2c3c-83b3-45b1-a222-7886c3c9236f"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-1661.4829, -60.0, 5525.211],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CollisionContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"leafOpenYaw": 0.0,
+						"keyID": 1,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
+						"initiallyLocked": false,
+						"breakable": false,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [10.0, 10.0, 10.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": true,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
+						"inventoryIcon": "",
+						"designID": "light.1F.duck.cone",
+						"identityOwner": "7a86e5c3-ae6f-489a-8b58-3db965006d13",
+						"role": "stateVisual",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "lounge.instructions.read,!duck.picked",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"lureSoundStart": 0.0,
+						"lureSoundEnd": -1.0,
+						"lureTravelDistance": -1.0,
+						"lureNoiseRadius": -1.0,
+						"lureMoveSpeed": -1.0,
+						"lureSoundInterval": 1.0,
+						"lureWallStopAngle": 10.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "124b2c3c-83b3-45b1-a222-7886c3c9236f",
+			"name": "Light | lounge duck (조절용)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-16.305054, 330.0, -94.231445],
+						"rotationQuaternion": [0.59561366, 0.0, 0.0, 0.80327106],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [1.0, 0.82, 0.55],
+						"intensity": 8.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 320.0,
+						"outerConeAngleDegrees": 17.0
+					}
+				}]
+		}, {
+			"id": "8025d5a8-a0d5-46b4-b3e2-100f0d1a7924",
+			"name": "Cone | staff card (after entering, until taken) (스위치·이동 금지)",
+			"folder": "Gameplay/Guide Lights",
+			"children": ["821acba7-e500-4440-a649-64d2346658d5"],
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [-925.0237, -60.0, 6088.871],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "CollisionContentComponent",
+					"fields": {
+						"source": "",
+						"templateSource": "",
+						"asset": "",
+						"visualAsset": "",
+						"doorOpenWav": "",
+						"doorCloseWav": "",
+						"visualTransform": {
+							"position": [0.0, 0.0, 0.0],
+							"rotation": [0.0, 0.0, 0.0, 1.0],
+							"scale": [1.0, 1.0, 1.0]
+						},
+						"collisionOffset": [0.0, 0.0, 0.0],
+						"interactionBoxCenter": [0.0, 0.0, 0.0],
+						"interactionBoxHalf": [0.0, 0.0, 0.0],
+						"entryPoint": [0.0, 0.0, 0.0],
+						"hidePoint": [0.0, 0.0, 0.0],
+						"exitPoint": [0.0, 0.0, -230.0],
+						"openOffset": [0.0, 300.0, 0.0],
+						"interactionRadius": 200.0,
+						"openSeconds": 0.5,
+						"openYaw": 0.0,
+						"leafOpenYaw": 0.0,
+						"keyID": 1,
+						"requiredKeyID": 0,
+						"hidingUses": 1,
+						"hidingExitMask": 15,
+						"hidingEntrySideOnly": false,
+						"hidingEntryMask": 15,
+						"hidingCameraHeight": 55.0,
+						"hidingAimHeight": 50.0,
+						"hidingCameraDistance": 135.0,
+						"hidingCameraFov": 55.0,
+						"passageKind": 0,
+						"passageFixedCamera": false,
+						"passageFixedPosition": [0.0, 150.0, -300.0],
+						"passageFixedTarget": [0.0, 60.0, 0.0],
+						"passageFixedFov": 65.0,
+						"initiallyLocked": false,
+						"breakable": false,
+						"color": [1.0, 0.93, 0.82],
+						"halfExtents": [10.0, 10.0, 10.0],
+						"respawnOffset": [0.0, 0.0, 0.0],
+						"groundRise": 0.0,
+						"intensity": 1.0,
+						"range": 600.0,
+						"cone": 30.0,
+						"volume": 0.5,
+						"minDistance": 100.0,
+						"maxDistance": 1200.0,
+						"darkRadius": 1500.0,
+						"flickerTime": 0.6,
+						"order": 0,
+						"enabled": true,
+						"collision": false,
+						"soundPassThrough": true,
+						"monsterBlocked": false,
+						"spawnFacing": -1.0,
+						"monsterCannotOpen": false,
+						"doorType": "",
+						"breakKnockCount": 0,
+						"knockInterval": 0.0,
+						"boardOnEnter": true,
+						"consumeOnUse": false,
+						"inventoryIcon": "",
+						"designID": "light.1F.staffcard.cone",
+						"identityOwner": "8025d5a8-a0d5-46b4-b3e2-100f0d1a7924",
+						"role": "stateVisual",
+						"triggerEvent": "",
+						"triggerTarget": "",
+						"triggerCondition": "staff.card.hint,!staff.card.taken",
+						"triggerOnce": true,
+						"triggerActions": "",
+						"useStructuredSteps": false,
+						"reusableDevice": false,
+						"activationCondition": "",
+						"completionFlag": "",
+						"successSignal": "",
+						"failureSignal": "",
+						"unlockCondition": "",
+						"openedBy": "",
+						"ownerRoom": "",
+						"monitoredShutter": "",
+						"requiredKeyObject": null,
+						"ownerRoomObject": null,
+						"monitoredShutterObject": null,
+						"shutterBreakSeconds": 0.0,
+						"generatorShutterBreakSeconds": 0.0,
+						"puzzleCount": 5,
+						"puzzleMistakes": 3,
+						"puzzleMarkerSpeed": 0.8,
+						"puzzleTrackRadius": 0.12,
+						"puzzleTrackGain": 0.8,
+						"puzzleTrackLoss": 0.45,
+						"puzzleWindow": 0.08,
+						"puzzleWindowBonus": 0.14,
+						"puzzleBallX": 0.33,
+						"puzzleBallY": 0.21,
+						"alarmSeconds": 4.5,
+						"mechanismSeconds": 10.0,
+						"mechanismRadius": 1500.0,
+						"lureSoundStart": 0.0,
+						"lureSoundEnd": -1.0,
+						"lureTravelDistance": -1.0,
+						"lureNoiseRadius": -1.0,
+						"lureMoveSpeed": -1.0,
+						"lureSoundInterval": 1.0,
+						"lureWallStopAngle": 10.0,
+						"looping": true,
+						"proximity": false,
+						"kind": 1,
+						"behavior": 0,
+						"soundRadius": -1.0,
+						"soundWav": "",
+						"soundVolume": 1.0
+					}
+				}]
+		}, {
+			"id": "821acba7-e500-4440-a649-64d2346658d5",
+			"name": "Light | staff card (조절용)",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 347.88983, -21.101562],
+						"rotationQuaternion": [0.66274214, 0.0, 0.0, 0.7488478],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SpotLightComponent",
+					"fields": {
+						"color": [0.5756228, 1.0, 0.55],
+						"intensity": 20.0,
+						"enabled": true,
+						"castShadow": true,
+						"rangeCm": 320.0,
+						"outerConeAngleDegrees": 10.0
+					}
+				}]
+		}, {
+			"id": "a17c8d49-571f-42d8-82c6-619e3bad4059",
+			"name": "TRG01_17",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-449.5422, 0.0, 2772.3345],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_17"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "a17c8d49-571f-42d8-82c6-619e3bad4059"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "readClose"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "L1:map_stand"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|map.stand.used|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "4db6663f-1c60-4ddb-8318-9259a9327c83",
+			"name": "TRG01_18",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-161.0, 150.0, 1981.9171],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [8.0, 3.0, 1.2]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_18"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "4db6663f-1c60-4ddb-8318-9259a9327c83"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|map.light.on|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "c04a81fe-5831-470f-90c1-4cc51050e9ae",
+			"name": "TRG01_20",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-2192.0, 0.0, 5578.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_20"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "c04a81fe-5831-470f-90c1-4cc51050e9ae"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "readClose"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "lounge.instructions"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|lounge.instructions.read|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "4fd24b39-6b7e-49e9-b593-6a40ed12b8f9",
+			"name": "TRG01_21",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1661.4829, 0.0, 5525.211],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_21"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "4fd24b39-6b7e-49e9-b593-6a40ed12b8f9"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "pickup"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "L1:lv6spsc3lkr2a"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|duck.picked|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "7c8f218d-5c3e-4603-80dd-948383c88b45",
+			"name": "TRG01_22",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1190.0, 140.0, 5560.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [2.4, 3.0, 2.4]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_22"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "7c8f218d-5c3e-4603-80dd-948383c88b45"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|staff.card.hint|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "cbebf00e-3083-45ab-bc2c-187d07b05173",
+			"name": "TRG01_23",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-925.0237, 0.0, 6088.871],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_23"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "cbebf00e-3083-45ab-bc2c-187d07b05173"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "interact"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "L1:lvab69m64p2g1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|staff.card.taken|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "76cef87c-1e01-4065-b152-2f80b9f1a9f2",
+			"name": "TRG01_04_TOILET_LIGHT (라디오를 놓고 켜면 화장실 조명)",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-822.0, 0.0, 2648.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_04_TOILET_LIGHT"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "b4748a5a-e645-403f-a2d2-f9ecb409c234"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "signal"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "radio"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|toilet.f.light|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "14d5fc5d-db57-4fd5-8620-cc0c745f13e6",
+			"name": "TRG01_RADIO_PICKUP (라디오 집으면 라디오 조명 끔)",
+			"folder": "Gameplay/Guide Lights",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-677.6654, 0.0, 2652.2075],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "TRG01_RADIO_PICKUP"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "6e3a08dd-6c74-4004-853e-8e190704485d"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "pickup"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "radio.target"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "flag|radio.picked|1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
 				}]
 		}, {
 			"id": "997134c7-89dc-40e1-ab0e-2f05c7131a18",

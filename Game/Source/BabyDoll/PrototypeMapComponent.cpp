@@ -305,9 +305,15 @@ void PrototypeMapComponent::Prepare()
 		{
 			// A prefab's inner piece keeps the prefab's name ("Door · 기능"); the
 			// name given in the map is on the instance root. Play shows that one.
-			if(object->GetParent()->GetComponent<PrefabInstanceComponent>())object->SetName(object->GetParent()->GetName());
+			GameObject* parent=object->GetParent();
+			if(parent->GetComponent<PrefabInstanceComponent>())object->SetName(parent->GetName());
 			const Transform pose=object->GetComponent<TransformComponent>()->GetWorldTransform();
-			if(object->SetParent(nullptr))object->GetComponent<TransformComponent>()->SetTransform(pose);
+			if(object->SetParent(nullptr))
+			{
+				object->GetComponent<TransformComponent>()->SetTransform(pose);
+				// 실행 중 폴더로 켜고 끄는 코드가 떨어져 나온 조각도 찾도록 부모 폴더를 물려준다.
+				if(object->GetFolderPath().empty())object->SetFolderPath(parent->GetFolderPath());
+			}
 		}
 	}
 	const auto authoredSnapshot = CaptureWorld(world);

@@ -189,7 +189,8 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
     const bool mistake = event == "mistake";
     if (!item.enabled || s.Flag("disabled:"+item.designID) || item.triggerEvent != event ||
         (!mistake && !item.triggerTarget.empty() && item.triggerTarget != target) ||
-        (mistake && !ScenarioContains(item, player->GetPosition())))
+        (mistake && !ScenarioContains(item, player->GetPosition())) ||
+        !ContentRootActive(item))
       continue;
     if (item.triggerOnce && s.fired.contains(item.designID))
       continue;
@@ -203,6 +204,28 @@ void BabyDollApplication::ScenarioEvent(const std::string &event,
     Log::Write(LogLevel::Info, "LevelScenario", "run " + item.designID + " (" + event + " " + target + ")");
   }
 }
+bool BabyDollApplication::ContentRootActive(const ContentItem &item) const {
+  const auto it = contentScene->runtimeRoots.find(item.id);
+  if (it == contentScene->runtimeRoots.end())
+    return true;
+  const GameObject *root = world->FindGameObject(it->second);
+  return !root || root->IsActiveInHierarchy();
+}
+void BabyDollApplication::UpdateDevContentFolders() {
+  const int state = (guideLightsEnabled ? 1 : 0) | (readImageManualEnabled ? 2 : 0);
+  if (state == devContentFolderState)
+    return;
+  devContentFolderState = state;
+  for (const auto &obj : world->GetGameObjects()) {
+    const auto &folder = obj->GetFolderPath();
+    if (folder == "Gameplay/Guide Lights")
+      obj->SetActive(guideLightsEnabled);
+    else if (folder == "Gameplay/Instruction Manual/Read Image")
+      obj->SetActive(readImageManualEnabled);
+    else if (folder == "Gameplay/Instruction Manual/Plain")
+      obj->SetActive(!readImageManualEnabled);
+  }
+}
 bool BabyDollApplication::InitializeScenario() {
   scenarioOverlaps.reset();
   interactionOverlaps.reset();
@@ -210,6 +233,7 @@ bool BabyDollApplication::InitializeScenario() {
   levelScenario = std::make_unique<LevelScenario>();
   scenarioEnvironmentDefaults.clear();
   b1LightPhase = -1;
+  devContentFolderState = -1;
   floorFogChapter = 0; // the fogs keep their state: ApplyFloorFog sets them again for the chapter
   levelTransition = {};
   endingBlackout = endingBlackoutSeconds = 0; // a reopened map starts lit
@@ -945,6 +969,7 @@ void BabyDollApplication::ApplyScenarioEnvironment() {
   ApplyFloorFog();
   const auto &s = *levelScenario;
   UpdateB1Lighting();
+  UpdateDevContentFolders();
   // "skylight:<id>" / "fog:<id>" -> the value the scenario asks for.
   std::map<std::string, float> wanted;
   for (const std::string kind : {"skylight:", "fog:"})
@@ -2857,7 +2882,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   // -> signal tower lights) must fire while the player passes them.
   if (s.cut <= 0 && (s.ride <= 0 || s.ride == 1))
     for (const auto &item : contentScene->document.items) {
-      if (item.triggerEvent != "enter" || !item.enabled || s.Flag("disabled:"+item.designID))
+      if (item.triggerEvent != "enter" || !item.enabled || s.Flag("disabled:"+item.designID) ||
+          !ContentRootActive(item))
         continue;
       if (!genericContentMode && ((s.chapter == 1 && item.designID.starts_with("TRG02")) ||
           (s.chapter == 2 && item.designID.starts_with("TRG01"))))
@@ -3253,7 +3279,8 @@ void BabyDollApplication::RefreshScenarioVisuals() {
     // 아래 루트 크기 결정에서도 쓰므로 블록 밖에 둔다.
     auto *b = ScenarioBinding(item.designID);
     if (b) {
-      bool enabled=!s.Flag("disabled:"+item.designID);
+      // 개발자 도구가 끈 루트는 상호작용도 끈다. designID가 비어 다른 물체의 바인딩일 수 있어 같은 루트일 때만 본다.
+      bool enabled=!s.Flag("disabled:"+item.designID)&&(b->root!=it->second||root->IsActiveInHierarchy());
       if(b->item.enabled!=enabled){b->item.enabled=enabled;if(b->table>=0)deletedTables[b->table]=!enabled;if(b->obstacle<space.obstacles.size())space.obstacles[b->obstacle].enabled=enabled&&!(b->door&&b->door->IsPassable())&&!b->destroyed;}
       if (b->item.behavior == ContentBehavior::Lure && b->acquired) {
         visualY = inventory->Holds(b->item.keyID) ? player->GetPosition().y
