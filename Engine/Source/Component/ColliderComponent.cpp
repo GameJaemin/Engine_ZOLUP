@@ -13,14 +13,9 @@
 
 namespace
 {
-	bool IsSameVector(const Vector3& a, const Vector3& b)
-	{
-		return a.x == b.x && a.y == b.y && a.z == b.z;
-	}
-
 	bool IsSameShapeValue(const PhysicsBoxShape& a, const PhysicsBoxShape& b)
 	{
-		return IsSameVector(a.halfExtentsCm, b.halfExtentsCm);
+		return a.halfExtentsCm == b.halfExtentsCm;
 	}
 
 	bool IsSameShapeValue(const PhysicsCapsuleShape& a, const PhysicsCapsuleShape& b)
@@ -31,7 +26,7 @@ namespace
 	/** 중심, 모양 종류와 크기가 모두 같으면 true다. */
 	bool IsSameShape(const PhysicsShapeSettings& a, const PhysicsShapeSettings& b)
 	{
-		if (!IsSameVector(a.centerCm, b.centerCm)) { return false; }
+		if (a.centerCm != b.centerCm) { return false; }
 		return std::visit([](const auto& shapeA, const auto& shapeB)
 		{
 			if constexpr (std::is_same_v<std::decay_t<decltype(shapeA)>, std::decay_t<decltype(shapeB)>>) { return IsSameShapeValue(shapeA, shapeB); }
@@ -42,9 +37,7 @@ namespace
 	/** 같은 Transform에서 계산한 설정은 같은 값이 나오므로 성분을 정확히 비교한다. */
 	bool IsSameSettings(const PhysicsBodySettings& a, const PhysicsBodySettings& b)
 	{
-		return IsSameVector(a.positionCm, b.positionCm) &&
-			a.rotation.x == b.rotation.x && a.rotation.y == b.rotation.y && a.rotation.z == b.rotation.z && a.rotation.w == b.rotation.w &&
-			IsSameShape(a.shape, b.shape);
+		return a.positionCm == b.positionCm && a.rotation == b.rotation && IsSameShape(a.shape, b.shape);
 	}
 }
 

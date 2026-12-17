@@ -82,6 +82,9 @@ struct Vector3
 	 */
 	static Vector3 CatmullRom(const Vector3& p0, const Vector3& p1, const Vector3& p2, const Vector3& p3, float alpha);
 
+	/** 모든 성분이 정확히 같으면 true다. NaN이 있으면 항상 false다. */
+	bool operator==(const Vector3& other) const = default;
+
 	float x = 0.0f;
 	float y = 0.0f;
 	float z = 0.0f;

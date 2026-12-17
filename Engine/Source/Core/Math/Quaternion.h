@@ -17,6 +17,9 @@ struct Quaternion
 	float z = 0.0f;
 	float w = 1.0f;
 
+	/** 모든 성분이 정확히 같으면 true다. q와 -q는 같은 회전이지만 다르다고 본다. NaN이 있으면 항상 false다. */
+	bool operator==(const Quaternion& other) const = default;
+
 	/** 오일러 각으로 만든다. EulerAngles와 같이 roll(Z), pitch(X), yaw(Y) 순서로 적용한다. */
 	static Quaternion CreateFromEulerAngles(const EulerAngles& angles);
 

@@ -13,6 +13,8 @@ Transform TransformComponent::GetTransform() const
 
 void TransformComponent::SetTransform(const Transform& newTransform)
 {
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.position == newTransform.position && transform.rotation == newTransform.rotation && transform.scale == newTransform.scale) { return; }
 	transform = newTransform;
 	UpdateWorldMatrix();
 }
@@ -67,6 +69,8 @@ Vector3 TransformComponent::GetPosition() const
 
 void TransformComponent::SetPosition(const Vector3& newPosition)
 {
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.position == newPosition) { return; }
 	transform.position = newPosition;
 	UpdateWorldMatrix();
 }
@@ -77,6 +81,7 @@ bool TransformComponent::SetWorldPosition(const Vector3& newWorldPosition)
 	const GameObject* parent = owner != nullptr ? owner->GetParent() : nullptr;
 	if (parent == nullptr)
 	{
+		if (transform.position == newWorldPosition) { return true; }
 		transform.position = newWorldPosition;
 		UpdateWorldMatrix();
 		return true;
@@ -85,7 +90,10 @@ bool TransformComponent::SetWorldPosition(const Vector3& newWorldPosition)
 	// 월드 위치 = 로컬 위치 * 부모 월드 행렬이므로, 부모 월드 행렬의 역을 곱하면 로컬 위치가 된다.
 	Matrix4x4 parentInverse;
 	if (!parent->GetComponent<TransformComponent>()->GetWorldMatrix().GetAffineInverse(parentInverse)) { return false; }
-	transform.position = parentInverse.TransformPoint(newWorldPosition);
+	const Vector3 newPosition = parentInverse.TransformPoint(newWorldPosition);
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.position == newPosition) { return true; }
+	transform.position = newPosition;
 	UpdateWorldMatrix();
 	return true;
 }
@@ -97,7 +105,10 @@ EulerAngles TransformComponent::GetRotation() const
 
 void TransformComponent::SetRotation(const EulerAngles& newRotation)
 {
-	transform.rotation = Quaternion::CreateFromEulerAngles(newRotation);
+	const Quaternion rotation = Quaternion::CreateFromEulerAngles(newRotation);
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.rotation == rotation) { return; }
+	transform.rotation = rotation;
 	UpdateWorldMatrix();
 }
 
@@ -117,6 +128,8 @@ bool TransformComponent::SetRotationQuaternion(const Quaternion& newRotation)
 	const float unitLengthError = std::fabs(std::sqrt(lengthSquared) - 1.0f);
 	if (unitLengthError > UnitLengthTolerance) { return false; }
 
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.rotation == newRotation) { return true; }
 	transform.rotation = newRotation;
 	UpdateWorldMatrix();
 	return true;
@@ -128,6 +141,7 @@ void TransformComponent::SetWorldRotation(const Quaternion& newWorldRotation)
 	const GameObject* parent = owner != nullptr ? owner->GetParent() : nullptr;
 	if (parent == nullptr)
 	{
+		if (transform.rotation == newWorldRotation) { return; }
 		transform.rotation = newWorldRotation;
 		UpdateWorldMatrix();
 		return;
@@ -136,7 +150,10 @@ void TransformComponent::SetWorldRotation(const Quaternion& newWorldRotation)
 	// 월드 회전 = 로컬 회전 * 부모 월드 회전(행 벡터 규칙)이므로, 부모 월드 회전의 역을 오른쪽에 곱하면 로컬 회전이 된다.
 	const Quaternion parentRotation = parent->GetComponent<TransformComponent>()->GetWorldTransform().rotation;
 	const Matrix4x4 localRotation = Matrix4x4::CreateFromQuaternion(newWorldRotation) * Matrix4x4::CreateFromQuaternion(parentRotation.GetInverse());
-	transform.rotation = Quaternion::CreateFromRotationMatrix(localRotation);
+	const Quaternion rotation = Quaternion::CreateFromRotationMatrix(localRotation);
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.rotation == rotation) { return; }
+	transform.rotation = rotation;
 	UpdateWorldMatrix();
 }
 
@@ -163,6 +180,8 @@ Vector3 TransformComponent::GetScale() const
 
 void TransformComponent::SetScale(const Vector3& newScale)
 {
+	// 값이 그대로면 월드 행렬도 이미 최신이라 자손까지 다시 계산하지 않는다.
+	if (transform.scale == newScale) { return; }
 	transform.scale = newScale;
 	UpdateWorldMatrix();
 }
