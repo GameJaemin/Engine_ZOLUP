@@ -105,7 +105,7 @@ float GlobalShadowPreset(float3 P, uint preset)
     return PresetShadow(index, P);
 }
 
-static const int SHADOW_SOFT_TAPS = 8;
+static const int SHADOW_SOFT_TAPS = 4;  // 탭마다 SampleCmp 하드웨어 2x2 필터가 붙어 4탭으로도 경계가 부드러움 (8 -> 4, 조명 많은 장면의 PS 비용 절감)
 static const float SHADOW_SOFT_RADIUS_TEXELS = 1.5f;
 static const float SHADOW_SOFT_MIN_COS = 0.25f;
 static const float SHADOW_SOFT_GOLDEN_ANGLE = 2.39996323f;
