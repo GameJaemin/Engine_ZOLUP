@@ -65,6 +65,7 @@ namespace
 		if (!registry.AddField<TextBlock>("text", &TextBlock::GetText, &TextBlock::SetText)) { return false; }
 		if (!registry.AddField<TextBlock>("font", &TextBlock::GetFont, &TextBlock::SetFont)) { return false; }
 		if (!registry.AddField<TextBlock>("fontSize", &TextBlock::GetFontSize, &TextBlock::SetFontSize, { .dragSpeed = 0.5f, .minValue = 1.0f, .maxValue = FLT_MAX })) { return false; }
+		if (!registry.AddField<TextBlock>("bold", &TextBlock::IsBold, &TextBlock::SetBold)) { return false; }
 		if (!registry.AddField<TextBlock>("color", &TextBlock::GetColor, &TextBlock::SetColor, { .isColor = true })) { return false; }
 		if (!registry.AddField<TextBlock>("alpha", &TextBlock::GetAlpha, &TextBlock::SetAlpha, { .dragSpeed = 0.01f, .minValue = 0.0f, .maxValue = 1.0f })) { return false; }
 

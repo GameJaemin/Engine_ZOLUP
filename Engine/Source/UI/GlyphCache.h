@@ -81,7 +81,7 @@ struct GlyphEntry
 };
 
 /**
- * FreeType으로 글리프를 그려 아틀라스 장에 모으고 (폰트, 픽셀 크기, 글리프 번호)별로 재사용한다.
+ * FreeType으로 글리프를 그려 아틀라스 장에 모으고 (폰트, 픽셀 크기, 글리프 번호, 굵기)별로 재사용한다.
  * Engine이 값으로 소유하며 Get으로 빌려 쓴다. 한 번에 하나만 존재하고 메인 스레드에서 사용한다.
  * 아틀라스 장은 지우지 않으며, 연 폰트는 GlyphCache가 사라질 때까지 붙잡는다.
  */
@@ -110,7 +110,7 @@ public:
 	 * codepoint 글자의 글리프를 찾고, 없으면 그려서 아틀라스에 넣는다. 폰트에 없는 글자는 폰트의 0번 글리프로 대신한다.
 	 * 실패하면 로그를 남기고 nullptr이다. 반환 주소는 GlyphCache가 살아 있는 동안 유효하다.
 	 */
-	const GlyphEntry* FindOrAddGlyph(const std::shared_ptr<const Font>& font, std::uint32_t pixelSize, char32_t codepoint);
+	const GlyphEntry* FindOrAddGlyph(const std::shared_ptr<const Font>& font, std::uint32_t pixelSize, char32_t codepoint, bool bold = false);
 
 private:
 	struct FaceEntry
@@ -128,6 +128,7 @@ private:
 		const Font* font = nullptr;
 		std::uint32_t pixelSize = 0;
 		std::uint32_t glyphIndex = 0;
+		bool bold = false;
 
 		auto operator<=>(const GlyphKey&) const = default;
 	};

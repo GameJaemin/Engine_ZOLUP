@@ -5,71 +5,280 @@
     "fields": {},
     "children": [
       {
+        "type": "ImageWidget",
+        "name": "Credits_Shade",
+        "fields": {
+          "color": [0, 0, 0],
+          "alpha": 0.95
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0, 0],
+            "anchorMaximum": [1, 1],
+            "offsets": [0, 0, 0, 0],
+            "alignment": [0, 0],
+            "sizeToContent": false
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_Heading",
+        "fields": {
+          "text": "크레딧",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 58,
+          "bold": true,
+          "color": [0.838799, 0.799103, 0.693872],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, -226, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "ImageWidget",
+        "name": "Credits_Divider",
+        "fields": {
+          "color": [0.83077, 0.584078, 0.274677],
+          "alpha": 0.6
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, -174, 52, 1],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": false
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_DesignRole",
+        "fields": {
+          "text": "기획",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 27,
+          "bold": true,
+          "color": [0.83077, 0.584078, 0.274677],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, -116, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_DesignNames",
+        "fields": {
+          "text": "소서연  ·  안동준  ·  이다희",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 39,
+          "bold": true,
+          "color": [0.838799, 0.799103, 0.693872],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, -70, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_ProgrammingRole",
+        "fields": {
+          "text": "프로그래밍",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 27,
+          "bold": true,
+          "color": [0.83077, 0.584078, 0.274677],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, 0, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_ProgrammingNames",
+        "fields": {
+          "text": "김서현  ·  김선국  ·  김재민",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 39,
+          "bold": true,
+          "color": [0.838799, 0.799103, 0.693872],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, 46, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_ArtRole",
+        "fields": {
+          "text": "아트",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 27,
+          "bold": true,
+          "color": [0.83077, 0.584078, 0.274677],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, 116, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "Credits_ArtNames",
+        "fields": {
+          "text": "안지민  ·  제갈설",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 39,
+          "bold": true,
+          "color": [0.838799, 0.799103, 0.693872],
+          "alpha": 1
+        },
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "anchorMinimum": [0.5, 0.5],
+            "anchorMaximum": [0.5, 0.5],
+            "offsets": [0, 162, 0, 0],
+            "alignment": [0.5, 0.5],
+            "sizeToContent": true
+          }
+        }
+      },
+      {
         "type": "CanvasPanel",
-        "name": "Credits_Band",
+        "name": "Credits_Close",
         "fields": {},
         "slot": {
           "type": "CanvasPanelSlot",
           "fields": {
-            "anchorMinimum": [
-              0,
-              0
-            ],
-            "anchorMaximum": [
-              1,
-              0
-            ],
-            "offsets": [
-              0,
-              40,
-              0,
-              32
-            ],
-            "alignment": [
-              0,
-              0
-            ],
+          "anchorMinimum": [0.5, 0.5],
+          "anchorMaximum": [0.5, 0.5],
+          "offsets": [280, -226, 58, 58],
+          "alignment": [0.5, 0.5],
             "sizeToContent": false
           }
         },
         "children": [
           {
-            "type": "TextBlock",
-            "name": "Credits_Text",
+            "type": "ImageWidget",
+            "name": "Credits_CloseBorder",
             "fields": {
-              "text": "기획: 소서연, 안동준, 이다희     아트: 안지민, 제갈설     프로그래밍: 김서현, 김선국, 김재민",
-              "font": {
-                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
-              },
-              "fontSize": 20,
-              "color": [
-                0.637597,
-                0.584078,
-                0.450786
-              ],
+              "color": [0.19, 0.17, 0.14],
+              "alpha": 0.9
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [1, 1],
+                "offsets": [0, 0, 0, 0],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "ImageWidget",
+            "name": "Credits_ClosePlate",
+            "fields": {
+              "color": [0.018, 0.016, 0.015],
               "alpha": 1
             },
             "slot": {
               "type": "CanvasPanelSlot",
               "fields": {
-                "anchorMinimum": [
-                  0,
-                  0.5
-                ],
-                "anchorMaximum": [
-                  0,
-                  0.5
-                ],
-                "offsets": [
-                  0,
-                  0,
-                  0,
-                  0
-                ],
-                "alignment": [
-                  0,
-                  0.5
-                ],
+                "anchorMinimum": [0, 0],
+                "anchorMaximum": [1, 1],
+                "offsets": [1, 1, 1, 1],
+                "alignment": [0, 0],
+                "sizeToContent": false
+              }
+            }
+          },
+          {
+            "type": "TextBlock",
+            "name": "Credits_CloseLabel",
+            "fields": {
+              "text": "×",
+              "font": {
+                "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+              },
+              "fontSize": 39,
+              "bold": true,
+              "color": [0.838799, 0.799103, 0.693872],
+              "alpha": 1
+            },
+            "slot": {
+              "type": "CanvasPanelSlot",
+              "fields": {
+                "anchorMinimum": [0.5, 0.5],
+                "anchorMaximum": [0.5, 0.5],
+                "offsets": [0, 0, 0, 0],
+                "alignment": [0.5, 0.5],
                 "sizeToContent": true
               }
             }

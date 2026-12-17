@@ -198,6 +198,14 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
   const bool moved = cursor && (!ui.lastCursor || ui.lastCursor->x != cursor->x ||
                                 ui.lastCursor->y != cursor->y);
   ui.lastCursor = cursor;
+  if (ui.screen == 0 && (fresh || clear)) {
+    using CreditsInput = BabyDoll::WidgetLogic::CreditsView::InputResult;
+    const auto result = menuScreens.HandleCreditsInput(input, cursor);
+    if (result == CreditsInput::Toggled)
+      audio.PlayInterface("ui_select");
+    if (result != CreditsInput::Unhandled)
+      return true;
+  }
   // 엑셀 U1·U2: 고른 줄이 바뀌면 이동음, 고르거나 화면이 바뀌면 조작음(딸깍 두 번).
   const int selectedBefore = ui.selected, screenBefore = ui.screen;
   bool confirmed = false;

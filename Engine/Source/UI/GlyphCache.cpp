@@ -5,6 +5,7 @@
 
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_SYNTHESIS_H
 
 #include <algorithm>
 #include <cassert>
@@ -124,7 +125,7 @@ bool GlyphCache::GetLineMetrics(const std::shared_ptr<const Font>& font, std::ui
 	return true;
 }
 
-const GlyphEntry* GlyphCache::FindOrAddGlyph(const std::shared_ptr<const Font>& font, std::uint32_t pixelSize, char32_t codepoint)
+const GlyphEntry* GlyphCache::FindOrAddGlyph(const std::shared_ptr<const Font>& font, std::uint32_t pixelSize, char32_t codepoint, bool bold)
 {
 	const FaceEntry* faceEntry = PrepareFace(font, pixelSize);
 	if (faceEntry == nullptr) { return nullptr; }
@@ -132,7 +133,7 @@ const GlyphEntry* GlyphCache::FindOrAddGlyph(const std::shared_ptr<const Font>& 
 	FT_Face face = faceEntry->face;
 	// 폰트에 없는 글자는 0을 받는다. 0번은 폰트가 정한 대체 글리프(보통 빈 상자)다.
 	const FT_UInt glyphIndex = FT_Get_Char_Index(face, codepoint);
-	const GlyphKey key{ font.get(), pixelSize, glyphIndex };
+	const GlyphKey key{ font.get(), pixelSize, glyphIndex, bold };
 	if (const auto found = glyphs.find(key); found != glyphs.end()) { return &found->second; }
 
 	// FT_LOAD_RENDER는 그림을 8비트 흑백으로 그려 face->glyph->bitmap에 둔다.
@@ -145,6 +146,10 @@ const GlyphEntry* GlyphCache::FindOrAddGlyph(const std::shared_ptr<const Font>& 
 	}
 
 	const FT_GlyphSlot slot = face->glyph;
+	if (bold && slot->bitmap.width > 0 && slot->bitmap.rows > 0)
+	{
+		FT_GlyphSlot_Embolden(slot);
+	}
 	const FT_Bitmap& bitmap = slot->bitmap;
 	GlyphEntry entry;
 	entry.advance = slot->advance.x / 64.0f;

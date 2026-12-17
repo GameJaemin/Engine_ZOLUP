@@ -25,6 +25,8 @@ public:
 	/** 기준 도화지 픽셀 단위 크기다. 기본은 24이며 실제로 뽑는 크기는 fontSize * 화면 배율을 반올림한 값이다. */
 	void SetFontSize(float newFontSize);
 	float GetFontSize() const { return fontSize; }
+	void SetBold(bool value) { bold = value; }
+	bool IsBold() const { return bold; }
 
 	/** 글자 색이다. 선형 색 공간의 값이며 기본은 흰색이다. */
 	void SetColor(const Vector3& newColor);
@@ -52,6 +54,7 @@ private:
 	std::string text;
 	std::shared_ptr<const Font> font;
 	float fontSize = 24.0f;
+	bool bold = false;
 	Vector3 color = { 1.0f, 1.0f, 1.0f };
 	float alpha = 1.0f;
 };

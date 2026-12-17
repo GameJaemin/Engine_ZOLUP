@@ -23,7 +23,7 @@ MenuScreens::MenuScreens()
 #undef MENU_DIR
 MenuScreens::~MenuScreens() = default;
 
-bool MenuScreens::Update(World *world, const MenuFrame &frame, float elapsed) {
+bool MenuScreens::Update(World *world, const MenuFrame &frame, float elapsed, const std::optional<Vector2> &cursor) {
   bool drawn = false;
   const auto update = [&](MenuPage page, auto &view) {
     const bool shownNow = frame.page == page && view.Show(world, frame);
@@ -38,11 +38,10 @@ bool MenuScreens::Update(World *world, const MenuFrame &frame, float elapsed) {
   update(MenuPage::KeyMapping, keyMapping);
   update(MenuPage::Guide, guide);
   const MenuPage now = drawn ? frame.page : MenuPage::None;
-  // 이름 띠는 화면 위젯 다음에 붙여 그 위에 그린다.
-  if (now == MenuPage::Title || now == MenuPage::Clear)
-    credits.Show(world, frame.fade, elapsed);
-  else
+  if (now != shown)
     credits.Hide();
+  if (now == MenuPage::Title || now == MenuPage::Clear)
+    credits.Show(world, frame.fade, elapsed, cursor);
   justShown = now != MenuPage::None && now != shown;
   shown = now;
   if (drawn)
@@ -60,6 +59,10 @@ void MenuScreens::Hide() {
   credits.Hide();
   shown = MenuPage::None;
   justShown = false;
+}
+
+CreditsView::InputResult MenuScreens::HandleCreditsInput(const InputState &input, const std::optional<Vector2> &cursor) {
+  return credits.HandleInput(input, cursor);
 }
 
 int MenuScreens::MenuRowAt(const Vector2 &absolute, int count) const {
@@ -110,7 +113,7 @@ void BabyDollApplication::UpdateMenuScreens(const InputState &input, bool menu, 
   if (!menu && fade > 0 && menuScreens.Shown() != MenuPage::None) {
     MenuFrame last = menuScreens.Last();
     last.fade = fade;
-    menuScreens.Update(GetWidgetWorld(), last, elapsed);
+    menuScreens.Update(GetWidgetWorld(), last, elapsed, std::nullopt);
     return;
   }
   const bool fresh = StartScreenOpen(), clear = progress.stage == EscapeStage::Cleared;
@@ -231,7 +234,7 @@ void BabyDollApplication::UpdateMenuScreens(const InputState &input, bool menu, 
   }
   if (toastTime > 0)
     f.notice = toast;
-  menuScreens.Update(GetWidgetWorld(), f, elapsed);
+  menuScreens.Update(GetWidgetWorld(), f, elapsed, ui.lastCursor);
   // 새로 띄운 메뉴 화면은 위젯 층 맨 위에 붙으므로, 맵 이동 때 화면을 덮는
   // 어둡게 칸을 다시 그 위로 올린다. 엔딩(To Be Continued)은 검게 된 화면 위에
   // 버튼을 보여야 하므로 어둡게 칸을 메뉴 아래에 그대로 둔다.

@@ -8,6 +8,7 @@
 #include "SettingsView.h"
 #include <optional>
 class World;
+class InputState;
 namespace BabyDoll::WidgetLogic {
 // 위젯 파일로 만든 메뉴 화면들(시작 · Esc · 클리어 · 설정 · 키 매핑 · 조작 가이드).
 // frame.page 화면 하나만 띄운다. 무엇을 고르고 어떻게 바꿀지는 지금 메뉴 코드
@@ -23,9 +24,10 @@ public:
 
   // frame.page 화면을 띄우고 나머지는 내린다. 새 화면으로 그렸으면 true다.
   // page가 None이거나 위젯 파일을 못 읽었으면 false이고, 그때는 부른 쪽이
-  // 옛 화면을 그린다. elapsed(초)는 시작 메뉴와 클리어 화면의 이름 띠를 흘린다.
-  bool Update(World *world, const MenuFrame &frame, float elapsed);
+  // 옛 화면을 그린다.
+  bool Update(World *world, const MenuFrame &frame, float elapsed, const std::optional<Vector2> &cursor);
   void Hide();
+  CreditsView::InputResult HandleCreditsInput(const InputState &input, const std::optional<Vector2> &cursor);
   // 지난 Update에서 띄운 화면. 판정은 그 화면의 마지막 배치로 한다.
   MenuPage Shown() const { return shown; }
   // 지난 Update에서 화면이 바뀌어 새 위젯이 맨 위에 붙었다.
@@ -49,7 +51,6 @@ private:
   SettingsView settings;
   KeyMappingView keyMapping;
   GuideView guide;
-  // 시작 메뉴와 클리어 화면 위에 함께 띄우는 이름 띠.
   CreditsView credits;
   MenuPage shown = MenuPage::None;
   bool justShown = false;

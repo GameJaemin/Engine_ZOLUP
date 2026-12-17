@@ -146,7 +146,7 @@ Vector2 TextBlock::LayoutText(std::uint32_t pixelSize, WidgetDrawList* drawList,
 		// '\r', 탭 같은 제어 문자는 모양이 없어 건너뛴다. 폰트가 0번 글리프(빈 상자)로 그리는 것을 막는다.
 		if (codepoint < 0x20) { continue; }
 
-		const GlyphEntry* glyph = glyphCache.FindOrAddGlyph(font, pixelSize, codepoint);
+		const GlyphEntry* glyph = glyphCache.FindOrAddGlyph(font, pixelSize, codepoint, bold);
 		if (glyph == nullptr) { continue; }
 
 		// 공백처럼 그림이 없는 글리프는 거리만 더한다.
