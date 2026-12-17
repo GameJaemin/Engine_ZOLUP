@@ -112,6 +112,16 @@ namespace
 		return ResolvedAssetPath{ std::move(absolutePath), std::move(cacheKey) };
 	}
 
+	/** 텍스처 에셋의 이름(파일 이름에서 확장자를 뺀 것)과 정규화한 상대 경로(구분자 /)를 만든다. */
+	void MakeTextureAssetNames(std::string_view relativePath, std::string& outName, std::string& outPath)
+	{
+		const std::filesystem::path assetPath = std::filesystem::path(std::u8string(relativePath.begin(), relativePath.end())).lexically_normal();
+		const std::u8string nameUtf8 = assetPath.stem().u8string();
+		const std::u8string pathUtf8 = assetPath.generic_u8string();
+		outName.assign(nameUtf8.begin(), nameUtf8.end());
+		outPath.assign(pathUtf8.begin(), pathUtf8.end());
+	}
+
 	/** model에서 하위 이름이 가리키는 재질을 고른다. "#default"는 기본 재질이다. 없으면 로그 없이 nullptr를 반환한다. */
 	std::shared_ptr<const Material> SelectModelMaterial(const Model& model, std::string_view subAssetName)
 	{
@@ -150,17 +160,17 @@ namespace
 		}
 
 		// 적힌 텍스처만 칸에 맞는 형식으로 불러와 바꾼다. 실패 이유는 LoadTexture2D가 먼저 남긴다.
-		const auto replaceTexture = [&assets](const std::optional<std::string>& texturePath, TextureFormat format, std::shared_ptr<const Texture2D>& target)
+		const auto replaceTexture = [&assets](const std::optional<std::string>& texturePath, TextureColorSpace colorSpace, std::shared_ptr<const Texture2D>& target)
 		{
 			if (!texturePath.has_value()) { return true; }
-			target = assets.LoadTexture2D(*texturePath, format);
+			target = assets.LoadMaterialTexture(*texturePath, colorSpace);
 			return target != nullptr;
 		};
-		const bool texturesLoaded = replaceTexture(definition.baseColorTexturePath, TextureFormat::RGBA8SRGB, parameters.baseColorTexture)
-			&& replaceTexture(definition.normalTexturePath, TextureFormat::RGBA8UNorm, parameters.normalTexture)
-			&& replaceTexture(definition.ormTexturePath, TextureFormat::RGBA8UNorm, parameters.ormTexture)
-			&& replaceTexture(definition.emissiveTexturePath, TextureFormat::RGBA8SRGB, parameters.emissiveTexture)
-			&& replaceTexture(definition.furMaskTexturePath, TextureFormat::RGBA8UNorm, parameters.furMaskTexture);
+		const bool texturesLoaded = replaceTexture(definition.baseColorTexturePath, TextureColorSpace::SRGB, parameters.baseColorTexture)
+			&& replaceTexture(definition.normalTexturePath, TextureColorSpace::Linear, parameters.normalTexture)
+			&& replaceTexture(definition.ormTexturePath, TextureColorSpace::Linear, parameters.ormTexture)
+			&& replaceTexture(definition.emissiveTexturePath, TextureColorSpace::SRGB, parameters.emissiveTexture)
+			&& replaceTexture(definition.furMaskTexturePath, TextureColorSpace::Linear, parameters.furMaskTexture);
 		if (!texturesLoaded)
 		{
 			Log::Write(LogLevel::Error, "AssetManager", "Failed to load texture for material file: " + std::string(relativePath));
@@ -204,7 +214,7 @@ namespace
 		if (!settings.texturePath.has_value()) { return true; }
 
 		// 실패 이유는 LoadTexture2D가 먼저 남긴다.
-		outTexture = assets.LoadTexture2D(*settings.texturePath, TextureFormat::RGBA8SRGB);
+		outTexture = assets.LoadTexture2D(*settings.texturePath, TextureColorSpace::SRGB);
 		if (outTexture != nullptr) { return true; }
 
 		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load particle texture {}", effectPath, *settings.texturePath));
@@ -282,14 +292,14 @@ std::shared_ptr<const Model> AssetManager::LoadModel(std::string_view relativePa
 			if (!source.baseColorImageUri.empty())
 			{
 				// glTF 색 텍스처의 RGB는 sRGB 값이다. 같은 이미지는 LoadTexture2D가 캐시해 공유한다.
-				parameters.baseColorTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureFormat::RGBA8SRGB);
+				parameters.baseColorTexture = LoadMaterialTexture(MakeModelImagePath(modelDirectory, source.baseColorImageUri), TextureColorSpace::SRGB);
 				if (parameters.baseColorTexture == nullptr) { return nullptr; }
 			}
 
 			if (!source.normalImageUri.empty())
 			{
 				// 노멀 텍스처의 RGB는 색이 아니라 방향 값이라 sRGB 변환 없이 선형으로 읽는다.
-				parameters.normalTexture = LoadTexture2D(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureFormat::RGBA8UNorm);
+				parameters.normalTexture = LoadMaterialTexture(MakeModelImagePath(modelDirectory, source.normalImageUri), TextureColorSpace::Linear);
 				if (parameters.normalTexture == nullptr) { return nullptr; }
 			}
 
@@ -520,15 +530,8 @@ std::shared_ptr<const Material> AssetManager::LoadMaterialFile(std::string_view 
 	return material;
 }
 
-std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view relativePath, TextureFormat format)
+std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view relativePath, TextureColorSpace colorSpace)
 {
-	const bool isSupportedFormat = format == TextureFormat::RGBA8UNorm || format == TextureFormat::RGBA8SRGB;
-	if (!isSupportedFormat)
-	{
-		Log::Write(LogLevel::Error, "AssetManager", "Unsupported texture format.");
-		return nullptr;
-	}
-
 	std::filesystem::path absolutePath;
 	if (!Paths::GetAbsolutePath(relativePath, absolutePath))
 	{
@@ -541,7 +544,7 @@ std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view re
 
 	const std::u8string absolutePathUtf8 = absolutePath.u8string();
 	const std::string pathText(absolutePathUtf8.begin(), absolutePathUtf8.end());
-	const std::pair<std::string, TextureFormat> cacheKey(Paths::MakeAssetKey(pathText), format);
+	const std::pair<std::string, TextureColorSpace> cacheKey(Paths::MakeAssetKey(pathText), colorSpace);
 
 	const auto cachedTexture = textures.find(cacheKey);
 	if (cachedTexture != textures.end()) { return cachedTexture->second; }
@@ -549,17 +552,12 @@ std::shared_ptr<const Texture2D> AssetManager::LoadTexture2D(std::string_view re
 	Image image;
 	if (!ImageLoader::LoadImageFile(absolutePath, image)) { return nullptr; }
 
-	const std::u8string relativePathUtf8(relativePath.begin(), relativePath.end());
-	const std::filesystem::path requestedPath(relativePathUtf8);
-	const std::filesystem::path assetPath = requestedPath.lexically_normal();
-	const std::u8string assetNameUtf8 = assetPath.stem().u8string();
-	const std::u8string assetPathUtf8 = assetPath.generic_u8string();
-
-	const std::string assetName(assetNameUtf8.begin(), assetNameUtf8.end());
-	const std::string assetRelativePath(assetPathUtf8.begin(), assetPathUtf8.end());
+	std::string assetName;
+	std::string assetRelativePath;
+	MakeTextureAssetNames(relativePath, assetName, assetRelativePath);
 
 	Texture2D textureData(assetName, assetRelativePath);
-	if (!textureData.Initialize(std::move(image), format))
+	if (!textureData.Initialize(std::move(image), GetRGBA8TextureFormat(colorSpace)))
 	{
 		Log::Write(LogLevel::Error, "AssetManager", "Failed to initialize texture: " + std::string(relativePath));
 		return nullptr;
@@ -667,6 +665,89 @@ void AssetManager::UnloadBakedEnvironment(std::string_view sourceAssetPath)
 	failedBakedEnvironments.erase(resolved->cacheKey);
 }
 
+std::shared_ptr<const Texture2D> AssetManager::LoadMaterialTexture(std::string_view relativePath, TextureColorSpace colorSpace)
+{
+	// LoadTexture2D와 같은 파일 키를 써서 리임포트가 두 캐시를 같은 키로 비우게 한다.
+	const std::optional<ResolvedAssetPath> resolved = ResolveAssetPath(relativePath);
+	if (!resolved.has_value())
+	{
+		Log::Write(LogLevel::Error, "AssetManager", "Failed to resolve texture path: " + std::string(relativePath));
+		return nullptr;
+	}
+
+	const std::pair<std::string, TextureColorSpace> cacheKey(resolved->cacheKey, colorSpace);
+	const auto cachedTexture = materialTextures.find(cacheKey);
+	if (cachedTexture != materialTextures.end()) { return cachedTexture->second; }
+
+	// 같은 파일을 다른 표기로 불러도 같은 기록이 되게 정규화한 경로를 쓴다.
+	std::string assetName;
+	std::string assetRelativePath;
+	MakeTextureAssetNames(relativePath, assetName, assetRelativePath);
+	const TextureCacheKind kind = colorSpace == TextureColorSpace::SRGB ? TextureCacheKind::SRGB : TextureCacheKind::Linear;
+	const TextureCacheSource cacheSource{ kind, assetRelativePath, std::string() };
+
+	std::shared_ptr<const Texture2D> texture = LoadCachedTexture(cacheSource, assetName, assetRelativePath);
+	if (texture == nullptr)
+	{
+		// 실패 이유는 LoadTexture2D가 먼저 남긴다.
+		texture = LoadTexture2D(relativePath, colorSpace);
+		if (texture == nullptr) { return nullptr; }
+		NoteTextureCacheMiss(cacheSource, *texture);
+	}
+
+	materialTextures.emplace(cacheKey, texture);
+	materialTextureSources.insert(cacheSource);
+	return texture;
+}
+
+TextureCacheBuildSummary AssetManager::BuildMaterialTextureCache()
+{
+	TextureCacheBuildSummary summary;
+	TextureCacheBuilder builder(textureSourceHashes);
+	for (const TextureCacheSource& source : materialTextureSources)
+	{
+		switch (builder.Build(source))
+		{
+		case TextureCacheBuildResult::Built: ++summary.built; break;
+		case TextureCacheBuildResult::AlreadyCached: ++summary.alreadyCached; break;
+		case TextureCacheBuildResult::Skipped: ++summary.skipped; break;
+		case TextureCacheBuildResult::Failed: ++summary.failed; break;
+		}
+	}
+	return summary;
+}
+
+std::shared_ptr<const Texture2D> AssetManager::LoadCachedTexture(const TextureCacheSource& source, std::string name, std::string path)
+{
+	// 원본을 해시하지 못하면 GetCachePath가 로그를 남기고, PNG 읽기도 같은 이유로 실패한다.
+	std::filesystem::path cachePath;
+	if (!TextureCache::GetCachePath(source, textureSourceHashes, cachePath)) { return nullptr; }
+
+	TexturePixelData pixelData;
+	if (!TextureCache::Load(cachePath, source.kind, pixelData)) { return nullptr; }
+
+	Texture2D textureData(std::move(name), std::move(path));
+	if (!textureData.Initialize(std::move(pixelData)))
+	{
+		Log::Write(LogLevel::Error, "AssetManager", std::format("Failed to initialize cached texture '{}' '{}'", source.path, source.secondPath));
+		return nullptr;
+	}
+	return std::make_shared<const Texture2D>(std::move(textureData));
+}
+
+void AssetManager::NoteTextureCacheMiss(const TextureCacheSource& source, const Texture2D& fallback)
+{
+	// 블록 압축은 밉 0이 4의 배수여야 해서 빌드가 건너뛰는 텍스처다. 캐시가 없는 것이 정상이다.
+	const TexturePixelData& pixels = fallback.GetPixelData();
+	if (pixels.width % 4 != 0 || pixels.height % 4 != 0) { return; }
+
+	Log::Write(LogLevel::Debug, "AssetManager", std::format("No texture cache for '{}' '{}', using PNG", source.path, source.secondPath));
+	if (!std::exchange(hasWarnedTextureCacheMiss, true))
+	{
+		Log::Write(LogLevel::Warning, "AssetManager", "Some material textures have no texture cache and load from PNG. Run '도구 > 텍스처 캐시 빌드' in the editor.");
+	}
+}
+
 std::shared_ptr<const Texture2D> AssetManager::LoadORMTexture(std::string_view occlusionPath, std::string_view metallicRoughnessPath)
 {
 	if (occlusionPath.empty() && metallicRoughnessPath.empty()) { return nullptr; }
@@ -699,6 +780,15 @@ std::shared_ptr<const Texture2D> AssetManager::LoadORMTexture(std::string_view o
 
 	const auto cachedTexture = ormTextures.find(cacheKey);
 	if (cachedTexture != ormTextures.end()) { return cachedTexture->second; }
+
+	// 합친 결과의 텍스처 캐시가 있으면 두 이미지를 디코딩하지 않는다.
+	const TextureCacheSource cacheSource{ TextureCacheKind::ORM, std::string(occlusionPath), std::string(metallicRoughnessPath) };
+	if (std::shared_ptr<const Texture2D> cached = LoadCachedTexture(cacheSource, "ORM", std::string()))
+	{
+		ormTextures.emplace(cacheKey, cached);
+		materialTextureSources.insert(cacheSource);
+		return cached;
+	}
 
 	const bool isSameImage = !cacheKey.first.empty() && cacheKey.first == cacheKey.second;
 
@@ -739,20 +829,23 @@ std::shared_ptr<const Texture2D> AssetManager::LoadORMTexture(std::string_view o
 
 	std::shared_ptr<const Texture2D> texture = std::make_shared<const Texture2D>(std::move(textureData));
 	ormTextures.emplace(cacheKey, texture);
+	materialTextureSources.insert(cacheSource);
+	NoteTextureCacheMiss(cacheSource, *texture);
 	return texture;
 }
 
 std::shared_ptr<const Texture2D> AssetManager::LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor)
 {
-	constexpr TextureFormat format = TextureFormat::RGBA8SRGB;
+	constexpr TextureColorSpace colorSpace = TextureColorSpace::SRGB;
 	std::shared_ptr<const Texture2D> source;
 	if (!texturePath.empty())
 	{
-		source = LoadTexture2D(texturePath, format);
-		if (source == nullptr) { return nullptr; }
-
+		// 원본 그대로면 재질 텍스처로 불러 텍스처 캐시를 쓴다. 계수를 곱하려면 RGBA8 픽셀이 필요해 PNG를 읽고, 결과는 캐시하지 않는다.
 		const bool usesOriginalColor = factor.x == 1.0f && factor.y == 1.0f && factor.z == 1.0f;
-		if (usesOriginalColor) { return source; }
+		if (usesOriginalColor) { return LoadMaterialTexture(texturePath, colorSpace); }
+
+		source = LoadTexture2D(texturePath, colorSpace);
+		if (source == nullptr) { return nullptr; }
 	}
 
 	// 같은 파일은 같은 Texture2D 객체로 돌려받으므로 원본은 객체 번호로 구분한다.
@@ -790,7 +883,7 @@ std::shared_ptr<const Texture2D> AssetManager::LoadEmissiveTexture(std::string_v
 
 	// 파일에서 다시 만들 수 없는 텍스처라 빈 경로다.
 	Texture2D textureData("Emissive", std::string());
-	if (!textureData.Initialize(std::move(image), format)) { return nullptr; }
+	if (!textureData.Initialize(std::move(image), GetRGBA8TextureFormat(colorSpace))) { return nullptr; }
 
 	std::shared_ptr<const Texture2D> texture = std::make_shared<const Texture2D>(std::move(textureData));
 	emissiveTextures.emplace(cacheKey, texture);
@@ -984,7 +1077,7 @@ std::shared_ptr<const SpriteAtlas> AssetManager::LoadSpriteAtlas(std::string_vie
 	// 실패 이유는 ReadSpriteAtlasFile과 LoadTexture2D가 남긴다.
 	SpriteAtlasSettings settings;
 	if (!ReadSpriteAtlasFile(resolved->absolutePath, settings)) { return nullptr; }
-	std::shared_ptr<const Texture2D> texture = LoadTexture2D(settings.texturePath, TextureFormat::RGBA8SRGB);
+	std::shared_ptr<const Texture2D> texture = LoadTexture2D(settings.texturePath, TextureColorSpace::SRGB);
 	if (texture == nullptr)
 	{
 		Log::Write(LogLevel::Error, "AssetManager", std::format("{}: could not load sprite atlas texture {}", relativePath, settings.texturePath));
@@ -1049,7 +1142,7 @@ std::shared_ptr<const Sprite> AssetManager::LoadSprite(std::string_view path)
 		if (cached != textureSprites.end()) { return cached->second; }
 
 		// 실패 이유는 LoadTexture2D가 남긴다.
-		std::shared_ptr<const Texture2D> texture = LoadTexture2D(path, TextureFormat::RGBA8SRGB);
+		std::shared_ptr<const Texture2D> texture = LoadTexture2D(path, TextureColorSpace::SRGB);
 		if (texture == nullptr) { return nullptr; }
 
 		// 경로는 LoadParticleEffect처럼 요청 경로를 정리한 값이다. 이름은 파일 이름에서 확장자를 뺀 부분이다.
@@ -1210,6 +1303,7 @@ bool AssetManager::UnloadAssetFile(std::string_view relativePath)
 		removedTextureIDs.insert(entry.second->GetInstanceID());
 		return true;
 	});
+	std::erase_if(materialTextures, [&](const auto& entry) { return entry.first.first == fileKey; });
 	std::erase_if(emissiveTextures, [&](const auto& entry) { return removedTextureIDs.contains(entry.first.sourceInstanceID); });
 	std::erase_if(ormTextures, [&](const auto& entry) { return entry.first.first == fileKey || entry.first.second == fileKey; });
 
@@ -1276,12 +1370,12 @@ namespace
 }
 
 template <typename AssetType>
-std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view path, TextureFormat textureFormat)
+std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view path, std::optional<TextureColorSpace> textureColorSpace)
 {
 	constexpr bool isTexture2D = std::is_same_v<AssetType, Texture2D>;
 	if constexpr (isTexture2D)
 	{
-		if (textureFormat == TextureFormat::Unknown) { return nullptr; }
+		if (!textureColorSpace.has_value()) { return nullptr; }
 	}
 
 	// 다른 캐시와 같은 키를 써서 표기만 다른 경로도 같은 객체로 모은다. 하위 에셋은 파일 부분만 정리하고 하위 이름을 붙인다.
@@ -1290,8 +1384,8 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 	if (!resolved.has_value()) { return nullptr; }
 	std::string key = parts.has_value() ? std::format("{}|{}", resolved->cacheKey, parts->second) : resolved->cacheKey;
 
-	const TextureFormat keyFormat = isTexture2D ? textureFormat : TextureFormat::Unknown;
-	auto cacheKey = std::make_tuple(std::type_index(typeid(AssetType)), std::move(key), keyFormat);
+	const std::optional<TextureColorSpace> keyColorSpace = isTexture2D ? textureColorSpace : std::nullopt;
+	auto cacheKey = std::make_tuple(std::type_index(typeid(AssetType)), std::move(key), keyColorSpace);
 	if (const auto found = missingAssets.find(cacheKey); found != missingAssets.end())
 	{
 		// 키에 타입이 들어 있으므로 캐시한 객체는 AssetType이다.
@@ -1301,7 +1395,7 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 	std::shared_ptr<AssetType> created = CreateEmptyAsset<AssetType>(MakeMissingAssetName(path), std::string(path));
 	if constexpr (isTexture2D)
 	{
-		if (!created->InitializeMissing(textureFormat)) { return nullptr; }
+		if (!created->InitializeMissing(*textureColorSpace)) { return nullptr; }
 	}
 	else
 	{
@@ -1314,14 +1408,14 @@ std::shared_ptr<const AssetType> AssetManager::GetMissingAsset(std::string_view 
 }
 
 // 템플릿 본문을 이 파일에 두므로, 저장할 수 있는 11개 타입만 여기서 만든다.
-template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, TextureFormat);
-template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, TextureFormat);
-template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, TextureFormat);
-template std::shared_ptr<const TextureCube> AssetManager::GetMissingAsset<TextureCube>(std::string_view, TextureFormat);
-template std::shared_ptr<const Model> AssetManager::GetMissingAsset<Model>(std::string_view, TextureFormat);
-template std::shared_ptr<const AudioClip> AssetManager::GetMissingAsset<AudioClip>(std::string_view, TextureFormat);
-template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<ParticleEffect>(std::string_view, TextureFormat);
-template std::shared_ptr<const Font> AssetManager::GetMissingAsset<Font>(std::string_view, TextureFormat);
-template std::shared_ptr<const WidgetTree> AssetManager::GetMissingAsset<WidgetTree>(std::string_view, TextureFormat);
-template std::shared_ptr<const Sprite> AssetManager::GetMissingAsset<Sprite>(std::string_view, TextureFormat);
-template std::shared_ptr<const Sequence> AssetManager::GetMissingAsset<Sequence>(std::string_view, TextureFormat);
+template std::shared_ptr<const StaticMesh> AssetManager::GetMissingAsset<StaticMesh>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const Material> AssetManager::GetMissingAsset<Material>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const Texture2D> AssetManager::GetMissingAsset<Texture2D>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const TextureCube> AssetManager::GetMissingAsset<TextureCube>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const Model> AssetManager::GetMissingAsset<Model>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const AudioClip> AssetManager::GetMissingAsset<AudioClip>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const ParticleEffect> AssetManager::GetMissingAsset<ParticleEffect>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const Font> AssetManager::GetMissingAsset<Font>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const WidgetTree> AssetManager::GetMissingAsset<WidgetTree>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const Sprite> AssetManager::GetMissingAsset<Sprite>(std::string_view, std::optional<TextureColorSpace>);
+template std::shared_ptr<const Sequence> AssetManager::GetMissingAsset<Sequence>(std::string_view, std::optional<TextureColorSpace>);

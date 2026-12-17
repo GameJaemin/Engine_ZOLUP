@@ -4,11 +4,14 @@
 #include "Asset.h"
 #include "Core/Math/Vector3.h"
 #include "GLTF/GLTFSceneNode.h"
+#include "Texture/TextureCache.h"
 
 #include <compare>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -31,7 +34,7 @@ class SpriteAtlas;
 class StaticMesh;
 class Texture2D;
 class TextureCube;
-enum class TextureFormat;
+enum class TextureColorSpace;
 class WidgetTree;
 
 /**
@@ -142,11 +145,19 @@ private:
 	// 텍스처
 public:
 	/**
-	 * 저장소 루트 기준 UTF-8 경로의 PNG를 불러오며, 같은 경로와 형식은 캐시해 재사용한다.
-	 * format은 RGBA8UNorm 또는 RGBA8SRGB이다. GPU 준비는 렌더링 단계에서 수행한다.
-	 * 잘못된 형식이나 로딩 실패는 nullptr를 반환하며, 경로 변환과 할당 예외는 전파한다.
+	 * 저장소 루트 기준 UTF-8 경로의 PNG를 colorSpace로 해석해 불러오며, 같은 경로와 색 공간은 캐시해 재사용한다.
+	 * GPU 준비는 렌더링 단계에서 수행한다. 로딩 실패는 nullptr를 반환하며, 경로 변환과 할당 예외는 전파한다.
 	 */
-	std::shared_ptr<const Texture2D> LoadTexture2D(std::string_view relativePath, TextureFormat format);
+	std::shared_ptr<const Texture2D> LoadTexture2D(std::string_view relativePath, TextureColorSpace colorSpace);
+
+	/**
+	 * 재질 칸에 쓸 텍스처를 불러온다. 텍스처 캐시(BC7, 밉 포함)가 있으면 그것을, 없으면 LoadTexture2D의 PNG 텍스처를 돌려준다.
+	 * 성공하면 텍스처 캐시 빌드 대상으로 기록한다. 픽셀을 CPU에서 읽을 곳은 형식이 바뀔 수 있으므로 LoadTexture2D를 쓴다.
+	 */
+	std::shared_ptr<const Texture2D> LoadMaterialTexture(std::string_view relativePath, TextureColorSpace colorSpace);
+
+	/** 지금까지 재질이 불러온 텍스처의 캐시 파일을 만든다. 메인 스레드를 막으며, 텍스처마다의 결과는 로그로 남긴다. */
+	TextureCacheBuildSummary BuildMaterialTextureCache();
 
 	/**
 	 * 저장소 루트 기준 UTF-8 경로의 Radiance HDR(.hdr) equirect 이미지를 큐브(RGBA16Float)로 바꿔 불러오며, 같은 경로는 캐시해 재사용한다.
@@ -179,9 +190,15 @@ private:
 
 	/**
 	 * 원본 이미지 또는 흰색 한 픽셀에 선형 RGB 발광 계수(0~1)를 적용한 sRGB 텍스처를 준비해 공유한다.
-	 * 원본이 있고 계수가 모두 1이면 원본 텍스처를 그대로 돌려준다. 새로 만든 텍스처는 파일에서 다시 만들 수 없어 빈 경로다.
+	 * 원본이 있고 계수가 모두 1이면 LoadMaterialTexture의 텍스처를 그대로 돌려준다. 새로 만든 텍스처는 파일에서 다시 만들 수 없어 빈 경로다.
 	 */
 	std::shared_ptr<const Texture2D> LoadEmissiveTexture(std::string_view texturePath, const Vector3& factor);
+
+	/** source의 텍스처 캐시가 있으면 name, path의 텍스처로 읽는다. 없거나 읽지 못하면 nullptr이며, 그때는 부르는 쪽이 PNG를 쓴다. */
+	std::shared_ptr<const Texture2D> LoadCachedTexture(const TextureCacheSource& source, std::string name, std::string path);
+
+	/** PNG로 대신 읽은 텍스처를 알린다. 크기가 4의 배수가 아니면 압축 대상이 아니라 알리지 않는다. 경고는 매니저 수명 동안 한 번이다. */
+	void NoteTextureCacheMiss(const TextureCacheSource& source, const Texture2D& fallback);
 
 private:
 	// 발광 텍스처 하나를 구분하는 값이다. 원본 텍스처 객체와 곱한 계수가 같으면 같은 텍스처다.
@@ -197,10 +214,17 @@ private:
 		auto operator<=>(const EmissiveTextureKey&) const = default;
 	};
 
-	std::map<std::pair<std::string, TextureFormat>, std::shared_ptr<const Texture2D>> textures;
+	std::map<std::pair<std::string, TextureColorSpace>, std::shared_ptr<const Texture2D>> textures;
 	// 정규화한 절대 경로를 차폐, 금속성-거칠기 순서로 묶는다. 빈 키는 입력 없음이다.
 	std::map<std::pair<std::string, std::string>, std::shared_ptr<const Texture2D>> ormTextures;
 	std::map<EmissiveTextureKey, std::shared_ptr<const Texture2D>> emissiveTextures;
+	// LoadMaterialTexture의 캐시다. 텍스처 캐시가 있으면 BC7 텍스처, 없으면 textures와 같은 PNG 텍스처 객체다.
+	std::map<std::pair<std::string, TextureColorSpace>, std::shared_ptr<const Texture2D>> materialTextures;
+	// 재질이 쓰는 텍스처만 압축하려고 재질 경로에서만 기록한다. 리임포트로 텍스처를 지워도 입력 경로는 그대로라 남긴다.
+	std::set<TextureCacheSource> materialTextureSources;
+	// 텍스처 캐시를 찾을 때와 만들 때 함께 쓰는 원본 해시 기록이다.
+	TextureSourceHashes textureSourceHashes;
+	bool hasWarnedTextureCacheMiss = false;
 	// 정규화한 절대 경로의 캐시 키에서 그 파일로 만든 큐브로 가는 캐시다.
 	std::unordered_map<std::string, std::shared_ptr<const TextureCube>> textureCubes;
 	// 원본 큐브 경로의 캐시 키에서 그 큐브로 구운 결과로 가는 캐시다.
@@ -330,14 +354,14 @@ public:
 public:
 	/**
 	 * 저장 파일이 가리킨 에셋을 읽지 못했을 때 그 자리를 지킬 Missing 객체를 돌려준다. 내용은 비어 있고 경로만 보관한다.
-	 * 같은 타입과 경로(Texture2D는 형식까지)면 같은 객체이며, 이 매니저의 수명 동안 보관한다. 처음 만들 때 경고를 한 번 남긴다.
+	 * 같은 타입과 경로(Texture2D는 색 공간까지)면 같은 객체이며, 이 매니저의 수명 동안 보관한다. 처음 만들 때 경고를 한 번 남긴다.
 	 * AssetType은 저장할 수 있는 11개 타입(StaticMesh, Material, Texture2D, TextureCube, Model, AudioClip, ParticleEffect, Font, WidgetTree, Sprite, Sequence) 중 하나다.
-	 * textureFormat은 Texture2D만 쓰고 다른 타입은 무시한다. 경로를 정리하지 못하거나 Texture2D의 형식이 Unknown이면 nullptr를 반환한다.
+	 * textureColorSpace는 Texture2D만 쓰고 다른 타입은 무시한다. 경로를 정리하지 못하거나 Texture2D의 색 공간이 없으면 nullptr를 반환한다.
 	 */
 	template <typename AssetType>
-	std::shared_ptr<const AssetType> GetMissingAsset(std::string_view path, TextureFormat textureFormat);
+	std::shared_ptr<const AssetType> GetMissingAsset(std::string_view path, std::optional<TextureColorSpace> textureColorSpace);
 
 private:
-	// (타입, 경로 키, 텍스처 형식)에서 Missing 객체로 가는 캐시다. 하위 에셋은 "파일 키|하위 이름"을 키로 쓰고, Texture2D가 아니면 형식은 Unknown이다.
-	std::map<std::tuple<std::type_index, std::string, TextureFormat>, std::shared_ptr<const Asset>> missingAssets;
+	// (타입, 경로 키, 텍스처 색 공간)에서 Missing 객체로 가는 캐시다. 하위 에셋은 "파일 키|하위 이름"을 키로 쓰고, Texture2D가 아니면 색 공간은 nullopt다.
+	std::map<std::tuple<std::type_index, std::string, std::optional<TextureColorSpace>>, std::shared_ptr<const Asset>> missingAssets;
 };

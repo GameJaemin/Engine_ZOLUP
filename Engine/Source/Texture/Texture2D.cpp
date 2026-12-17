@@ -39,10 +39,11 @@ bool Texture2D::Initialize(TexturePixelData&& newData)
 	return true;
 }
 
-bool Texture2D::InitializeMissing(TextureFormat format)
+bool Texture2D::InitializeMissing(TextureColorSpace colorSpace)
 {
-	if (data.format != TextureFormat::Unknown || format == TextureFormat::Unknown) { return false; }
-	data.format = format;
+	if (data.format != TextureFormat::Unknown) { return false; }
+	// 픽셀은 없지만 GetColorSpace가 요청을 돌려주도록 그 색 공간의 RGBA8 형식을 담는다.
+	data.format = GetRGBA8TextureFormat(colorSpace);
 	MarkMissing();
 	return true;
 }

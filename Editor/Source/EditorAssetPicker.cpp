@@ -457,7 +457,7 @@ bool PickAsset(AssetReference& edited)
 	if (edited.GetType() == typeid(AudioClip)) { return PickAssetFile(edited, { ".wav" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadAudioClip(path)); }); }
 	if (edited.GetType() == typeid(ParticleEffect)) { return PickAssetFile(edited, { ".particle.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadParticleEffect(path)); }); }
 	// 선택기는 필드가 원하는 형식을 모르므로 색 이미지(sRGB)로 불러온다. UI 이미지와 파티클 텍스처가 색 이미지다.
-	if (edited.GetType() == typeid(Texture2D)) { return PickAssetFile(edited, { ".png" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTexture2D(path, TextureFormat::RGBA8SRGB)); }); }
+	if (edited.GetType() == typeid(Texture2D)) { return PickAssetFile(edited, { ".png" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadTexture2D(path, TextureColorSpace::SRGB)); }); }
 	if (edited.GetType() == typeid(Font)) { return PickAssetFile(edited, { ".ttf", ".otf" }, FontFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadFont(path)); }); }
 	if (edited.GetType() == typeid(WidgetTree)) { return PickAssetFile(edited, { ".widget.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadWidgetTree(path)); }); }
 	if (edited.GetType() == typeid(Sequence)) { return PickAssetFile(edited, { ".sequence.json" }, ContentFolders, [](const std::string& path) { return AssetReference(AssetManager::Get().LoadSequence(path)); }); }

@@ -34,21 +34,18 @@
 
 namespace
 {
-	const char* ToTextureFormatName(TextureFormat format)
+	// 텍스처 참조의 "format" 값은 색 공간을 뜻한다. 색 공간을 따로 두기 전에 저장한 파일을 그대로 읽고,
+	// 저장해도 파일이 바뀌지 않도록 예전 형식 이름을 그대로 쓴다. 실제 저장 형식(RGBA8, BC7)과는 관계없다.
+	const char* ToTextureColorSpaceName(TextureColorSpace colorSpace)
 	{
-		switch (format)
-		{
-		case TextureFormat::RGBA8UNorm: return "RGBA8UNorm";
-		case TextureFormat::RGBA8SRGB: return "RGBA8SRGB";
-		default: return "Unknown";
-		}
+		return colorSpace == TextureColorSpace::SRGB ? "RGBA8SRGB" : "RGBA8UNorm";
 	}
 
-	/** 저장하는 텍스처 형식 이름이면 형식을, 아니면 nullopt를 반환한다. Unknown은 저장하지 않으므로 받지 않는다. */
-	std::optional<TextureFormat> FindTextureFormat(std::string_view name)
+	/** 저장하는 색 공간 이름이면 색 공간을, 아니면 nullopt를 반환한다. */
+	std::optional<TextureColorSpace> FindTextureColorSpace(std::string_view name)
 	{
-		if (name == "RGBA8UNorm") { return TextureFormat::RGBA8UNorm; }
-		if (name == "RGBA8SRGB") { return TextureFormat::RGBA8SRGB; }
+		if (name == "RGBA8UNorm") { return TextureColorSpace::Linear; }
+		if (name == "RGBA8SRGB") { return TextureColorSpace::SRGB; }
 		return std::nullopt;
 	}
 
@@ -157,9 +154,9 @@ namespace
 		out.SetObject();
 		out.AddMember("path", MakeString(saved->path, allocator), allocator);
 		// format은 텍스처만 쓴다.
-		if (saved->textureFormat != TextureFormat::Unknown)
+		if (saved->textureColorSpace.has_value())
 		{
-			out.AddMember("format", rapidjson::StringRef(ToTextureFormatName(saved->textureFormat)), allocator);
+			out.AddMember("format", rapidjson::StringRef(ToTextureColorSpaceName(*saved->textureColorSpace)), allocator);
 		}
 		return true;
 	}
@@ -230,9 +227,9 @@ namespace
 			}
 			else if (key == "format")
 			{
-				const std::optional<TextureFormat> format = FindTextureFormat(text);
-				if (!format.has_value()) { return std::nullopt; }
-				saved.textureFormat = *format;
+				const std::optional<TextureColorSpace> colorSpace = FindTextureColorSpace(text);
+				if (!colorSpace.has_value()) { return std::nullopt; }
+				saved.textureColorSpace = *colorSpace;
 			}
 			else
 			{

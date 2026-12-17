@@ -88,6 +88,7 @@
     <ClCompile Include="Engine\Source\Texture\BakedEnvironment.cpp" />
     <ClCompile Include="Engine\Source\Texture\BakedEnvironmentFile.cpp" />
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp" />
+    <ClCompile Include="Engine\Source\Texture\TextureCache.cpp" />
     <ClCompile Include="Engine\Source\AssetManager.cpp" />
     <ClCompile Include="Engine\Source\DisplaySettings.cpp" />
     <ClCompile Include="Engine\Source\Engine.cpp" />
@@ -421,6 +422,7 @@
     <ClInclude Include="Engine\Source\Texture\BakedEnvironment.h" />
     <ClInclude Include="Engine\Source\Texture\BakedEnvironmentFile.h" />
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h" />
+    <ClInclude Include="Engine\Source\Texture\TextureCache.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\ThirdParty\RapidJSON\README.md" />
@@ -622,7 +624,7 @@
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;ole32.lib;windowscodecs.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d11.lib;d3d12.lib;dxgi.lib;dxguid.lib;ole32.lib;windowscodecs.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

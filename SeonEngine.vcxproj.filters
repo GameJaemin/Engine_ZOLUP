@@ -271,6 +271,9 @@
     <ClCompile Include="Engine\Source\Texture\ORMImageBuilder.cpp">
       <Filter>Engine\Source\Texture</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Texture\TextureCache.cpp">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClCompile>
     <ClCompile Include="Engine\Source\AssetManager.cpp">
       <Filter>Engine\Source</Filter>
     </ClCompile>
@@ -1180,6 +1183,9 @@
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Texture\ORMImageBuilder.h">
+      <Filter>Engine\Source\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Texture\TextureCache.h">
       <Filter>Engine\Source\Texture</Filter>
     </ClInclude>
     <ClInclude Include="Engine\Source\Component\ComponentReference.h">

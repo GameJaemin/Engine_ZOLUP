@@ -807,10 +807,11 @@ bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& m
 		nodeObjects[i]->SetParent(parent);
 	}
 
-	// 클립이 있으면 재생 컴포넌트를 붙이고 노드 연결까지만 한다. 무엇을 재생할지는 게임 코드가 Play로 정한다.
-	// 스킨 연결이 포즈를 읽도록 주소를 남긴다. 클립이 없으면 nullptr이며 스킨은 원래 값을 쓴다.
+	// 클립이나 스킨이 있으면 재생 컴포넌트를 붙이고 노드 연결까지만 한다. 무엇을 재생할지는 게임 코드나 시퀀스가 정한다.
+	// 스킨만 있는 모델(클립 없음)도 다른 파일의 클립을 노드 이름으로 재생할 수 있어야 한다.
+	// 스킨 연결이 포즈를 읽도록 주소를 남긴다. 컴포넌트가 없으면 nullptr이며 스킨은 원래 값을 쓴다.
 	const AnimationComponent* animation = nullptr;
-	if (!model.animations.empty())
+	if (!model.animations.empty() || !model.skins.empty())
 	{
 		std::vector<TransformComponent*> nodeTransforms;
 		nodeTransforms.reserve(nodeObjects.size());

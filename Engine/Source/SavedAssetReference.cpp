@@ -25,11 +25,11 @@
 
 namespace
 {
-	/** 저장한 경로(Texture2D는 형식까지)의 Missing 객체를 참조로 돌려준다. 같은 경로면 같은 객체다. */
+	/** 저장한 경로(Texture2D는 색 공간까지)의 Missing 객체를 참조로 돌려준다. 같은 경로면 같은 객체다. */
 	template <typename AssetType>
 	AssetReference GetMissingAssetReference(AssetManager& assets, const SavedAssetReference& saved)
 	{
-		return AssetReference(assets.GetMissingAsset<AssetType>(saved.path, saved.textureFormat));
+		return AssetReference(assets.GetMissingAsset<AssetType>(saved.path, saved.textureColorSpace));
 	}
 
 	// 저장할 수 있는 에셋 타입 하나다. load는 저장한 경로로 AssetManager가 캐시한 같은 에셋을 얻어 참조로 돌려준다.
@@ -50,7 +50,7 @@ namespace
 		static const std::array<SavedAssetType, 11> types = { {
 			{ typeid(StaticMesh), "StaticMesh", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadStaticMesh(saved.path)); }, &GetMissingAssetReference<StaticMesh> },
 			{ typeid(Material), "Material", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadMaterial(saved.path)); }, &GetMissingAssetReference<Material> },
-			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, saved.textureFormat)); }, &GetMissingAssetReference<Texture2D> },
+			{ typeid(Texture2D), "Texture", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTexture2D(saved.path, *saved.textureColorSpace)); }, &GetMissingAssetReference<Texture2D> },
 			{ typeid(TextureCube), "TextureCube", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadTextureCube(saved.path)); }, &GetMissingAssetReference<TextureCube> },
 			{ typeid(Model), "Model", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadModel(saved.path)); }, &GetMissingAssetReference<Model> },
 			{ typeid(AudioClip), "AudioClip", [](AssetManager& assets, const SavedAssetReference& saved) { return AssetReference(assets.LoadAudioClip(saved.path)); }, &GetMissingAssetReference<AudioClip> },
@@ -134,7 +134,7 @@ std::optional<SavedAssetReference> SaveAssetReference(const AssetReference& refe
 		saved.path = path;
 		if (assetType->type == std::type_index(typeid(Texture2D)))
 		{
-			saved.textureFormat = static_cast<const Texture2D&>(*asset).GetFormat();
+			saved.textureColorSpace = static_cast<const Texture2D&>(*asset).GetColorSpace();
 		}
 		return saved;
 	}
@@ -155,7 +155,7 @@ std::optional<SavedAssetReference> SaveAssetReference(const AssetReference& refe
 	if (assetType->type == std::type_index(typeid(Texture2D)))
 	{
 		// AssetReference 생성자가 보장하므로 type이 Texture2D면 asset도 Texture2D다.
-		saved.textureFormat = static_cast<const Texture2D&>(*asset).GetFormat();
+		saved.textureColorSpace = static_cast<const Texture2D&>(*asset).GetColorSpace();
 	}
 
 	// 경로 모양으로 추측하지 않고, 저장한 정보로 실제로 다시 얻어 같은 객체인지 확인한다.
@@ -181,9 +181,9 @@ std::optional<AssetReference> LoadAssetReference(const SavedAssetReference& save
 
 	if (saved.path.empty()) { return AssetReference(assetType->type); }
 
-	if (assetType->type == std::type_index(typeid(Texture2D)) && saved.textureFormat == TextureFormat::Unknown)
+	if (assetType->type == std::type_index(typeid(Texture2D)) && !saved.textureColorSpace.has_value())
 	{
-		LogFailure(context, std::format("texture '{}' has no format", saved.path));
+		LogFailure(context, std::format("texture '{}' has no color space", saved.path));
 		return std::nullopt;
 	}
 

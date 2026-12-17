@@ -18,6 +18,7 @@
 #include "Renderer/RenderScene.h"
 #include "SelectionBounds.h"
 #include "SelectionHighlight.h"
+#include "Texture/TextureCache.h"
 #include "World.h"
 #include "WorldContext.h"
 
@@ -26,10 +27,12 @@
 #include <ImGuizmo.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <format>
 #include <memory>
 #include <optional>
 #include <span>
@@ -401,6 +404,7 @@ void EditorApplication::OnUpdate(const InputState& input, float deltaTime)
 	ProcessUndoRequest();
 	ProcessRedoRequest();
 	ProcessSaveRequest();
+	ProcessTextureCacheBuildRequest();
 	ProcessWidgetSaveRequest();
 	ProcessUnsavedChangesChoice();
 	ProcessLevelOpenRequest();
@@ -1053,6 +1057,12 @@ void EditorApplication::DrawMainMenuBar()
 		ImGui::EndMenu();
 	}
 
+	if (ImGui::BeginMenu("도구"))
+	{
+		if (ImGui::MenuItem("텍스처 캐시 빌드")) { textureCacheBuildRequested = true; }
+		ImGui::EndMenu();
+	}
+
 	// 0번 창은 항상 열려 있으므로 나머지 창만 열고 닫는다.
 	if (ImGui::BeginMenu("창"))
 	{
@@ -1093,6 +1103,19 @@ void EditorApplication::ProcessSaveRequest()
 	if (!std::exchange(saveRequested, false)) { return; }
 	// 결과는 SaveCurrentLevel이 로그로 알린다.
 	SaveCurrentLevel();
+}
+
+void EditorApplication::ProcessTextureCacheBuildRequest()
+{
+	if (!std::exchange(textureCacheBuildRequested, false)) { return; }
+
+	// 텍스처마다의 결과와 실패 이유, GPU 사용 여부는 TextureCacheBuilder가 로그로 남긴다.
+	const auto startTime = std::chrono::steady_clock::now();
+	const TextureCacheBuildSummary summary = AssetManager::Get().BuildMaterialTextureCache();
+	const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - startTime).count();
+
+	const LogLevel level = summary.failed > 0 ? LogLevel::Warning : LogLevel::Info;
+	Log::Write(level, "Editor", std::format("Texture cache: built {}, already cached {}, skipped {}, failed {} ({:.1f} s)", summary.built, summary.alreadyCached, summary.skipped, summary.failed, seconds));
 }
 
 void EditorApplication::ProcessUndoRequest()

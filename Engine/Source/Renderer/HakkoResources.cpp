@@ -94,6 +94,12 @@ namespace
 		case TextureFormat::RGBA32Float:
 			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::RGBA32_Float;
 			break;
+		case TextureFormat::BC7UNorm:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::BC7_UNorm;
+			break;
+		case TextureFormat::BC7SRGB:
+			renderTexture.data.format = Hakko::DataHub::TextureReadFormat::BC7_SRGB;
+			break;
 		default:
 			Log::Write(LogLevel::Error, "RenderScene", "Unsupported texture format");
 			return false;
@@ -108,6 +114,7 @@ namespace
 		renderTexture.usage = Hakko::DataHub::TextureUsage_ReadOnly;
 
 		// Hakko는 면마다 밉 0부터 차례로 받는다. TexturePixelData의 배치와 같은 순서라 위치만 옮겨 적는다.
+		// 블록 압축 형식의 rowPitch는 블록 한 행의 바이트 수이며 D3D12_SUBRESOURCE_DATA의 RowPitch와 같은 뜻이다.
 		// 행 바이트 수는 IsValid가 uint32 범위를 보장하고, 한 장의 바이트 수는 Hakko 한계를 여기서 확인한다.
 		constexpr std::size_t maxPitch = (std::numeric_limits<std::uint32_t>::max)();
 		renderTexture.subresources.reserve(static_cast<std::size_t>(data.faceCount) * data.mipLevels);
