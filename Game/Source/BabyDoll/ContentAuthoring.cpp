@@ -29,6 +29,7 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"tentacleCloseSpeed", "촉수 / 닫히는 속도 (CloseSpeed)", .55f, .001f, 10},
       {"titleCameraBlendSeconds", "화면 / 시작 카메라 전환 초", 1.8f, 1.5f, 2.0f},
       {"titleCameraEasePower", "화면 / 시작 카메라 보간 곡선 지수", 2.0f, 1.f, 4.f},
+      {"titleBrightness", "화면 / 타이틀 화면 밝기 배율", 1.05f, .5f, 2.f},
       {"runSpeed", "이동 / 최고 속도 (PlayerMaxSpeed)", 680.0f, .001f, 10000},
       {"minimumWalkSpeed", "이동 / 최소 보행 속도", 200.0f, .001f, 10000},
       {"patrol1", "적 1층 / 배회 속도", 170.0f, .001f, 10000},

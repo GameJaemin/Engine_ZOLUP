@@ -192,6 +192,9 @@ private:
 	// 함정(파쇄기) 사망 화면 길이. 룰 튜닝 hazardDeathSeconds.
 	float HazardDeathSeconds() const;
 	void BeginWidgetRun(bool load);
+	// 맵을 연 뒤 아직 한 번도 시작하지 않았다(타이틀 화면 그대로). 이때 게임 시작은 맵을 다시 열지 않고
+	// 다시 초기화하지도 않는다: 연 직후 상태가 곧 새 게임 상태라, 다시 열면 화면이 1~2초 멈춘다.
+	bool runUntouched = false;
 	std::unique_ptr<PlayerUi> playerUi;
 	World* GetWidgetWorld() const { return world.get(); }
 	// 온라인 협동(LAN). BabyDollOnline.cpp에 구현한다. online이 없으면 기존 로컬 플레이 그대로다.
@@ -624,6 +627,9 @@ private:
 	std::array<std::shared_ptr<const Material>, 2> soundRingMaterials;
 	int soundRingFoot = -1;
 	CameraComponent* camera = nullptr;
+	// 타이틀 화면에서 카메라 노출에 더한 값(EV)과 그 카메라. 게임으로 넘어가면 빼서 원래 노출로 돌린다.
+	float titleExposureEV = 0.0f;
+	CameraComponent* titleExposureCamera = nullptr;
 	// 엔진이 World 갱신 뒤 이 객체의 월드 Transform으로 청취자를 정한다. World 소유이며 앱이 World보다 먼저 참조를 비운다.
 	TransformComponent* listenerTransform = nullptr;
 	PlayerMoveComponent* player = nullptr;

@@ -58,12 +58,18 @@ void BabyDollApplication::BeginWidgetRun(bool load) {
     toastTime = 3;
     return;
   }
-  if (!load) {
+  if (!load && runUntouched) {
+    // The map was just opened and nothing ran: it is already a new game.
+    // Only the save is cleared, as ResetRun would.
+    ClearCheckpointFile();
+    StartTutorialGuide();
+  } else if (!load) {
     ResetRun();
     // 새 게임에서만 초반 조작 안내를 띄운다(UI 기획서 v2 9장). 이어하기는
     // LoadCheckpoint → RestoreCheckpoint가 끈다.
     StartTutorialGuide();
   }
+  runUntouched = false;
   auto &ui = *playerUi;
   ui.screen = ui.selected = 0;
   ui.transitionFrom = from;
@@ -385,7 +391,9 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
         } else if (action == "게임 시작" || action == "다시 하기") {
           // A later floor map in the game launcher: a new game starts on 1F.
           // Level_Main (both floors in one map) reopens itself, editor Play too.
-          if (CanReopenFirstLevel())
+          // From the title of a map just opened, start right here: reopening
+          // it froze the screen for 1-2 s (map load and navigation rebuild).
+          if (CanReopenFirstLevel() && !(fresh && runUntouched))
             RequestLevel(mapFirstLevel, {});
           else
             BeginWidgetRun(false);
@@ -408,8 +416,10 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
             BeginWidgetRun(true);
           else
             ResumeScenarioGuide();
-        } else if (action == "타이틀로" && CanReopenFirstLevel()) {
-          // After the last floor: back to the first floor's title screen.
+        } else if ((action == "타이틀로" || action == "메인으로 나가기") && CanReopenFirstLevel()) {
+          // After the last floor, or leaving a run from the Esc menu: open the
+          // first floor afresh at its title screen. 게임 시작 then starts at
+          // once (runUntouched); resetting in place made it reopen the map.
           RequestLevel(mapFirstLevel, OpenAtTitle);
         } else if (action == "타이틀로" || action == "메인으로 나가기") {
           ResetRun(false);
@@ -440,6 +450,20 @@ void BabyDollApplication::UpdateWidgetMenus(const InputState &input,
            : std::clamp((ui.transition - (ui.transitionDuration - .3f)) / .3f,
                         0.f, 1.f);
   UpdateMenuScreens(input, menu, fade, MenuRows(fresh, clear, HasSavedRun()));
+  // 타이틀 화면만 조금 밝게(titleBrightness 배율, 노출 EV로 더한다). 게임으로 넘어가는
+  // 카메라 전환 동안 원래 노출로 서서히 돌아온다.
+  if (camera) {
+    if (titleExposureCamera != camera) {
+      titleExposureCamera = camera;
+      titleExposureEV = 0.f;
+    }
+    const float weight = fresh ? 1.f
+                               : ui.transition > 0 ? ui.transition / (std::max)(ui.transitionDuration, .01f)
+                                                   : 0.f;
+    const float ev = std::log2(levelScenario->Tune("titleBrightness", 1.05f)) * weight;
+    if (ev != titleExposureEV && camera->SetExposure(camera->GetExposure() - titleExposureEV + ev))
+      titleExposureEV = ev;
+  }
   if (ui.transition > 0) {
     auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
     const auto end = t->GetWorldTransform();

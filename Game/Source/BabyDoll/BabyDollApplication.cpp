@@ -840,6 +840,7 @@ bool BabyDollApplication::Initialize()
 	if (!physicsHealthy) { Log::Write(LogLevel::Error, "BabyDoll", "Physics scene preparation failed"); return false; }
 	inspect = false;
 	paused = true;
+	runUntouched = true;
 	Present(1.0f);
 	// 엔진이 다음 맵을 열지 못하면 이 맵에 남는다. 덮던 화면을 거두고 다시 시도할 수 있게 한다.
 	openLevelFailedSubscription = world->SubscribeOpenLevelFailed([this](const LevelOpenRequest&)
