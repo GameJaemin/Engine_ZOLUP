@@ -35,7 +35,7 @@ public:
 
 	/**
 	 * 월드 좌표의 점(cm)이 GameObject의 위치, 회전, 배율을 적용한 상자 안에 있는지 반환한다. 면 위의 점은 안으로 본다.
-	 * GameObject나 TransformComponent가 없거나 배율이 0인 축이 있으면 false다.
+	 * GameObject가 없거나 배율이 0인 축이 있으면 false다.
 	 */
 	bool ContainsWorldPoint(const Vector3& worldPoint) const;
 

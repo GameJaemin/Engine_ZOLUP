@@ -586,16 +586,15 @@ namespace
 		return true;
 	}
 
-	/** 컴포넌트가 붙은 GameObject의 월드 전방을 수평면에 눕힌 +Y축 회전 각도(라디안)다. Transform이 없으면 0이다. */
+	/** 컴포넌트가 붙은 GameObject의 월드 전방을 수평면에 눕힌 +Y축 회전 각도(라디안)다. */
 	float GetWorldYawRadians(const Component& component)
 	{
 		const GameObject* owner = component.GetGameObject();
 		if (owner == nullptr) { return 0.0f; }
-		const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-		if (transform == nullptr) { return 0.0f; }
+		const TransformComponent& transform = owner->GetTransformComponent();
 
 		// 전방이 정확히 위나 아래를 향하면 atan2(0, 0)이 0을 돌려준다.
-		const Vector3 forward = transform->GetForwardVector();
+		const Vector3 forward = transform.GetForwardVector();
 		return std::atan2(forward.x, forward.z);
 	}
 }
@@ -1046,8 +1045,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 		// 번호표나 출생 표가 없는 Burst 방출기는 Burst 셰이더를 쓸 수 없다. 생성 실패는 이미 경고했다.
 		if (settings.emitMode == ParticleEmitMode::Burst && !ParticleRendering::HasBurstBuffers(entry.buffers)) { continue; }
 
-		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
-		if (transform == nullptr) { continue; }
+		const TransformComponent& transform = component->GetGameObject()->GetTransformComponent();
 
 		if (simulates && settings.emitMode == ParticleEmitMode::Pulse)
 		{
@@ -1056,7 +1054,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 			if (source != nullptr && source->burstCountThisFrame > 0) { entry.pulsePeakSize = PickPulsePeakSize(settings, source->lastBurstStrong); }
 			// 소스가 없거나 아직 터진 적이 없으면 평소 모습이다.
 			const float elapsed = source != nullptr ? source->secondsSinceLastBurst.value_or(settings.pulseDuration) : settings.pulseDuration;
-			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform->GetWorldTransform(), elapsed, totalParticleSeconds, entry.pulsePeakSize, component->IsActive());
+			const ParticleRendering::Particle pulse = ParticleRendering::MakePulse(settings, transform.GetWorldTransform(), elapsed, totalParticleSeconds, entry.pulsePeakSize, component->IsActive());
 			if (!ParticleRendering::WritePulse(entry.buffers, pulse)) { Log::Write(LogLevel::Warning, "RenderScene", "Failed to update particle pulse buffer"); }
 		}
 		else if (simulates)
@@ -1070,8 +1068,8 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 
 			// 난수 씨앗으로만 쓰므로 프레임마다 달라지기만 하면 된다.
 			const float randomTime = static_cast<float>(totalParticleSeconds);
-			const Transform emitter = transform->GetWorldTransform();
-			const Vector3 emitDirection = transform->GetUpVector();
+			const Transform emitter = transform.GetWorldTransform();
+			const Vector3 emitDirection = transform.GetUpVector();
 			DtB_ParticleSim simulation = ParticleRendering::MakeSimulation(settings, emitter, emitDirection, deltaSeconds, randomTime);
 			if (const TransformComponent* floor = component->GetFloorBouncePlane(); floor != nullptr && floor->IsOwnerActive())
 			{
@@ -1125,7 +1123,7 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 		Hakko::DataHub::TexPropID texturePropID = 0;
 		if (!HakkoResources::PrepareParticleTextureProp(component->GetEffect()->texture.get(), texturePropID)) { texturePropID = 0; }
 		// 방출기 하나를 요청 하나로 그리므로 다른 반투명 요청과의 앞뒤는 방출 위치 한 점으로 정한다.
-		const std::uint16_t depth = CalculateTranslucentDepth(Vector3{ 0.0f, 0.0f, 0.0f }, transform->GetWorldMatrix(), viewMatrix, view.camera.nearClipDistance, view.camera.farClipDistance);
+		const std::uint16_t depth = CalculateTranslucentDepth(Vector3{ 0.0f, 0.0f, 0.0f }, transform.GetWorldMatrix(), viewMatrix, view.camera.nearClipDistance, view.camera.farClipDistance);
 		ParticleRendering::SendDraw(entry.buffers, settings.blendMode, texturePropID, depth, layer);
 	}
 
@@ -1285,8 +1283,7 @@ void RenderScene::PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const
 	{
 		if (!usesFog) { break; }
 		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
-		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
-		if (transform == nullptr) { continue; }
+		const TransformComponent& transform = component->GetGameObject()->GetTransformComponent();
 
 		const Vector3 color = component->GetColor();
 		fog.enable = true;
@@ -1294,7 +1291,7 @@ void RenderScene::PrepareFog(SceneViewMode viewMode, std::uint8_t layer) const
 		fog.density = component->GetDensity() * FogValueScale;
 		fog.heightFalloff = component->GetHeightFalloff() * FogValueScale;
 		// 높이 안개라 위치의 높이만 쓴다.
-		fog.baseHeight = transform->GetWorldPosition().y;
+		fog.baseHeight = transform.GetWorldPosition().y;
 		fog.startDistance = component->GetStartDistance();
 		fog.cutoffDistance = component->GetCutoffDistance();
 		fog.maxOpacity = component->GetMaxOpacity();
@@ -1854,12 +1851,12 @@ void RenderScene::CollectFurShadowReceivers(const SceneView& view, const Frustum
 		if (furLength < 0.0f) { continue; }
 
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
-		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
-		if (!IsAssetUsable(mesh) || transform == nullptr) { continue; }
+		const TransformComponent& transform = component->GetGameObject()->GetTransformComponent();
+		if (!IsAssetUsable(mesh)) { continue; }
 
 		const auto bounds = meshBounds.try_emplace(mesh->GetInstanceID());
 		if (bounds.second) { bounds.first->second = mesh->CalculateLocalBounds(); }
-		AABB worldBounds = bounds.first->second.Transformed(transform->GetWorldMatrix());
+		AABB worldBounds = bounds.first->second.Transformed(transform.GetWorldMatrix());
 		// 털끝과 바인드 자세 밖으로 움직인 팔다리까지 들어가도록 넓힌다.
 		const float margin = (std::isfinite(furLength) ? furLength : 0.0f) + FurReceiverMarginCm;
 		const Vector3 extent{ margin, margin, margin };
@@ -2143,10 +2140,9 @@ void RenderScene::AppendParticleFlashLights(std::vector<RenderSceneLocalLight>& 
 		const float fade = settings.flashDuration > 0.0f ? 1.0f - since / settings.flashDuration : (since == 0.0f ? 1.0f : 0.0f);
 		if (!(fade > 0.0f)) { continue; }
 
-		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
-		if (transform == nullptr) { continue; }
+		const TransformComponent& transform = component->GetGameObject()->GetTransformComponent();
 
-		const Vector3 position = transform->GetWorldPosition();
+		const Vector3 position = transform.GetWorldPosition();
 		const float intensity = settings.flashIntensity * (found->second.lastBurstStrong ? settings.strongFlashMultiplier : 1.0f);
 		const Vector3 color = settings.flashColor * (intensity * fade);
 		Hakko::DataHub::DataBox_RenderLight light{};
@@ -2223,10 +2219,9 @@ bool RenderScene::PrepareDrawRequests(const SceneView& view, const Matrix4x4& vi
 		const std::shared_ptr<const StaticMesh>& mesh = component->GetStaticMesh();
 		if (!IsAssetUsable(mesh)) { continue; }
 
-		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
-		if (transform == nullptr) { continue; }
+		const TransformComponent& transform = component->GetGameObject()->GetTransformComponent();
 
-		const Matrix4x4 worldMatrix = transform->GetWorldMatrix();
+		const Matrix4x4 worldMatrix = transform.GetWorldMatrix();
 		// HakkoResources::PrepareStaticMesh와 같은 기준이다. 스킨 정점으로 등록한 메시는 스킨용 설정과 뼈 행렬로 그린다.
 		const bool isSkinned = !mesh->skinWeights.empty();
 		const bool hasFur = !record.furEntries.empty();

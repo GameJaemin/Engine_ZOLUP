@@ -66,12 +66,9 @@ bool Viewport::BuildAudioListener(AudioListenerPose& pose)
 	// 청취자 컴포넌트가 있으면 소속 객체의 월드 Transform으로 듣는다.
 	if (const AudioListenerComponent* listener = world->FindAudioListener())
 	{
-		if (const TransformComponent* transform = listener->GetGameObject()->GetComponent<TransformComponent>())
-		{
-			const Transform worldTransform = transform->GetWorldTransform();
-			pose = MakeAudioListenerPose(worldTransform.position, worldTransform.rotation);
-			return true;
-		}
+		const Transform worldTransform = listener->GetGameObject()->GetTransformComponent().GetWorldTransform();
+		pose = MakeAudioListenerPose(worldTransform.position, worldTransform.rotation);
+		return true;
 	}
 
 	// 없으면 화면을 그리는 활성 카메라로 듣는다. 꺼진 객체의 카메라는 BuildSceneView처럼 없는 것으로 본다.

@@ -392,7 +392,7 @@ void SequencePlayerComponent::SpawnObjects()
 			Log::Write(LogLevel::Warning, "SequencePlayerComponent", std::format("슬롯 '{}'의 생성 경로 '{}'로 객체를 만들지 못해 건너뛴다.", binding.slot, binding.spawn));
 			continue;
 		}
-		spawnedObjects[slot] = root->GetComponent<TransformComponent>();
+		spawnedObjects[slot] = &root->GetTransformComponent();
 		// 새 객체 기준으로 Play가 다시 채운다.
 		relativeBases[slot].reset();
 	}

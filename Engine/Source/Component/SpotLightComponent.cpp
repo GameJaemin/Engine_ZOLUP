@@ -10,11 +10,9 @@ bool SpotLightComponent::GetLightPose(Vector3& outPosition, Vector3& outDirectio
 	const GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return false; }
 
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (transform == nullptr) { return false; }
-
-	outPosition = transform->GetWorldPosition();
-	outDirection = transform->GetForwardVector();
+	const TransformComponent& transform = owner->GetTransformComponent();
+	outPosition = transform.GetWorldPosition();
+	outDirection = transform.GetForwardVector();
 
 	return true;
 }

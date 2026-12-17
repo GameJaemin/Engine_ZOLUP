@@ -31,11 +31,10 @@ void WorldWidgetScreenLayer::Layout(const Geometry& rootGeometry, const CameraVi
 	{
 		if (!component->IsEnabled() || !component->IsOwnerVisible()) { continue; }
 
-		const TransformComponent* transform = component->GetGameObject()->GetComponent<TransformComponent>();
-		if (transform == nullptr) { continue; }
+		const TransformComponent& transform = component->GetGameObject()->GetTransformComponent();
 
 		// offset은 소유자 기준이므로 회전과 배율을 함께 적용한다.
-		const Vector3 worldPoint = transform->GetWorldMatrix().TransformPoint(component->GetOffset());
+		const Vector3 worldPoint = transform.GetWorldMatrix().TransformPoint(component->GetOffset());
 		Vector2 anchor;
 		// 카메라 뒤면 false다.
 		if (!camera.ProjectWorldToScreen(worldPoint, rootSize, anchor)) { continue; }

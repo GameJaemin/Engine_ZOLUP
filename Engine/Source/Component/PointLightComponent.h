@@ -9,7 +9,7 @@ class PointLightComponent : public LightComponent
 public:
 	/**
 	 * 같은 객체의 월드 위치(cm)를 outPosition에 저장하고 true를 반환한다.
-	 * 부착 전이거나 TransformComponent가 없으면 출력값을 유지하고 false를 반환한다.
+	 * 부착 전이면 출력값을 유지하고 false를 반환한다.
 	 */
 	bool GetLightPosition(Vector3& outPosition) const;
 

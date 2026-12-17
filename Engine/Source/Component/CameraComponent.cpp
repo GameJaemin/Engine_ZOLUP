@@ -157,10 +157,7 @@ bool CameraComponent::GetCameraViewInfo(CameraViewInfo& outCameraViewInfo) const
 	const GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return false; }
 
-	const TransformComponent* transformComponent = owner->GetComponent<TransformComponent>();
-	if (transformComponent == nullptr) { return false; }
-
-	const Transform transform = transformComponent->GetWorldTransform();
+	const Transform transform = owner->GetTransformComponent().GetWorldTransform();
 	outCameraViewInfo.position = transform.position;
 	outCameraViewInfo.rotation = transform.rotation;
 	outCameraViewInfo.projectionMode = projectionMode;

@@ -10,7 +10,7 @@ class DirectionalLightComponent : public LightComponent
 public:
 	/**
 	 * 같은 객체의 전방을 빛이 진행하는 월드 방향으로 반환한다.
-	 * 부착 전이거나 TransformComponent가 없으면 출력값을 유지하고 false를 반환한다.
+	 * 부착 전이면 출력값을 유지하고 false를 반환한다.
 	 */
 	bool GetLightDirection(Vector3& outDirection) const;
 };

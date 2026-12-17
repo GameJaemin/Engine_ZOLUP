@@ -104,7 +104,7 @@ bool ColliderComponent::SyncStaticBody()
 
 	if (UsesKinematicBody())
 	{
-		const PhysicsBodySettings settings = MakeBodySettings(owner->GetComponent<TransformComponent>()->GetWorldTransform());
+		const PhysicsBodySettings settings = MakeBodySettings(owner->GetTransformComponent().GetWorldTransform());
 		// 위치와 회전은 MoveKinematicBody가 매번 넣으므로 모양이 같으면 다시 만들지 않는다. 실패한 모양도 다시 시도하지 않는다.
 		if (lastStaticBodySettings.has_value() && IsSameShape(lastStaticBodySettings->shape, settings.shape)) { return true; }
 
@@ -126,7 +126,7 @@ bool ColliderComponent::SyncStaticBody()
 		return true;
 	}
 
-	const PhysicsBodySettings settings = MakeBodySettings(owner->GetComponent<TransformComponent>()->GetWorldTransform());
+	const PhysicsBodySettings settings = MakeBodySettings(owner->GetTransformComponent().GetWorldTransform());
 	// 바디가 있거나 이미 실패한 입력이면 다시 시도하지 않는다.
 	if (lastStaticBodySettings.has_value() && IsSameSettings(*lastStaticBodySettings, settings)) { return true; }
 
@@ -171,7 +171,7 @@ bool ColliderComponent::SyncDynamicBody()
 
 	UnregisterStaticBody();
 	// 루트 객체이므로 부모 기준 Transform이 곧 월드 Transform이다.
-	const PhysicsBodySettings settings = MakeBodySettings(owner->GetComponent<TransformComponent>()->GetTransform());
+	const PhysicsBodySettings settings = MakeBodySettings(owner->GetTransformComponent().GetTransform());
 	const std::optional<PhysicsBodyID> bodyID = registeredPhysicsScene->AddBody(settings, PhysicsBodyKind::Dynamic, this);
 	if (!bodyID.has_value()) { return false; }
 
@@ -195,11 +195,11 @@ void ColliderComponent::ApplyPhysicsPose(const PhysicsBodyPose& pose)
 	// 바디의 월드 위치와 회전은 루트 객체의 Transform에 직접 적용할 수 있다.
 	if (owner == nullptr || owner->IsPendingDestroy() || owner->GetParent() != nullptr) { return; }
 
-	TransformComponent* component = owner->GetComponent<TransformComponent>();
-	Transform transform = component->GetTransform();
+	TransformComponent& component = owner->GetTransformComponent();
+	Transform transform = component.GetTransform();
 	transform.position = pose.positionCm;
 	transform.rotation = pose.rotation;
-	component->SetTransform(transform);
+	component.SetTransform(transform);
 }
 
 std::optional<PhysicsMoveResult> ColliderComponent::MoveKinematicBody(const Vector3& velocityCmPerSecond, float deltaTime, const PhysicsMoveSettings& settings)
@@ -211,14 +211,14 @@ std::optional<PhysicsMoveResult> ColliderComponent::MoveKinematicBody(const Vect
 	if (!registeredBodyID.has_value()) { (void)SyncStaticBody(); }
 	if (!registeredBodyID.has_value() || registeredBodyKind != PhysicsBodyKind::Kinematic) { return std::nullopt; }
 
-	TransformComponent* component = owner->GetComponent<TransformComponent>();
-	Transform transform = component->GetTransform();
+	TransformComponent& component = owner->GetTransformComponent();
+	Transform transform = component.GetTransform();
 	const std::optional<PhysicsMoveResult> result = registeredPhysicsScene->MoveBody(*registeredBodyID,
 		PhysicsBodyPose{ transform.position, transform.rotation }, velocityCmPerSecond, deltaTime, settings);
 	if (!result.has_value()) { return std::nullopt; }
 
 	transform.position = result->positionCm;
-	component->SetTransform(transform);
+	component.SetTransform(transform);
 	return result;
 }
 

@@ -8,9 +8,6 @@ bool DirectionalLightComponent::GetLightDirection(Vector3& outDirection) const
 	const GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return false; }
 
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (transform == nullptr) { return false; }
-
-	outDirection = transform->GetForwardVector();
+	outDirection = owner->GetTransformComponent().GetForwardVector();
 	return true;
 }

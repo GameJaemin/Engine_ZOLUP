@@ -98,13 +98,13 @@ void SplineAnimateComponent::Tick(float deltaTime)
 void SplineAnimateComponent::UpdateTransform()
 {
 	const SplineComponent* path = spline.Get();
-	TransformComponent* transform = GetGameObject()->GetComponent<TransformComponent>();
-	if (path == nullptr || transform == nullptr) { return; }
+	TransformComponent& transform = GetGameObject()->GetTransformComponent();
+	if (path == nullptr) { return; }
 
 	const float length = path->GetLength();
 	const SplineSample sample = path->GetSampleAtDistance(CalculateProgress(length) * length);
 	// 부모 크기가 0이라 옮길 수 없으면 이번 프레임은 제자리에 둔다.
-	transform->SetWorldPosition(sample.position);
+	transform.SetWorldPosition(sample.position);
 	if (alignment == SplineAnimateAlignmentMode::None) { return; }
 
 	// World는 기본값 그대로 월드 +Z와 +Y다.
@@ -117,9 +117,9 @@ void SplineAnimateComponent::UpdateTransform()
 	}
 	else if (alignment == SplineAnimateAlignmentMode::SplineObject)
 	{
-		const TransformComponent* pathTransform = path->GetGameObject()->GetComponent<TransformComponent>();
-		forward = pathTransform->GetForwardVector();
-		up = pathTransform->GetUpVector();
+		const TransformComponent& pathTransform = path->GetGameObject()->GetTransformComponent();
+		forward = pathTransform.GetForwardVector();
+		up = pathTransform.GetUpVector();
 	}
 
 	// 두 객체 축이 같은 선이면 objectAxes가 없어 회전을 바꾸지 않는다.
@@ -130,7 +130,7 @@ void SplineAnimateComponent::UpdateTransform()
 	// Unity와 같이 LookRotation(forward, up) * Inverse(LookRotation(객체 전방 축, 객체 위 축))이다.
 	// 행 벡터 규칙이라 먼저 적용할 역회전을 왼쪽에 둔다. 그래서 객체의 objectForwardAxis가 forward를, objectUpAxis가 up을 향한다.
 	const Matrix4x4 rotation = Matrix4x4::CreateFromQuaternion(objectAxes->GetInverse()) * Matrix4x4::CreateFromQuaternion(*target);
-	transform->SetWorldRotation(Quaternion::CreateFromRotationMatrix(rotation));
+	transform.SetWorldRotation(Quaternion::CreateFromRotationMatrix(rotation));
 }
 
 float SplineAnimateComponent::GetLinearLoopDuration(float length) const

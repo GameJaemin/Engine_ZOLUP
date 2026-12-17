@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+class TransformComponent;
 class World;
 
 class GameObject
@@ -185,6 +186,10 @@ public:
 	 * GetComponents 순회 중에는 호출하지 않는다. Tick 안에서는 부를 수 있지만 자기 자신을 떼면 그 뒤 멤버를 쓰지 않는다.
 	 */
 	bool RemoveComponent(Component* component);
+
+	/** 생성자가 처음 붙이는 TransformComponent를 빌려준다. 떼어 낼 수 없어 항상 있으며 이 객체의 수명 동안 유효하다. */
+	TransformComponent& GetTransformComponent();
+	const TransformComponent& GetTransformComponent() const;
 
 	/**
 	 * 붙은 컴포넌트를 추가 순서대로 확인해 T 타입인 첫 번째를 빌려준다. 없으면 nullptr이다.

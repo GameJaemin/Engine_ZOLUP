@@ -54,8 +54,7 @@ SplineSample SplineComponent::GetSampleAtDistance(float distance) const
 	if (validPoints.empty())
 	{
 		const GameObject* owner = GetGameObject();
-		const TransformComponent* transform = owner != nullptr ? owner->GetComponent<TransformComponent>() : nullptr;
-		return transform != nullptr ? MakeSample(*transform) : SplineSample{};
+		return owner != nullptr ? MakeSample(owner->GetTransformComponent()) : SplineSample{};
 	}
 	if (validPoints.size() == 1) { return MakeSample(*validPoints.front()); }
 

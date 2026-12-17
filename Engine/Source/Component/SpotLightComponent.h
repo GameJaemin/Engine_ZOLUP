@@ -10,7 +10,7 @@ class SpotLightComponent : public LightComponent
 public:
 	/**
 	 * 월드 위치(cm)와 빛이 진행하는 월드 방향을 반환한다.
-	 * 부착 전이거나 TransformComponent가 없으면 두 출력값을 유지하고 false를 반환한다.
+	 * 부착 전이면 두 출력값을 유지하고 false를 반환한다.
 	 */
 	bool GetLightPose(Vector3& outPosition, Vector3& outDirection) const;
 

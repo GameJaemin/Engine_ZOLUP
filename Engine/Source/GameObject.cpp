@@ -18,6 +18,19 @@ GameObject::GameObject(World& targetWorld)
 
 GameObject::~GameObject() = default;
 
+TransformComponent& GameObject::GetTransformComponent()
+{
+	// 생성자가 첫 칸에 붙이고 RemoveComponent가 떼지 않으므로 찾지 않는다.
+	assert(!components.empty() && dynamic_cast<TransformComponent*>(components.front().get()) != nullptr && "첫 컴포넌트가 Transform이 아니다.");
+	return static_cast<TransformComponent&>(*components.front());
+}
+
+const TransformComponent& GameObject::GetTransformComponent() const
+{
+	assert(!components.empty() && dynamic_cast<const TransformComponent*>(components.front().get()) != nullptr && "첫 컴포넌트가 Transform이 아니다.");
+	return static_cast<const TransformComponent&>(*components.front());
+}
+
 const std::string& GameObject::GetName() const
 {
 	return name;
@@ -134,7 +147,7 @@ bool GameObject::SetParent(GameObject* newParent)
 	// 자식은 부모의 폴더를 따라가므로 자기 폴더를 갖지 않는다.
 	if (parent != nullptr) { folderPath.clear(); }
 	// 부모가 바뀌면 자기와 자손의 월드 행렬도 바뀐다. 부모 기준 값은 그대로 두는 규칙이다.
-	GetComponent<TransformComponent>()->UpdateWorldMatrix();
+	GetTransformComponent().UpdateWorldMatrix();
 	// 꺼진 부모에서 켜진 자리로 옮기면 켜진 셈이므로 알린다.
 	world.NotifyActiveChanged(*this);
 	return true;

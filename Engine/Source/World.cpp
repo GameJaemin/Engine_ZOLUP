@@ -168,7 +168,7 @@ GameObject* World::CreateGameObject(const std::optional<std::string>& name, cons
 	{
 		object->SetName(*name);
 	}
-	object->GetComponent<TransformComponent>()->SetTransform(transform);
+	object->GetTransformComponent().SetTransform(transform);
 	// World가 객체를 소유하고 호출부에는 빌린 포인터를 돌려준다.
 	return AddGameObject(std::move(object));
 }

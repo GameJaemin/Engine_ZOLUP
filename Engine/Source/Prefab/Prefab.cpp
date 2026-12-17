@@ -635,7 +635,7 @@ namespace
 		}
 		if (placement.transform.has_value())
 		{
-			root->GetComponent<TransformComponent>()->SetTransform(*placement.transform);
+			root->GetTransformComponent().SetTransform(*placement.transform);
 		}
 		return root;
 	}
@@ -761,7 +761,7 @@ bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& m
 		{
 			newNodeObject->SetName(sceneNode.name);
 		}
-		newNodeObject->GetComponent<TransformComponent>()->SetTransform(sceneNode.localTransform);
+		newNodeObject->GetTransformComponent().SetTransform(sceneNode.localTransform);
 
 		if (sceneNode.mesh.has_value())
 		{
@@ -818,7 +818,7 @@ bool BuildModelHierarchy(GameObject& root, const std::shared_ptr<const Model>& m
 		for (GameObject* nodeObject : nodeObjects)
 		{
 			// GameObject가 없는 노드(뼈)는 nullptr로 둔다. 재생 컴포넌트는 그 노드 값을 포즈에만 적는다.
-			nodeTransforms.push_back(nodeObject != nullptr ? nodeObject->GetComponent<TransformComponent>() : nullptr);
+			nodeTransforms.push_back(nodeObject != nullptr ? &nodeObject->GetTransformComponent() : nullptr);
 		}
 
 		// 원래 자세는 SetModel이 모델 배치표에서 채운다. SetModel이 노드 연결을 비우므로 연결은 그 뒤에 넣는다.

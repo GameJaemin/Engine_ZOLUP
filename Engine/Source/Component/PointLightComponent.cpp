@@ -10,10 +10,7 @@ bool PointLightComponent::GetLightPosition(Vector3& outPosition) const
 	const GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return false; }
 
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (transform == nullptr) { return false; }
-
-	outPosition = transform->GetWorldPosition();
+	outPosition = owner->GetTransformComponent().GetWorldPosition();
 	return true;
 }
 

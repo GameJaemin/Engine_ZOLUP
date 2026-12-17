@@ -78,11 +78,11 @@ bool AudioComponent::Play()
 
 	World& world = owner->GetWorld();
 	AudioSystem* audioSystem = world.GetAudioSystem();
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (audioSystem == nullptr || transform == nullptr) { return false; }
+	const TransformComponent& transform = owner->GetTransformComponent();
+	if (audioSystem == nullptr) { return false; }
 
 	// World의 묶음으로 재생해 World가 멈추거나 파괴될 때 함께 멈추고 정리되게 한다.
-	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition(), { .volume = volume, .isLooping = isLooping, .pitch = pitch, .group = world.GetSoundGroup() }, attenuation);
+	const std::optional<SoundID> newSoundID = audioSystem->PlaySoundAtLocation(clip, transform.GetWorldPosition(), { .volume = volume, .isLooping = isLooping, .pitch = pitch, .group = world.GetSoundGroup() }, attenuation);
 	if (!newSoundID.has_value()) { return false; }
 
 	soundID = *newSoundID;
@@ -96,11 +96,11 @@ bool AudioComponent::PlayOneShotAtOwnerLocation()
 	GameObject* owner = GetGameObject();
 	World& world = owner->GetWorld();
 	AudioSystem* audioSystem = world.GetAudioSystem();
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (audioSystem == nullptr || transform == nullptr) { return false; }
+	const TransformComponent& transform = owner->GetTransformComponent();
+	if (audioSystem == nullptr) { return false; }
 
 	const SoundPlayOptions options{ .volume = volume, .pitch = pitch, .group = world.GetSoundGroup() };
-	return audioSystem->PlaySoundAtLocation(clip, transform->GetWorldPosition(), options, attenuation).has_value();
+	return audioSystem->PlaySoundAtLocation(clip, transform.GetWorldPosition(), options, attenuation).has_value();
 }
 
 void AudioComponent::Stop()
@@ -128,11 +128,11 @@ void AudioComponent::Tick(float)
 	if (owner == nullptr) { return; }
 
 	AudioSystem* audioSystem = owner->GetWorld().GetAudioSystem();
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (audioSystem == nullptr || transform == nullptr) { return; }
+	const TransformComponent& transform = owner->GetTransformComponent();
+	if (audioSystem == nullptr) { return; }
 
 	// 실패하면 재생이 끝나 AudioSystem이 정리한 것이다.
-	if (!audioSystem->SetSoundLocation(*soundID, transform->GetWorldPosition())) { soundID.reset(); }
+	if (!audioSystem->SetSoundLocation(*soundID, transform.GetWorldPosition())) { soundID.reset(); }
 }
 
 AudioSystem* AudioComponent::FindAudioSystem()

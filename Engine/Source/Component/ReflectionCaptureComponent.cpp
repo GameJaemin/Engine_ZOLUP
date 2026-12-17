@@ -53,12 +53,11 @@ bool ReflectionCaptureComponent::ContainsWorldPoint(const Vector3& worldPoint) c
 	const GameObject* owner = GetGameObject();
 	if (owner == nullptr) { return false; }
 
-	const TransformComponent* transform = owner->GetComponent<TransformComponent>();
-	if (transform == nullptr) { return false; }
+	const TransformComponent& transform = owner->GetTransformComponent();
 
 	// 월드 좌표를 상자 기준 좌표로 바꾼다. 상자 기준에서는 원점이 중심이고 축에 나란하다.
 	Matrix4x4 worldToLocal;
-	if (!transform->GetWorldMatrix().GetAffineInverse(worldToLocal)) { return false; }
+	if (!transform.GetWorldMatrix().GetAffineInverse(worldToLocal)) { return false; }
 
 	const Vector3 localPoint = worldToLocal.TransformPoint(worldPoint);
 	return std::abs(localPoint.x) <= boxHalfExtents.x && std::abs(localPoint.y) <= boxHalfExtents.y && std::abs(localPoint.z) <= boxHalfExtents.z;
