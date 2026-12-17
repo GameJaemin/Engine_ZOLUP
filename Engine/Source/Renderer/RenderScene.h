@@ -206,6 +206,8 @@ private:
 		float secondsUntilNextBurst = 0.0f;
 		// 마지막 Burst 뒤 흐른 시간(초)이다. 아직 터진 적이 없으면 비어 있다.
 		std::optional<float> secondsSinceLastBurst;
+		// 방출기가 마지막으로 활성이던 프레임 뒤 흐른 시간(초)이다. 활성인 프레임에는 0이다. UpdateParticleBursts가 갱신한다.
+		float secondsSinceActive = 0.0f;
 		// 시뮬레이션하는 레이어에서 이번 Burst에 내보낼 개수다. 0이면 방출하지 않는다.
 		int burstCountThisFrame = 0;
 		// 이번 Burst 입자의 밝기 배율이다. 소스가 터져 함께 내보낸 연결 Burst만 linkedBurstBrightness이고 나머지는 1이다.
@@ -237,6 +239,11 @@ private:
 	 * 양수가 아니면(같은 프레임의 다음 레이어, 일시정지) 상태를 그대로 둔다. Burst가 아니거나 Emitting이 꺼진 방출기는 타이머를 멈춘다.
 	 */
 	void UpdateParticleBursts(float deltaSeconds);
+	/**
+	 * 쉬는 방출기(비활성이고 이번 프레임에 쏘지 않으며 남은 입자가 모두 죽음)면 true다. 계산 칸도 그리기도 필요 없다.
+	 * Burst는 마지막 Burst 뒤 수명과 최대 출생 지연이, Continuous는 비활성이 된 뒤 수명이 지나야 쉰다. Pulse는 쓰지 않는다.
+	 */
+	static bool IsParticleSystemIdle(const ParticleSystemComponent& component, const ParticleSettings& settings, const ParticleBufferEntry& entry);
 	/** component의 burstSource 항목을 찾는다. 같은 World의 독립 Burst 방출기가 아니면(연결 방출기 포함) nullptr이다. */
 	const ParticleBufferEntry* FindParticleBurstSource(const ParticleSystemComponent& component) const;
 	/** countOverride가 양수면 그 개수를, 아니면 settings의 개수 범위에서 고른 개수를 반환한다. */
@@ -263,7 +270,7 @@ private:
 	 * 버퍼를 만든 방출기를 등록 순서대로 지정한 레이어에 그린다.
 	 * deltaSeconds(초)가 양수면 computeSlots에서 칸을 받아 이번 레이어에서 계산하고, 칸을 받지 못한 방출기는 경고 후 계산하지도 그리지도 않는다.
 	 * 양수가 아니면(같은 프레임의 다음 레이어, 일시정지) 칸을 받지 않고 그리기만 한다.
-	 * Emitting이 꺼진 방출기는 새로 내보내지 않는다. Burst 방출기는 UpdateParticleBursts가 확정한 개수를 한꺼번에 내보낸다.
+	 * Emitting이 꺼진 방출기는 새로 내보내지 않고, 남은 입자가 모두 죽으면(IsParticleSystemIdle) 칸을 받지도 그리지도 않는다. Burst 방출기는 UpdateParticleBursts가 확정한 개수를 한꺼번에 내보낸다.
 	 * Pulse 방출기는 계산 칸을 받지 않고, deltaSeconds가 양수일 때 burstSource의 Burst 시각으로 입자 하나를 써서 그린다(Emitting이 꺼지면 크기 0).
 	 * view.hiddenGameObjects에 든 객체는 시뮬레이션은 하고 그리지만 않는다.
 	 * 쓰지 않은 칸은 부르는 쪽이 computeSlots.DisableUnused로 끈다.

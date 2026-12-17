@@ -811,6 +811,7 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 		entry.burstCountThisFrame = 0;
 		entry.burstBrightnessThisFrame = 1.0f;
 		if (entry.secondsSinceLastBurst.has_value()) { *entry.secondsSinceLastBurst += deltaSeconds; }
+		entry.secondsSinceActive = component->IsActive() ? 0.0f : entry.secondsSinceActive + deltaSeconds;
 
 		// 연결 방출기는 소스의 결과가 정해진 뒤 아래에서 따로 진행한다.
 		if (settings.emitMode != ParticleEmitMode::Burst || !component->IsActive()) { continue; }
@@ -870,6 +871,21 @@ void RenderScene::UpdateParticleBursts(float deltaSeconds)
 		component->PlayBurstAudio();
 		entry.secondsUntilNextBurst = PickBurstInterval(settings);
 	}
+}
+
+bool RenderScene::IsParticleSystemIdle(const ParticleSystemComponent& component, const ParticleSettings& settings, const ParticleBufferEntry& entry)
+{
+	if (component.IsActive() || entry.burstCountThisFrame > 0) { return false; }
+	if (settings.emitMode == ParticleEmitMode::Burst)
+	{
+		// 출생 지연만큼 수명이 늘어난 채 태어나므로(particleBurst_CS) 물결 간격과 퍼짐의 상한을 더한다. 터진 적이 없으면 버퍼가 비어 있다.
+		if (!entry.secondsSinceLastBurst.has_value()) { return true; }
+		const float waves = static_cast<float>((std::max)(settings.burstWaveCount - 1, 0));
+		const float settleSeconds = settings.lifeMax + waves * settings.burstWaveIntervalMax + settings.burstWaveSpread;
+		return *entry.secondsSinceLastBurst > settleSeconds;
+	}
+	if (settings.emitMode == ParticleEmitMode::Continuous) { return entry.secondsSinceActive > settings.lifeMax; }
+	return false;
 }
 
 const RenderScene::ParticleBufferEntry* RenderScene::FindParticleBurstSource(const ParticleSystemComponent& component) const
@@ -1059,6 +1075,8 @@ void RenderScene::PrepareParticles(const SceneView& view, const Matrix4x4& viewM
 		}
 		else if (simulates)
 		{
+			// 쉬는 방출기는 계산해도 바뀌는 입자가 없고 그려도 보이는 입자가 없어 칸을 받지 않는다. 칸은 등록 순서로 나누므로 쉬는 방출기가 앞에 있으면 활성 방출기가 칸을 못 받는다.
+			if (IsParticleSystemIdle(*component, settings, entry)) { continue; }
 			const std::optional<std::uint8_t> slot = computeSlots.Allocate();
 			if (!slot.has_value())
 			{
