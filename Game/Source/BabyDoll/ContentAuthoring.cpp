@@ -50,7 +50,7 @@ auto ContentAuthoring::Rules() -> const std::vector<Rule> & {
       {"lureDuration", "유인 / 인형 소리 지속 초 (LureDuration)", 10.f, .1f, 30},
       {"lureRadius", "유인 / 소리 반경 cm (LureRadius)", 4500.f, .001f, 10000},
       {"lureBreakDistance", "유인 / 스티치가 부수는 거리 cm (LureBreakDist)", 130.0f, .001f, 10000},
-      {"lureSmashStrike", "유인 / 내려치기 시작에서 부서지기까지 초", 0.7f, .001f, 5},
+      {"lureSmashStrike", "유인 / 내려치기 1회 재생에서 손이 닿는 시각 초", 0.7f, .001f, 5},
       {"smashLoopRest", "라디오 / 계속 내려치기 사이에 쉬는 초", 0.8f, 0.f, 10},
       {"cardDoorWaitSeconds", "적 / 카드키 문 앞 대기 후 순찰 복귀 초", 3.0f, .001f, 600},
       {"cardDoorWaitRadius", "적 / 카드키 문 앞 대기 판정 거리 cm", 250.0f, .001f, 10000},

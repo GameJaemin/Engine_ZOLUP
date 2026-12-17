@@ -1557,7 +1557,8 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 	soundFrame.strideCm = config.dollStrideLength;
 	soundFrame.ladderStepCm = config.ladderStep;
 	soundFrame.maxSpeed = config.maxSpeed;
-	soundFrame.monsterEnabled = aiEnabled&&monsterPlaced;
+	const bool monsterActionAudible = aiEnabled || (levelScenario && CurrentStitchControl() == StitchControl::LureSmash);
+	soundFrame.monsterEnabled = monsterActionAudible && monsterPlaced;
 	// 상행 벨트에서 벽을 짚으며 따라 올라오는 대본 구간도 추격이다(추격 음악·숨소리). 이때는 AI가 꺼져 있어 따로 켠다.
 	if (levelScenario && levelScenario->monsterBelt >= 0.0f && monsterPlaced) { soundFrame.monsterEnabled = true; soundFrame.monsterState = StitchState::Chase; }
 	soundFrame.hidden = hidden;
@@ -1569,7 +1570,7 @@ void BabyDollApplication::Simulate(const PrototypeCommand& inputCommand, float d
 		const Vector3 ear = player->GetPosition() + Vector3{0.0f, hidden || player->GetMode() == PlayerMode::Crawling ? 55.0f : 105.0f, 0.0f};
 		const Vector3 ray = brain->GetPosition() + Vector3{0.0f, 200.0f, 0.0f} - ear;
 		const float distance = ray.Length();
-		monsterAudioOccluded = !soundFrame.sameFloor || (aiEnabled && distance > 15.0f && distance < 3200.0f && space.CameraDistance(ear, ray / distance, distance, 4.0f) < distance - 15.0f);
+		monsterAudioOccluded = !soundFrame.sameFloor || (monsterActionAudible && distance > 15.0f && distance < 3200.0f && space.CameraDistance(ear, ray / distance, distance, 4.0f) < distance - 15.0f);
 	}
 	soundFrame.occluded = monsterAudioOccluded;
 	audio.Step(deltaTime, soundFrame);
@@ -1802,12 +1803,14 @@ void BabyDollApplication::Present(float deltaTime)
 			input.state = brain->GetState();
 			input.action = action;
 			input.actionTime = brain->GetActionTime();
+			const auto control = levelScenario ? CurrentStitchControl() : StitchControl::Brain;
+			input.lureSmashing = control == StitchControl::LureSmash;
 			input.locomoting = monsterLocomoting;
 			input.locomotionRate = std::clamp(monsterAnimationSpeed / (input.state == StitchState::Patrol ? config.patrolSpeed : config.chaseSpeed), 0.55f, 1.6f);
 			input.roarTime = config.roarTime;
 			input.deltaTime = paused ? 0.0f : deltaTime;
 			// 대본·문 두드리기가 정한 포효는 연출이므로 촉수가 닫혀 있어도 Scream을 낸다(AI의 정찰 포효는 Listen).
-			input.scripted = levelScenario && CurrentStitchControl() != StitchControl::Brain;
+			input.scripted = control != StitchControl::Brain && control != StitchControl::LureSmash;
 			input.climbing = levelScenario && levelScenario->monsterBelt >= 0.0f && !monsterBeltStepping;
 			if (input.climbing && !paused && deltaTime > 0.0f)
 			{

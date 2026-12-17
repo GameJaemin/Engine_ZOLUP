@@ -21281,7 +21281,7 @@
 						"lureDuration": 10.0,
 						"lureRadius": 4500.0,
 						"lureBreakDistance": 130.0,
-						"lureSmashStrike": 0.7,
+						"lureSmashStrike": 0.625,
 						"smashLoopRest": 0.8,
 						"cardDoorWaitSeconds": 3.0,
 						"cardDoorWaitRadius": 250.0,

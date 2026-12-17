@@ -97,6 +97,18 @@ float StitchCreatureAnimation::Update(PoseAnimatorComponent& animator, const Bab
 		return std::clamp(input.climbSpeed / ClimbReferenceSpeed, 0.35f, 2.0f);
 	}
 
+	if (smashing && input.lureSmashing)
+	{
+		if (fullBody != FullBody::Smash || role != "smash")
+			PlayFullBody(animator, character, "smash", FullBody::Smash, 1.0f);
+		const float duration = animator.GetCurrentClipDuration();
+		if (duration > 0.0f && role == "smash")
+		{
+			animator.SetCyclePosition(input.actionTime / duration);
+			return 0.0f;
+		}
+	}
+
 	// 1. 전신 1회 재생. Smash·Scream은 중간에 끊지 않는다(문서 5장). 랜덤 동작은 순찰을 벗어나면 즉시 끊는다.
 	if (fullBody == FullBody::Fidget)
 	{

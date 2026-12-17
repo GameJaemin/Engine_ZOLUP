@@ -21,6 +21,7 @@ public:
 		StitchState state = StitchState::Patrol;
 		StitchAction action = StitchAction::Moving;
 		float actionTime = 0.0f;
+		bool lureSmashing = false; // actionTime is the current Smash clip time in seconds
 		bool locomoting = false;
 		float locomotionRate = 1.0f; // 이동 속도 / 기준 속도
 		float roarTime = 2.0f;

@@ -1217,6 +1217,8 @@ BabyDollApplication::StitchControl BabyDollApplication::CurrentStitchControl() c
     return StitchControl::AlarmPursuit;
   if (!s.doorWaitID.empty())
     return StitchControl::BarrierWait;
+  if (std::any_of(s.lures.begin(), s.lures.end(), [](const auto &l) { return l.smash >= 0; }))
+    return StitchControl::LureSmash;
   return StitchControl::Brain;
 }
 // Confirmed 2026-12-08: Stitch cannot open or break a card door
@@ -2702,6 +2704,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       }
   }
   StepSmashLoop(dt);
+  const auto control = CurrentStitchControl();
+  bool canStartLureSmash = control == StitchControl::Brain && !sequenceDrivesMonster;
   for (auto &l : s.lures) {
     l.elapsed += dt;
     l.next -= dt;
@@ -2721,8 +2725,8 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     // v5 4.7.1·4.7.2: Stitch breaks a lure doll or radio he finds within
     // LureBreakDist (130 cm, same floor). A broken one cannot be used again;
     // he then behaves as on reaching a sound while suspicious.
-    // He first turns to it and plays Smash; it breaks when his arm lands.
-    if (l.smash < 0 && !b->destroyed && !lureNoEntry && brain->GetState() != StitchState::Chase &&
+    // Each Smash clip has one strike. The second play breaks the lure.
+    if (canStartLureSmash && !b->destroyed && !lureNoEntry && brain->GetState() != StitchState::Chase &&
         config.FloorAt(brain->GetPosition().y) == config.FloorAt(b->lurePosition.y) &&
         PrototypeMath::Distance(brain->GetPosition(), b->lurePosition) <=
             s.Tune("lureBreakDistance", 130)) {
@@ -2730,6 +2734,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       audio.StopCue(l.radio ? "radio_loop" : "lure_duck");
       audio.StopCue("radio_on");
       l.smash = 0;
+      canStartLureSmash = false;
       auto strike = brain->Capture();
       const Vector3 toLure = b->lurePosition - strike.movement.GetPosition();
       strike.movement.Reset(strike.movement.GetPosition(),
@@ -2741,21 +2746,37 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
       continue;
     }
     if (l.smash >= 0) {
+      const auto smashClip = stitchCharacter.clips.find("smash");
+      const float clipDuration = animator && smashClip != stitchCharacter.clips.end()
+                                     ? animator->GetClipDuration(smashClip->second) : 0.0f;
+      const float cycle = clipDuration > 0.002f ? clipDuration : std::max(0.1f, config.smashTime);
+      const float firstStrike = std::clamp(s.Tune("lureSmashStrike", config.smashStrikeTime),
+                                           0.001f, cycle - 0.001f);
+      const float secondStrike = cycle + firstStrike;
+      const float before = l.smash;
+      if (control != StitchControl::LureSmash || sequenceDrivesMonster ||
+          (b->destroyed && before < secondStrike)) {
+        l.smash = -1;
+        continue;
+      }
       l.smash += dt;
-      if (b->destroyed) { l.smash = -1; continue; }
-      if (l.smash < s.Tune("lureSmashStrike", config.smashStrikeTime)) {
-        // Hold the Smash (his own AI would finish it as a table smash).
+      if (before < firstStrike && l.smash >= firstStrike)
+        StitchImpactShake(b->lurePosition, 0.75f);
+      if (before < secondStrike && l.smash >= secondStrike) {
+        ScenarioBreak(l.id);
+        ScenarioEvent("signal", "lure.broken");
+      }
+      if (l.smash < 2 * cycle) {
+        // Present the phase of the current play, including the second recovery.
         auto strike = brain->Capture();
         strike.action = StitchAction::Smashing;
-        strike.actionTime = l.smash;
+        strike.actionTime = std::fmod(l.smash, cycle);
         brain->Restore(strike);
         continue;
       }
       l.smash = -1;
-      ScenarioBreak(l.id);
       // Breaking the source is the arrival of an investigated sound.
       auto arrived=brain->Capture();arrived.state=StitchState::Suspicious;arrived.action=StitchAction::Listening;arrived.actionTime=0;arrived.destination=brain->GetPosition();arrived.movement.InvalidatePath();brain->Restore(arrived);l.investigating=false;
-      ScenarioEvent("signal", "lure.broken");
       continue;
     }
     // Design: once Stitch heads for a lure he investigates it to the end.
@@ -2820,7 +2841,7 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
     if (!b)
       return true;
     if (l.smash >= 0)
-      return false; // kept until his arm lands and it breaks
+      return false; // keep the attack through the second clip's recovery
     if (l.elapsed < b->item.mechanismSeconds && !b->destroyed)
       return false;
     Vector3 away = brain->GetPosition() - b->lurePosition;

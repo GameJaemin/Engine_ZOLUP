@@ -1861,8 +1861,9 @@ void BabyDollApplication::StepContentGameplay(float dt)
 				}
 				if(item.role=="radio"&&camera){auto* anchor=GetPlayerHandAnchor(hand);if(anchor){const auto parent=anchor->GetComponent<TransformComponent>()->GetWorldTransform();const auto eye=camera->GetGameObject()->GetComponent<TransformComponent>()->GetWorldPosition();const auto direction=eye-parent.ToMatrix().TransformPoint(transform.position);Matrix4x4 inverse;if(Matrix4x4::CreateFromQuaternion(parent.rotation).GetAffineInverse(inverse)){const auto wanted=Quaternion::CreateFromEulerAngles({0,std::atan2(direction.x,direction.z)*57.2957795f,0});transform.rotation=Quaternion::CreateFromRotationMatrix(Matrix4x4::CreateFromQuaternion(wanted)*inverse);}}}
 			}
-			else
+			else if (!binding.lurePlaced)
 			{
+				// A placed lure can stay acquired while its movement and sound are stopped.
 				transform.scale = {0.00001f, 0.00001f, 0.00001f};
 			}
 			// Pick-up move: from where it lay to the hand/head pose above, eased,

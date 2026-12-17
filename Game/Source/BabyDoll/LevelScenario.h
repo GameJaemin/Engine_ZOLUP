@@ -35,8 +35,8 @@ struct Lure {
   bool unreachable = false;
   // Sound over, Stitch still walking to it (transient, not saved).
   bool investigating = false;
-  // Seconds into Stitch's Smash on it; it breaks when his arm lands
-  // (lureSmashStrike). -1: not being smashed (transient, not saved).
+  // Seconds across both plays of Stitch's Smash clip. It breaks on the second hit.
+  // -1: not being smashed (transient, not saved).
   float smash = -1;
 };
 struct MiniGame {

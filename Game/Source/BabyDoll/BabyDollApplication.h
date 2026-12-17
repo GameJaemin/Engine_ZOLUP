@@ -466,7 +466,7 @@ private:
 	bool ScenarioCondition(const std::string& expression) const;
 	// Who drives Stitch this frame (Docs/Stitch_출입제한_설계.md 5.1), highest
 	// first. Only Brain steps the AI; the others are scenario overrides.
-	enum class StitchControl { Hidden, Script, Knock, AlarmPursuit, BarrierWait, Brain };
+	enum class StitchControl { Hidden, Script, Knock, AlarmPursuit, BarrierWait, LureSmash, Brain };
 	StitchControl CurrentStitchControl() const;
 	// sequence|<시퀀스 이름>: 컷신이 게임 Stitch를 직접 움직이고, 끝나면 게임이 그 자리에서 이어 간다(Unreal SetBinding).
 	/**
