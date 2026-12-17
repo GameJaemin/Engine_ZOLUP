@@ -1,0 +1,130 @@
+{
+  "root": {
+    "type": "CanvasPanel",
+    "name": "ReadImage",
+    "fields": {},
+    "children": [
+      {
+        "type": "ImageWidget",
+        "name": "Shade",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0,
+              0
+            ],
+            "anchorMaximum": [
+              1,
+              1
+            ],
+            "alignment": [
+              0,
+              0
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {
+          "imageSize": [
+            1920,
+            1080
+          ],
+          "color": [
+            0,
+            0,
+            0
+          ],
+          "alpha": 0.82
+        }
+      },
+      {
+        "type": "ImageWidget",
+        "name": "Image",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              -24,
+              1500,
+              920
+            ],
+            "anchorMinimum": [
+              0.5,
+              0.5
+            ],
+            "anchorMaximum": [
+              0.5,
+              0.5
+            ],
+            "alignment": [
+              0.5,
+              0.5
+            ],
+            "sizeToContent": false
+          }
+        },
+        "fields": {
+          "imageSize": [
+            1500,
+            920
+          ],
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 1
+        }
+      },
+      {
+        "type": "TextBlock",
+        "name": "CloseHint",
+        "slot": {
+          "type": "CanvasPanelSlot",
+          "fields": {
+            "offsets": [
+              0,
+              -28,
+              0,
+              0
+            ],
+            "anchorMinimum": [
+              0.5,
+              1
+            ],
+            "anchorMaximum": [
+              0.5,
+              1
+            ],
+            "alignment": [
+              0.5,
+              1
+            ],
+            "sizeToContent": true
+          }
+        },
+        "fields": {
+          "text": "T 또는 Esc 닫기",
+          "font": {
+            "path": "Game/Content/BabyDoll/Fonts/NotoSansCJKkr-Regular.otf"
+          },
+          "fontSize": 22,
+          "color": [
+            1,
+            1,
+            1
+          ],
+          "alpha": 0.85
+        }
+      }
+    ]
+  }
+}

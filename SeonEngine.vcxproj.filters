@@ -1602,6 +1602,8 @@
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapPlan.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\MapView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
+    <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Map\ReadImageView.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClCompile>
+    <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Map\ReadImageView.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Map</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\CancelButton.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>
     <ClInclude Include="Game\Source\BabyDoll\WidgetLogic\Minigame\CancelButton.h"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClInclude>
     <ClCompile Include="Game\Source\BabyDoll\WidgetLogic\Minigame\ConveyorPuzzle.cpp"><Filter>Game\Source\BabyDoll\WidgetLogic\Minigame</Filter></ClCompile>

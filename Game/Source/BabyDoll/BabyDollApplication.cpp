@@ -2507,6 +2507,7 @@ void BabyDollApplication::Shutdown() noexcept
 	interactionPrompt.Detach();
 	minigameScreens.Hide();
 	mapView.Hide();
+	readImageView.Hide();
 	menuScreens.Hide();
 	footTurnScreen.Hide();
 	tutorialScreen.Hide();

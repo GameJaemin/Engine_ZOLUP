@@ -12,6 +12,7 @@
 #include "WidgetLogic/Hud/TutorialView.h"
 #include "WidgetLogic/Map/MapPlan.h"
 #include "WidgetLogic/Map/MapView.h"
+#include "WidgetLogic/Map/ReadImageView.h"
 #include "WidgetLogic/Menu/MenuScreens.h"
 #include "WidgetLogic/Minigame/MinigameScreens.h"
 #include "PrototypeInputAdapter.h"
@@ -192,6 +193,8 @@ private:
 	void UpdateMinigameScreens(const InputState& input, float elapsed);
 	// 지도 화면(WidgetLogic/Map, 안내판·팸플릿)을 띄운다. 새 화면으로 그렸으면 true다.
 	bool UpdateMapScreen(const InputState& input);
+	// 그림 경로(.png)가 적힌 안내문을 열면 그림 화면을 띄운다. 띄웠으면 true.
+	bool UpdateReadImageScreen();
 	// Level change fade (LevelFadeAlpha) as widgets over the other HUD roots.
 	void UpdateWidgetLevelFade(float elapsed);
 	// 함정(파쇄기) 사망 화면 길이. 룰 튜닝 hazardDeathSeconds.
@@ -604,6 +607,7 @@ private:
 	BabyDoll::WidgetLogic::MapPlan mapPlan;
 	bool mapTabClicked = false; // this frame's click chose a map floor tab: it does not close the map
 	BabyDoll::WidgetLogic::MapView mapView;
+	BabyDoll::WidgetLogic::ReadImageView readImageView;
 	BabyDoll::WidgetLogic::MenuScreens menuScreens;
 	BabyDoll::WidgetLogic::FootTurnView footTurnScreen;
 	BabyDoll::WidgetLogic::TutorialView tutorialScreen;

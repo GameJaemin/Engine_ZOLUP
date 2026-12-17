@@ -23,6 +23,9 @@ void BabyDollApplication::UpdateWidgetModals(const InputState &input,
   // 안내판·팸플릿 지도도 위젯 파일 화면이 있으면 그것을 띄운다(보안 패널은 옛 화면).
   if (UpdateMapScreen(input))
     return;
+  // 그림 경로가 적힌 안내문은 그림 화면이 띄운다(WidgetLogic/Map/ReadImageView).
+  if (UpdateReadImageScreen())
+    return;
   if (s.readID.empty()) {
     h.floor = -1;
     return;
