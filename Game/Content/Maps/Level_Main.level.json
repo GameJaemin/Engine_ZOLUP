@@ -10336,6 +10336,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L1:map_stand",
+						"devTeleportLabel": "",
 						"identityOwner": "5a95ebe2-0fba-2587-c694-43c716a41606",
 						"role": "map",
 						"triggerEvent": "",
@@ -18368,6 +18369,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "light.1F.mapstand.cone",
+						"devTeleportLabel": "",
 						"identityOwner": "7b4db987-60f8-4e28-a272-a6b8c20c814e",
 						"role": "stateVisual",
 						"triggerEvent": "",
@@ -18520,6 +18522,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "light.1F.radio.cone",
+						"devTeleportLabel": "",
 						"identityOwner": "67a08bdb-651f-49f0-951d-8556f29403cf",
 						"role": "stateVisual",
 						"triggerEvent": "",
@@ -18672,6 +18675,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "light.1F.toilet.f.cone",
+						"devTeleportLabel": "",
 						"identityOwner": "fe7cc6e4-0360-4387-a9e6-aa38d24f6805",
 						"role": "stateVisual",
 						"triggerEvent": "",
@@ -18824,6 +18828,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "light.1F.instructions.cone",
+						"devTeleportLabel": "",
 						"identityOwner": "d2ff8123-d039-4c48-b843-175b4810e0fd",
 						"role": "stateVisual",
 						"triggerEvent": "",
@@ -18976,6 +18981,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "light.1F.duck.cone",
+						"devTeleportLabel": "",
 						"identityOwner": "7a86e5c3-ae6f-489a-8b58-3db965006d13",
 						"role": "stateVisual",
 						"triggerEvent": "",
@@ -19128,6 +19134,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "light.1F.staffcard.cone",
+						"devTeleportLabel": "",
 						"identityOwner": "8025d5a8-a0d5-46b4-b3e2-100f0d1a7924",
 						"role": "stateVisual",
 						"triggerEvent": "",
@@ -22265,6 +22272,111 @@
 					"component": "MarkerContentComponent",
 					"field": "identityOwner",
 					"value": "3f0ea4d1-cf6e-46c5-855e-e319b4612bb3"
+				}]
+		}, {
+			"id": "b810f1cd-561f-4af8-8bfa-d93f16ff1b35",
+			"name": "1F - 고객 휴게실",
+			"folder": "1F Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [-1920.0, 0.0, 5150.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.room.guest.lounge"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 고객 휴게실"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "b810f1cd-561f-4af8-8bfa-d93f16ff1b35"
+				}]
+		}, {
+			"id": "dabd62bc-be27-4878-874d-592fb25b914c",
+			"name": "1F - 기념품 전시관",
+			"folder": "1F Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [-520.0, 0.0, 4600.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.room.souvenir.gallery"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 기념품 전시관"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "dabd62bc-be27-4878-874d-592fb25b914c"
+				}]
+		}, {
+			"id": "e1a245cd-5b8a-4228-8cef-05969c1c16c9",
+			"name": "1F - 직원 휴게실",
+			"folder": "1F Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [-850.0, 0.0, 5550.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.room.staff.lounge"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "1F - 직원 휴게실"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "e1a245cd-5b8a-4228-8cef-05969c1c16c9"
 				}]
 		}, {
 			"id": "26dd3af0-d43e-4c36-8dd4-ace75ce7d8a9",
@@ -52564,6 +52676,111 @@
 					"targetName": "트리거 실행 단계"
 				}]
 		}, {
+			"id": "88e58c37-d3d9-4cc3-b48b-b0bff70ac76c",
+			"name": "B1F - 경비실",
+			"folder": "B1F/B1 Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [2275.0, -3000.0, -260.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.room.security.room"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 경비실"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "88e58c37-d3d9-4cc3-b48b-b0bff70ac76c"
+				}]
+		}, {
+			"id": "7f141100-d4e1-4ea7-bd37-ab387daaf0f4",
+			"name": "B1F - 동력제어실",
+			"folder": "B1F/B1 Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [-395.0, -3000.0, -2875.0],
+				"rotation": [0.0, 1.0, 0.0, 0.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.room.power.control.room"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 동력제어실"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "7f141100-d4e1-4ea7-bd37-ab387daaf0f4"
+				}]
+		}, {
+			"id": "f0921c62-7db7-4237-afa2-a082f8dcdd93",
+			"name": "B1F - 진열대 창고",
+			"folder": "B1F/B1 Navigation",
+			"prefab": "Game/Content/Prefabs/Kit/Marker.prefab.json",
+			"transform": {
+				"position": [460.0, -3000.0, -2580.0],
+				"rotation": [0.0, -0.7071068, 0.0, 0.7071068],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "halfExtents",
+					"value": [1.0, 1.0, 1.0]
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "designID",
+					"value": "dev.teleport.room.shelf.storage"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "devTeleportLabel",
+					"value": "B1F - 진열대 창고"
+				}, {
+					"target": "86e36bb4-e263-4d37-9356-f574fd8c0abc",
+					"targetName": "Marker",
+					"component": "MarkerContentComponent",
+					"field": "identityOwner",
+					"value": "f0921c62-7db7-4237-afa2-a082f8dcdd93"
+				}]
+		}, {
 			"id": "d0d8bb4c-f751-4a22-b6cd-f4ef39acddab",
 			"name": "b1.start",
 			"folder": "B1F",
@@ -53644,6 +53861,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node0",
+						"devTeleportLabel": "",
 						"identityOwner": "1cadce3b-9d83-5625-8c1a-5aaff5dad06b",
 						"role": "patrol2",
 						"triggerEvent": "",
@@ -53773,6 +53991,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node1",
+						"devTeleportLabel": "",
 						"identityOwner": "060516e1-ee94-5b5d-96d6-6e3e8e3ff52c",
 						"role": "patrol2",
 						"triggerEvent": "",
@@ -53902,6 +54121,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node2",
+						"devTeleportLabel": "",
 						"identityOwner": "f01a7593-60a8-5171-9902-c1e2b255d571",
 						"role": "patrol2",
 						"triggerEvent": "",
@@ -54031,6 +54251,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node3",
+						"devTeleportLabel": "",
 						"identityOwner": "4f386fb2-b905-5928-9bac-1b8cb4fd5cb7",
 						"role": "patrol2",
 						"triggerEvent": "",
@@ -54160,6 +54381,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node4",
+						"devTeleportLabel": "",
 						"identityOwner": "fb789d8e-7195-522a-b5be-3cd5a4608a3b",
 						"role": "patrol2",
 						"triggerEvent": "",
@@ -54289,6 +54511,7 @@
 						"consumeOnUse": false,
 						"inventoryIcon": "",
 						"designID": "L2:patrol_hall/node5",
+						"devTeleportLabel": "",
 						"identityOwner": "df9413df-aada-5b20-ab76-211d1212e1e5",
 						"role": "patrol2",
 						"triggerEvent": "",

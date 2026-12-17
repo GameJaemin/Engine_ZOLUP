@@ -63,25 +63,41 @@ void BabyDollApplication::DrawPanelContents()
 		if (ImGui::BeginCombo("위치 이동", "배치 지점 고르기"))
 		{
 			ImGui::Checkbox("전체 마커 보기", &showAllDevTeleportMarkers);
-			ImGui::Separator();
-			for (const auto& [id, item] : levelScenario->authored)
+			const bool splitFloors = SplitFloorsByHeight();
+			const auto drawMarkers = [&](bool basement)
 			{
-				const bool hasDisplayName = !item->devTeleportLabel.empty();
-				if (!hasDisplayName && !showAllDevTeleportMarkers) { continue; }
-
-				const char* kind = item->kind == ContentKind::PlayerStart ? "시작"
-					: item->kind == ContentKind::Checkpoint ? "체크포인트"
-					: item->role == "marker" ? "마커" : nullptr;
-				if (!kind) { continue; }
-				const std::string label = hasDisplayName
-					? item->devTeleportLabel : std::string(kind) + "  " + id;
-				const std::string selectableLabel = label + "###" + id;
-				if (ImGui::Selectable(selectableLabel.c_str()))
+				for (const auto& [id, item] : levelScenario->authored)
 				{
-					devTeleportRequest = id;
-					devCheckpointTeleportError = nullptr;
+					if (splitFloors && (item->transform.position.y < -100.0f) != basement) { continue; }
+					const bool hasDisplayName = !item->devTeleportLabel.empty();
+					if (!hasDisplayName && !showAllDevTeleportMarkers) { continue; }
+
+					const char* kind = item->kind == ContentKind::PlayerStart ? "시작"
+						: item->kind == ContentKind::Checkpoint ? "체크포인트"
+						: item->role == "marker" ? "마커" : nullptr;
+					if (!kind) { continue; }
+					const std::string label = hasDisplayName
+						? item->devTeleportLabel : std::string(kind) + "  " + id;
+					const std::string selectableLabel = label + "###" + id;
+					if (ImGui::Selectable(selectableLabel.c_str()))
+					{
+						devTeleportRequest = id;
+						devCheckpointTeleportError = nullptr;
+					}
+					ImGui::SetItemTooltip("%s", id.c_str());
 				}
-				ImGui::SetItemTooltip("%s", id.c_str());
+			};
+			if (splitFloors)
+			{
+				ImGui::SeparatorText("1F");
+				drawMarkers(false);
+				ImGui::SeparatorText("B1F");
+				drawMarkers(true);
+			}
+			else
+			{
+				ImGui::Separator();
+				drawMarkers(false);
 			}
 			ImGui::SeparatorText("저장된 체크포인트");
 			if (devCheckpoints.empty()) { ImGui::TextDisabled("저장된 체크포인트 없음"); }
