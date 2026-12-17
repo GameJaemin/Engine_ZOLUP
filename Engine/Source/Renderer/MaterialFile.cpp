@@ -158,7 +158,7 @@ namespace
 	constexpr ToonMember<float> ToonFloatMembers[] = {
 		{ "shadeStrength", &Toon::shadeStrength }, { "shadeThreshold", &Toon::shadeThreshold }, { "shadeSoftness", &Toon::shadeSoftness },
 		{ "envAmount", &Toon::envAmount }, { "rimStrength", &Toon::rimStrength }, { "rimPower", &Toon::rimPower },
-		{ "specStrength", &Toon::specStrength },
+		{ "specStrength", &Toon::specStrength }, { "ambient", &Toon::ambient },
 	};
 	constexpr ToonMember<Vector3> ToonVectorMembers[] = { { "shadeColor", &Toon::shadeColor } };
 

@@ -1,5 +1,5 @@
 // 털 아닌 면의 툰 PS (drawProp Fur_Plain_Toon, VS = 기본 월드 VS): 털 툰 (furShellToon_PS) 과 같은 명암 경계 / 그늘 색 / 림 값을 같이 읽어서 털과 한 톤으로 맞춤
-//   칸 2 = 털 설정 DtB_Fur (털 드로우와 같은 박스를 꽂을 것), 그중 shade* / rim* / envAmount / specStrength 만 읽음
+//   칸 2 = 털 설정 DtB_Fur (털 드로우와 같은 박스를 꽂을 것), 그중 shade* / rim* / envAmount / specStrength / ambient 만 읽음
 //   텍스처 칸은 기본 재질 그대로: 0 베이스 컬러 (sRGB) / 1 노멀 / 2 ORM (R 오클루전, G 거칠기 x obj_Rough, B 금속 x obj_Metal) / 3 이미션
 //   노멀맵   = 명암 경계에 넣는 노멀 (경계선이 주름을 따라감)
 //   오클루전 = 직접광을 그만큼 그늘 색 쪽으로 밀어 넣음 (틈새는 빛을 받아도 그늘), 환경광에는 화면 AO 와 같이 곱함

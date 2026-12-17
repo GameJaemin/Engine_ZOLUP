@@ -41,6 +41,7 @@
 		"rimStrength": 0.71,
 		"rimPower": 3.1,
 		"specStrength": 1.29,
+		"ambient": 0.0,
 		"shadeColor": [0.42, 0.3, 0.36]
 	}
 }
