@@ -53,11 +53,19 @@ BabyDollApplication::SelectInteraction(float previewRange) const {
           traversal->SeparatesInteraction(player->GetPosition(), objectPoint,
                                           config.playerHeight))
         return;
-      const bool inBox =
+      bool inBox =
           placed && (interactionOverlaps
                          ? interactionOverlaps->Contains(placed->item.id)
                          : InteractionVolumes::Contains(placed->item,
                                                         player->GetPosition()));
+      // A table is offered only where pressing hides (Interact checks the same
+      // CanEnter). Inside its box but with the way to its centre blocked, e.g.
+      // round a neighbouring object, it shows as a preview dot instead of a key
+      // that does nothing.
+      if (inBox && kind == InteractionKind::Table &&
+          !tables[index]->CanEnter(player->GetPosition(), space,
+                                   config.playerRadius, config.playerHeight))
+        inBox = false;
       if (!inBox && previewRange <= 0)
         return;
       if (inBox && previewRange > 0)

@@ -19585,7 +19585,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nflag|pathtables|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nroar\nbreak|L1:lv4qmw2wxfogo\nbreak|break.table\npatrol|1f.exhibit\nnoise|trigger|1500|-\ncheckpoint"
+					"value": "noise|trigger|1500\nstage|10\nflag|glass.breached|1\nflag|pathtables|1\nspawn|barricade.approach\nshot|barricade|2|스티치가 가구 바리케이드를 부순다\nbreak|barricade\nroar\nsignal|exhibit.smash\ncheckpoint"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -20078,6 +20078,75 @@
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
 					"value": "patrol|shop.west,shop.east"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "useStructuredSteps",
+					"value": false
+				}],
+			"removedObjects": [{
+					"target": "bd624ac8-927e-4d2e-9693-901d2fc89bea",
+					"targetName": "트리거 실행 단계"
+				}]
+		}, {
+			"id": "2421ba52-1626-4f87-bac4-7417e48b43b1",
+			"name": "EXHIBIT01_SMASH",
+			"folder": "Gameplay",
+			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
+			"transform": {
+				"position": [-1947.0, 0.0, 3900.0],
+				"rotation": [0.0, 0.0, 0.0, 1.0],
+				"scale": [1.0, 1.0, 1.0]
+			},
+			"overrides": [{
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "color",
+					"value": [0.35, 0.4, 0.45]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "halfExtents",
+					"value": [50.0, 50.0, 50.0]
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "designID",
+					"value": "EXHIBIT01_SMASH"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "identityOwner",
+					"value": "2421ba52-1626-4f87-bac4-7417e48b43b1"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerEvent",
+					"value": "signal"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerTarget",
+					"value": "exhibit.smash"
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerCondition",
+					"value": ""
+				}, {
+					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
+					"targetName": "Trigger",
+					"component": "TriggerContentComponent",
+					"field": "triggerActions",
+					"value": "break|L1:lv4qmw2wxfogo\nbreak|break.table\nbreak|L1:lv4mvn4a4wfhy\nbreak|L1:nkdmkvfuzi481\nbreak|L1:lvkibj3j4wj99\nmove|shop.west\nattack|barrier.gallery3031\nwait|1.35\nbreak|barrier.gallery3031\nroar\npatrol|shop.west,shop.east"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -35817,8 +35886,8 @@
 					"fields": {
 						"collisionPreset": "SceneryWall",
 						"customCollision": [],
-						"localCenter": [0.0, 118.0, 0.0],
-						"localHalfExtents": [10.0, 118.0, 127.0]
+						"localCenter": [0.0, 219.0, 0.0],
+						"localHalfExtents": [10.0, 17.0, 127.0]
 					}
 				}]
 		}, {
@@ -38285,7 +38354,7 @@
 					"targetName": "Door · 기능",
 					"component": "DoorContentComponent",
 					"field": "identityOwner",
-					"value": "3ff8ebd5-2693-4944-8b9a-30dd1859e25c"
+					"value": "641acb62-6c0e-19a5-e24c-691a4c41207c"
 				}, {
 					"target": "48d7abac-9b02-466f-9a18-27d287d87259",
 					"targetName": "Door · 기능",
