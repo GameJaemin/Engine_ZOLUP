@@ -58,7 +58,8 @@ struct alignas(256) DtB_Fur : Hakko::DataHub::DataBox_Custom
 	float backPower;
 	// 툰 조명에서 털 마스크가 비는 맨살 자리의 하이라이트와 금속 반사 세기다. 털에는 쓰지 않는다.
 	float specStrength;
-	float pad2;
+	// 조명과 환경광이 없어도 더해지는 바닥 밝기다. 털과 맨살 자리의 환경광과 가장자리 빛에 같이 더한다.
+	float ambient;
 	float pad3;
 	float pad4;
 };

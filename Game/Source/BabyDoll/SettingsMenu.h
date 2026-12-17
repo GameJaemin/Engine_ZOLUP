@@ -34,7 +34,8 @@ enum class Item {
   PlayerFur,
   StitchFur,
   MusicVolume,
-  EffectsVolume
+  EffectsVolume,
+  MinigameDifficulty
 };
 inline constexpr int TabCount = 4;
 const char *TabName(int tab);

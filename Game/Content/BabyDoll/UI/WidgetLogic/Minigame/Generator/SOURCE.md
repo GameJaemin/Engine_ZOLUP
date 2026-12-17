@@ -76,6 +76,7 @@ A안(`Integrated_*` 그림)을 쓴다. 바뀐 값 보기: `git diff 48c3658 -- G
 - `Target`: 점 자리(`TrackingGrid` 안)
 - `Cursor`: 온라인에서만 커서 자리에 보인다. 한 PC에서는 OS 커서가 보이므로 끈다
 - `Cell1~5`: 판정 성공 수만큼 `Integrated_Cell_Green.png`, 나머지는 `Integrated_Cell_Off.png`
+  - 필요 수가 5보다 적으면(설정 '미니게임 난이도' 쉬움은 3칸) 남는 칸을 숨기고, 보이는 칸을 Cell1 왼쪽~Cell5 오른쪽 사이에 고르게 다시 놓는다(칸 사이 틈 그대로, 그림은 가로로 늘림). 아트에는 5칸 배치만 있어 코드가 정한 모양이다(2026-12-16).
 - `TimingNeedle`: 바늘 자리(`TimingTrack` 폭 기준)
 - `TimingWindow`: 판정 칸 자리와 폭(규칙과 같은 식). 커서가 점 위면 `TimingWindow_Blue_Wide.png`, 아니면 `TimingWindow_Blue_Narrow.png`
 - `TimingKey_Key…`: 판정 키 이름. 영문·마침표·한글·마우스 그림 중 맞는 칸만 켠다

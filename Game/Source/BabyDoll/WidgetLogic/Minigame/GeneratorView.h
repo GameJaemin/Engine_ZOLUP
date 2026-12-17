@@ -73,7 +73,10 @@ private:
   // 추적 칸(TrackingGrid)과 타이밍 홈(TimingTrack)의 자리.
   ImageWidget *grid = nullptr;
   Margin gridRect, trackRect;
-  std::array<ImageWidget *, Cells> cells{};
+  // 배터리 칸. 필요 수가 칸 수보다 적으면(미니게임 난이도 쉬움) 보이는 칸을 틀 안에 고르게 다시 놓는다.
+  std::array<Placed, Cells> cells{};
+  int laidOutCells = Cells;
+  void LayOutCells(int count);
   ImageWidget *completed = nullptr;
   // 판정 키캡 글자(TimingKey_Key, …Dot, …Wide, …Icon).
   KeyGlyph key;

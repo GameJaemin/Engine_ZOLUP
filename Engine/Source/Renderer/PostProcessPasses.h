@@ -18,7 +18,7 @@ class PostProcessPasses
 {
 public:
 	/**
-	 * 요청의 뷰 모드와 후처리 목록에 맞춰 layer의 블룸, 톤맵, FXAA와 사용자 후처리 칸을 설정한다. 매 프레임 그 요청이 쓰는 레이어마다 부른다.
+	 * 요청의 뷰 모드, 색 보정, 선명도와 후처리 목록에 맞춰 layer의 블룸, 톤맵, FXAA, 선명도와 사용자 후처리 칸을 설정한다. 매 프레임 그 요청이 쓰는 레이어마다 부른다.
 	 * displayGamma는 DisplaySettings의 밝기 감마이며 view.usesDisplayGamma가 true이고 언릿이 아닐 때만 톤맵에 넣는다.
 	 * width, height는 레이어 영역의 픽셀 크기이며 블룸 텍스처의 기준 크기다. 언릿이면 블룸을 끈다.
 	 * 블룸 텍스처를 만들지 못한 레이어는 로그를 한 번 남기고 블룸 없이 그린다.

@@ -28,7 +28,7 @@ const std::vector<Item> &Items(int tab) {
                         Item::MistakeFlash, Item::RearCam, Item::StitchRedLight,
                         Item::SmashShake, Item::SoundRingOcclusion},
       std::vector<Item>{Item::Volume, Item::MusicVolume, Item::EffectsVolume, Item::HeartSound},
-      std::vector<Item>{Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
+      std::vector<Item>{Item::MinigameDifficulty, Item::Assist, Item::GodMode, Item::PlayerFur, Item::StitchFur}};
   return tabs[std::clamp(tab, 0, TabCount - 1)];
 }
 int TabOf(Item item) {
@@ -73,6 +73,7 @@ std::string Label(Item item) {
   case Item::Volume: return "전체 볼륨";
   case Item::MusicVolume: return "배경음 볼륨";
   case Item::EffectsVolume: return "효과음 볼륨";
+  case Item::MinigameDifficulty: return "미니게임 난이도";
   case Item::Assist: return "시연용 도움 기능";
   case Item::GodMode: return "무적 모드 (개발자)";
   }
@@ -123,6 +124,7 @@ std::string Value(const PlayerUi &ui, Item item, bool godMode,
     constexpr const char *styles[] = {"점선", "흐린 윤곽", "점 입자", "기본 (벽 뒤 숨김)"};
     return styles[std::clamp(ui.soundRingOcclusion, 0, 3)];
   }
+  case Item::MinigameDifficulty: return ui.easyMinigame ? "쉬움" : "보통";
   case Item::Assist: return OnOff(!ui.disableAssist);
   case Item::GodMode: return OnOff(godMode);
   }
@@ -193,6 +195,7 @@ bool Step(PlayerUi &ui, Item item, int sign) {
   case Item::SoundRingOcclusion:
     ui.soundRingOcclusion = (ui.soundRingOcclusion + (sign < 0 ? 3 : 1)) % 4;
     return true;
+  case Item::MinigameDifficulty: ui.easyMinigame = !ui.easyMinigame; return true;
   case Item::Assist: ui.disableAssist = !ui.disableAssist; return true;
   case Item::Resolution: {
     const auto sizes = WindowSizes();
@@ -266,6 +269,7 @@ void ResetDefaults(PlayerUi &ui) {
   ui.smashShake = defaults.smashShake;
   ui.soundRingOcclusion = defaults.soundRingOcclusion;
   ui.disableAssist = defaults.disableAssist;
+  ui.easyMinigame = defaults.easyMinigame;
 }
 int TabAt(Vector2 p) {
   for (int tab = 0; tab < TabCount; ++tab) {

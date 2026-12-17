@@ -74,6 +74,49 @@ bool CameraComponent::SetSaturation(float newSaturation)
 	return true;
 }
 
+namespace
+{
+	bool IsInRange(float value, float minValue, float maxValue)
+	{
+		return std::isfinite(value) && value >= minValue && value <= maxValue;
+	}
+
+	bool IsInRange(const Vector3& value, float minValue, float maxValue)
+	{
+		return IsInRange(value.x, minValue, maxValue) && IsInRange(value.y, minValue, maxValue) && IsInRange(value.z, minValue, maxValue);
+	}
+
+	/** value가 범위 안이면 target에 쓰고 true를 반환한다. */
+	template <typename T>
+	bool AssignInRange(T& target, const T& value, float minValue, float maxValue)
+	{
+		if (!IsInRange(value, minValue, maxValue)) { return false; }
+
+		target = value;
+		return true;
+	}
+}
+
+bool CameraComponent::SetTonemapCurve(TonemapCurve newCurve)
+{
+	const int value = static_cast<int>(newCurve);
+	if (value < static_cast<int>(TonemapCurve::ACES) || value > static_cast<int>(TonemapCurve::Clamp)) { return false; }
+
+	colorGrading.curve = newCurve;
+	return true;
+}
+
+bool CameraComponent::SetExposure(float newExposure) { return AssignInRange(colorGrading.exposure, newExposure, -10.0f, 10.0f); }
+bool CameraComponent::SetTemperature(float newTemperature) { return AssignInRange(colorGrading.temperature, newTemperature, -1.0f, 1.0f); }
+bool CameraComponent::SetTint(float newTint) { return AssignInRange(colorGrading.tint, newTint, -1.0f, 1.0f); }
+bool CameraComponent::SetColorGain(const Vector3& newColorGain) { return AssignInRange(colorGrading.colorGain, newColorGain, 0.0f, 4.0f); }
+bool CameraComponent::SetContrast(float newContrast) { return AssignInRange(colorGrading.contrast, newContrast, 0.0f, 3.0f); }
+bool CameraComponent::SetVibrance(float newVibrance) { return AssignInRange(colorGrading.vibrance, newVibrance, -1.0f, 1.0f); }
+bool CameraComponent::SetShadows(const Vector3& newShadows) { return AssignInRange(colorGrading.shadows, newShadows, -1.0f, 1.0f); }
+bool CameraComponent::SetMidtones(const Vector3& newMidtones) { return AssignInRange(colorGrading.midtones, newMidtones, 0.1f, 4.0f); }
+bool CameraComponent::SetHighlights(const Vector3& newHighlights) { return AssignInRange(colorGrading.highlights, newHighlights, 0.0f, 4.0f); }
+bool CameraComponent::SetSharpness(float newSharpness) { return AssignInRange(sharpness, newSharpness, 0.0f, 1.0f); }
+
 bool CameraComponent::SetPostProcessShaderPath(const std::string& newPath)
 {
 	// 렌더러는 처음 그릴 때 파일을 열고 그 실패를 엔진에 알리지 않으므로 지정할 때 거른다.

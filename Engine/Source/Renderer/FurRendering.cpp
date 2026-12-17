@@ -297,6 +297,7 @@ DtB_Fur FurRendering::MakeFurParams(const FurMaterialParameters& fur, const Toon
 	params.backStrength = fur.backStrength;
 	params.backPower = fur.backPower;
 	params.specStrength = toon.specStrength;
+	params.ambient = toon.ambient;
 	return params;
 }
 
@@ -373,6 +374,7 @@ DtB_Fur FurRendering::MakePlainToonParams(const ToonShadeParameters& toon)
 	params.rimStrength = toon.rimStrength;
 	params.rimPower = toon.rimPower;
 	params.specStrength = toon.specStrength;
+	params.ambient = toon.ambient;
 	return params;
 }
 
