@@ -110,6 +110,24 @@
     ],
     "cooldownSeconds": 4
   },
+  "roar_distant": {
+    "files": [
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_01_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_05_wall.wav",
+      "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_A06_wall.wav"
+    ],
+    "volumeMin": 0.85,
+    "volumeMax": 0.9,
+    "pitchMin": 0.92,
+    "pitchMax": 0.96,
+    "spatial": false,
+    "minDistanceCm": 100,
+    "bus": "threat",
+    "priority": 7,
+    "maxInstances": 1,
+    "followsMonster": false,
+    "cooldownSeconds": 4
+  },
   "roar": {
     "files": [
       "Game/Content/BabyDoll/Audio/Final/Creature/SFX_Creature_03_Roar_01.wav",

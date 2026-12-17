@@ -15735,7 +15735,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "say|빨간 이머전시 경고등이 돌며 경보가 울린다. 아래층에서 무언가가 울부짖는다"
+					"value": "noise|upper.generator|0|roar_distant\nsay|빨간 이머전시 경고등이 돌며 경보가 울린다. 아래층에서 무언가가 울부짖는다"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",

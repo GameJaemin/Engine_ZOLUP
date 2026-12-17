@@ -1,0 +1,67 @@
+{
+	"rootObject": "20011ced-d2a0-4535-9d8c-ef5503d9fc2c",
+	"objects": [
+		{
+			"id": "20011ced-d2a0-4535-9d8c-ef5503d9fc2c",
+			"name": "Floor Transition",
+			"components": [
+				{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [
+							0,
+							0,
+							0
+						],
+						"rotationQuaternion": [
+							0,
+							0,
+							0,
+							1
+						],
+						"scale": [
+							1,
+							1,
+							1
+						]
+					}
+				},
+				{
+					"type": "BoxColliderComponent",
+					"fields": {
+						"localCenter": [
+							0,
+							150,
+							0
+						],
+						"localHalfExtents": [
+							120,
+							150,
+							120
+						],
+						"collisionPreset": "Custom",
+						"customCollision": [
+							1,
+							0,
+							0,
+							1,
+							0,
+							2,
+							1,
+							3,
+							0
+						]
+					}
+				},
+				{
+					"type": "FloorTransitionComponent",
+					"fields": {
+						"arrivalID": "b1.start",
+						"chapter": 2,
+						"fadeSeconds": 1
+					}
+				}
+			]
+		}
+	]
+}

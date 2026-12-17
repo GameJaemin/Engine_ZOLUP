@@ -61,6 +61,13 @@ std::optional<Vector2> ViewportCursor(const InputState &input) {
   return Vector2{float(p->x), float(p->y)};
 }
 } // namespace
+// The clear screen's 다시 하기 / 타이틀로 open mapFirstLevel afresh. In editor
+// Play a floor map stays on the map being tested; a map that holds both floors
+// (Level_Main, whose firstLevel is itself) reopens in editor Play as well.
+bool BabyDollApplication::CanReopenFirstLevel() const {
+  return world && !mapFirstLevel.empty() &&
+         (!world->IsPlayInEditor() || (MapHasChapter(1) && MapHasChapter(2)));
+}
 void BabyDollApplication::BeginWidgetRun(bool load) {
   auto *t = camera->GetGameObject()->GetComponent<TransformComponent>();
   const auto from = t->GetWorldTransform();
@@ -413,7 +420,8 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
           ui.guideFromSettings = false;
         } else if (action == "게임 시작" || action == "다시 하기") {
           // A later floor map in the game launcher: a new game starts on 1F.
-          if (!world->IsPlayInEditor() && !mapFirstLevel.empty())
+          // Level_Main (both floors in one map) reopens itself, editor Play too.
+          if (CanReopenFirstLevel())
             RequestLevel(mapFirstLevel, {});
           else
             BeginWidgetRun(false);
@@ -436,7 +444,7 @@ bool BabyDollApplication::HandleWidgetMenu(const InputState &input,
             BeginWidgetRun(true);
           else
             ResumeScenarioGuide();
-        } else if (action == "타이틀로" && !world->IsPlayInEditor() && !mapFirstLevel.empty()) {
+        } else if (action == "타이틀로" && CanReopenFirstLevel()) {
           // After the last floor: back to the first floor's title screen.
           RequestLevel(mapFirstLevel, OpenAtTitle);
         } else if (action == "타이틀로" || action == "메인으로 나가기") {

@@ -247,7 +247,7 @@ void BabyDollApplication::UpdateWidgetLevelFade(float elapsed) {
   const float fade = (std::max)(LevelFadeAlpha(), ui.deathShade);
   ui.levelFade.SetFill(ui.levelFadeShade, "", fade, {0, 0, 0});
   // While leaving for another map, "moving" fades in over the last 40%.
-  const float text = !levelTransition.level.empty() && fade > .6f
+  const float text = levelTransition.Active() && fade > .6f
                          ? (fade - .6f) / .4f
                          : 0.f;
   ui.levelFade.Set(ui.levelFadeText, "이동 중...", {-48, -40}, {1, 1}, {1, 1},

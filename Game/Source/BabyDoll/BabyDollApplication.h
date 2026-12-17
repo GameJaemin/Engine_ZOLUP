@@ -151,6 +151,10 @@ public:
 	// Starts a level change (LevelTransitionComponent, or a "level" trigger step).
 	// Ignored while one is already running.
 	void BeginLevelTransition(const std::string& level, const std::string& arrival, float seconds);
+	// Same fade, but the player moves inside this map (Level_Main: 1F stairs ->
+	// B1F, FloorTransitionComponent): at full black the chapter changes and the
+	// player arrives at arrival (designID, empty: the chapter's start).
+	void BeginFloorTransition(const std::string& arrival, int chapter, float seconds);
 	// Asks the Engine to open level (project-relative) next frame in place of
 	// this map; the new map's runner arrives at arrival (designID, empty: its
 	// start). Only the first request counts.
@@ -225,6 +229,9 @@ private:
 	void FilterScenarioPatrol();
 	void CloseStairShutter();
 	void EnterBasementChapter();
+	// B1F patrol route and speeds (EnterBasementChapter, and a chapter 2 checkpoint restore).
+	void ApplyBasementPatrol();
+	void FinishFloorTransition();
 	std::unique_ptr<ScenarioStitchActors> scenarioStitches;
 	bool LoadCharacterContent();
 	bool BuildPlayerCharacter();
@@ -354,6 +361,7 @@ private:
 	// chapters: startChapter 1 and no nextLevel.
 	int mapStartChapter = 1;
 	std::string mapNextLevel, mapFirstLevel;
+	bool CanReopenFirstLevel() const;
 	bool arrivalPending = false; // loaded by a floor change: start without the title
 	bool levelOpenRequested = false; // RequestLevel ran: the Engine opens that map next frame
 	// World::SubscribeOpenLevelFailed; subscribed by Initialize, released by Shutdown.
@@ -361,7 +369,11 @@ private:
 	std::string arrivalID; // set when this map was loaded by a level step: where to arrive
 	// A trigger's "level|map|arrival|seconds" step: the screen fades to black,
 	// input stops, then the host loads the map (Kit/Level Transition prefab).
-	struct LevelTransitionState { std::string level, arrival; float seconds = 1, elapsed = 0; };
+	// inPlace: a floor change inside this map (BeginFloorTransition) instead of a map load.
+	struct LevelTransitionState {
+		std::string level, arrival; float seconds = 1, elapsed = 0; bool inPlace = false; int chapter = 0;
+		bool Active() const { return !level.empty() || inPlace; }
+	};
 	LevelTransitionState levelTransition;
 	float arrivalFade = 0; // fade-in left after arriving from another map
 	static constexpr float ArrivalFadeSeconds = .8f;
@@ -463,6 +475,11 @@ private:
 	int ScenarioDoorBreakKnocks(const DoorComponent& door) const;
 	/** skylight|<id>|<intensity>, fog|<id>|<density>: applies the scenario's values, or the map's own once no flag asks for one (checkpoint restore). */
 	void ApplyScenarioEnvironment();
+	// Level_Main: a height fog belongs to the floor it stands on (below y -100: B1F).
+	// The other floor's fogs are off; this turns back on only the ones it turned off.
+	void ApplyFloorFog();
+	int floorFogChapter = 0;
+	std::vector<ObjectID> floorFogOff;
 	void ChaseAfterKnock();
 	bool ScenarioContains(const ContentItem& item, const Vector3& point) const;
 	ContentGameplayBinding* ScenarioBinding(const std::string& id);

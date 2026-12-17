@@ -186,6 +186,7 @@ bool BabyDollApplication::InitializeScenario() {
   levelScenario = std::make_unique<LevelScenario>();
   scenarioEnvironmentDefaults.clear();
   b1LightPhase = -1;
+  floorFogChapter = 0; // the fogs keep their state: ApplyFloorFog sets them again for the chapter
   levelTransition = {};
   auto &s = *levelScenario;
   s.Bind(contentScene->document);
@@ -309,8 +310,9 @@ bool BabyDollApplication::InitializeScenario() {
                                   "Game/Content/BabyDoll/Materials/Rig/ChickCap.material.json", playerVisual);
   // Prepare grids during level loading, not during the first late chase.
   // Dynamic door/prop changes invalidate routes without rebuilding these grids.
+  // Level_Main keeps B1F 3000 cm below 1F: prepare both floors there.
   for (float floor : config.floorHeights)
-    if (floor >= -1280) {
+    if (floor >= -1280 || SplitFloorsByHeight()) {
       auto navigation =
           LayerNavigation::AgentFloor(space, floor, config.monsterRadius);
       if (!navigation.groundPatches.empty())
@@ -458,6 +460,11 @@ void BabyDollApplication::ApplyRestartPrelude(std::size_t firstRun) {
         break;
       if (args[0] == "repair")
         ScenarioRepair(args[1]);
+      // 재시작 트리거가 flag|doll.alarm|1 처럼 플래그로 시작하면 여기서 멈춰 repair|가
+      // 키 입력 뒤에야 돌았다(인형창고 강화문이 대기 화면에서 안 보임). 부수 동작이 없는
+      // 플래그는 바로 넣고, chase·head.severed처럼 스티치를 바꾸는 플래그는 실행 때 둔다.
+      else if (args[0] == "flag" && args[1] != "chase" && args[1] != "head.severed")
+        s.flags[args[1]] = args.size() < 3 || args[2] != "0";
       else if (args[0] == "spawn" && args[1] != "trigger" && args[1] != "player") {
         const auto *at = s.Find(args[1]);
         if (!at)
@@ -469,7 +476,12 @@ void BabyDollApplication::ApplyRestartPrelude(std::size_t firstRun) {
       } else
         break;
     }
-    if (run.next < run.lines.size() && run.lines[run.next].starts_with("knock|")) {
+    // 대사·목표 줄 뒤의 knock|도 문 앞에서 팔을 든 자세로 기다리게 한다(그 줄들은 실행 때 돈다).
+    std::size_t peek = run.next;
+    while (peek < run.lines.size() &&
+           (run.lines[peek].starts_with("say|") || run.lines[peek].starts_with("objective|")))
+      ++peek;
+    if (peek < run.lines.size() && run.lines[peek].starts_with("knock|")) {
       auto snap = brain->Capture();
       snap.action = StitchAction::Smashing;
       brain->Restore(snap);
@@ -787,7 +799,10 @@ Vector3 BabyDollApplication::FreeStrandedShutters(const Vector3 &monsterPosition
   auto &s = *levelScenario;
   Vector3 restart = monsterPosition;
   for (auto &[id, sh] : s.shutters) {
-    if (!sh.closed || sh.broken || (id == "doll.shutter" && s.Flag("confined")) ||
+    // 인형창고 강화문은 경보(doll.alarm) 전에는 맵이 닫아 둔 그대로다. 컨베이어
+    // 체크포인트에서 다시 시작해도 열린 채로 내려오지 않고, 도착하면 스티치가 내려친다.
+    if (!sh.closed || sh.broken ||
+        (id == "doll.shutter" && (s.Flag("confined") || !s.Flag("doll.alarm"))) ||
         (id == "stairs.shutter" && s.chapter == 2))
       continue;
     sh.closed = false;
@@ -838,9 +853,36 @@ Vector3 BabyDollApplication::SafeScenarioRestart(const Vector3 &monster, const V
   }
   return monster;
 }
+void BabyDollApplication::ApplyFloorFog() {
+  if (!levelScenario || !world || genericContentMode || !SplitFloorsByHeight())
+    return;
+  const int chapter = levelScenario->chapter;
+  if (chapter == floorFogChapter)
+    return;
+  floorFogChapter = chapter;
+  for (const auto &object : world->GetGameObjects()) {
+    auto *fog = object->GetComponent<ExponentialHeightFogComponent>();
+    const auto *transform = object->GetComponent<TransformComponent>();
+    if (!fog || !transform || object->IsPendingDestroy())
+      continue;
+    const bool basement = transform->GetWorldPosition().y < -100;
+    const ObjectID &id = object->GetObjectID();
+    if (basement != (chapter == 2)) {
+      if (fog->IsEnabled()) {
+        fog->SetEnabled(false);
+        floorFogOff.push_back(id);
+      }
+    } else if (const auto it = std::find(floorFogOff.begin(), floorFogOff.end(), id); it != floorFogOff.end()) {
+      fog->SetEnabled(true);
+      floorFogOff.erase(it);
+    }
+  }
+}
+
 void BabyDollApplication::ApplyScenarioEnvironment() {
   if (!levelScenario || !world)
     return;
+  ApplyFloorFog();
   const auto &s = *levelScenario;
   UpdateB1Lighting();
   // "skylight:<id>" / "fog:<id>" -> the value the scenario asks for.
@@ -1264,11 +1306,15 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   ScenarioPerformance::Scope profile("Scenario");
   auto &s = *levelScenario;
   s.time += dt;
-  if (!levelTransition.level.empty()) {
+  if (levelTransition.Active()) {
     command = {}; // leaving: no walking while the screen fades out
     levelTransition.elapsed += dt;
-    if (levelTransition.elapsed >= levelTransition.seconds)
-      RequestLevel(levelTransition.level, levelTransition.arrival);
+    if (levelTransition.elapsed >= levelTransition.seconds) {
+      if (levelTransition.inPlace)
+        FinishFloorTransition();
+      else
+        RequestLevel(levelTransition.level, levelTransition.arrival);
+    }
   }
   arrivalFade = (std::max)(0.f, arrivalFade - dt);
   if (s.chapter == 2)
@@ -2502,8 +2548,9 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
                     config.FloorAt(target.y), false, true, 100,
                     StitchState::Suspicious, true);
     }
+    // 숨어 있는(아직 나오지 않은) 스티치는 경보에 끌려가 셔터를 부수지 않는다.
     for (auto &[id, sh] : s.shutters)
-      if (sh.closed && !sh.broken) {
+      if (s.visible && sh.closed && !sh.broken) {
         if (const auto *door=s.Find(id); door && (!door->breakable || door->monsterCannotOpen)) continue;
         // Only the enclosing room's shutter or the alarm room's entrance
         // obstructs this alarm route. A neighbouring closed room is unrelated.
@@ -3219,12 +3266,27 @@ void BabyDollApplication::EnterBasementChapter() {
   s.flags["chase"] = false;
   s.forceHeart = false;
   s.scriptMonster = false;
-  s.visible = true;
+  // 상층 발전기 구간이 있는 B1F(L_B1F_Factory)는 컨베이어로 인형창고에 내려와
+  // 강화문 앞 spawn|(TRG02_16)이 돌 때 스티치가 처음 나온다. 그 전에는 숨겨 둔다.
+  s.visible = s.Find("upper.generator") == nullptr;
+  s.flags["monster.active"] = s.visible;
   player->Teleport(point("b1.start"));
   SelectScenarioStitch(2);
 
   brain->Reset(monsterStart);
   CloseStairShutter();
+  ApplyBasementPatrol();
+  s.objective = "복도 끝 불빛이 있는 발전기로 가자";
+}
+
+void BabyDollApplication::ApplyBasementPatrol() {
+  if (!levelScenario || genericContentMode)
+    return;
+  auto &s = *levelScenario;
+  const auto point = [&](const std::string &id) {
+    auto *i = s.Find(id);
+    return i ? i->transform.position : player->GetPosition();
+  };
   if (auto placedRoute = PatrolRouteAuthoring::Find(*world, "b1.patrol"))
     brain->SetPatrolRoute(placedRoute->points, placedRoute->wait);
   else { // legacy maps: loose patrol2 points
@@ -3244,20 +3306,60 @@ void BabyDollApplication::EnterBasementChapter() {
   }
   config.patrolSpeed = s.Tune("patrol2", 160);
   config.chaseSpeed = s.Tune("chase2", 320);
-  s.objective = "복도 끝 불빛이 있는 발전기로 가자";
 }
 
 float BabyDollApplication::LevelFadeAlpha() const {
   float alpha = arrivalFade / ArrivalFadeSeconds;
-  if (!levelTransition.level.empty())
+  if (levelTransition.Active())
     alpha = (std::max)(alpha, levelTransition.seconds > 0 ? levelTransition.elapsed / levelTransition.seconds : 1.f);
   return std::clamp(alpha, 0.f, 1.f);
 }
 
 void BabyDollApplication::BeginLevelTransition(const std::string &level, const std::string &arrival, float seconds) {
-  if (level.empty() || !levelTransition.level.empty() || levelOpenRequested)
+  if (level.empty() || levelTransition.Active() || levelOpenRequested)
     return;
   levelTransition = {level, arrival, std::isfinite(seconds) ? std::clamp(seconds, 0.f, 10.f) : 1.f, 0.f};
+}
+
+void BabyDollApplication::BeginFloorTransition(const std::string &arrival, int chapter, float seconds) {
+  if (levelTransition.Active() || levelOpenRequested || !levelScenario || genericContentMode)
+    return;
+  // Only the combined map holds the other floor; a floor map changes floors by loading a map.
+  if (chapter != 2 || !SplitFloorsByHeight()) {
+    Log::Write(LogLevel::Error, "FloorTransition",
+               "chapter " + std::to_string(chapter) +
+                   " is not a floor of this map (needs Level_Main: startChapter 1 and no nextLevel)");
+    return;
+  }
+  if (levelScenario->chapter == chapter)
+    return;
+  levelTransition = {};
+  levelTransition.arrival = arrival;
+  levelTransition.seconds = std::isfinite(seconds) ? std::clamp(seconds, 0.f, 10.f) : 1.f;
+  levelTransition.inPlace = true;
+  levelTransition.chapter = chapter;
+}
+
+// Full black: change floor inside this map, then fade back in as after a map load.
+void BabyDollApplication::FinishFloorTransition() {
+  const LevelTransitionState done = std::exchange(levelTransition, {});
+  auto &s = *levelScenario;
+  if (done.chapter == 2 && s.chapter != 2) {
+    s.stage = 1;
+    EnterBasementChapter(); // b1.start, Stitch 2, B1F patrol, closes the stair shutter
+  }
+  const auto *spot = s.Find(done.arrival.empty() ? std::string("b1.start") : done.arrival);
+  if (spot) {
+    player->Teleport(spot->transform.position);
+    player->SetYaw(spot->transform.rotation.ToEulerAngles().yaw);
+  }
+  previousPlayerPosition = player->GetPosition();
+  previousPlayerYaw = player->GetYaw();
+  orbit->Reset(player->GetPosition() + Vector3{0, config.cameraAimHeight, 0}, player->GetYaw(), config);
+  arrivalFade = ArrivalFadeSeconds;
+  Log::Write(LogLevel::Info, "FloorTransition",
+             "arrived on chapter " + std::to_string(s.chapter) + " at " + (spot ? spot->designID : std::string("(chapter start)")));
+  SaveCheckpoint(!world->IsPlayInEditor()); // the game saves the arrival, as after a map load
 }
 
 void BabyDollApplication::RequestLevel(const std::string &level, const std::string &arrival) {

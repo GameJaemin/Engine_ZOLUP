@@ -94,14 +94,26 @@ bool MapPlan::Open(const std::string &designID, float worldX, float worldZ) {
   opened = nullptr;
   if (!Load())
     return false;
-  const auto it = std::ranges::find(objects, designID, &MapObject::designID);
+  // 같은 designID가 레벨마다 다른 자리에 있을 수 있어(L_1F_Exhibition, L_1F_BabyDoll)
+  // 데이터에 같은 designID 줄을 여럿 둘 수 있다. 지금 자리에 가장 가까운 줄을 쓴다.
+  auto it = objects.end();
+  float best = 0;
+  for (auto row = objects.begin(); row != objects.end(); ++row) {
+    if (row->designID != designID)
+      continue;
+    const float dx = worldX - row->world.x, dz = worldZ - row->world.y;
+    const float distance = dx * dx + dz * dz;
+    if (it == objects.end() || distance < best) {
+      it = row;
+      best = distance;
+    }
+  }
   if (it == objects.end()) {
     Warn("Map object " + designID + " is not in MapPlans.json; showing the old map screen");
     return false;
   }
   // 같은 designID가 다른 맵(Map_Prototype)에 있거나 물체를 옮겼으면 평면도·핀이 맞지 않는다.
-  const float dx = worldX - it->world.x, dz = worldZ - it->world.y;
-  if (dx * dx + dz * dz > matchRadius * matchRadius) {
+  if (best > matchRadius * matchRadius) {
     Warn("Map object " + designID + " is at (" + std::to_string(int(std::lround(worldX))) + ", " +
          std::to_string(int(std::lround(worldZ))) + "), MapPlans.json has (" +
          std::to_string(int(std::lround(it->world.x))) + ", " +

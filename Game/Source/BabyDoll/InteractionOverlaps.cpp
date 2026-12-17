@@ -18,6 +18,12 @@ namespace
 {
 // World cm around an engine trigger inside which it holds a physics body.
 constexpr float NearMargin = 200.0f;
+// Non-scenery physics bodies allowed before a nearby trigger is left off. The
+// engine World holds 4096 Jolt bodies (JoltPhysicsScene MaxBodies); keep a
+// wide margin for bodies other systems create. The old cap of 56 (from the
+// 64-body engine) was reached by Level_Main (1F + B1F scenario triggers), so
+// interaction triggers the player walked up to never switched on.
+constexpr std::size_t TriggerBodyBudget = 3584;
 bool NearTrigger(const GameObject& owner, const BoxColliderComponent& box, const Vector3& player)
 {
 	const auto* transform = owner.GetComponent<TransformComponent>();
@@ -133,9 +139,8 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 			sensor.component->UnregisterStaticBody();
 		}
 	}
-	// The engine currently has 64 Jolt bodies per World. All authored OBBs remain
-	// authoritative, but only nearby sensors consume physics bodies. Keep spare
-	// capacity for gameplay bodies created by existing systems.
+	// All authored OBBs remain authoritative, but only nearby sensors consume
+	// physics bodies, within TriggerBodyBudget.
 	// Map art colliders (SceneryCollision: walls, floors, props) are static
 	// level geometry, like the old Kit boxes they replaced; they do not take
 	// the trigger allowance, or no interaction trigger could ever switch on.
@@ -156,14 +161,14 @@ void InteractionOverlaps::Synchronize(const Vector3& player)
 			InteractionTrigger::SetOn(*sensor.component,false);
 			impl->state->touching.erase(sensor.item.id);
 		}
-		else if(near&&!on&&bodies<56)
+		else if(near&&!on&&bodies<TriggerBodyBudget)
 		{
 			InteractionTrigger::SetOn(*sensor.component,true);
 			if(sensor.component->SyncStaticBody())++bodies;
 			else InteractionTrigger::SetOn(*sensor.component,false);
 		}
 	}
-	for(const auto& sensor:impl->sensors)if(!sensor.engine&&impl->state->touching.contains(sensor.item.id)&&!sensor.component->HasStaticBody()&&bodies<56)
+	for(const auto& sensor:impl->sensors)if(!sensor.engine&&impl->state->touching.contains(sensor.item.id)&&!sensor.component->HasStaticBody()&&bodies<TriggerBodyBudget)
 	{
 		sensor.component->SetResponseToChannel(CollisionChannel::Pawn,CollisionResponse::Overlap);
 		if(sensor.component->SyncStaticBody())++bodies;

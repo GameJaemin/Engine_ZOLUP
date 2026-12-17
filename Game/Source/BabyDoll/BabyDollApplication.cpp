@@ -1022,6 +1022,8 @@ void BabyDollApplication::RestoreCheckpoint()
 	if(levelScenario&&!checkpoint.scenarioState.empty()){int sectionDeaths=levelScenario->sectionDeaths;levelScenario->Decode(checkpoint.scenarioState);levelScenario->sectionDeaths=sectionDeaths;levelScenario->assist=sectionDeaths>=int(levelScenario->Tune("assistDeaths",5));
 		const Vector3 freed=FreeStrandedShutters(monsterKept);
 		if(PrototypeMath::Distance(freed,monsterKept)>1){brain->Reset(freed);}
+		// Level_Main continued from a B1F save starts on 1F patrol settings: switch them once (a death restart keeps the route index).
+		if(levelScenario->chapter==2&&!genericContentMode&&SplitFloorsByHeight()&&config.patrolSpeed!=levelScenario->Tune("patrol2",160))ApplyBasementPatrol();
 		if(levelScenario->chapter==2&&!genericContentMode)levelScenario->subtitle="다시 시작 · "+Lv02CheckpointLabel(); // LV02 checkpoint name
 		// A checkpoint saved where Stitch caught the player (B1 master card) put
 		// him right beside the respawn, still chasing: every restart was another
@@ -2317,8 +2319,10 @@ void BabyDollApplication::UpdateInteractionPrompt()
 			state.interactAnchor = camera ? BabyDoll::ProjectToHud(*camera, player->GetPosition() + Vector3{0.0f, 110.0f, 0.0f}, interactionPrompt.CanvasSize()) : std::nullopt;
 		}
 		// 아이템 사용은 대상이 없을 때 같은 키로 일어난다(UseHand). 키가 같으면 대상이 있을 때는 상호작용만 안내한다.
+		// 범위 밖 흰 점(미리보기)은 키를 눌러도 상호작용이 일어나지 않으므로, 걸어가며 물체 근처를 지나도
+		// 아이템을 든 동안 내려놓기 안내를 계속 띄운다. 키 줄(쓸 수 있음·잠김)이 뜬 대상이 있을 때만 숨긴다.
 		state.useItem = inventory->Get(1) != 0 && player->GetMode() == PlayerMode::Moving && !traversal->IsActive() &&
-			(!state.interact || state.useItemKey != state.interactKey);
+			(!state.interact || state.interactPreview || state.useItemKey != state.interactKey);
 		// 안내 UI만으로는 어느 물체에 작동하는지 알 수 없어서, 안내가 가리키는 대상에 같은 상태 색으로 외곽선을 두른다.
 		// 외곽선은 사용 범위 안(활성·잠김)에서만 두른다. 범위 밖은 흰 점만 보여 "아직 닿지 않음"과 구분한다.
 		if (active && state.interact) { highlightRoot = FindInteractionRoot(target); }

@@ -1652,7 +1652,13 @@ bool BabyDollApplication::UseContentGameplay(int hand, int selectedIndex)
 			if(levelScenario)ScenarioEvent("pickup",selected->item.designID);
 			// 03_Item 줍기: 오리·라디오 같은 유인 아이템은 가방 소리, 배터리·연결 부품은 퓨즈 획득음.
 			PlayReplicatedCue(selected->item.behavior == ContentBehavior::Lure ? "pickup_card" : "pickup_fuse", player->GetPosition());
-			toast = "물건을 들었다: " + selected->item.name;
+			// 오브젝트 이름(Windup Duck · 기능 등)은 영어라 화면에 쓰지 않고 역할로 한국어 문구를 고른다.
+			const auto &role = selected->item.role;
+			toast = role == "doll"        ? "태엽 오리를 들었다"
+			      : role == "radio"     ? "라디오를 들었다"
+			      : role == "battery"   ? "배터리를 들었다"
+			      : role == "connector" ? "연결 부품을 들었다"
+			                            : "물건을 들었다";
 		}
 		else
 		{

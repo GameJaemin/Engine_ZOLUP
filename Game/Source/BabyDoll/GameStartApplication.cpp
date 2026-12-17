@@ -11,8 +11,8 @@
 #include <string>
 
 namespace {
-// The story starts on 1F; B1F is loaded from the 1F stairs (nextLevel).
-constexpr const char *FirstFloorMap = "Game/Content/Maps/L_1F_Exhibition.level.json";
+// The story runs on Level_Main: 1F and B1F in one map (the stairs move the player down).
+constexpr const char *FirstFloorMap = "Game/Content/Maps/Level_Main.level.json";
 // The floor the player last reached, so Continue resumes on that floor.
 constexpr const char *CurrentMapFile = "Binaries/BabyDollSave/current-map.txt";
 std::string ReadCurrentMap() {

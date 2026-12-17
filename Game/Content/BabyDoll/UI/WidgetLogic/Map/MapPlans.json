@@ -7,6 +7,7 @@
   ],
   "objects": [
     { "designID": "L1:map_stand", "floor": "1F", "world": [-498, 2772], "pin": [649, 418] },
+    { "designID": "L1:map_stand", "floor": "1F", "world": [-331, 2860], "pin": [668, 441] },
     { "designID": "pamphlet", "floor": "1F", "world": [-671, 2913], "pin": [679, 418] }
   ]
 }

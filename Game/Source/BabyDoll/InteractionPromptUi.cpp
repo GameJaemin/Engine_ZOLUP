@@ -292,7 +292,10 @@ void InteractionPromptUi::Update(World *world,
   main.active = s.interactActive;
   main.boxStyle = s.boxStyle;
   main.anchor = s.interactAnchor;
-  main.bottomY = s.useItem ? 830.f : 900.f;
+  // 아이템 줄(내려놓기)은 발 차례 버튼(WBP_FootTurn, 1080 기준 y 877~985) 위에 둔다.
+  // 두 줄 간격(70)은 그대로라 상호작용 줄도 함께 올라간다.
+  constexpr float ItemLineY = 805.f;
+  main.bottomY = s.useItem ? ItemLineY - 70.f : 900.f;
   main.legacy = s.legacyLook;
   main.pressed = holdDraw && v.heldLine == 0;
   main.holdReady = s.hold && !s.holding;
@@ -306,6 +309,7 @@ void InteractionPromptUi::Update(World *world,
           s.interactAction.empty() ? "상호작용" : s.interactAction, main);
   Impl::Look item;
   item.shown = s.useItem;
+  item.bottomY = ItemLineY;
   item.boxStyle = s.boxStyle;
   item.legacy = s.legacyLook;
   item.pressed = holdDraw && v.heldLine == 1;

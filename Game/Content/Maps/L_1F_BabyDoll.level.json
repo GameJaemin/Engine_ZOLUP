@@ -7173,78 +7173,6 @@
 					}
 				}]
 		}, {
-			"id": "825460ba-9a49-530d-a7e5-c86ed254702f",
-			"name": "LV01 Final | Restroom aisle | softened sage light",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1897.3226, 253.0, 1578.0002],
-						"rotationQuaternion": [0.36225513, -0.6072653, 0.3622551, 0.6072654],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.67, 0.79, 0.68],
-						"intensity": 0.34,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "df1c03c0-2063-5184-803e-cd4b8d2fdb89",
-			"name": "LV01 Final | Restroom cabinet | faint warm edge",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-2159.8225, 230.0, 1678.0002],
-						"rotationQuaternion": [0.007507311, -0.850607, 0.52560806, 0.0121492995],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.72, 0.45],
-						"intensity": 0.102,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": false,
-						"offMaterial": null
-					}
-				}]
-		}, {
 			"id": "ce7b86d4-1593-56b5-b879-418e56e39397",
 			"name": "LV01 Final | Restroom aisle | softened sage light.001",
 			"components": [{
@@ -7286,8 +7214,8 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2159.8225, 230.0, 2053.0002],
-						"rotationQuaternion": [0.007507311, -0.850607, 0.52560806, 0.0121492995],
+						"position": [-1952.5574, 230.0, 2053.0002],
+						"rotationQuaternion": [-0.42668396, -0.39339438, 0.79040474, -0.19606641],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -7297,8 +7225,8 @@
 						"intensity": 0.102,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
+						"rangeCm": 375.0,
+						"outerConeAngleDegrees": 63.5
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -7386,136 +7314,6 @@
 						"noiseMaxDistanceCm": 1400.0,
 						"sparks": false,
 						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "e87a31ff-f651-5e43-a09e-4c3453c96093",
-			"name": "LV01 Final | Gallery | low sage aisle wash",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1890.0, 125.0, 2915.0],
-						"rotationQuaternion": [0.27757666, -0.01231359, 0.00355809, 0.96061796],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.56, 0.73, 0.64],
-						"intensity": 0.76,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 410.0,
-						"outerConeAngleDegrees": 33.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": false,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "64344fd3-323a-57dd-98c9-c41a618d61c1",
-			"name": "LV01 Final | Gallery | faded cold end light",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1935.0, 131.0, 4185.0],
-						"rotationQuaternion": [0.08501862, -0.89730537, 0.19803485, 0.38522345],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.54, 0.71, 0.63],
-						"intensity": 1.0,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 435.0,
-						"outerConeAngleDegrees": 36.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": false,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "8bf726f1-bafe-58bc-b8df-400f6d170e05",
-			"name": "LV01 Final | Gallery | exit silhouette",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-1705.0, 104.0, 3535.0],
-						"rotationQuaternion": [0.11788009, -0.4994662, 0.06882089, 0.8555124],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [0.53, 0.7, 0.63],
-						"intensity": 1.05,
-						"enabled": false,
-						"castShadow": true,
-						"rangeCm": 500.0,
-						"outerConeAngleDegrees": 39.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": false,
-						"offMaterial": null
-					}
-				}, {
-					"type": "LightStageComponent",
-					"fields": {
-						"stage2Condition": "fired:LIGHT01_TOILET_RELIGHT",
-						"stage2On": true,
-						"stage2Intensity": 1.05,
-						"stage2RangeCm": 500.0,
-						"stage2Color": [0.53, 0.7, 0.63],
-						"stage2OuterConeDegrees": 39.0,
-						"stage2Moves": false,
-						"stage2Position": [0.0, 0.0, 0.0],
-						"stage2Rotation": [0.0, 0.0, 0.0],
-						"stage3Condition": "",
-						"stage3On": true,
-						"stage3Intensity": 1.0,
-						"stage3RangeCm": 1000.0,
-						"stage3Color": [1.0, 1.0, 1.0],
-						"stage3OuterConeDegrees": 45.0,
-						"stage3Moves": false,
-						"stage3Position": [0.0, 0.0, 0.0],
-						"stage3Rotation": [0.0, 0.0, 0.0]
 					}
 				}]
 		}, {
@@ -7625,68 +7423,6 @@
 						"castShadow": true,
 						"rangeCm": 425.0,
 						"outerConeAngleDegrees": 33.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "aae721e4-a349-4603-bbe7-bb18cea18f13",
-			"name": "Gallery pendant 03 | Spark",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-9.536743e-7, -13.436157, 18.66734],
-						"rotationQuaternion": [-0.2913408, 0.6846298, -0.35075647, 0.5686584],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": false,
-						"effect": {
-							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"floorBouncePlane": null,
-						"floorBounceRestitution": 0.3,
-						"floorBounceFriction": 0.0,
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "4f45ce24-1c9b-5258-b732-66c745c2c0aa",
-			"name": "LV01 Final | Gallery | amber exhibit pool 3",
-			"children": ["aae721e4-a349-4603-bbe7-bb18cea18f13"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-2032.3228, 288.0, 3396.0],
-						"rotationQuaternion": [0.29134083, -0.68462986, 0.3507565, 0.5686585],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.71, 0.43],
-						"intensity": 0.3,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 66.5
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -8095,68 +7831,6 @@
 					}
 				}]
 		}, {
-			"id": "96511aca-1339-414f-9dca-cbfff92e4190",
-			"name": "Gallery pendant 07 | Spark",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.00000667572, -9.391481, 41.85033],
-						"rotationQuaternion": [-0.44188341, 0.5520313, -0.4418808, 0.5520344],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": false,
-						"effect": {
-							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"floorBouncePlane": null,
-						"floorBounceRestitution": 0.3,
-						"floorBounceFriction": 0.0,
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "b2fbf97e-34bc-55a0-9198-83142e32ac5a",
-			"name": "LV01 Final | Gallery | painting accent 1",
-			"children": ["96511aca-1339-414f-9dca-cbfff92e4190"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-2168.8792, 307.89114, 2446.0002],
-						"rotationQuaternion": [0.44188341, -0.5520313, 0.4418808, 0.5520344],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.82, 0.6],
-						"intensity": 0.098,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
 			"id": "31694a55-9948-48db-86be-3a67389efede",
 			"name": "Gallery pendant 08 | Spark",
 			"components": [{
@@ -8190,68 +7864,6 @@
 					"fields": {
 						"position": [-2187.3804, 261.0, 2956.7979],
 						"rotationQuaternion": [0.2829466, -0.64802873, 0.2829466, 0.6480288],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.82, 0.6],
-						"intensity": 0.098,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 365.0,
-						"outerConeAngleDegrees": 83.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "ec121980-beb6-4a69-a12c-564426881d1f",
-			"name": "Gallery pendant 09 | Spark",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-5.9604645e-8, 2.8455172, -2.811233],
-						"rotationQuaternion": [-0.26861718, 0.65409845, -0.26861715, 0.6540985],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "ParticleSystemComponent",
-					"fields": {
-						"autoActivate": false,
-						"effect": {
-							"path": "Game/Content/VFX/Sparks/LampFlickerSpark.particle.json"
-						},
-						"burstSource": null,
-						"burstPoints": [],
-						"floorBouncePlane": null,
-						"floorBounceRestitution": 0.3,
-						"floorBounceFriction": 0.0,
-						"playAudioOnBurst": false
-					}
-				}]
-		}, {
-			"id": "b0d43dc2-6545-55db-86a2-bc72dfc3d66f",
-			"name": "LV01 Final | Gallery | painting accent 3",
-			"children": ["ec121980-beb6-4a69-a12c-564426881d1f"],
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [-2211.655, 261.0, 3698.0002],
-						"rotationQuaternion": [0.26861718, -0.65409845, 0.26861715, 0.6540985],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -9052,111 +8664,6 @@
 						"enabled": true,
 						"castShadow": true,
 						"rangeCm": 285.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "79dc7662-a372-5de3-a806-dd5a2b20dee0",
-			"name": "LV01 Final | Warm lantern | Gallery north 2",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.19824219, 64.151794, 88.45752],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [2.0408163, 2.0408163, 2.0408163]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.074,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 175.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "9e4f4974-ddb3-537a-b615-30d9b79f0916",
-			"name": "LV01 Final | Warm lantern | Gallery north 4",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.21142578, 55.33615, 128.14404],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [2.0408163, 2.0408163, 2.0408163]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.474,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 145.0
-					}
-				}, {
-					"type": "ProximityLightComponent",
-					"fields": {
-						"mode": 0,
-						"darkRadiusCm": 800.0,
-						"flickerTime": 0.6,
-						"switchArt": false,
-						"reactToStitch": true,
-						"noiseWav": "",
-						"noiseVolume": 0.0,
-						"noiseMinDistanceCm": 200.0,
-						"noiseMaxDistanceCm": 1400.0,
-						"sparks": true,
-						"offMaterial": null
-					}
-				}]
-		}, {
-			"id": "30cbe74a-ea78-58df-9632-df5aba553552",
-			"name": "LV01 Final | Warm lantern | Gallery north 5",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [0.20898438, 68.45978, 84.59277],
-						"rotationQuaternion": [0.0, -0.70710695, 0.0, 0.7071066],
-						"scale": [2.0408163, 2.0408163, 2.0408163]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.6, 0.29],
-						"intensity": 0.424,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 165.0
 					}
 				}, {
 					"type": "ProximityLightComponent",
@@ -10444,7 +9951,7 @@
 					"fields": {
 						"color": [1.0, 0.75, 0.48],
 						"intensity": 1.04,
-						"enabled": true,
+						"enabled": false,
 						"castShadow": true,
 						"rangeCm": 350.0
 					}
@@ -10505,7 +10012,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1966.3225, 276.0, 4618.0],
+						"position": [-1966.3225, 275.2485, 4618.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -14402,7 +13909,7 @@
 		}, {
 			"id": "b88407ac-b277-56a6-bdfc-4fefaed1bed3",
 			"name": "Wall lantern | Gallery north 5.001",
-			"children": ["30cbe74a-ea78-58df-9632-df5aba553552", "4640a93c-2f7c-5288-be26-36a7c6e8f147"],
+			"children": ["4640a93c-2f7c-5288-be26-36a7c6e8f147"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -14504,7 +14011,7 @@
 		}, {
 			"id": "a993a772-07fa-5004-9c86-cb49514aa5fa",
 			"name": "Wall lantern | Gallery north 4.001",
-			"children": ["9e4f4974-ddb3-537a-b615-30d9b79f0916", "d74bd6d2-ac22-51a7-8ab5-e59fc5833a4a"],
+			"children": ["d74bd6d2-ac22-51a7-8ab5-e59fc5833a4a"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -15572,7 +15079,7 @@
 		}, {
 			"id": "dc62f9ce-ce6b-53b5-b9a4-ed5d23686989",
 			"name": "Wall lantern | Gallery north 2.001",
-			"children": ["79dc7662-a372-5de3-a806-dd5a2b20dee0", "3cc30499-05f1-52ba-9442-bb1b921c7be8"],
+			"children": ["3cc30499-05f1-52ba-9442-bb1b921c7be8"],
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
@@ -19448,7 +18955,6 @@
 			"id": "59fb003d-6624-4e91-9b85-b072aa4d83bd",
 			"name": "Wendy + Teddy",
 			"folder": "Gameplay",
-			"children": ["58a156f6-9900-420b-bfab-b07d24f33920"],
 			"prefab": "Game/Content/Prefabs/Characters/Player.prefab.json",
 			"transform": {
 				"position": [90.0, 0.0, 480.0],
@@ -21245,6 +20751,7 @@
 			"id": "26dd3af0-d43e-4c36-8dd4-ace75ce7d8a9",
 			"name": "SCISSORMAN",
 			"folder": "Actors",
+			"children": ["31c26505-03c7-5c6e-a72a-aa9f9418e71f"],
 			"prefab": "Game/Content/Prefabs/Characters/Stitch.prefab.json",
 			"transform": {
 				"position": [-1451.0, 0.0, 4148.0],
@@ -21756,59 +21263,6 @@
 						"cubemap": null,
 						"color": [1.0, 1.0, 1.0],
 						"intensity": 0.18
-					}
-				}]
-		}, {
-			"id": "1ec70413-5ffd-4183-96d9-168f36141cdd",
-			"name": "Stitch red front light",
-			"folder": "Actors",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [479.25, 165.0, 91.5],
-						"rotationQuaternion": [0.190809, 0.0, 0.0, 0.98162717],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "GameRigComponent",
-					"fields": {
-						"role": "stitchFrontLight"
-					}
-				}, {
-					"type": "SpotLightComponent",
-					"fields": {
-						"color": [1.0, 0.018, 0.025],
-						"intensity": 2.1,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 730.0,
-						"outerConeAngleDegrees": 38.0
-					}
-				}]
-		}, {
-			"id": "2aa930af-59f6-4e31-b9b9-d8edf08e022e",
-			"name": "Stitch red close fill",
-			"folder": "Actors",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [479.25, 155.0, 91.5],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "GameRigComponent",
-					"fields": {
-						"role": "stitchFill"
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [1.0, 0.018, 0.025],
-						"intensity": 0.65,
-						"enabled": true,
-						"castShadow": true,
-						"rangeCm": 235.0
 					}
 				}]
 		}, {
@@ -23451,7 +22905,7 @@
 					"type": "TransformComponent",
 					"fields": {
 						"position": [-896.32245, 311.93695, 5170.642],
-						"rotationQuaternion": [0.6122173, 0.0, 0.0, 0.7906896],
+						"rotationQuaternion": [0.5842497, 0.0, 0.0, 0.811574],
 						"scale": [1.0, 1.0, 1.0]
 					}
 				}, {
@@ -23476,8 +22930,8 @@
 						"intensity": 0.25,
 						"enabled": true,
 						"castShadow": true,
-						"rangeCm": 380.0,
-						"outerConeAngleDegrees": 81.5
+						"rangeCm": 320.0,
+						"outerConeAngleDegrees": 83.5
 					}
 				}]
 		}, {
@@ -37110,26 +36564,6 @@
 					"value": "5cef2cf0-b25e-4fbb-b49a-aec48f1ae599"
 				}]
 		}, {
-			"id": "58a156f6-9900-420b-bfab-b07d24f33920",
-			"name": "Player foot fill",
-			"components": [{
-					"type": "TransformComponent",
-					"fields": {
-						"position": [36.595154, 30.102636, -65.84256],
-						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
-						"scale": [1.0, 1.0, 1.0]
-					}
-				}, {
-					"type": "PointLightComponent",
-					"fields": {
-						"color": [0.82, 0.89, 1.0],
-						"intensity": 0.025,
-						"enabled": true,
-						"castShadow": false,
-						"rangeCm": 180.0
-					}
-				}]
-		}, {
 			"id": "c8c780b5-07b6-422f-a930-ff09f3600c0a",
 			"name": "LV01 Final Main Hall Main Light 002",
 			"components": [{
@@ -37186,7 +36620,7 @@
 				}]
 		}, {
 			"id": "049b8425-8c02-44f2-9965-c4ef85a5b0f6",
-			"name": "CUTSCENE01_CREATURE_INTRO (영상 자리)",
+			"name": "CUTSCENE01_CREATURE_INTRO (SEQ_TRG01_04_StitchArrival)",
 			"folder": "Gameplay",
 			"prefab": "Game/Content/Prefabs/Kit/Trigger.prefab.json",
 			"transform": {
@@ -37235,7 +36669,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "flag|cutscene.creature.intro|1\nwait|0.1\nflag|cutscene.creature.intro|0\nsignal|cutscene.creature.intro.done"
+					"value": "flag|cutscene.creature.intro|1\nspawn|monster.1\nnoise|monster.1|0|elevator_arrive\nsequence|SEQ_TRG01_04_StitchArrival\nflag|cutscene.creature.intro|0\nsignal|cutscene.creature.intro.done"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -37298,7 +36732,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "spawn|monster.elevator.front\nattack|radio.target\nsignal|creature.roar.mid\nroar\nflag|radio.attack|1\nsmashloop|radio.target\nobjective|Go to the toilets"
+					"value": "spawn|monster.elevator.front|ifInactive\nattack|radio.target\nsignal|creature.roar.mid\nroar\nflag|radio.attack|1\nsmashloop|radio.target\nobjective|Go to the toilets"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -40060,6 +39494,68 @@
 						"customCollision": [],
 						"localCenter": [0.0, 0.0, 0.0],
 						"localHalfExtents": [109.7, 48.0, 79.5]
+					}
+				}]
+		}, {
+			"id": "31c26505-03c7-5c6e-a72a-aa9f9418e71f",
+			"name": "Stitch local fill",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 175.0, 145.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "PointLightComponent",
+					"fields": {
+						"color": [0.82, 0.89, 1.0],
+						"intensity": 0.5,
+						"enabled": false,
+						"castShadow": false,
+						"rangeCm": 300.0
+					}
+				}, {
+					"type": "LightStageComponent",
+					"fields": {
+						"stage2Condition": "monster.active,!head.severed",
+						"stage2On": true,
+						"stage2Intensity": 1.35,
+						"stage2RangeCm": 300.0,
+						"stage2Color": [0.82, 0.89, 1.0],
+						"stage2OuterConeDegrees": 45.0,
+						"stage2Moves": false,
+						"stage2Position": [0.0, 0.0, 0.0],
+						"stage2Rotation": [0.0, 0.0, 0.0],
+						"stage3Condition": "",
+						"stage3On": false,
+						"stage3Intensity": 1.0,
+						"stage3RangeCm": 1000.0,
+						"stage3Color": [1.0, 1.0, 1.0],
+						"stage3OuterConeDegrees": 45.0,
+						"stage3Moves": false,
+						"stage3Position": [0.0, 0.0, 0.0],
+						"stage3Rotation": [0.0, 0.0, 0.0]
+					}
+				}]
+		}, {
+			"id": "4c6f8b82-a79a-436b-95fc-b8e842be34ad",
+			"name": "CIN SEQ_TRG01_04_StitchArrival",
+			"components": [{
+					"type": "TransformComponent",
+					"fields": {
+						"position": [0.0, 0.0, 0.0],
+						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
+						"scale": [1.0, 1.0, 1.0]
+					}
+				}, {
+					"type": "SequencePlayerComponent",
+					"fields": {
+						"sequence": {
+							"path": "Game/Content/BabyDoll/Cinematic/SEQ_TRG01_04_StitchArrival.sequence.json"
+						},
+						"bindings": ["d0e210c7-fa2d-5b72-8a26-0985d7d3acaa", null, null, null, null, null, null, "9b8bec88-c018-5cb1-867f-a2f38e6693a0", "ec029fad-c600-53d4-bbb7-263bea4102ef", "a8341a84-1d17-5ad3-957f-b163a360f88d", null, "7a59b25c-e640-5cdb-8871-775ea59cec12", null, "b0617bc3-c7af-55af-92d7-45af8883f144", "2145d0ca-1b71-524f-833c-74f515eed41a", null, null, null, null, "fa0065c5-83ea-5a9a-9495-6ba1b9904d39", "eeb0afb9-e944-546f-8cf8-3f83803cb12f", "89deab3e-00a8-945d-eba9-54e5b62054bd", "e045a699-b2c6-843a-4fc5-fcf4a0153f60"],
+						"autoPlay": false
 					}
 				}]
 		}]
