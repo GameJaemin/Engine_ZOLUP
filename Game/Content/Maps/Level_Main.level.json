@@ -52792,7 +52792,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-700.0, 0.0, -1800.0],
+						"position": [-2700.0, 0.0, 500.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -52921,7 +52921,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1300.0, 0.0, -700.0],
+						"position": [-1650.0, 0.0, 800.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -53050,7 +53050,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2560.0, 0.0, 700.0],
+						"position": [-1650.0, 0.0, -1530.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -53179,7 +53179,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-2560.0, 0.0, 1000.0],
+						"position": [-600.0, 0.0, -1530.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -53308,7 +53308,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1500.0, 0.0, 300.0],
+						"position": [-600.0, 0.0, 540.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -53437,7 +53437,7 @@
 			"components": [{
 					"type": "TransformComponent",
 					"fields": {
-						"position": [-1000.0, 0.0, -1200.0],
+						"position": [-1650.0, 0.0, 800.0],
 						"rotationQuaternion": [0.0, 0.0, 0.0, 1.0],
 						"scale": [1.0, 1.0, 1.0]
 					}
@@ -54940,7 +54940,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "shot|upper.generator|2|발전기가 최고 속도로 돈다. 경보가 멈췄다\nshot|conveyor.door|2.5|뒤쪽 화물엘베와 컨베이어 출입문 쪽에 불이 들어왔다\nshot|b1.hall|3|암막이 걷히고, 하층부에 어둑한 불이 하나씩 켜진다\nobjective|LV2 카드키로 컨베이어 출입문을 열자"
+					"value": "shot|upper.generator|2|발전기가 최고 속도로 돈다. 경보가 멈췄다\nshot|conveyor.door|2.5|뒤쪽 화물엘베와 컨베이어 출입문 쪽에 불이 들어왔다\nflag|stitch.nodoors|1\nspawn|b1.hall\npatrol|b1.patrol\nshot|b1.hall|3|암막이 걷히고, 하층부에 어둑한 불이 하나씩 켜진다\nobjective|LV2 카드키로 컨베이어 출입문을 열자"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -55243,7 +55243,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "flag|doll.alarm|1\nspawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+					"value": "flag|doll.alarm|1\nflag|stitch.nodoors|0\nspawn|doll.door.front\nsay|컨베이어 입구 비상등이 빨갛게 돌며 경보가 울린다! 무언가가 강화문을 쾅쾅 두드린다\nobjective|강화문이 버티는 동안 플레이어 전용 통로로 제어실에 피하자\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",
@@ -55306,7 +55306,7 @@
 					"targetName": "Trigger",
 					"component": "TriggerContentComponent",
 					"field": "triggerActions",
-					"value": "flag|doll.alarm|1\nrepair|doll.shutter\nspawn|doll.door.front\nsay|무언가가 강화문을 쾅쾅 두드리고 있다\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
+					"value": "flag|doll.alarm|1\nflag|stitch.nodoors|0\nrepair|doll.shutter\nspawn|doll.door.front\nsay|무언가가 강화문을 쾅쾅 두드리고 있다\nknock|doll.shutter\nshutter|doll.shutter|open\nbreak|doll.shutter\nsay|강화문이 부서졌다!\nflag|chase|1"
 				}, {
 					"target": "d21359c0-ad3f-4a3e-87c6-f68cac4a5eb6",
 					"targetName": "Trigger",

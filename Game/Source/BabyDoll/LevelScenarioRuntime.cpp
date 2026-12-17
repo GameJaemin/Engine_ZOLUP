@@ -3418,6 +3418,14 @@ void BabyDollApplication::FinishFloorTransition() {
   s.cameraID.clear();
   if (done.chapter == 2 && s.chapter != 2) {
     s.stage = 1;
+    // 1F sequences still running end here. Running on, EXHIBIT01_SMASH (left
+    // mid-way down the stairs) gave up its move after the timeout, then its
+    // last line patrol|shop.west,shop.east replaced the B1F patrol: on B1F
+    // Stitch walked for 1F points he has no route to and stood still.
+    s.runs.clear();
+    s.moving = false;
+    s.moveToGoal = false;
+    s.moveID.clear();
     EnterBasementChapter(); // b1.start, Stitch 2, B1F patrol, closes the stair shutter
   }
   const auto *spot = s.Find(done.arrival.empty() ? std::string("b1.start") : done.arrival);

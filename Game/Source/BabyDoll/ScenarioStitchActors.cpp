@@ -106,6 +106,11 @@ GameplaySpace BabyDollApplication::StitchNavigation(StitchState state) const {
   GameplaySpace result = space;
   if (!contentScene)
     return result;
+  // stitch.nodoors (B1F, from the upper generator until the doll-storage
+  // alarm): he patrols where he can walk now and leaves every door as it is,
+  // so no door is found open or broken before the story uses it.
+  if (levelScenario && levelScenario->Flag("stitch.nodoors"))
+    return result;
   for (const auto &b : contentScene->gameplay) {
     if (!b.door || b.obstacle >= result.obstacles.size() || StitchDoorBlocked(b))
       continue; // blocked: stays as it is (shut = wall)
