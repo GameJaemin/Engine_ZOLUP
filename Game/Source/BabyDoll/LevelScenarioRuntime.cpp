@@ -2778,7 +2778,29 @@ bool BabyDollApplication::StepScenario(PrototypeCommand &command, float dt) {
   monsterPlaced = s.visible;
   FilterScenarioPatrol();
   aiEnabled = CurrentStitchControl() == StitchControl::Brain;
-  if (s.saveRequested && s.cut <= 0 && s.runs.empty())
+  // A checkpoint waits for the scripts in flight to finish, but not for the
+  // ambient ones: lights, fog, subtitles and signals touch neither Stitch, the
+  // camera nor the player, and runs are saved and resumed with the checkpoint.
+  // LIGHT01_DEAD_SPARK re-signals itself for as long as the 1F rooms are dark,
+  // which held every later checkpoint (toilet, exhibit) and a death went back
+  // to the start of the map.
+  const auto ambientRun = [](const LevelDesign::Run &run) {
+    if (run.arrive)
+      return false;
+    for (std::size_t line = run.next; line < run.lines.size(); ++line) {
+      const auto args = LevelDesign::Split(run.lines[line]);
+      const std::string op = args.empty() ? std::string() : args[0];
+      if (op.empty() || op == "wait" || op == "lightoff" || op == "skylight" || op == "fog" ||
+          op == "signal" || op == "say" || op == "radiosay" || op == "objective" ||
+          op == "objectiveCustom" || op == "stage")
+        continue;
+      if (op == "flag" && args.size() > 1 && args[1] != "chase" && args[1] != "head.severed")
+        continue;
+      return false;
+    }
+    return true;
+  };
+  if (s.saveRequested && s.cut <= 0 && std::all_of(s.runs.begin(), s.runs.end(), ambientRun))
     CommitScenarioCheckpoint();
   RefreshScenarioVisuals();
   // Do not release the player before the radio attack is armed, even if a
@@ -2957,6 +2979,7 @@ bool BabyDollApplication::CommitScenarioCheckpoint() {
     return false;
   s.saveRequested = false;
   SaveCheckpoint(false);
+  Log::Write(LogLevel::Info, "LevelScenario", "Checkpoint saved at stage " + std::to_string(s.stage));
   if (s.saveFacing >= 0)
     checkpoint.facingYaw = s.saveFacing;
   s.saveFacing = -1;

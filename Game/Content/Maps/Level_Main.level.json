@@ -36492,8 +36492,8 @@
 					"fields": {
 						"collisionPreset": "SceneryWall",
 						"customCollision": [],
-						"localCenter": [0.0, 0.0, 0.0],
-						"localHalfExtents": [509.25018, 25.175003, 9.0]
+						"localCenter": [0.0, 18.36, 0.0],
+						"localHalfExtents": [509.25018, 6.81, 9.0]
 					}
 				}]
 		}, {

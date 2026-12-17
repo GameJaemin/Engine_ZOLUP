@@ -145,7 +145,10 @@ void StitchBrainComponent::Step(const StitchObservation& observation, float delt
 	if (state == StitchState::Chase && observation.hidden && sameFloor)
 	{
 		hiddenTime = playerDistance <= config.hideSuspicionRadius ? hiddenTime + deltaTime : 0.0f;
-		const bool reached = movement.HasArrived();
+		// No route to the hiding place (the path stays empty) or standing still short
+		// of it counts like having arrived: otherwise he waits there in Chase for
+		// good while the hidden heartbeat keeps calling him (B1F desks).
+		const bool reached = movement.HasArrived() || movement.GetPath().empty() || movement.GetSpeed() < 10.0f;
 		unreachableTime = reached ? unreachableTime + deltaTime : 0.0f;
 		if (hiddenTime >= config.hideSuspicionTime || unreachableTime >= config.searchTimeout)
 		{
