@@ -44,6 +44,10 @@ private:
 	struct Group
 	{
 		std::vector<Triangle> triangles;
+		// 모든 삼각형을 감싼 상자다. Build가 삼각형과 함께 계산하며, 이 상자와 겹치지 않는 구간은 묶음의 어느 삼각형에도 닿지 않는다.
+		// 삼각형이 없으면 minimum이 maximum보다 커서 어떤 구간과도 겹치지 않는다.
+		Vector3 minimum;
+		Vector3 maximum;
 		bool enabled = true;
 	};
 	std::map<std::string, Group> groups;

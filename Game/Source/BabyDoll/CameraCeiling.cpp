@@ -7,12 +7,24 @@
 #include "Mesh/StaticMesh.h"
 
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
+
+namespace
+{
+	/** 두 좌표축 상자가 겹치거나 맞닿으면 true다. */
+	bool BoxesOverlap(const Vector3& minimum, const Vector3& maximum, const Vector3& low, const Vector3& high)
+	{
+		return !(maximum.x < low.x || minimum.x > high.x || maximum.y < low.y || minimum.y > high.y || maximum.z < low.z || minimum.z > high.z);
+	}
+}
 
 void CameraCeiling::Build(const std::string& key, const GameObject& root)
 {
 	Group& group = groups[key];
 	group.triangles.clear();
+	group.minimum = { FLT_MAX, FLT_MAX, FLT_MAX };
+	group.maximum = { -FLT_MAX, -FLT_MAX, -FLT_MAX };
 	std::vector<const GameObject*> nodes{ &root };
 	for (std::size_t index = 0; index < nodes.size(); ++index)
 	{
@@ -34,6 +46,10 @@ void CameraCeiling::Build(const std::string& key, const GameObject& root)
 			triangle.maximum = { (std::max)({ triangle.a.x, triangle.b.x, triangle.c.x }), (std::max)({ triangle.a.y, triangle.b.y, triangle.c.y }),
 				(std::max)({ triangle.a.z, triangle.b.z, triangle.c.z }) };
 			group.triangles.push_back(triangle);
+			group.minimum = { (std::min)(group.minimum.x, triangle.minimum.x), (std::min)(group.minimum.y, triangle.minimum.y),
+				(std::min)(group.minimum.z, triangle.minimum.z) };
+			group.maximum = { (std::max)(group.maximum.x, triangle.maximum.x), (std::max)(group.maximum.y, triangle.maximum.y),
+				(std::max)(group.maximum.z, triangle.maximum.z) };
 		}
 	}
 }
@@ -53,10 +69,11 @@ float CameraCeiling::Clip(const Vector3& origin, const Vector3& direction, float
 	for (const auto& [key, group] : groups)
 	{
 		if (!group.enabled) { continue; }
+		// 묶음 상자가 구간과 겹치지 않으면 그 안의 삼각형도 모두 겹치지 않으므로 삼각형을 보지 않는다.
+		if (!BoxesOverlap(group.minimum, group.maximum, low, high)) { continue; }
 		for (const Triangle& triangle : group.triangles)
 		{
-			if (triangle.maximum.x < low.x || triangle.minimum.x > high.x || triangle.maximum.y < low.y || triangle.minimum.y > high.y
-				|| triangle.maximum.z < low.z || triangle.minimum.z > high.z) { continue; }
+			if (!BoxesOverlap(triangle.minimum, triangle.maximum, low, high)) { continue; }
 			const Vector3 edge1 = triangle.b - triangle.a, edge2 = triangle.c - triangle.a;
 			Vector3 normal = edge1.Cross(edge2);
 			const float area = normal.Length();
