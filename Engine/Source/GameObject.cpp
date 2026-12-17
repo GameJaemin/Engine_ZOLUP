@@ -133,6 +133,8 @@ bool GameObject::SetParent(GameObject* newParent)
 	parent = newParent;
 	// 자식은 부모의 폴더를 따라가므로 자기 폴더를 갖지 않는다.
 	if (parent != nullptr) { folderPath.clear(); }
+	// 부모가 바뀌면 자기와 자손의 월드 행렬도 바뀐다. 부모 기준 값은 그대로 두는 규칙이다.
+	GetComponent<TransformComponent>()->UpdateWorldMatrix();
 	// 꺼진 부모에서 켜진 자리로 옮기면 켜진 셈이므로 알린다.
 	world.NotifyActiveChanged(*this);
 	return true;
